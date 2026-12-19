@@ -17,9 +17,10 @@
  *   1. repositório Maven local do Detox no build.gradle do projeto;
  *   2. runner de instrumentação, dependência e regras do ProGuard no app;
  *   3. classe DetoxTest em androidTest;
- *   4. tráfego sem TLS só para o host do emulador (10.0.2.2) e localhost.
+ *   4. tráfego sem TLS só para o host do emulador (10.0.2.2) e localhost;
+ *   5. mais memória para o Gradle (R8 + dex do APK de teste).
  */
-const { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod, withProjectBuildGradle } = require('expo/config-plugins');
+const { AndroidConfig, withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties, withProjectBuildGradle } = require('expo/config-plugins');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -133,7 +134,19 @@ const comRedeDoEmulador = (config) => {
   });
 };
 
+/**
+ * 5. Memória do Gradle. O R8 do release mais o dex do APK de teste estouram os
+ * 2 GB que o Expo põe no gradle.properties (o primeiro build no CI caiu por isso).
+ */
+const comMemoriaDoGradle = (config) =>
+  withGradleProperties(config, (c) => {
+    const jvm = { type: 'property', key: 'org.gradle.jvmargs', value: '-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' };
+    c.modResults = c.modResults.filter((p) => !(p.type === 'property' && p.key === 'org.gradle.jvmargs'));
+    c.modResults.push(jvm);
+    return c;
+  });
+
 /** @param {import('expo/config').ExpoConfig} config */
 module.exports = function comDetox(config) {
-  return comRedeDoEmulador(comClasseDeTeste(comDetoxNoApp(comMavenDoDetox(config))));
+  return comMemoriaDoGradle(comRedeDoEmulador(comClasseDeTeste(comDetoxNoApp(comMavenDoDetox(config)))));
 };
