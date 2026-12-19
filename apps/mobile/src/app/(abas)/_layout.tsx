@@ -15,9 +15,10 @@ export default function Abas() {
         tabBarStyle: { backgroundColor: cores.surface000 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Agenda' }} />
-      <Tabs.Screen name="ingresso" options={{ title: 'Ingresso' }} />
-      <Tabs.Screen name="ajuda" options={{ title: 'Ajuda' }} />
+      {/* O id só serve aos testes E2E: o texto da aba se repete no título da tela (ADR 0032). */}
+      <Tabs.Screen name="index" options={{ title: 'Agenda', tabBarButtonTestID: 'aba-agenda' }} />
+      <Tabs.Screen name="ingresso" options={{ title: 'Ingresso', tabBarButtonTestID: 'aba-ingresso' }} />
+      <Tabs.Screen name="ajuda" options={{ title: 'Ajuda', tabBarButtonTestID: 'aba-ajuda' }} />
     </Tabs>
   );
 }
