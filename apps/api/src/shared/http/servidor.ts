@@ -13,6 +13,8 @@ import type { Metodo, Requisicao, Resposta } from './tipos.ts';
 import type { Roteador } from './roteador.ts';
 import type { Logger } from '../logger.ts';
 import type { RelatorErros } from '../erros/relator.ts';
+import { ipDoCliente } from './limitador.ts';
+import type { Limitador } from './limitador.ts';
 
 export interface OpcoesServidor {
   readonly roteador: Roteador;
@@ -22,6 +24,10 @@ export interface OpcoesServidor {
   readonly limiteCorpoBytes?: number;
   /** Para onde vão os erros inesperados (500), além do log. */
   readonly relator?: RelatorErros;
+  /** Limite por IP (ADR 0033); ausente = sem limite. */
+  readonly limitador?: Limitador;
+  /** A API roda atrás de um proxy que acrescenta o IP real ao X-Forwarded-For. */
+  readonly confiarProxy?: boolean;
 }
 
 const METODOS = new Set<Metodo>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
@@ -66,6 +72,14 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
     } else {
       const metodo = req.method as Metodo;
       if (!METODOS.has(metodo)) throw new ErroHttp(405, 'metodo_nao_permitido', 'Método não suportado.');
+      if (o.limitador) {
+        const ip = ipDoCliente(achatar(req.headers)['x-forwarded-for'], req.socket.remoteAddress, o.confiarProxy ?? false);
+        const d = o.limitador.decidir(ip, metodo, normalizar(url.pathname));
+        if (!d.permitido) {
+          cabecalhosBase['retry-after'] = String(d.tenteEmSegundos);
+          throw new ErroHttp(429, 'muitas_requisicoes', `Muitas requisições. Tente de novo em ${d.tenteEmSegundos} s.`);
+        }
+      }
       const corpo = COM_CORPO.has(metodo) ? await lerJson(req, limite) : undefined;
       const caminho = normalizar(url.pathname);
       const rota = o.roteador.resolver(metodo, caminho);

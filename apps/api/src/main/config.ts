@@ -34,6 +34,15 @@ export interface Config {
   readonly banco?: ConfigBanco;
   /** DSN do Sentry; sem ele, erros ficam só no log (ADR 0024). */
   readonly sentryDsn?: Dsn;
+  /** Limite de requisições por IP (ADR 0033). Ligado sempre em produção. */
+  readonly limite?: ConfigLimite;
+}
+
+export interface ConfigLimite {
+  readonly porMinuto: number;
+  readonly sensiveisPorMinuto: number;
+  /** A API está atrás de um proxy (Render) que põe o IP real no fim do X-Forwarded-For. */
+  readonly confiarProxy: boolean;
 }
 
 const AMBIENTES: readonly Ambiente[] = ['desenvolvimento', 'teste', 'producao'];
@@ -75,8 +84,26 @@ export function lerConfig(env: Readonly<Record<string, string | undefined>>): Co
   const sentryDsn = textoDsn ? lerDsn(textoDsn) : null;
   if (textoDsn && !sentryDsn) erros.push('SENTRY_DSN inválido: use https://<chave>@<host>/<projeto>');
 
+  const limite = lerLimite(env, ambiente, erros);
+
   if (erros.length) throw new Error(`Configuração inválida:\n- ${erros.join('\n- ')}`);
-  return { porta, ambiente, corsOrigens, ...(banco ? { banco } : {}), ...(sentryDsn ? { sentryDsn } : {}) };
+  return { porta, ambiente, corsOrigens, ...(banco ? { banco } : {}), ...(sentryDsn ? { sentryDsn } : {}), ...(limite ? { limite } : {}) };
+}
+
+function lerLimite(env: Readonly<Record<string, string | undefined>>, ambiente: Ambiente, erros: string[]): ConfigLimite | undefined {
+  const geral = env['LIMITE_POR_MINUTO'];
+  if (geral === undefined && ambiente !== 'producao') return undefined;
+  const inteiro = (nome: string, padrao: number): number => {
+    const texto = env[nome];
+    const n = texto === undefined ? padrao : Number(texto);
+    if (!Number.isInteger(n) || n < 0) erros.push(`${nome} inválido: "${texto ?? ''}" (use um inteiro ≥ 0)`);
+    return n;
+  };
+  return {
+    porMinuto: inteiro('LIMITE_POR_MINUTO', 120),
+    sensiveisPorMinuto: inteiro('LIMITE_SENSIVEIS_POR_MINUTO', 10),
+    confiarProxy: env['CONFIAR_PROXY'] === '1',
+  };
 }
 
 function lerQr(env: Readonly<Record<string, string | undefined>>, ambiente: Ambiente, erros: string[]): ConfigQr | undefined {
