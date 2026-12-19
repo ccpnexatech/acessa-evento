@@ -51,7 +51,10 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: |
           brew tap wix/brew
-          brew install postgresql@16 applesimutils
+          # Homebrew 7 só carrega fórmula de tap de terceiro com confiança
+          # explícita: confia só nesta fórmula, não no tap inteiro.
+          brew trust --formula wix/brew/applesimutils
+          brew install postgresql@16 wix/brew/applesimutils
           echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
 
       # Downloads do CocoaPods. A pasta ios/ nasce do prebuild (CNG), então
