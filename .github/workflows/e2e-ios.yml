@@ -92,10 +92,25 @@ jobs:
           cat "$E2E_LOG_API"
           exit 1
 
+      # O artefato não baixa em todo lugar: na falha, a hierarquia de views e o
+      # log do app saem no próprio log do job (como o logcat no Android).
       - name: Detox no simulador
         run: |
-          xcrun simctl list devices available | grep -E "iPhone" | head -20
-          cd apps/mobile && npm run detox:test:ios
+          cd apps/mobile
+          if npm run detox:test:ios -- --loglevel verbose > "$GITHUB_WORKSPACE/.dev/detox-ios.log" 2>&1; then
+            grep -E '✓|✕|○|Tests:' "$GITHUB_WORKSPACE/.dev/detox-ios.log"
+            exit 0
+          fi
+          log="$GITHUB_WORKSPACE/.dev/detox-ios.log"
+          grep -E '✓|✕|○|Tests:|Test Failed|\[FAIL\]' "$log" || true
+          echo '::group::Hierarquia de views na primeira falha'
+          awk '/View Hierarchy|viewHierarchy|<UIWindow/{achou=1} achou && n++<600' "$log" || true
+          echo '::endgroup::'
+          echo '::group::Log do app no simulador (últimos 5 min)'
+          xcrun simctl spawn booted log show --last 5m --style compact \
+            --predicate 'process == "AcessaEvento"' 2>/dev/null | grep -viE 'boringssl|nw_|CFNetwork' | tail -300 || true
+          echo '::endgroup::'
+          exit 1
 
       - name: Resumo
         if: always()
@@ -115,4 +130,5 @@ jobs:
           path: |
             apps/mobile/e2e/artefatos
             .dev/api.log
+            .dev/detox-ios.log
           retention-days: 7
