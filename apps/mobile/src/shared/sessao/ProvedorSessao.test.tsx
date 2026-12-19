@@ -31,6 +31,12 @@ describe('ProvedorSessao', () => {
     expect(await screen.findByText('anonimo')).toBeTruthy();
   });
 
+  it('se o Keychain falhar ao ler, fica anônimo em vez de travar carregando', async () => {
+    const sessao = { ...sessaoEmMemoria('tok'), ler: () => Promise.reject(new Error('errSecMissingEntitlement')) };
+    await render(<ProvedorSessao api={api(async () => conta)} requisitar={requisitar} sessao={sessao} cofre={cofreEmMemoria()}><Espiao /></ProvedorSessao>);
+    expect(await screen.findByText('anonimo')).toBeTruthy();
+  });
+
   it('token válido entra e guarda a conta', async () => {
     const { cofre } = await montar(api(async () => conta), 'tok');
     expect(await screen.findByText('logado Ana')).toBeTruthy();
