@@ -1,17 +1,21 @@
--- Evento de SIMULAÇÃO, vigente em novembro e dezembro de 2026, para testar
--- inscrição, QR e credenciamento "ao vivo" (o COCAL 2026 de exemplo já passou
--- e o QR dele vence 2 dias depois do fim). Tudo fictício. Idempotente.
+-- Evento de SIMULAÇÃO, sempre vigente, para testar inscrição, QR e
+-- credenciamento "ao vivo" (o COCAL 2026 de exemplo já passou e o QR dele vence
+-- 2 dias depois do fim). Tudo fictício. Idempotente.
 --
--- As sessões são criadas para hoje, amanhã e depois de amanhã (no fuso de
--- Fortaleza) no dia em que a semente roda; `npm run dev -- --resetar` recria
--- com as datas do dia.
+-- As datas são relativas ao dia em que a semente roda (fuso de Fortaleza): o
+-- evento vai de 30 dias atrás a 60 dias à frente, e semear de novo empurra a
+-- janela. Antes, a janela era fixa (nov-dez/2026) e a demo e os testes E2E
+-- quebrariam sozinhos em 01/01/2027.
+--
+-- As sessões são criadas para hoje, amanhã e depois de amanhã no dia em que a
+-- semente roda; `npm run dev -- --resetar` recria com as datas do dia.
 
 insert into evento (slug, nome, inicio, fim, local, fuso, publicado, tema, descricao, inscricoes_abertas, recursos_oferecidos)
-values (
+select
   'simulacao-2026',
   'Simulação Acessa Evento',
-  '2026-11-01',
-  '2026-12-31',
+  (now() at time zone 'America/Fortaleza')::date - 30,
+  (now() at time zone 'America/Fortaleza')::date + 60,
   'Espaço de testes, Fortaleza',
   'America/Fortaleza',
   true,
@@ -19,8 +23,7 @@ values (
   'Evento fictício para simular inscrição, ingresso e credenciamento. Nenhum dinheiro é cobrado.',
   true,
   '{libras,legenda,audiodescricao,acesso_sem_degraus}'
-)
-on conflict (slug) do nothing;
+on conflict (slug) do update set inicio = excluded.inicio, fim = excluded.fim;
 
 with ev as (select id from evento where slug = 'simulacao-2026')
 insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ocupadas, ordem)

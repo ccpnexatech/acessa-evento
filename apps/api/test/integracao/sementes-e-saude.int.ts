@@ -18,12 +18,13 @@ test('as sementes (COCAL 2026 e simulação vigente) são idempotentes e ficam v
     assert.deepEqual(eventos.map((e) => e.slug), ['cocal-2026', 'simulacao-2026']);
     assert.equal(eventos[0]?.tema.cor_primaria, '#0a5c69');
     // A simulação está vigente e tem sessões a partir de hoje, sem duplicar ao semear de novo.
-    const [sim] = await api.transacao({}, (tx) => tx.consultar<{ atividades: number; hoje: number; tipos: number }>(
-      `select (select count(*)::int from atividade a join evento e on e.id = a.evento_id where e.slug = 'simulacao-2026') as atividades,
+    const [sim] = await api.transacao({}, (tx) => tx.consultar<{ vigente: boolean; atividades: number; hoje: number; tipos: number }>(
+      `select (select (now() at time zone 'America/Fortaleza')::date between inicio + 1 and fim - 1 from evento where slug = 'simulacao-2026') as vigente,
+              (select count(*)::int from atividade a join evento e on e.id = a.evento_id where e.slug = 'simulacao-2026') as atividades,
               (select count(*)::int from atividade a join evento e on e.id = a.evento_id
                 where e.slug = 'simulacao-2026' and (a.inicio at time zone 'America/Fortaleza')::date = (now() at time zone 'America/Fortaleza')::date) as hoje,
               (select count(*)::int from tipo_ingresso t join evento e on e.id = t.evento_id where e.slug = 'simulacao-2026') as tipos`));
-    assert.deepEqual(sim, { atividades: 4, hoje: 2, tipos: 3 });
+    assert.deepEqual(sim, { vigente: true, atividades: 4, hoje: 2, tipos: 3 });
   } finally {
     await api.fechar();
     await b.apagar();
