@@ -1,0 +1,51 @@
+# Atualizações automáticas (ADR 0034). PRs agrupados para não virar ruído;
+# majors do Expo e do React Native ficam de fora porque sobem juntos, à mão,
+# seguindo o guia de upgrade do SDK (e passando pelo e2e-android).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Fortaleza
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      desenvolvimento:
+        dependency-type: development
+        update-types: [minor, patch]
+      producao:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: expo
+        update-types: [version-update:semver-major]
+      - dependency-name: 'expo-*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@expo/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: react-native
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      # Versão fixa fora da matriz oficial (ADR 0032): sobe só com o e2e verde à mão.
+      - dependency-name: detox
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Fortaleza
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
