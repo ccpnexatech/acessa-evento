@@ -30,12 +30,12 @@ describe('Participante', () => {
     await tocar('Ver eventos');
 
     await verTexto('Eventos');
-    await waitFor(rotulo(new RegExp(`^${EVENTO}\\.`))).toBeVisible().withTimeout(20_000);
-    await rotulo(new RegExp(`^${EVENTO}\\.`)).tap();
+    await waitFor(rotulo(new RegExp(`^${EVENTO}\\..*`))).toBeVisible().withTimeout(20_000);
+    await rotulo(new RegExp(`^${EVENTO}\\..*`)).tap();
     await tocar('Inscrever-se');
 
     await verTexto('Escolha o ingresso');
-    await controle(/^Cortesia, /).tap();
+    await controle(/^Cortesia, .*/).tap();
     await tocar('Continuar');
 
     await verTexto('Precisa de algum recurso?');
@@ -48,7 +48,7 @@ describe('Participante', () => {
 
     await verTexto(`Você está no ${EVENTO}`, 30_000);
     await tocar('Ver meu ingresso');
-    await verRotulo(/^QR do ingresso de Ana Participante\./);
+    await verRotulo(/^QR do ingresso de Ana Participante\..*/);
     await verTexto('Disponível sem internet');
   });
 
@@ -58,7 +58,7 @@ describe('Participante', () => {
     await waitFor(aba('ingresso')).toBeVisible().withTimeout(30_000);
     await aba('ingresso').tap();
 
-    await verRotulo(/^QR do ingresso de Ana Participante\./);
+    await verRotulo(/^QR do ingresso de Ana Participante\..*/);
     await verTexto('Disponível sem internet');
     await verTexto('Sem internet. Seu ingresso continua valendo.');
     await expect(element(by.text('Você ainda não tem ingresso.'))).not.toExist();

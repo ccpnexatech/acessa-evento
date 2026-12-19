@@ -18,6 +18,7 @@ export const botao = (texto: string | RegExp) => element(by.text(texto));
 /**
  * Imagem ou cartão pelo rótulo acessível, quando o rótulo não se repete em
  * nenhum texto visível (ex.: o QR, o cartão do evento).
+ * No Android, o regex precisa casar com o rótulo inteiro: termine com `.*`.
  */
 export const rotulo = (texto: string | RegExp) => element(by.label(texto));
 
