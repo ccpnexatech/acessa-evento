@@ -71,7 +71,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: cd apps/mobile && npm run detox:test
+          # O artefato não basta para ler um crash: o logcat sai no próprio log do job.
+          script: cd apps/mobile && npm run detox:test || (adb logcat -d -b crash; adb logcat -d | grep -iE 'AndroidRuntime|FATAL|ReactNative|Detox|acessaevento' | tail -400; exit 1)
 
       - name: Artefatos da falha (telas, hierarquia, logs)
         if: failure()
