@@ -49,3 +49,19 @@ updates:
     groups:
       actions:
         patterns: ['*']
+
+  # Fastlane do release Android (ADR 0035). O diretório passa a existir quando
+  # o workflow de release entrar na master.
+  - package-ecosystem: bundler
+    directory: /apps/mobile
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Fortaleza
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      fastlane:
+        patterns: ['*']
