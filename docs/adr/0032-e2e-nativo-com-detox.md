@@ -38,7 +38,8 @@ Três restrições pesaram:
 
 ## iOS (adendo, 2026-12-19)
 
-- **Simulador, sem conta Apple.** O build sai com `xcodebuild -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO`, em Release (o mesmo bundle minificado, sem Metro). Simulador não exige assinatura, então o projeto testa iOS sem pagar o programa de desenvolvedor.
+- **Simulador, sem conta Apple.** O build sai com `xcodebuild -sdk iphonesimulator` em Release (o mesmo bundle minificado, sem Metro) e assinatura ad hoc (`CODE_SIGN_IDENTITY=-`, o "Sign to Run Locally"), que não pede conta. Sem nenhuma assinatura (`CODE_SIGNING_ALLOWED=NO`) o app não ganha entitlements, o Keychain recusa com `errSecMissingEntitlement` e o `expo-secure-store` falha.
+- **O teste achou um bug do app.** A leitura do token no Keychain ficava fora do `try` na abertura do app: se o Keychain falhasse, a sessão ficava em "carregando" e a tela, em branco para sempre. Agora a falha vira "anônimo" (a pessoa entra de novo) e vai para o monitoramento. No aparelho isso pode acontecer, por exemplo, com o Keychain indisponível logo depois de reiniciar.
 - **Nada de nativo novo.** O Expo já gera o `Info.plist` com `NSAllowsLocalNetworking`, o que libera HTTP para `localhost` também no release. O plugin `com-detox.js` continua só com o Android.
 - **Workflow próprio** (`.github/workflows/e2e-ios.yml`, runner `macos-26`, simulador iPhone 17). O PostgreSQL vem do Homebrew, porque o runner macOS não tem Docker; o `scripts/dev.ts` já acha os binários em `/opt/homebrew/opt`. Em PR, só roda quando `apps/mobile/**` muda: minuto de macOS custa 10x o de Linux. A master roda sempre.
 - **Jornada sem internet só no Android.** O simulador usa a rede do Mac e não tem comando para cortá-la. O teste aparece como pulado no iOS (`soAndroid` em `e2e/apoio.ts`) em vez de simular a falta de rede derrubando a API, o que testaria outra coisa (servidor fora, não aparelho offline).

@@ -23,12 +23,14 @@ module.exports = {
       build:
         'cd android && ./gradlew :app:assembleRelease :app:assembleAndroidTest -DtestBuildType=release -PreactNativeArchitectures=x86_64 && cd ..',
     },
-    // Simulador não exige assinatura: o build sai sem conta Apple (CODE_SIGNING_ALLOWED=NO).
+    // Simulador não exige conta Apple: assinatura ad hoc ("-", Sign to Run Locally).
+    // Sem nenhuma assinatura o app não ganha entitlements e o Keychain recusa
+    // (errSecMissingEntitlement), o que quebra o expo-secure-store.
     'ios.release': {
       type: 'ios.app',
       binaryPath: 'ios/build/Build/Products/Release-iphonesimulator/AcessaEvento.app',
       build:
-        'xcodebuild -workspace ios/AcessaEvento.xcworkspace -scheme AcessaEvento -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet',
+        'xcodebuild -workspace ios/AcessaEvento.xcworkspace -scheme AcessaEvento -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath ios/build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet',
     },
   },
   devices: {

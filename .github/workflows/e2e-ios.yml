@@ -59,18 +59,17 @@ jobs:
 
       # Downloads do CocoaPods. A pasta ios/ nasce do prebuild (CNG), então
       # o cache fica no diretório do usuário e não no projeto.
-      - name: Cache do CocoaPods
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Restaura e salva em passos separados: o cache fica salvo mesmo quando
+      # o teste falha, e a próxima tentativa não paga o download de novo.
+      - name: Restaura caches (CocoaPods e framework do Detox)
+        id: caches
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: pods-${{ runner.os }}-
-
-      - name: Cache do framework do Detox
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Detox
-          key: detox-framework-${{ runner.os }}-${{ hashFiles('apps/mobile/package.json') }}-xcode26
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/Library/Detox
+          key: ios-deps-${{ runner.os }}-xcode26-${{ hashFiles('package-lock.json') }}
+          restore-keys: ios-deps-${{ runner.os }}-xcode26-
 
       - run: npm ci
 
@@ -80,6 +79,15 @@ jobs:
           inicio=$(date +%s)
           npm run detox:build:ios -w apps/mobile
           echo "segundos=$(( $(date +%s) - inicio ))" >> "$GITHUB_OUTPUT"
+
+      - name: Salva caches
+        if: always() && steps.caches.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/Library/Detox
+          key: ios-deps-${{ runner.os }}-xcode26-${{ hashFiles('package-lock.json') }}
 
       - name: Sobe banco, migrações, sementes e API
         run: |
@@ -106,9 +114,8 @@ jobs:
           echo '::group::Hierarquia de views na primeira falha'
           awk '/View Hierarchy|viewHierarchy|<UIWindow/{achou=1} achou && n++<600' "$log" || true
           echo '::endgroup::'
-          echo '::group::Log do app no simulador (últimos 5 min)'
-          xcrun simctl spawn booted log show --last 5m --style compact \
-            --predicate 'process == "AcessaEvento"' 2>/dev/null | grep -viE 'boringssl|nw_|CFNetwork' | tail -300 || true
+          echo '::group::Log do app (gravado pelo Detox nos artefatos)'
+          find e2e/artefatos -name '*.log' -print0 2>/dev/null | xargs -0 -I{} sh -c 'echo "== {}"; grep -viE "boringssl|nw_|CFNetwork" "{}" | tail -200' || true
           echo '::endgroup::'
           exit 1
 
