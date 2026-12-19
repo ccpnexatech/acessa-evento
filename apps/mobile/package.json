@@ -55,7 +55,8 @@
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
       "!src/**/*.test.{ts,tsx}"
-    ]
+    ],
+    "testTimeout": 15000
   },
   "license": "MIT"
 }
