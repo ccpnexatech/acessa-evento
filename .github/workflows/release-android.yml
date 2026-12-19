@@ -1,0 +1,270 @@
+name: release-android
+
+# Release Android white-label (ADR 0035): um AAB assinado por marca, da mesma base.
+#
+# - pull_request: só valida (marcas, eas.json, Fastfile, este workflow). Segundos, sem build.
+# - workflow_dispatch: build sob demanda. `ensaio` (padrão) usa um keystore descartável
+#   e prova a pipeline inteira sem tocar nos segredos de assinatura.
+# - tag android/v*: release de verdade. Cada marca builda no ambiente `android-<marca>`, que
+#   guarda o keystore dela; os AABs vão para a GitHub Release com SHA256SUMS e
+#   atestado de proveniência (SLSA).
+#
+# Ações fixadas por SHA de commit (a tag fica no comentário): uma tag movida não muda o
+# que roda num pipeline que tem acesso às chaves de assinatura.
+
+on:
+  push:
+    tags: ['android/v*']
+  pull_request:
+    paths:
+      - 'apps/mobile/marcas/**'
+      - 'apps/mobile/fastlane/**'
+      - 'apps/mobile/Gemfile'
+      - 'apps/mobile/Gemfile.lock'
+      - 'apps/mobile/.ruby-version'
+      - 'apps/mobile/eas.json'
+      - 'apps/mobile/app.json'
+      - 'apps/mobile/app.config.ts'
+      - '.github/workflows/release-android.yml'
+  workflow_dispatch:
+    inputs:
+      marca:
+        description: 'Marca a buildar (id em apps/mobile/marcas/marcas.ts) ou "todas"'
+        type: string
+        default: todas
+      ensaio:
+        description: 'Ensaio: keystore descartável, sem publicar (desmarque só para release real)'
+        type: boolean
+        default: true
+      trilha:
+        description: 'Faixa da Play, se PLAY_JSON_KEY estiver configurada'
+        type: choice
+        options: [internal, alpha, beta]
+        default: internal
+
+# Nada por padrão; cada job pede só o que usa.
+permissions: {}
+
+concurrency:
+  group: release-android-${{ github.ref }}
+  # Release em andamento nunca é cancelada no meio (versionCode já incrementado no EAS).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+  BUNDLETOOL_VERSAO: '1.18.3'
+  BUNDLETOOL_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+
+jobs:
+  validar:
+    name: Validar marcas e pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      marcas: ${{ steps.matriz.outputs.marcas }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # Cache liberado aqui: este job não assina nem publica nada, e o job de
+      # build não lê cache nenhum.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 # zizmor: ignore[cache-poisoning]
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0 # zizmor: ignore[cache-poisoning]
+        with:
+          working-directory: apps/mobile
+          bundler-cache: true
+
+      - name: Auditoria do workflow (actionlint + zizmor)
+        env:
+          ACTIONLINT_VERSAO: '1.7.12'
+          ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+        run: |
+          pacote="$RUNNER_TEMP/actionlint.tgz"
+          curl -fsSL -o "$pacote" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSAO}/actionlint_${ACTIONLINT_VERSAO}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $pacote" | sha256sum -c -
+          tar xzf "$pacote" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/release-android.yml
+          pipx run zizmor==1.33.1 --offline .github/workflows/release-android.yml
+
+      - run: npm ci
+
+      - name: Testes das marcas (pacote, ícones, perfis do eas.json)
+        run: npx jest src/testes/marcas.test.ts
+        working-directory: apps/mobile
+
+      - name: Fastfile carrega e lista as lanes
+        run: bundle exec fastlane lanes
+        working-directory: apps/mobile
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+
+      - name: Matriz de marcas
+        id: matriz
+        env:
+          ENTRADA: ${{ inputs.marca || 'todas' }}
+        run: |
+          node --input-type=module -e "
+            const { MARCAS } = await import('./apps/mobile/marcas/marcas.ts');
+            const todas = Object.keys(MARCAS);
+            const pedida = process.env.ENTRADA.trim();
+            const marcas = pedida === 'todas' ? todas : [pedida];
+            const invalidas = marcas.filter((m) => !todas.includes(m));
+            if (invalidas.length) {
+              console.error('Marca inexistente: ' + invalidas.join(', ') + '. Disponíveis: ' + todas.join(', '));
+              process.exit(1);
+            }
+            console.log('marcas=' + JSON.stringify(marcas));
+          " >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  build:
+    name: AAB ${{ matrix.marca }}
+    needs: validar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        marca: ${{ fromJSON(needs.validar.outputs.marcas) }}
+    # Ensaio roda no ambiente `ensaio` (sem keystore); release, no ambiente da marca,
+    # que só libera os segredos dela (e pode exigir aprovação manual).
+    environment: ${{ inputs.ensaio && 'ensaio' || format('android-{0}', matrix.marca) }}
+    permissions:
+      contents: read
+      id-token: write # atestado de proveniência
+      attestations: write
+    env:
+      RELEASE_ENSAIO: ${{ inputs.ensaio && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # Sem cache de dependências neste job: ele assina e publica, e um cache
+      # envenenado por outro workflow entraria no AAB (zizmor: cache-poisoning).
+      # O build fica alguns minutos mais lento; release não é caminho quente.
+      # (O setup-node v4 só usa cache com a entrada `cache`; o zizmor supõe o padrão do v5.)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 # zizmor: ignore[cache-poisoning]
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-disabled: true
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: apps/mobile
+          bundler-cache: false
+
+      - run: npm ci
+
+      - name: Gems do Fastlane (Gemfile.lock congelado)
+        working-directory: apps/mobile
+        env:
+          BUNDLE_FROZEN: 'true'
+        run: bundle install
+
+      - name: bundletool (versão e hash fixos)
+        run: |
+          destino="$RUNNER_TEMP/bundletool.jar"
+          curl -fsSL -o "$destino" "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSAO}/bundletool-all-${BUNDLETOOL_VERSAO}.jar"
+          echo "${BUNDLETOOL_SHA256}  $destino" | sha256sum -c -
+          echo "BUNDLETOOL_JAR=$destino" >> "$GITHUB_ENV"
+
+      - name: Fastlane release (credenciais, eas build --local, verificação, Play)
+        working-directory: apps/mobile
+        env:
+          MARCA: ${{ matrix.marca }}
+          TRILHA: ${{ inputs.trilha || 'internal' }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+          PLAY_JSON_KEY: ${{ secrets.PLAY_JSON_KEY }}
+        run: bundle exec fastlane android release "marca:$MARCA" "trilha:$TRILHA"
+
+      - name: Resumo
+        if: always()
+        working-directory: apps/mobile/dist/release
+        env:
+          MARCA: ${{ matrix.marca }}
+        run: |
+          [ -f "$MARCA.json" ] || { echo "### $MARCA: sem AAB" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          node -e "
+            const r = require('./' + process.env.MARCA + '.json');
+            const linhas = [
+              '### ' + r.nome + (r.ensaio ? ' (ensaio, não serve para a loja)' : ''),
+              '| Campo | Valor |', '| --- | --- |',
+              '| Pacote | \`' + r.pacote + '\` |',
+              '| Versão | ' + r.versionName + ' (' + r.versionCode + ') |',
+              '| SHA-256 do AAB | \`' + r.sha256 + '\` |',
+              '| Certificado | \`' + r.certificadoSha256 + '\` |',
+              '| API | ' + (r.apiUrl ?? 'padrão do app') + ' |',
+            ];
+            console.log(linhas.join('\n'));
+          " >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Atestado de proveniência (SLSA)
+        if: ${{ !inputs.ensaio }}
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: apps/mobile/dist/release/${{ matrix.marca }}.aab
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aab-${{ matrix.marca }}
+          path: |
+            apps/mobile/dist/release/${{ matrix.marca }}.aab
+            apps/mobile/dist/release/${{ matrix.marca }}.json
+          if-no-files-found: error
+          retention-days: ${{ inputs.ensaio && 3 || 30 }}
+
+  github-release:
+    name: GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: aab-*
+          path: release
+          merge-multiple: true
+
+      - name: Publica os AABs com SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        working-directory: release
+        run: |
+          sha256sum ./*.aab > SHA256SUMS
+          cat SHA256SUMS
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./*.aab ./*.json SHA256SUMS --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" ./*.aab ./*.json SHA256SUMS --repo "$REPO" --verify-tag --generate-notes
+          fi
