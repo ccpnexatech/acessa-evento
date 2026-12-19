@@ -4,7 +4,7 @@
  * Os testes rodam em ordem e dependem um do outro: é uma pessoa usando o app.
  */
 import { by, device, element, expect, waitFor } from 'detox';
-import { abrirAppNovo, aba, emailNovo, entrarComoNovo, rede, rotulo, tocar, verRotulo, verTexto } from './apoio';
+import { abrirAppNovo, aba, controle, emailNovo, entrarComoNovo, rede, rotulo, tocar, verRotulo, verTexto } from './apoio';
 
 const EVENTO = 'Simulação Acessa Evento';
 const email = emailNovo('p');
@@ -35,11 +35,11 @@ describe('Participante', () => {
     await tocar('Inscrever-se');
 
     await verTexto('Escolha o ingresso');
-    await rotulo(/^Cortesia, /).tap();
+    await controle(/^Cortesia, /).tap();
     await tocar('Continuar');
 
     await verTexto('Precisa de algum recurso?');
-    await rotulo('Intérprete de Libras').tap();
+    await controle('Intérprete de Libras').tap();
     await tocar('Continuar');
 
     await verTexto('Pagamento');

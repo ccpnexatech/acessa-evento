@@ -15,8 +15,24 @@ const ESPERA = 20_000;
 
 /** Botão pelo texto visível. */
 export const botao = (texto: string | RegExp) => element(by.text(texto));
-/** Campo, caixa de marcar, opção ou imagem pelo rótulo acessível. */
+/**
+ * Imagem ou cartão pelo rótulo acessível, quando o rótulo não se repete em
+ * nenhum texto visível (ex.: o QR, o cartão do evento).
+ */
 export const rotulo = (texto: string | RegExp) => element(by.label(texto));
+
+/*
+ * No Android, by.label casa a descrição acessível OU o texto de um TextView.
+ * Campo e caixa de marcar têm o mesmo nome no rótulo visível e na descrição
+ * (é o certo para acessibilidade), então o tipo nativo desempata.
+ */
+const android = () => device.getPlatform() === 'android';
+/** Campo de texto pelo rótulo acessível (o mesmo escrito acima dele). */
+export const campo = (texto: string) =>
+  element(by.label(texto).and(by.type(android() ? 'android.widget.EditText' : 'RCTUITextField')));
+/** Caixa de marcar ou opção pelo rótulo acessível. */
+export const controle = (texto: string | RegExp) =>
+  element(by.label(texto).and(by.type(android() ? 'android.view.ViewGroup' : 'RCTView')));
 /** Aba inferior (Agenda, Ingresso, Ajuda). */
 export const aba = (nome: 'agenda' | 'ingresso' | 'ajuda') => element(by.id(`aba-${nome}`));
 
@@ -71,16 +87,16 @@ export async function abrirAppNovo(): Promise<void> {
 export async function entrarComoNovo(email: string, nome: string): Promise<void> {
   await tocar('Entrar ou criar conta');
   await verTexto('Entre para ver seu ingresso e a agenda');
-  await rotulo('E-mail').replaceText(email);
+  await campo('E-mail').replaceText(email);
   await tocar('Receber código');
 
   await verTexto('Digite o código');
-  await rotulo('Código de 6 números').replaceText(await codigoDeAcesso(email));
+  await campo('Código de 6 números').replaceText(await codigoDeAcesso(email));
   await tocar('Entrar');
 
   await verTexto('Boas-vindas');
-  await rotulo('Nome no crachá').replaceText(nome);
-  await rotulo('Li e aceito os Termos de uso e a Política de privacidade').tap();
+  await campo('Nome no crachá').replaceText(nome);
+  await controle('Li e aceito os Termos de uso e a Política de privacidade').tap();
   await tocar('Continuar');
   await waitFor(aba('agenda')).toBeVisible().withTimeout(ESPERA);
 }
