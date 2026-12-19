@@ -58,6 +58,7 @@ android {
     buildTypes {
         release {
             proguardFile(new File(pastaDetoxApp, "android/detox/proguard-rules-app.pro"))
+            proguardFile(file("proguard-detox.pro"))
         }
     }
 }
@@ -67,6 +68,26 @@ dependencies {
 }`);
     return c;
   });
+
+/**
+ * 2b. Regras extras do ProGuard. O APK de teste (Detox) roda no mesmo processo
+ * do app e usa a biblioteca padrão do Kotlin que está DENTRO do app. Minificado,
+ * o app perde o que só o Detox usa: no CI, o teste caiu com NoClassDefFoundError
+ * em kotlin.coroutines.intrinsics.IntrinsicsKt. As regras do Detox não cobrem isso.
+ */
+const comRegrasDoKotlin = (config) =>
+  withDangerousMod(config, [
+    'android',
+    async (c) => {
+      fs.writeFileSync(path.join(c.modRequest.platformProjectRoot, 'app/proguard-detox.pro'), `# Gerado por plugins/com-detox.js (só no build E2E).
+-keep class kotlin.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-dontwarn kotlin.**
+-dontwarn kotlinx.coroutines.**
+`);
+      return c;
+    },
+  ]);
 
 /** 3. O Detox precisa de um teste nativo "vazio" que ele mesmo dirige. */
 const comClasseDeTeste = (config) =>
@@ -148,5 +169,5 @@ const comMemoriaDoGradle = (config) =>
 
 /** @param {import('expo/config').ExpoConfig} config */
 module.exports = function comDetox(config) {
-  return comMemoriaDoGradle(comRedeDoEmulador(comClasseDeTeste(comDetoxNoApp(comMavenDoDetox(config)))));
+  return comMemoriaDoGradle(comRedeDoEmulador(comClasseDeTeste(comRegrasDoKotlin(comDetoxNoApp(comMavenDoDetox(config))))));
 };
