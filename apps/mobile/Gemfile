@@ -1,0 +1,7 @@
+# Fastlane orquestra o release Android (ADR 0035). Versão travada: o Gemfile.lock
+# vai no git e o CI instala com `bundle install` em modo frozen.
+source 'https://rubygems.org'
+
+ruby '>= 3.2'
+
+gem 'fastlane', '2.243.0'

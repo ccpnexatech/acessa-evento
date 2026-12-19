@@ -16,3 +16,13 @@ npm-debug.log*
 *.jks
 *.mobileprovision
 .dev/
+
+# Release Android (ADR 0035): credenciais e artefatos nunca entram no git.
+apps/mobile/credentials.json
+apps/mobile/dist/
+*.aab
+*.keystore
+apps/mobile/vendor/
+apps/mobile/.bundle/
+apps/mobile/fastlane/report.xml
+apps/mobile/fastlane/README.md

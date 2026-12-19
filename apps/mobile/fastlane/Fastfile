@@ -1,0 +1,206 @@
+# frozen_string_literal: true
+
+# Release Android white-label (ADR 0035).
+#
+# Uma lane por etapa, todas recebendo `marca:`; `release` encadeia as três:
+#   credenciais -> build (eas build --local) -> verificar -> publicar (opcional)
+#
+# Fonte única da verdade: o pacote, o nome e a versão esperados saem do próprio
+# app config (`expo config` com MARCA=<id>), não de uma lista duplicada aqui.
+#
+# Variáveis de ambiente (no CI vêm do ambiente `android-<marca>` do GitHub):
+#   EXPO_TOKEN                      conta Expo (o eas build --local confere o projeto)
+#   EAS_PROJECT_ID                  projeto no EAS
+#   ANDROID_KEYSTORE_BASE64         keystore de upload da marca, em base64
+#   ANDROID_KEYSTORE_PASSWORD       senha do keystore
+#   ANDROID_KEY_ALIAS               alias da chave
+#   ANDROID_KEY_PASSWORD            senha da chave
+#   ANDROID_CERT_SHA256             (opcional) impressão SHA-256 esperada do certificado
+#   PLAY_JSON_KEY                   (opcional) conta de serviço da Play; sem ela não publica
+#   RELEASE_ENSAIO=1                gera um keystore descartável: prova a pipeline sem segredos
+
+require 'base64'
+require 'digest'
+require 'fileutils'
+require 'json'
+require 'open3'
+require 'securerandom'
+require 'shellwords'
+require 'tmpdir'
+
+EAS_CLI = 'eas-cli@28.5.0'
+RAIZ_APP = File.expand_path('..', __dir__)
+SAIDA = File.join(RAIZ_APP, 'dist', 'release')
+CREDENCIAIS = File.join(RAIZ_APP, 'credentials.json')
+ENV_CHAVES = %w[ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD].freeze
+
+opt_out_usage
+default_platform(:android)
+
+platform :android do
+  # ---------------------------------------------------------------- helpers
+
+  # Marca validada contra a lista do app (marcas/marcas.ts) e config resolvida.
+  def config_da_marca(marca)
+    UI.user_error!('Informe a marca: fastlane android release marca:<id>') if marca.to_s.strip.empty?
+    UI.user_error!("Marca inválida: #{marca}") unless marca.match?(/\A[a-z0-9-]+\z/)
+
+    saida, status = Open3.capture2e({ 'MARCA' => marca }, 'npx', 'expo', 'config', '--type', 'public', '--json',
+                                    chdir: RAIZ_APP)
+    UI.user_error!("expo config falhou para #{marca}:\n#{saida}") unless status.success?
+
+    JSON.parse(saida[saida.index('{')..])
+  end
+
+  def ensaio?
+    ENV['RELEASE_ENSAIO'] == '1'
+  end
+
+  def aab_de(marca)
+    File.join(SAIDA, "#{marca}.aab")
+  end
+
+  # ------------------------------------------------------------------ lanes
+
+  desc 'Escreve credentials.json e o keystore da marca fora do repositório'
+  lane :credenciais do |opcoes|
+    marca = opcoes[:marca]
+    pasta = Dir.mktmpdir("keystore-#{marca}-")
+    keystore = File.join(pasta, 'upload.jks')
+
+    if ensaio?
+      UI.important('Ensaio: keystore descartável. O AAB NÃO serve para a loja.')
+      senha = SecureRandom.hex(16)
+      sh('keytool', '-genkeypair', '-v', '-storetype', 'PKCS12', '-keystore', keystore,
+         '-alias', 'ensaio', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '1',
+         '-storepass', senha, '-keypass', senha, '-dname', "CN=Ensaio #{marca}", log: false)
+      dados = { keystorePath: keystore, keystorePassword: senha, keyAlias: 'ensaio', keyPassword: senha }
+    else
+      faltando = ENV_CHAVES.select { |k| ENV[k].to_s.empty? }
+      UI.user_error!("Faltam segredos do ambiente android-#{marca}: #{faltando.join(', ')}") if faltando.any?
+
+      File.binwrite(keystore, Base64.decode64(ENV.fetch('ANDROID_KEYSTORE_BASE64')))
+      dados = {
+        keystorePath: keystore,
+        keystorePassword: ENV.fetch('ANDROID_KEYSTORE_PASSWORD'),
+        keyAlias: ENV.fetch('ANDROID_KEY_ALIAS'),
+        keyPassword: ENV.fetch('ANDROID_KEY_PASSWORD')
+      }
+    end
+
+    File.chmod(0o600, keystore)
+    File.write(CREDENCIAIS, JSON.pretty_generate(android: { keystore: dados }))
+    File.chmod(0o600, CREDENCIAIS)
+    pasta
+  end
+
+  desc 'Gera o AAB assinado da marca com eas build --local'
+  lane :build do |opcoes|
+    marca = opcoes[:marca]
+    config_da_marca(marca) # falha cedo se a marca não existe
+    UI.user_error!('EXPO_TOKEN ausente: o eas build --local precisa da conta Expo.') if ENV['EXPO_TOKEN'].to_s.empty?
+    UI.user_error!('EAS_PROJECT_ID ausente: o build não sabe a que projeto do EAS pertence.') if ENV['EAS_PROJECT_ID'].to_s.empty?
+    if ENV['EXPO_PUBLIC_API_URL'].to_s.empty? && !ensaio?
+      UI.user_error!('EXPO_PUBLIC_API_URL ausente: o app da loja apontaria para localhost.')
+    end
+
+    FileUtils.mkdir_p(SAIDA)
+    sh('npx', '--yes', EAS_CLI, 'build',
+       '--platform', 'android', '--local', '--non-interactive',
+       '--profile', "release-#{marca}",
+       '--output', aab_de(marca))
+    aab_de(marca)
+  end
+
+  desc 'Confere pacote, versão e assinatura do AAB antes de qualquer upload'
+  lane :verificar do |opcoes|
+    marca = opcoes[:marca]
+    aab = opcoes[:aab] || aab_de(marca)
+    bundletool = ENV['BUNDLETOOL_JAR']
+    UI.user_error!("AAB não encontrado: #{aab}") unless File.file?(aab)
+    UI.user_error!('BUNDLETOOL_JAR não aponta para o bundletool') unless bundletool && File.file?(bundletool)
+
+    esperado = config_da_marca(marca)
+    ler = lambda do |xpath|
+      sh('java', '-jar', bundletool, 'dump', 'manifest', "--bundle=#{aab}", "--xpath=#{xpath}", log: false).strip
+    end
+    pacote = ler.call('/manifest/@package')
+    version_code = ler.call('/manifest/@android:versionCode')
+    version_name = ler.call('/manifest/@android:versionName')
+
+    UI.user_error!("Pacote #{pacote} != #{esperado.dig('android', 'package')}") unless pacote == esperado.dig('android', 'package')
+    UI.user_error!("versionName #{version_name} != #{esperado['version']}") unless version_name == esperado['version']
+    UI.user_error!("versionCode inválido: #{version_code}") unless version_code.match?(/\A[1-9]\d*\z/)
+
+    # -strict: falha com entrada sem assinatura ou certificado inválido.
+    sh('jarsigner', '-verify', '-strict', aab, log: false)
+    certificado = sh('keytool', '-printcert', '-jarfile', aab, log: false)
+    impressao = certificado[/SHA256:\s*([0-9A-F:]+)/, 1].to_s
+    UI.user_error!('Não achei a impressão SHA-256 do certificado') if impressao.empty?
+
+    if (fixa = ENV['ANDROID_CERT_SHA256'].to_s.upcase.strip).empty?
+      UI.important('ANDROID_CERT_SHA256 não definido: a chave de upload não foi conferida.') unless ensaio?
+    elsif fixa != impressao
+      UI.user_error!("AAB assinado com outra chave (#{impressao}). Keystore trocado entre marcas?")
+    end
+
+    # A URL da API é embutida no bundle JS na hora do build: confere que entrou.
+    url_api = ENV['EXPO_PUBLIC_API_URL'].to_s.strip.sub(%r{/+\z}, '')
+    unless url_api.empty?
+      bundle_js, status = Open3.capture2('unzip', '-p', aab, 'base/assets/index.android.bundle', binmode: true)
+      UI.user_error!('Bundle JS não encontrado no AAB') unless status.success? && !bundle_js.empty?
+      UI.user_error!("A URL da API (#{url_api}) não está no bundle do app") unless bundle_js.include?(url_api)
+    end
+
+    relatorio = {
+      marca: marca,
+      nome: esperado['name'],
+      pacote: pacote,
+      versionName: version_name,
+      versionCode: version_code.to_i,
+      sha256: Digest::SHA256.file(aab).hexdigest,
+      certificadoSha256: impressao,
+      ensaio: ensaio?,
+      apiUrl: url_api.empty? ? nil : url_api,
+      commit: ENV['GITHUB_SHA']
+    }
+    File.write(File.join(SAIDA, "#{marca}.json"), JSON.pretty_generate(relatorio))
+    UI.success("#{marca}: #{pacote} #{version_name} (#{version_code}) assinado por #{impressao[0, 23]}…")
+    relatorio
+  end
+
+  desc 'Envia o AAB para a faixa interna da Play (rascunho). Sem PLAY_JSON_KEY, pula.'
+  lane :publicar do |opcoes|
+    marca = opcoes[:marca]
+    if ENV['PLAY_JSON_KEY'].to_s.empty? || ensaio?
+      UI.important("Publicação pulada para #{marca} (sem PLAY_JSON_KEY ou em ensaio).")
+      next
+    end
+
+    upload_to_play_store(
+      package_name: config_da_marca(marca).dig('android', 'package'),
+      aab: opcoes[:aab] || aab_de(marca),
+      track: opcoes[:trilha] || 'internal',
+      release_status: 'draft',
+      json_key_data: ENV.fetch('PLAY_JSON_KEY'),
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc 'Pipeline completa de uma marca: credenciais, build, verificação e publicação'
+  lane :release do |opcoes|
+    marca = opcoes[:marca]
+    pasta = credenciais(marca: marca)
+    begin
+      aab = build(marca: marca)
+      verificar(marca: marca, aab: aab)
+      publicar(marca: marca, aab: aab, trilha: opcoes[:trilha])
+    ensure
+      # Segredos não sobrevivem ao lane, nem em caso de erro.
+      FileUtils.rm_f(CREDENCIAIS)
+      FileUtils.rm_rf(pasta)
+    end
+  end
+end

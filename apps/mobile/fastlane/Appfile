@@ -1,0 +1,2 @@
+# O pacote muda por marca (marcas/marcas.ts) e é lido do app config em cada lane.
+# A chave da conta de serviço da Play vem só do ambiente (PLAY_JSON_KEY), nunca do disco.
