@@ -1,7 +1,9 @@
 name: e2e-android
 
 # Detox no app nativo (release), com a API e o PostgreSQL de verdade (ADR 0032).
-# Roda em PR que mexe no app, na API ou nos pacotes, e na master.
+# O build nativo só roda quando a impressão digital do nativo muda (ADR 0034):
+# em PR que mexe só em JavaScript, o APK do cache recebe o bundle novo pelo
+# @expo/repack-app e o Gradle fica de fora. A master sempre faz o build completo.
 
 on:
   pull_request:
@@ -9,49 +11,133 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      build_completo:
+        description: Ignora o cache e faz o build nativo completo
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-android-${{ github.ref }}
-  cancel-in-progress: true
+  group: e2e-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+  EXPO_NO_TELEMETRY: '1'
+  NPM_CONFIG_FUND: 'false'
+  # Liga o plugin do Detox no prebuild e entra na impressão digital.
+  E2E: '1'
+  # O app de teste fala com a API do runner pelo endereço que o emulador dá ao host.
+  EXPO_PUBLIC_API_URL: http://10.0.2.2:3333
+  EXPO_PUBLIC_EVENTO: simulacao-2026
+  E2E_LOG_API: ${{ github.workspace }}/.dev/api.log
+  API_LEVEL: '34'
 
 jobs:
   detox:
+    name: detox (android)
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      CI: 'true'
-      # O app de teste fala com a API do runner pelo endereço que o emulador dá ao host.
-      EXPO_PUBLIC_API_URL: http://10.0.2.2:3333
-      EXPO_PUBLIC_EVENTO: simulacao-2026
-      E2E_LOG_API: ${{ github.workspace }}/.dev/api.log
+    defaults:
+      run:
+        working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Liga o KVM (emulador acelerado)
+        working-directory: .
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: actions/setup-java@v4
+
+      - name: npm ci
+        working-directory: .
+        run: npm ci
+
+      # ---- Nativo: reaproveitar ou buildar -----------------------------------
+
+      - name: Impressão digital do nativo
+        id: digital
+        run: |
+          hash=$(npx fingerprint fingerprint:generate --platform android | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).hash))')
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "Impressão digital do nativo: $hash"
+
+      - name: Procura o APK desse nativo no cache
+        id: cache-nativo
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.build_completo)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/mobile/.nativo-e2e
+          key: nativo-e2e-android-${{ steps.digital.outputs.hash }}
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        with:
+          # Só a master grava o cache do Gradle; PR lê.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
 
-      - run: npm ci
+      - name: Build completo (prebuild + Gradle, release x86_64)
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        run: |
+          npm run detox:build
+          mkdir -p .nativo-e2e
+          cp android/app/build/outputs/apk/release/app-release.apk .nativo-e2e/
+          cp android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk .nativo-e2e/
+          cp android/app/debug.keystore .nativo-e2e/
 
-      - name: Build do app e do teste (prebuild + Gradle, release x86_64)
-        run: npm run detox:build -w apps/mobile
+      - name: Guarda o APK desse nativo no cache
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true # a chave já existe quando a master rebuilda o mesmo nativo
+        with:
+          path: apps/mobile/.nativo-e2e
+          key: nativo-e2e-android-${{ steps.digital.outputs.hash }}
+
+      - name: Reaproveita o nativo e troca só o JavaScript (repack)
+        if: steps.cache-nativo.outputs.cache-hit == 'true'
+        run: |
+          ferramentas="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p android/app/build/outputs/apk/release android/app/build/outputs/apk/androidTest/release
+          npx repack-app -p android \
+            --source-app .nativo-e2e/app-release.apk \
+            --output android/app/build/outputs/apk/release/app-release.apk \
+            --ks .nativo-e2e/debug.keystore --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --ks-key-pass pass:android \
+            --android-build-tools-dir "$ferramentas" \
+            --js-bundle-only \
+            .
+          cp .nativo-e2e/app-release-androidTest.apk android/app/build/outputs/apk/androidTest/release/
+
+      - name: Resumo do build
+        env:
+          HASH: ${{ steps.digital.outputs.hash }}
+          ACERTO: ${{ steps.cache-nativo.outputs.cache-hit }}
+        run: |
+          if [ "$ACERTO" = "true" ]; then
+            echo "### Build nativo: reaproveitado (hash \`${HASH:0:12}\`), só o JavaScript foi trocado" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Build nativo: completo (hash \`${HASH:0:12}\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ---- Backend e emulador ------------------------------------------------
 
       - name: Sobe banco, migrações, sementes e API
+        working-directory: .
         run: |
           mkdir -p .dev
           node scripts/dev.ts --sem-app --lan > "$E2E_LOG_API" 2>&1 &
@@ -62,21 +148,46 @@ jobs:
           cat "$E2E_LOG_API"
           exit 1
 
-      - name: Detox no emulador (API 34)
-        uses: reactivecircus/android-emulator-runner@v2
+      - name: Cache do emulador (AVD e snapshot)
+        id: cache-avd
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          api-level: 34
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64-pixel_6
+
+      - name: Cria o AVD e o snapshot (só sem cache)
+        if: steps.cache-avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Snapshot do emulador gerado para o cache."
+
+      - name: Detox no emulador (API ${{ env.API_LEVEL }})
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          # Sobe do snapshot e não grava por cima: cada execução começa do mesmo estado.
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: apps/mobile
           # O artefato não basta para ler um crash: o logcat sai no próprio log do job.
-          script: cd apps/mobile && npm run detox:test || (adb logcat -d -b crash; adb logcat -d | grep -iE 'AndroidRuntime|FATAL|ReactNative|Detox|acessaevento|TestRunner|Caused by|Exception|Error' | grep -v 'Unable to resolve' | tail -400; exit 1)
+          script: npm run detox:test || (adb logcat -d -b crash; adb logcat -d | grep -iE 'AndroidRuntime|FATAL|ReactNative|Detox|acessaevento|TestRunner|Caused by|Exception|Error' | grep -v 'Unable to resolve' | tail -400; exit 1)
 
       - name: Artefatos da falha (telas, hierarquia, logs)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: detox-artefatos
           path: |
