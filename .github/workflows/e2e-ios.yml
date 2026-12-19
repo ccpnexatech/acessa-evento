@@ -1,0 +1,115 @@
+name: e2e-ios
+
+# Detox no simulador do iOS: o mesmo app release das jornadas do Android
+# (ADR 0032, seção iOS), com a API e o PostgreSQL de verdade no runner.
+# Simulador não pede assinatura, então roda sem conta Apple.
+#
+# Minuto de macOS custa 10x o de Linux: em PR, só quando o app muda.
+# A master roda sempre, como rede de segurança.
+
+on:
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/e2e-ios.yml']
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detox:
+    name: detox (ios)
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      CI: 'true'
+      E2E: '1'
+      EXPO_NO_TELEMETRY: '1'
+      NPM_CONFIG_FUND: 'false'
+      # No simulador, localhost é o próprio Mac. O ATS do Expo já libera a rede
+      # local (NSAllowsLocalNetworking), então o release fala HTTP com a API.
+      EXPO_PUBLIC_API_URL: http://localhost:3333
+      EXPO_PUBLIC_EVENTO: simulacao-2026
+      E2E_LOG_API: ${{ github.workspace }}/.dev/api.log
+      DETOX_SIMULADOR: iPhone 17
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Ferramentas (PostgreSQL 16 e applesimutils)
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          brew tap wix/brew
+          brew install postgresql@16 applesimutils
+          echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
+
+      # Downloads do CocoaPods. A pasta ios/ nasce do prebuild (CNG), então
+      # o cache fica no diretório do usuário e não no projeto.
+      - name: Cache do CocoaPods
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - name: Cache do framework do Detox
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Detox
+          key: detox-framework-${{ runner.os }}-${{ hashFiles('apps/mobile/package.json') }}-xcode26
+
+      - run: npm ci
+
+      - name: Build do app (prebuild + xcodebuild, Release para simulador)
+        id: build
+        run: |
+          inicio=$(date +%s)
+          npm run detox:build:ios -w apps/mobile
+          echo "segundos=$(( $(date +%s) - inicio ))" >> "$GITHUB_OUTPUT"
+
+      - name: Sobe banco, migrações, sementes e API
+        run: |
+          mkdir -p .dev
+          node scripts/dev.ts --sem-app --lan > "$E2E_LOG_API" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:3333/saude && exit 0
+            sleep 2
+          done
+          cat "$E2E_LOG_API"
+          exit 1
+
+      - name: Detox no simulador
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone" | head -20
+          cd apps/mobile && npm run detox:test:ios
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### e2e-ios"
+            echo "- Simulador: $DETOX_SIMULADOR ($(xcodebuild -version | head -1))"
+            echo "- Build nativo: ${{ steps.build.outputs.segundos || '?' }} s"
+            echo "- Jornada sem internet: só no Android (o simulador não corta a rede por comando)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefatos da falha (telas, hierarquia, logs)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: detox-ios-artefatos
+          path: |
+            apps/mobile/e2e/artefatos
+            .dev/api.log
+          retention-days: 7

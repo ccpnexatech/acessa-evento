@@ -4,7 +4,7 @@
  * Os testes rodam em ordem e dependem um do outro: é uma pessoa usando o app.
  */
 import { by, device, element, expect, waitFor } from 'detox';
-import { abrirAppNovo, aba, controle, emailNovo, entrarComoNovo, rede, rotulo, tocar, verRotulo, verTexto } from './apoio';
+import { abrirAppNovo, aba, controle, emailNovo, entrarComoNovo, rede, rotulo, soAndroid, tocar, verRotulo, verTexto } from './apoio';
 
 const EVENTO = 'Simulação Acessa Evento';
 const email = emailNovo('p');
@@ -52,7 +52,8 @@ describe('Participante', () => {
     await verTexto('Disponível sem internet');
   });
 
-  it('mostra o ingresso sem internet, depois de fechar e abrir o app', async () => {
+  // Android only: o simulador do iOS não corta a rede por comando (ADR 0032, seção iOS).
+  soAndroid('mostra o ingresso sem internet, depois de fechar e abrir o app', async () => {
     rede(false);
     await device.launchApp({ newInstance: true });
     await waitFor(aba('ingresso')).toBeVisible().withTimeout(30_000);
