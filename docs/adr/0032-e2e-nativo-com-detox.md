@@ -19,6 +19,7 @@ Três restrições pesaram:
 - **Plugin de configuração próprio** (`apps/mobile/plugins/com-detox.js`) no lugar do pacote da comunidade, que:
   - acrescenta blocos no fim dos arquivos Gradle em vez de editar com expressões regulares;
   - inclui as regras de ProGuard do Detox no release. O pacote da comunidade procura `proguard-android.txt`, mas o Expo 58 gera `proguard-android-optimize.txt`, então as regras não entrariam e o Detox travaria no release minificado.
+  - mantém `kotlin.**` e `kotlinx.coroutines.**` no APK do app (regra gerada pelo próprio plugin). O APK de teste usa essas classes do app, e as regras do Detox 20.51.4 não cobrem `kotlin.coroutines.intrinsics`: sem isso, o teste cai em `ReactNativeIdlingResources.registerAll` com `NoClassDefFoundError`. Não é incompatibilidade com o RN 0.88.
 - **Só no build de teste.** `app.config.ts` liga o plugin com `E2E=1`. O app da loja não leva o runner de testes nem a liberação de HTTP sem TLS para `10.0.2.2`.
 - **Seleção pelo que a pessoa vê ou ouve.** Botão pelo texto, campo, caixa, opção e imagem pelo rótulo acessível. `testID` só nas abas, porque o texto delas se repete no título da tela. Se o teste não acha um controle pelo nome, o TalkBack também não acha.
 - **Jornadas, não telas.** Cada arquivo é uma pessoa usando o app do começo ao fim, ligado às features em Gherkin: entrar com código (01), inscrever-se pedindo Libras (02) e mostrar o ingresso em modo avião depois de fechar o app (04).
