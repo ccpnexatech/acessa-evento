@@ -13,7 +13,9 @@ module.exports = async function compilarTailwind() {
   const configuracao = require(path.join(__dirname, '..', 'tailwind.config.js'));
   const conteudo = configuracao.content.map((padrao) => path.join(__dirname, '..', padrao));
   const { css } = await postcss([tailwind({ ...configuracao, content: conteudo })]).process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
-  const arquivo = path.join(os.tmpdir(), `acessa-tailwind-${process.pid}.css`);
-  fs.writeFileSync(arquivo, css);
+  // Pasta própria e exclusiva desta rodada: ninguém mais escreve nela.
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'acessa-tailwind-'));
+  const arquivo = path.join(pasta, 'app.css');
+  fs.writeFileSync(arquivo, css, { mode: 0o600, flag: 'wx' });
   process.env.ACESSA_TAILWIND_CSS = arquivo;
 };
