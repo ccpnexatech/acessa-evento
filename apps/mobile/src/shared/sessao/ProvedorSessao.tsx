@@ -100,6 +100,7 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     await cofre.apagar(CHAVE_CONTA);
     await cofre.apagar(`favoritos-${EVENTO_SLUG}`);
     await cofre.apagar('ingressos');
+    await cofre.apagar('credenciais');
     // As listas da equipe têm nomes e pedidos de acessibilidade: nada fica no aparelho depois de sair,
     // nem as do leitor por ponto (relatório F1). Quem chama avisa antes se houver fila pendente (U4).
     await apagarDadosDaEquipe(cofre);

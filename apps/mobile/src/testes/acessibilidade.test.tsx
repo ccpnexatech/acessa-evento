@@ -189,7 +189,7 @@ const CASOS: readonly Caso[] = [
   },
   {
     tela: 'Minhas credenciais',
-    montar: () => <TelaCredenciais api={apiFalsaAreas().api} onVoltar={jest.fn()} />,
+    montar: () => <TelaCredenciais api={apiFalsaAreas().api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />,
     preparar: () => screen.findByRole('image', { name: /QR da credencial/ }),
   },
   {

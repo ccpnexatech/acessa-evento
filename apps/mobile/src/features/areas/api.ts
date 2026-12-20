@@ -1,4 +1,6 @@
 /** Chamadas da área do organizador, do portal do expositor e das credenciais (docs/api.md). */
+import { lerJson } from '../../shared/armazenamento/cofre';
+import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { Requisitor } from '../../shared/api/cliente';
 
 export interface Convite { readonly id: string; readonly organizacao: string; readonly evento: string | null; readonly parceiro: string | null; readonly papeis: readonly string[]; readonly expiraEm: string }
@@ -79,4 +81,23 @@ export const reais = (centavos: number): string => new Intl.NumberFormat('pt-BR'
 export function periodo(inicio: string, fim: string): string {
   const f = (d: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace('.', '');
   return inicio === fim ? f(inicio) : `${f(inicio)} a ${f(fim)}`;
+}
+
+export const CHAVE_CREDENCIAIS = 'credenciais';
+
+/**
+ * Credenciais com cópia no aparelho (relatório F4): o QR vale sem internet,
+ * então a lista também precisa abrir sem internet. Com rede, atualiza a cópia;
+ * sem rede, mostra a última cópia e avisa.
+ */
+export async function credenciaisComCopia(api: Pick<ApiAreas, 'credenciais'>, cofre: Cofre): Promise<{ credenciais: MinhaCredencial[]; salvas: boolean }> {
+  try {
+    const credenciais = await api.credenciais();
+    await cofre.gravar(CHAVE_CREDENCIAIS, JSON.stringify(credenciais)).catch(() => undefined);
+    return { credenciais, salvas: false };
+  } catch (e) {
+    const copia = await lerJson<MinhaCredencial[]>(cofre, CHAVE_CREDENCIAIS);
+    if (Array.isArray(copia)) return { credenciais: copia, salvas: true };
+    throw e;
+  }
 }
