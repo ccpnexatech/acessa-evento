@@ -24,7 +24,7 @@
     "postinstall": "node scripts/install-hooks.ts"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
+    "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "typescript": "5.9.3",
