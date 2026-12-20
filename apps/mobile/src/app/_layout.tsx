@@ -13,7 +13,7 @@ import { apiInscricao } from '../features/inscricao/api';
 import { cofreArquivos } from '../shared/armazenamento/cofre';
 import { EVENTO_SLUG, SENTRY_DSN } from '../shared/config';
 import { iniciarMonitoramento, relator } from '../shared/erros/monitoramento';
-import { TelaErro } from '../shared/ui/TelaErro';
+import { TelaErro } from '../shared/erros/TelaErro';
 
 iniciarMonitoramento(SENTRY_DSN, Constants.expoConfig?.version ?? '0.0.0');
 

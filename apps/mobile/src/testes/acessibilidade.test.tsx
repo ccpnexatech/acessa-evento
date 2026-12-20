@@ -43,7 +43,7 @@ import { TelaHoje } from '../features/areas/TelaHoje';
 import { TelaPortal } from '../features/areas/TelaPortal';
 import { apiFalsaAreas } from '../features/areas/fixtures';
 import { TelaAbertura } from '../features/abertura/TelaAbertura';
-import { TelaErro } from '../shared/ui/TelaErro';
+import { TelaErro } from '../shared/erros/TelaErro';
 import { auditar, descrever } from './auditoria';
 import type { No } from './auditoria';
 
