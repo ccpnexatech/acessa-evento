@@ -4,6 +4,7 @@ import { Duas, useFaixa } from '@acessa-evento/ui';
 import { TelaEventos } from '../features/inscricao/TelaEventos';
 import { PainelSemEvento } from '../features/inscricao/componentes';
 import { apiInscricao } from '../features/inscricao/api';
+import { useIngressosOpcional } from '../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 import { lerInteresses } from '../shared/vitrine/interesses';
 import type { Interesses } from '../shared/vitrine/interesses';
@@ -21,6 +22,7 @@ export default function Eventos() {
   const faixa = useFaixa();
   const [interesses, setInteresses] = useState<Interesses | undefined>();
   const [aberto, setAberto] = useState<string | undefined>();
+  const seusEventos = useIngressosOpcional()?.ingressos.map((ingresso) => ingresso.evento) ?? [];
 
   useEffect(() => {
     let vivo = true;
@@ -42,6 +44,7 @@ export default function Eventos() {
     <TelaEventos
       api={api}
       cofre={cofre}
+      seusEventos={seusEventos}
       {...(interesses ? { interesses } : {})}
       {...(aberto ? { selecionado: aberto } : {})}
       onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}

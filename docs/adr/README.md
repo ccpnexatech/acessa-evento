@@ -51,3 +51,4 @@
 | 0047 | [Compartilhar o evento, puxar para atualizar e agenda ao lado no dobrável](0047-compartilhar-evento-puxar-para-atualizar-e-agenda-ao-lado.md) | Aceita |
 | 0048 | [Explorar sem internet, credenciais em colunas e tela da foto da capa](0048-explorar-sem-internet-credenciais-em-colunas-e-tela-da-capa.md) | Aceita |
 | 0049 | [Tailwind com NativeWind, rodapé flutuante e toque que encolhe](0049-tailwind-com-nativewind-e-rodape-flutuante.md) | Aceita |
+| 0050 | [Listas pensadas para quem tem vários eventos](0050-listas-com-varios-eventos.md) | Aceita |

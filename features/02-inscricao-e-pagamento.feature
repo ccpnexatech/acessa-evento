@@ -43,6 +43,18 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando abro "Explorar" sem filtros
     Então os eventos que combinam aparecem primeiro, em "Para você"
 
+  Cenário: Meus eventos antes da vitrine
+    Dado que tenho ingresso para "COCAL 2026" e para "Feira do Livro"
+    Quando abro "Explorar" sem filtros
+    Então vejo "Seus eventos (2)" no topo, com um cartão escuro para cada um
+    E tocar num deles abre a página do evento
+
+  Cenário: Lista separada por mês
+    Quando abro "Explorar"
+    Então os eventos ficam em grupos por mês, como "Julho de 2026", cada um com a contagem
+    E cada evento é um cartão separado, que entra na tela um depois do outro
+    E enquanto a lista carrega vejo o desenho dos cartões, e o leitor de tela ouve "Carregando eventos"
+
   Cenário: Página do evento diz quem organiza
     Quando abro "COCAL 2026"
     Então vejo a categoria, os termos-chave, o nome da organização e a mesa organizadora

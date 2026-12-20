@@ -14,6 +14,12 @@ Funcionalidade: Ingresso com QR offline e check-in na entrada
     Então vejo o QR, meu nome, o tipo de ingresso e "Disponível sem internet"
     E o brilho da tela aumenta enquanto o QR estiver aberto
 
+  Cenário: Mais de um ingresso
+    Dado que tenho ingresso para "COCAL 2026" e para "Feira do Livro"
+    Quando abro a aba "Ingresso"
+    Então vejo abas com o nome de cada evento e um QR por vez, grande
+    E tocar em "Feira do Livro" mostra o QR desse evento
+
   Cenário: Check-in válido
     Dado que sou da equipe no "Portão 1"
     Quando leio o QR de um ingresso válido que ainda não entrou

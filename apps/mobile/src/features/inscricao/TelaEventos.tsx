@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { Aviso, Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
+import { Aviso, Botao, Cartao, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
 import { useAdiado } from '../../shared/hooks/useAdiado';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { usePuxar } from '../../shared/hooks/usePuxar';
@@ -21,6 +21,11 @@ import type { Vitrine } from './sincronizacao';
 import { FILTROS_RECURSO, TIPOS_EVENTO, buscaValida, situacao, temFiltro } from './modelo';
 import type { FiltrosEventos, RecursoEvento, ResumoEvento, TipoEvento } from './modelo';
 import { CartaoEvento } from './componentes';
+import type { Ingresso } from './modelo';
+import { agruparPorMes } from './agrupamentoPorMes';
+import { EsqueletoDaLista } from './EsqueletoDaLista';
+import { GrupoDoMes } from './GrupoDoMes';
+import { SeusEventos } from './SeusEventos';
 
 const hojeEm = (fuso = 'America/Fortaleza') => new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(new Date());
 
@@ -37,6 +42,8 @@ interface Props {
   readonly selecionado?: string;
   /** Com o cofre, a lista abre sem internet com a última cópia (ADR 0048). */
   readonly cofre?: Cofre;
+  /** Eventos em que a pessoa já tem ingresso: aparecem primeiro, em "Seus eventos". */
+  readonly seusEventos?: readonly Ingresso['evento'][];
 }
 
 const contagem = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
@@ -46,7 +53,7 @@ function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoE
   return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
 }
 
-export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre }: Props) {
+export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre, seusEventos = [] }: Props) {
   // O teclado da busca não fica aberto por cima da página do evento.
   const onAbrir = (slug: string) => {
     Keyboard.dismiss();
@@ -80,6 +87,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
   return (
     <Tela titulo="Eventos" sobretitulo="Explorar" {...(dados ? puxar : {})}>
       <Paragrafo secundario>Shows, cursos, feiras e congressos com a acessibilidade dita antes de você chegar.</Paragrafo>
+      {!filtrando ? <SeusEventos eventos={seusEventos} aoAbrir={onAbrir} /> : null}
       <CampoBusca
         rotulo="Buscar eventos"
         placeholder="Nome, cidade ou assunto"
@@ -111,7 +119,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
         </View>
       ) : null}
 
-      {carregando && !dados ? <Carregando rotulo="Carregando eventos" /> : null}
+      {carregando && !dados ? <EsqueletoDaLista /> : null}
       {erro ? (
         <EstadoTela
           tipo="erro"
@@ -146,9 +154,9 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
         </View>
       ) : null}
       {!erro && resto.length ? (
-        <View style={estilos.bloco}>
+        <View className="gap-8">
           {destaque || paraVoce.length ? <Titulo nivel="secao">Mais eventos</Titulo> : null}
-          {resto.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} selecionado={selecionado === e.slug} onAbrir={() => onAbrir(e.slug)} />)}
+          {agruparPorMes(resto).map((grupo) => <GrupoDoMes key={grupo.chave} grupo={grupo} hoje={hoje} selecionado={selecionado} aoAbrir={onAbrir} />)}
         </View>
       ) : null}
 

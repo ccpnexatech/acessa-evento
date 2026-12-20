@@ -106,7 +106,7 @@ export function CartaoEvento({ evento: e, hoje, destaque = false, selecionado = 
       accessibilityHint="Abre a página do evento"
       accessibilityState={{ selected: selecionado }}
       onPress={onAbrir}
-      style={({ pressed }) => ({ minHeight: tamanho.touchLg, opacity: s === 'encerrado' ? 0.72 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+      style={{ minHeight: tamanho.touchLg, opacity: s === 'encerrado' ? 0.72 : 1 }}
     >
       <Cartao destaque={destaque || selecionado}>
         <View style={estilos.pilha} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>

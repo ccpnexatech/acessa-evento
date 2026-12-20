@@ -47,8 +47,8 @@ Uma peça por arquivo, agrupada pelo papel ([ADR 0041](../../docs/adr/0041-respo
 | `componentes/base/` | `Texto`, `Titulo`, `Paragrafo`, `Icone`, `Tocavel` (encolhe ao apertar; o resto é feito delas) |
 | `componentes/acoes/` | `Botao`, `Chip` |
 | `componentes/formulario/` | `CampoTexto`, `CampoBusca`, `CaixaMarcar`, `OpcaoRadio`, `MensagemErro` |
-| `componentes/estrutura/` | `Tela` (com `aoAtualizar` para puxar e atualizar), `Secao`, `Cartao`, `Linha`, `Divisor`, `Duas` (lista e detalhe lado a lado em janela larga), `NavegacaoFlutuante` e `BotaoDaNavegacao` (o rodapé do design) |
-| `componentes/feedback/` | `Aviso`, `Selo`, `Carregando`, `EstadoTela`, `ConfirmacaoDestrutiva` |
+| `componentes/estrutura/` | `Tela` (com `aoAtualizar` para puxar e atualizar), `Secao`, `Cartao`, `Linha`, `Divisor`, `Duas` (lista e detalhe lado a lado em janela larga), `NavegacaoFlutuante` e `BotaoDaNavegacao` (o rodapé do design), `AbasEmPilula`, `EntradaNaLista` (itens que entram um a um) |
+| `componentes/feedback/` | `Aviso`, `Selo`, `Carregando`, `Esqueleto`, `EstadoTela`, `ConfirmacaoDestrutiva` |
 | `componentes/pessoas/` | `Avatar`, `Foto` |
 
 **Peça nova:** crie `componentes/<papel>/<Nome>.tsx`, exporte em `src/index.ts`, cubra em `kit.test.tsx` e use só `useTema()`, tokens e outras peças do kit. Se a peça só faz sentido numa feature do app, ela fica em `features/<x>/componentes.tsx`; sobe para o kit quando a segunda feature precisar.
