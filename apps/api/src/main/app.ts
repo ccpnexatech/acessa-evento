@@ -230,7 +230,7 @@ export function enviadorDeTexto(config: ConfigBanco, logger: Logger): EnviarText
   if (email.provedor === 'dev') return async (_para, assunto) => logger.log('info', 'email_dev', { assunto });
   const opcoes = { chave: email.chave, remetente: email.remetente };
   const enviar = email.provedor === 'resend' ? enviarPelaResend : enviarPeloBrevo;
-  return (para, assunto, texto) => enviar(opcoes, para, assunto, texto);
+  return (para, assunto, texto, html) => enviar(opcoes, para, assunto, texto, html);
 }
 
 export const dependenciasOrganizacao = (banco: Banco, conta: DependenciasConta, config: ConfigBanco, logger: Logger): DependenciasOrganizacao =>
