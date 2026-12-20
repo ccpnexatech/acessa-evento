@@ -1,6 +1,6 @@
 # 0010. Infraestrutura gratuita com monitor de disponibilidade
 
-- Status: Aceita
+- Status: Aceita (banco substituído pela [0036](0036-banco-de-producao-no-neon.md))
 - Data: 2026-11-02
 
 ## Contexto

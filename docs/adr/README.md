@@ -37,3 +37,4 @@
 | 0033 | [Limite de requisições por IP, em memória](0033-limite-de-requisicoes-por-ip.md) | Aceita |
 | 0034 | [Estrutura do CI e cache do build nativo por impressão digital](0034-estrutura-do-ci-e-cache-do-nativo.md) | Aceita |
 | 0035 | [Release Android white-label: Fastlane orquestrando o EAS local, um keystore por marca](0035-release-android-white-label-com-fastlane-e-eas-local.md) | Proposta |
+| 0036 | [Banco de produção no Neon, API no Render por Blueprint](0036-banco-de-producao-no-neon.md) | Aceita |
