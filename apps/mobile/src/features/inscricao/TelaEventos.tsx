@@ -4,7 +4,7 @@
  * Aberta sem login; a navegação chega por callback.
  */
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
 import { useAdiado } from '../../shared/hooks/useAdiado';
@@ -37,7 +37,12 @@ function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoE
   return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
 }
 
-export function TelaEventos({ api, onAbrir, onOrganizar, interesses, hoje = hojeEm() }: Props) {
+export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm() }: Props) {
+  // O teclado da busca não fica aberto por cima da página do evento.
+  const onAbrir = (slug: string) => {
+    Keyboard.dismiss();
+    abrirEvento(slug);
+  };
   const [texto, setTexto] = useState('');
   const [tipo, setTipo] = useState<TipoEvento | undefined>();
   const [recurso, setRecurso] = useState<RecursoEvento | undefined>();
