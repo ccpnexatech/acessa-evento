@@ -1,6 +1,6 @@
 # 0032. Testes de ponta a ponta no app nativo com Detox
 
-- Status: Proposta
+- Status: Aceita
 - Data: 2026-12-19
 
 ## Contexto
