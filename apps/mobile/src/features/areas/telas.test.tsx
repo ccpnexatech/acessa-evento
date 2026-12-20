@@ -5,11 +5,12 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
-import { apiAreas, papeisPorExtenso, podeLer } from './api';
+import { apiAreas } from './api';
 import { TelaAreas, TelaCredenciais, TelaHoje } from './telas';
 import { TelaPortal } from './TelaPortal';
 import { HOJE, INICIO, PORTAL_PRONTO, apiFalsaAreas } from './fixtures';
 import { periodoCurto, reais } from '../../shared/formato';
+import { papeisPorExtenso, podeLer } from './modelo';
 
 const montar = (tela: React.ReactElement) => render(<ProvedorKit>{tela}</ProvedorKit>);
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));

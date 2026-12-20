@@ -4,39 +4,20 @@
  * fazer em cada uma. Também: "Chegou o dia" e "Minhas credenciais".
  */
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
-import { Aviso as AvisoKit, Botao, Carregando as CarregandoKit, Cartao as CartaoKit, MensagemErro, Paragrafo, Secao as SecaoKit, Tela, Texto, useTema } from '@acessa-evento/ui';
+import { Aviso, Botao, Carregando, MensagemErro, Paragrafo, Secao, Tela } from '@acessa-evento/ui';
+import { CartaoDeArea } from './componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
-import { credenciaisComCopia, papeisPorExtenso, podeLer } from './api';
 import type { Cofre } from '../../shared/armazenamento/cofre';
-import type { ApiAreas, Aviso, Convite } from './api';
+import type { ApiAreas } from './api';
 import { horaCurta, periodoCurto } from '../../shared/formato';
 import { NOME_DA_CATEGORIA } from '../../shared/portao/rotulos';
-
-export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return <SecaoKit titulo={titulo}>{children}</SecaoKit>;
-}
-
-/** Cartão de área: título, linhas e ações. "Atenção" usa o tom de aviso, com borda e texto, não só cor. */
-export function Cartao({ titulo, linhas, tom = 'neutro', children }: { titulo: string; linhas?: readonly (string | null | undefined)[]; tom?: 'neutro' | 'atencao'; children?: ReactNode }) {
-  const { cartela: c } = useTema();
-  const atencao = tom === 'atencao';
-  return (
-    <CartaoKit style={atencao ? { backgroundColor: c.avisoSuave, borderColor: c.aviso, borderWidth: 2 } : null}>
-      <Texto variante="titulo" style={atencao ? { color: c.aviso } : null}>{titulo}</Texto>
-      {(linhas ?? []).filter(Boolean).map((l) => <Texto variante="corpoGrande" key={l}>{l}</Texto>)}
-      {children}
-    </CartaoKit>
-  );
-}
-
-export function Carregando({ rotulo }: { rotulo: string }) {
-  return <CarregandoKit rotulo={rotulo} />;
-}
+import { papeisPorExtenso, podeLer } from './modelo';
+import type { AvisoDoEvento, Convite } from './modelo';
+import { credenciaisComCopia } from './sincronizacao';
 
 const tituloDoConvite = (c: Convite): string => (c.parceiro ? `${c.parceiro}, no ${c.evento ?? 'evento'}` : c.evento ?? c.organizacao);
 
@@ -80,28 +61,28 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
       {d?.inicio.convites.length ? (
         <Secao titulo="Convites">
           {d.inicio.convites.map((c) => (
-            <Cartao key={c.id} tom="atencao" titulo={`Você foi convidado para a equipe: ${tituloDoConvite(c)}`} linhas={[`Papéis: ${papeisPorExtenso(c.papeis)}.`]}>
+            <CartaoDeArea key={c.id} tom="atencao" titulo={`Você foi convidado para a equipe: ${tituloDoConvite(c)}`} linhas={[`Papéis: ${papeisPorExtenso(c.papeis)}.`]}>
               <Botao rotulo={`Aceitar convite de ${tituloDoConvite(c)}`} rotuloCarregando="Aceitando…" carregando={aceitando === c.id} onPress={() => void aceitar(c.id)} />
-            </Cartao>
+            </CartaoDeArea>
           ))}
         </Secao>
       ) : null}
       {d?.inicio.eventos.length ? (
         <Secao titulo="Eventos em que você trabalha">
           {d.inicio.eventos.map((e) => (
-            <Cartao key={e.slug} titulo={e.nome} linhas={[periodoCurto(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
+            <CartaoDeArea key={e.slug} titulo={e.nome} linhas={[periodoCurto(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
               <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug, podeLer(e.papeis))} />
               {podeLer(e.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${e.nome}`} onPress={() => onLeitor(e.slug)} /> : null}
-            </Cartao>
+            </CartaoDeArea>
           ))}
         </Secao>
       ) : null}
       {d?.participacoes.length ? (
         <Secao titulo="Como expositor ou parceiro">
           {d.participacoes.map((p) => (
-            <Cartao key={p.id} titulo={p.parceiro} linhas={[p.evento.nome, p.papel ? `Você é ${papeisPorExtenso([p.papel]).toLowerCase()}.` : null]}>
+            <CartaoDeArea key={p.id} titulo={p.parceiro} linhas={[p.evento.nome, p.papel ? `Você é ${papeisPorExtenso([p.papel]).toLowerCase()}.` : null]}>
               <Botao rotulo={`Abrir o espaço de ${p.parceiro}`} onPress={() => onPortal(p.id)} />
-            </Cartao>
+            </CartaoDeArea>
           ))}
         </Secao>
       ) : null}
@@ -119,7 +100,6 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
   );
 }
 
-
 /** "Chegou o dia": o que pede atenção primeiro, depois as entradas registradas por ponto. Nunca chama o número de lotação. */
 export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slug: string; onLeitor?: () => void; onVoltar: () => void }) {
   const carga = useCarga(() => api.hoje(slug), [api, slug]);
@@ -131,7 +111,7 @@ export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slu
       <MensagemErro texto={carga.erro} />
       {h ? (
         <>
-          <Cartao
+          <CartaoDeArea
             titulo={h.numeros.entradas === 1 ? '1 entrada registrada' : `${h.numeros.entradas} entradas registradas`}
             linhas={[
               `${h.numeros.credenciais} credenciais válidas, ${h.numeros.inscritos} inscritos.`,
@@ -142,12 +122,12 @@ export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slu
           <Secao titulo={atencao.length ? 'Pede atenção' : 'Tudo em ordem'}>
             {atencao.length === 0 ? <View style={estilos.qr}><Xilo nome="tudoPronto" largura={160} decorativa /></View> : null}
             {atencao.length === 0 ? <Paragrafo>Nenhum ponto de leitura precisa de você agora.</Paragrafo> : null}
-            {atencao.map((p) => <Cartao key={p.id} tom="atencao" titulo={p.nome} linhas={[p.atencao]} />)}
+            {atencao.map((p) => <CartaoDeArea key={p.id} tom="atencao" titulo={p.nome} linhas={[p.atencao]} />)}
           </Secao>
           <Secao titulo="Pontos de leitura">
             {h.pontos.length === 0 ? <Paragrafo>Nenhum ponto criado ainda. Crie em "Pontos de leitura", na área web.</Paragrafo> : null}
             {h.pontos.map((p) => (
-              <Cartao
+              <CartaoDeArea
                 key={p.id}
                 titulo={p.nome}
                 linhas={[
@@ -171,10 +151,10 @@ export function TelaCredenciais({ api, cofre, onVoltar }: { api: ApiAreas; cofre
   const { width } = useWindowDimensions();
   const carga = useCarga(async () => {
     const { credenciais, salvas } = await credenciaisComCopia(api, cofre);
-    if (salvas) return { credenciais, avisos: [] as Aviso[], salvas };
+    if (salvas) return { credenciais, avisos: [] as AvisoDoEvento[], salvas };
     const eventos = [...new Set(credenciais.filter((c) => !c.revogada).map((c) => c.evento.slug))];
     // Aviso é cortesia: se falhar, o QR aparece do mesmo jeito.
-    const avisos = (await Promise.all(eventos.map((slug) => api.avisos(slug).catch((): Aviso[] => [])))).flat();
+    const avisos = (await Promise.all(eventos.map((slug) => api.avisos(slug).catch((): AvisoDoEvento[] => [])))).flat();
     return { credenciais, avisos, salvas };
   }, [api, cofre]);
   const d = carga.dados;
@@ -183,19 +163,19 @@ export function TelaCredenciais({ api, cofre, onVoltar }: { api: ApiAreas; cofre
     <Tela titulo="Minhas credenciais" voltar={onVoltar}>
       {carga.carregando && !d ? <Carregando rotulo="Carregando suas credenciais" /> : null}
       <MensagemErro texto={carga.erro} />
-      {d?.salvas ? <AvisoKit tom="aviso" titulo="Sem internet">Mostrando as credenciais salvas neste celular. O QR continua valendo.</AvisoKit> : null}
+      {d?.salvas ? <Aviso tom="aviso" titulo="Sem internet">Mostrando as credenciais salvas neste celular. O QR continua valendo.</Aviso> : null}
       {d?.avisos.length ? (
         <Secao titulo="Avisos">
-          {d.avisos.map((a) => <Cartao key={a.id} tom={a.urgente ? 'atencao' : 'neutro'} titulo={a.urgente ? `Urgente: ${a.titulo}` : a.titulo} linhas={[a.corpo]} />)}
+          {d.avisos.map((a) => <CartaoDeArea key={a.id} tom={a.urgente ? 'atencao' : 'neutro'} titulo={a.urgente ? `Urgente: ${a.titulo}` : a.titulo} linhas={[a.corpo]} />)}
         </Secao>
       ) : null}
       {d?.credenciais.length === 0 ? <Paragrafo>Você ainda não tem credencial em nenhum evento.</Paragrafo> : null}
       {d?.credenciais.map((c) => {
         const categoria = NOME_DA_CATEGORIA[c.categoria] ?? c.categoria;
         return (
-          <Cartao key={c.id} titulo={`${categoria}${c.parceiro ? ` · ${c.parceiro}` : ''}`} linhas={[c.evento.nome, `${periodoCurto(c.evento.inicio, c.evento.fim)} · ${c.evento.local}`, c.revogada ? 'Credencial cancelada. Procure a organização.' : 'Mostre este QR na entrada. Funciona sem internet.']}>
+          <CartaoDeArea key={c.id} titulo={`${categoria}${c.parceiro ? ` · ${c.parceiro}` : ''}`} linhas={[c.evento.nome, `${periodoCurto(c.evento.inicio, c.evento.fim)} · ${c.evento.local}`, c.revogada ? 'Credencial cancelada. Procure a organização.' : 'Mostre este QR na entrada. Funciona sem internet.']}>
             {c.qr ? <View style={estilos.qr}><DesenhoQr valor={c.qr} tamanho={lado} rotulo={`QR da credencial de ${categoria} no ${c.evento.nome}. Mostre na entrada.`} /></View> : null}
-          </Cartao>
+          </CartaoDeArea>
         );
       })}
     </Tela>

@@ -6,11 +6,12 @@
  */
 import { useState } from 'react';
 import { useCarga } from '../../shared/hooks/useCarga';
-import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela, Texto } from '@acessa-evento/ui';
-import { papeisPorExtenso } from './api';
-import type { ApiAreas, Portal } from './api';
-import { Carregando, Cartao, Secao } from './telas';
+import { Botao, CaixaMarcar, Carregando, MensagemErro, Paragrafo, Secao, Tela, Texto } from '@acessa-evento/ui';
+import type { ApiAreas } from './api';
+import { CartaoDeArea } from './componentes';
 import { reais } from '../../shared/formato';
+import { papeisPorExtenso } from './modelo';
+import type { Portal } from './modelo';
 
 const SITUACAO_ESTANDE: Readonly<Record<string, string>> = { reservado: 'Reservado para você', vendido: 'Vendido' };
 const SITUACAO_MONTAGEM: Readonly<Record<string, string>> = { pendente: 'faltam documentos', em_analise: 'em análise pela organização', aprovada: 'aprovada', recusada: 'recusada' };
@@ -73,7 +74,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
       </Secao>
 
       <Secao titulo="Estandes e nível">
-        <Cartao
+        <CartaoDeArea
           titulo={p.resumo.nivel ? `Nível ${p.resumo.nivel}` : 'Ainda sem nível'}
           linhas={[
             p.resumo.estandes ? `${p.resumo.estandes} ${p.resumo.estandes === 1 ? 'estande vendido' : 'estandes vendidos'}, ${p.resumo.areaM2} m², ${reais(p.resumo.investimentoCentavos)}.` : 'O nível é calculado pelos estandes vendidos, depois do contrato assinado.',
@@ -81,20 +82,20 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
           ]}
         />
         {p.estandes.map((e) => (
-          <Cartao key={e.id} titulo={`Estande ${e.codigo}`} linhas={[e.tipo, SITUACAO_ESTANDE[e.situacao] ?? e.situacao, e.situacao === 'reservado' && e.reservadoAte ? `Reserva vale até ${ate(e.reservadoAte)}. Sem contrato assinado, o estande volta a ficar livre.` : null, e.valorCentavos !== null ? reais(e.valorCentavos) : null]}>
+          <CartaoDeArea key={e.id} titulo={`Estande ${e.codigo}`} linhas={[e.tipo, SITUACAO_ESTANDE[e.situacao] ?? e.situacao, e.situacao === 'reservado' && e.reservadoAte ? `Reserva vale até ${ate(e.reservadoAte)}. Sem contrato assinado, o estande volta a ficar livre.` : null, e.valorCentavos !== null ? reais(e.valorCentavos) : null]}>
             {responsavel && e.situacao === 'reservado' ? (
               <Botao variante="texto" rotulo={`Desistir do estande ${e.codigo}`} carregando={ocupado === e.id} onPress={() => void fazer(e.id, () => api.liberar(id, e.id), `Você desistiu do estande ${e.codigo}.`)} />
             ) : null}
-          </Cartao>
+          </CartaoDeArea>
         ))}
         {responsavel && !escolhendo ? <Botao variante="secundario" rotulo="Escolher estande" onPress={() => setEscolhendo(true)} /> : null}
         {escolhendo ? (
           <>
             <Paragrafo secundario>{livres.length ? 'Estandes livres agora. A reserva vale 48 horas.' : 'Nenhum estande livre no momento.'}</Paragrafo>
             {livres.map((e) => (
-              <Cartao key={e.id} titulo={`Estande ${e.codigo}`} linhas={[`${e.tipo} · ${e.larguraM} × ${e.profundidadeM} m`, reais(e.precoCentavos)]}>
+              <CartaoDeArea key={e.id} titulo={`Estande ${e.codigo}`} linhas={[`${e.tipo} · ${e.larguraM} × ${e.profundidadeM} m`, reais(e.precoCentavos)]}>
                 <Botao rotulo={`Reservar o estande ${e.codigo}`} rotuloCarregando="Reservando…" carregando={ocupado === e.id} onPress={() => void fazer(e.id, () => api.reservar(id, e.id), `Estande ${e.codigo} reservado para você por 48 horas.`)} />
-              </Cartao>
+              </CartaoDeArea>
             ))}
             <Botao variante="texto" rotulo="Fechar a lista de estandes" onPress={() => setEscolhendo(false)} />
           </>
@@ -104,7 +105,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
       <Secao titulo="Contrato">
         {!contrato ? <Paragrafo>A organização ainda não enviou o contrato.</Paragrafo> : null}
         {contrato ? (
-          <Cartao titulo={contrato.situacao === 'assinado' ? 'Contrato assinado' : 'Contrato aguardando assinatura'} linhas={[reais(contrato.valorCentavos), contrato.via === 'aceite_no_app' ? null : 'A assinatura deste contrato é feita fora do app; a organização registra aqui.']}>
+          <CartaoDeArea titulo={contrato.situacao === 'assinado' ? 'Contrato assinado' : 'Contrato aguardando assinatura'} linhas={[reais(contrato.valorCentavos), contrato.via === 'aceite_no_app' ? null : 'A assinatura deste contrato é feita fora do app; a organização registra aqui.']}>
             <Botao variante="texto" rotulo={abrirTexto ? 'Esconder o texto do contrato' : 'Ler o contrato'} onPress={() => setAbrirTexto((v) => !v)} />
             {abrirTexto ? <Texto variante="corpo">{contrato.corpo}</Texto> : null}
             {responsavel && contrato.situacao === 'enviado' && contrato.via === 'aceite_no_app' ? (
@@ -113,25 +114,25 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
                 <Botao rotulo="Assinar" rotuloCarregando="Assinando…" desabilitado={!li} carregando={ocupado === contrato.id} onPress={() => void fazer(contrato.id, () => api.assinar(contrato.id), 'Contrato assinado. Seus estandes reservados agora são seus.')} />
               </>
             ) : null}
-          </Cartao>
+          </CartaoDeArea>
         ) : null}
       </Secao>
 
       <Secao titulo="Equipe e credenciais">
         <Paragrafo>{p.resumo.credenciaisDireito ? `${p.resumo.credenciaisDireito} ${p.resumo.credenciaisDireito === 1 ? 'credencial' : 'credenciais'}, ${emitidas} ${emitidas === 1 ? 'usada' : 'usadas'}.` : 'As credenciais são liberadas quando o contrato for assinado.'}</Paragrafo>
         {p.equipe.map((m) => (
-          <Cartao key={m.pessoaId} titulo={m.nome} linhas={[papeisPorExtenso([m.papel]), m.credencialId && !m.credencialRevogada ? 'Credencial emitida.' : 'Sem credencial.']}>
+          <CartaoDeArea key={m.pessoaId} titulo={m.nome} linhas={[papeisPorExtenso([m.papel]), m.credencialId && !m.credencialRevogada ? 'Credencial emitida.' : 'Sem credencial.']}>
             {responsavel && !(m.credencialId && !m.credencialRevogada) ? (
               <Botao variante="secundario" rotulo={`Emitir credencial de ${m.nome}`} carregando={ocupado === m.pessoaId} onPress={() => void fazer(m.pessoaId, () => api.emitirCredencial(id, m.pessoaId), `Credencial de ${m.nome} emitida. O QR aparece no app dela.`)} />
             ) : null}
-          </Cartao>
+          </CartaoDeArea>
         ))}
       </Secao>
 
       <Secao titulo="Marca, serviços e montagem">
-        <Cartao titulo="Marca no app" linhas={[p.perfil ? `${p.perfil.nomeExibicao} · ${p.perfil.publicado ? 'publicada' : 'ainda não publicada'}` : 'Ainda não montada.']} />
-        <Cartao titulo="Montagem" linhas={[p.montagem ? `${TIPO_MONTAGEM[p.montagem.tipo] ?? p.montagem.tipo}: ${SITUACAO_MONTAGEM[p.montagem.situacao] ?? p.montagem.situacao}.` : 'Ainda não informada.', p.montagem?.observacao ? `Observação da organização: ${p.montagem.observacao}` : null]} />
-        {p.pedidos.map((s) => <Cartao key={s.id} titulo={s.servico} linhas={[`${s.quantidade} ${s.unidade} · ${reais(s.valorCentavos)} · ${s.situacao}`]} />)}
+        <CartaoDeArea titulo="Marca no app" linhas={[p.perfil ? `${p.perfil.nomeExibicao} · ${p.perfil.publicado ? 'publicada' : 'ainda não publicada'}` : 'Ainda não montada.']} />
+        <CartaoDeArea titulo="Montagem" linhas={[p.montagem ? `${TIPO_MONTAGEM[p.montagem.tipo] ?? p.montagem.tipo}: ${SITUACAO_MONTAGEM[p.montagem.situacao] ?? p.montagem.situacao}.` : 'Ainda não informada.', p.montagem?.observacao ? `Observação da organização: ${p.montagem.observacao}` : null]} />
+        {p.pedidos.map((s) => <CartaoDeArea key={s.id} titulo={s.servico} linhas={[`${s.quantidade} ${s.unidade} · ${reais(s.valorCentavos)} · ${s.situacao}`]} />)}
         <Paragrafo secundario>Para editar a marca, pedir serviços e enviar o projeto de montagem, use a área web.</Paragrafo>
       </Secao>
     </Tela>
