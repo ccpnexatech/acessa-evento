@@ -28,6 +28,8 @@ interface Props {
   readonly interesses?: Interesses;
   /** Data de hoje (AAAA-MM-DD); os testes fixam. */
   readonly hoje?: string;
+  /** Evento aberto ao lado da lista, no dobrável aberto (ADR 0045): o cartão fica marcado. */
+  readonly selecionado?: string;
 }
 
 const contagem = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
@@ -37,7 +39,7 @@ function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoE
   return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
 }
 
-export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm() }: Props) {
+export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado }: Props) {
   // O teclado da busca não fica aberto por cima da página do evento.
   const onAbrir = (slug: string) => {
     Keyboard.dismiss();
@@ -116,26 +118,26 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
       {!erro && destaque ? (
         <View style={estilos.bloco}>
           <Titulo nivel="secao">Em destaque</Titulo>
-          <CartaoEvento evento={destaque} hoje={hoje} destaque onAbrir={() => onAbrir(destaque.slug)} />
+          <CartaoEvento evento={destaque} hoje={hoje} destaque selecionado={selecionado === destaque.slug} onAbrir={() => onAbrir(destaque.slug)} />
         </View>
       ) : null}
       {!erro && paraVoce.length ? (
         <View style={estilos.bloco}>
           <Titulo nivel="secao">Para você</Titulo>
           <Texto tom="suave">Pelo que você contou nas boas-vindas.</Texto>
-          {paraVoce.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} onAbrir={() => onAbrir(e.slug)} />)}
+          {paraVoce.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} selecionado={selecionado === e.slug} onAbrir={() => onAbrir(e.slug)} />)}
         </View>
       ) : null}
       {!erro && resto.length ? (
         <View style={estilos.bloco}>
           {destaque || paraVoce.length ? <Titulo nivel="secao">Mais eventos</Titulo> : null}
-          {resto.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} onAbrir={() => onAbrir(e.slug)} />)}
+          {resto.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} selecionado={selecionado === e.slug} onAbrir={() => onAbrir(e.slug)} />)}
         </View>
       ) : null}
 
       {onOrganizar ? (
         <Cartao>
-          <Xilo nome="faixaBandeirolas" largura={280} decorativa />
+          <Xilo nome="faixaBandeirolas" largura="cheia" maxima={280} decorativa />
           <Titulo nivel="cartao">Vai organizar um evento?</Titulo>
           <Paragrafo secundario>Monte o seu em poucos passos, com inscrição, ingresso que funciona sem internet e acessibilidade desde o começo.</Paragrafo>
           <Botao variante="secundario" icone="organizar" rotulo="Montar meu evento" onPress={onOrganizar} />

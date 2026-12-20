@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { TelaEvento } from './TelaEvento';
 import { TelaEventos } from './TelaEventos';
+import { PainelSemEvento } from './componentes';
 import { EVENTO, OUTRO, apiFalsa } from './fixtures';
 
 const HOJE = '2026-06-20';
@@ -64,6 +65,20 @@ describe('TelaEventos', () => {
     expect(onAbrir).toHaveBeenCalledWith('cocal-2026');
   });
 
+  it('cartão com capa mostra a foto com a descrição; sem descrição, não mostra foto (ADR 0045)', async () => {
+    const capa = { capaUrl: 'https://exemplo.org/forro.jpg', capaDescricao: 'Banda de forró no palco' };
+    const eventos = jest.fn(async () => [{ ...EVENTO, ...capa }, { ...OUTRO, capaUrl: 'https://exemplo.org/sem.jpg', capaDescricao: null }]);
+    await render(<ProvedorKit><TelaEventos api={apiFalsa(undefined, { eventos }).api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    expect(await screen.findByLabelText('Banda de forró no palco', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryAllByRole('image', { includeHiddenElements: true })).toHaveLength(1);
+  });
+
+  it('no dobrável aberto, o evento aberto ao lado fica marcado na lista (ADR 0045)', async () => {
+    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} hoje={HOJE} selecionado="cocal-2026" /></ProvedorKit>);
+    expect(await screen.findByRole('button', { name: /^COCAL 2026/, selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Outro evento/, selected: false })).toBeTruthy();
+  });
+
   it('erro de rede oferece tentar de novo', async () => {
     const { api } = apiFalsa(undefined, { eventos: jest.fn().mockRejectedValueOnce(new Error('Sem internet.')).mockResolvedValue([EVENTO]) });
     await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
@@ -72,8 +87,23 @@ describe('TelaEventos', () => {
   });
 });
 
+describe('PainelSemEvento', () => {
+  it('diz o que fazer enquanto nenhum evento foi escolhido', async () => {
+    await render(<ProvedorKit><PainelSemEvento /></ProvedorKit>);
+    expect(screen.getByText('Escolha um evento')).toBeTruthy();
+  });
+});
+
 describe('TelaEvento', () => {
   const props = { slug: 'cocal-2026', onVerIngresso: jest.fn(), onVoltar: jest.fn() };
+
+  it('com capa, mostra a foto descrita; no dobrável aberto, o topo diz "Fechar o evento" (ADR 0045)', async () => {
+    const api = apiFalsa(undefined, { evento: jest.fn(async () => ({ ...EVENTO, capaUrl: 'https://exemplo.org/c.jpg', capaDescricao: 'Auditório cheio' })) }).api;
+    await render(<ProvedorKit><TelaEvento {...props} api={api} jaInscrito={false} onInscrever={jest.fn()} rotuloVoltar="Fechar o evento" /></ProvedorKit>);
+    expect(await screen.findByRole('image', { name: 'Auditório cheio' })).toBeTruthy();
+    expect(screen.queryByTestId('capa-do-evento')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Fechar o evento' })).toBeTruthy();
+  });
 
   it('sem login, mostra datas, local, acessibilidade, programação e "Inscrever-se"', async () => {
     const onInscrever = jest.fn();

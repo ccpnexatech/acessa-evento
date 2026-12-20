@@ -4,9 +4,10 @@
  */
 import { StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { Avatar, Aviso, Botao, Carregando, Cartao, EstadoTela, Paragrafo, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
+import { Avatar, Aviso, Botao, Carregando, Cartao, EstadoTela, Foto, Paragrafo, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiInscricao } from './api';
+import { capaDoEvento } from './modelo';
 import type { DetalheEvento } from './modelo';
 import { periodo, reais } from '../../shared/formato';
 import { CapaDoEvento, SelosRecursos, Dado, SeloTipo, TermosDoEvento } from './componentes';
@@ -18,35 +19,38 @@ interface PropsEvento {
   readonly onInscrever: () => void;
   readonly onVerIngresso: () => void;
   readonly onVoltar: () => void;
+  /** No dobrável aberto, a página fica ao lado da lista e o botão do topo diz "Fechar". */
+  readonly rotuloVoltar?: string;
 }
 
-export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, onVoltar }: PropsEvento) {
+export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar }: PropsEvento) {
   const { dados: e, carregando, erro, recarregar } = useCarga(() => api.evento(slug), [api, slug]);
   if (!e) {
     return (
-      <Tela titulo={carregando ? 'Carregando' : 'Evento indisponível'} voltar={onVoltar}>
+      <Tela titulo={carregando ? 'Carregando' : 'Evento indisponível'} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})}>
         {carregando ? <Carregando rotulo="Carregando o evento" /> : null}
         {erro ? <EstadoTela tipo="erro" titulo="Não deu para abrir o evento" texto={erro} rotuloAcao="Tentar de novo" onAcao={recarregar} /> : null}
       </Tela>
     );
   }
-  return <PaginaEvento evento={e} jaInscrito={jaInscrito} onInscrever={onInscrever} onVerIngresso={onVerIngresso} onVoltar={onVoltar} />;
+  return <PaginaEvento evento={e} jaInscrito={jaInscrito} onInscrever={onInscrever} onVerIngresso={onVerIngresso} onVoltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} />;
 }
 
-function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVoltar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
+function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
   const { cartela: c } = useTema();
   const disponiveis = e.tipos.filter((t) => !t.esgotado);
   const aPartirDe = disponiveis.length ? Math.min(...disponiveis.map((t) => t.precoCentavos)) : null;
   const hora = (iso: string) =>
     new Intl.DateTimeFormat('pt-BR', { timeZone: e.fuso, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  const capa = capaDoEvento(e);
   const acao = jaInscrito
     ? <Botao icone="ingresso" rotulo="Ver meu ingresso" onPress={onVerIngresso} />
     : e.inscricoesAbertas && disponiveis.length
       ? <Botao rotulo="Inscrever-se" onPress={onInscrever} />
       : null;
   return (
-    <Tela titulo={e.nome} voltar={onVoltar} rodape={acao}>
-      <CapaDoEvento />
+    <Tela titulo={e.nome} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} rodape={acao}>
+      {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={4 / 3} /> : <CapaDoEvento />}
       <Cartao>
         {e.tipo ? <SeloTipo tipo={e.tipo} /> : null}
         <Dado icone="agenda">{periodo(e.inicio, e.fim)}</Dado>

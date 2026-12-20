@@ -23,7 +23,7 @@ before(async () => {
   const evento = {
     id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'F', fuso: 'America/Fortaleza',
     descricao: null, recursosOferecidos: ['libras' as const], inscricoesAbertas: true, destaques: [],
-    tipo: 'congresso' as const, termos: ['saúde'], organizacao: 'COCAL', mesa: [],
+    tipo: 'congresso' as const, termos: ['saúde'], capaUrl: null, capaDescricao: null, organizacao: 'COCAL', mesa: [],
     tipos: [{ id: TIPO, nome: 'Congressista', descricao: null, precoCentavos: 100, esgotado: false }],
   };
   let aprovado = false;

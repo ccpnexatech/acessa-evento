@@ -54,6 +54,12 @@ test('vitrine: busca sem acento, filtro por categoria e recurso, e detalhe com a
     const forro = lista.find((e) => e.slug === 'forro-acessivel-2027');
     assert.equal(forro?.tipo, 'show');
     assert.deepEqual(forro?.termos, ['forró', 'música', 'noite']);
+    // Capa (ADR 0045): as sementes não têm foto; o banco recusa foto sem descrição.
+    assert.equal(forro?.capaUrl, null);
+    await assert.rejects(b.dono.query(`update evento set capa_url = 'https://exemplo.org/a.jpg' where slug = 'forro-acessivel-2027'`), /evento_capa_com_descricao/);
+    await b.dono.query(`update evento set capa_url = 'https://exemplo.org/a.jpg', capa_descricao = 'Palco com bandeirolas' where slug = 'forro-acessivel-2027'`);
+    const comCapa = (await repo.eventos({ recurso: null, tipo: null, busca: 'forro' }))[0];
+    assert.deepEqual([comCapa?.capaUrl, comCapa?.capaDescricao], ['https://exemplo.org/a.jpg', 'Palco com bandeirolas']);
     const detalhe = await repo.evento('forro-acessivel-2027', null);
     assert.equal(detalhe?.organizacao, 'Forró Acessível no Dragão');
     assert.deepEqual(detalhe?.mesa, []);

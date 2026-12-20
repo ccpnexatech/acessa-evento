@@ -16,7 +16,7 @@ Todas as rotas, em ordem de fluxo. A API é Node 22 nativo (`node:http`), sem fr
 | `GET /eventos/:slug/favoritos` | Atividades favoritas da pessoa |
 | `PUT /favoritos/:atividadeId` | Marca como favorita (idempotente) |
 | `DELETE /favoritos/:atividadeId` | Desmarca (idempotente) |
-| `GET /eventos` | Eventos publicados, os que já acabaram por último, com `tipo` (categoria) e `termos`. Filtros: `?recurso=libras`, `?tipo=show` e `?q=` (busca sem acento no nome, no local e nos termos, a partir de 2 letras) |
+| `GET /eventos` | Eventos publicados, os que já acabaram por último, com `tipo` (categoria), `termos` e a capa (`capaUrl` e `capaDescricao`, as duas ou nenhuma). Filtros: `?recurso=libras`, `?tipo=show` e `?q=` (busca sem acento no nome, no local e nos termos, a partir de 2 letras) |
 | `GET /eventos/:slug` | Página do evento: tipos de ingresso (com esgotado), acessibilidade, destaques, `organizacao` e `mesa` (quem a equipe marcou para aparecer) |
 | `POST /eventos/:slug/inscricoes` | Inscrição e pagamento simulado; exige `Idempotency-Key` (a mesma chave nunca cobra duas vezes). Ingresso de meia-entrada exige `motivoMeia`; o documento é conferido na entrada, nunca enviado |
 | `GET /ingressos` | Ingressos da pessoa, com o QR assinado e o primeiro check-in |
@@ -40,7 +40,7 @@ Todas exigem sessão e respondem com `cache-control: private, no-store`. Quem po
 | `POST /organizador/organizacoes/:organizacaoId/eventos` | Cria um evento em rascunho (ou de demonstração) |
 | `POST /organizador/organizacoes/:organizacaoId/convites` | Convida para dono ou admin da organização (só o dono) |
 | `GET /organizador/eventos/:slug` | Início do evento: dados, papéis de quem pergunta, checklist de prontidão e números |
-| `PATCH /organizador/eventos/:slug` | Altera dados, publica e define a aparência (cores só da paleta) |
+| `PATCH /organizador/eventos/:slug` | Altera dados, publica e define a aparência (cores só da paleta). A capa vai com `capaUrl` (https) e `capaDescricao` (5 a 200 letras) juntas; as duas `null` tiram a foto |
 | `GET /organizador/eventos/:slug/equipe` | Equipe com nome e papéis, convites e a frase que explica cada papel |
 | `PUT /organizador/eventos/:slug/equipe/:pessoaId` | Define os papéis, o cargo e se aparece na página do evento |
 | `DELETE /organizador/eventos/:slug/equipe/:pessoaId` | Tira a pessoa da equipe |

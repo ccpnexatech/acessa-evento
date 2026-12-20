@@ -49,6 +49,14 @@ export interface ResumoEvento {
   /** Ausentes numa API antiga: o cartão mostra só o resto. */
   readonly tipo?: TipoEvento;
   readonly termos?: readonly string[];
+  /** Foto da capa e o que ela mostra; vêm juntas ou nenhuma (ADR 0045). */
+  readonly capaUrl?: string | null;
+  readonly capaDescricao?: string | null;
+}
+
+/** A capa só aparece com descrição: quem não enxerga ouve o que a foto mostra. */
+export function capaDoEvento(e: Pick<ResumoEvento, 'capaUrl' | 'capaDescricao'>): { uri: string; descricao: string } | null {
+  return e.capaUrl && e.capaDescricao ? { uri: e.capaUrl, descricao: e.capaDescricao } : null;
 }
 
 /** Situação do evento hoje, para o selo do cartão: "Acontecendo agora", "Hoje" ou nada. */

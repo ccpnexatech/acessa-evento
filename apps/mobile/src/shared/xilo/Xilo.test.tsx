@@ -25,6 +25,11 @@ describe('Xilo', () => {
     expect(screen.getByTestId('xilo-faixaBandeirolas', { includeHiddenElements: true })).toHaveStyle({ width: 320, height: 52 });
   });
 
+  it('largura cheia cabe na coluna e mantém a proporção (ADR 0045)', async () => {
+    await render(<ProvedorKit><Xilo nome="faixaBandeirolas" largura="cheia" maxima={480} decorativa /></ProvedorKit>);
+    expect(screen.getByTestId('xilo-faixaBandeirolas', { includeHiddenElements: true })).toHaveStyle({ width: '100%', aspectRatio: 640 / 104, maxWidth: 480 });
+  });
+
   it('toda peça do app existe no manifesto, com texto alternativo', () => {
     for (const nome of NOMES_DE_XILO) expect(xilos[nome].alt.length).toBeGreaterThan(3);
   });

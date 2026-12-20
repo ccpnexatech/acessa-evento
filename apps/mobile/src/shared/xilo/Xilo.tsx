@@ -35,18 +35,27 @@ export type NomeXilo = keyof typeof MASCARAS;
 
 interface Props {
   readonly nome: NomeXilo;
-  /** Largura em pontos; a altura segue a proporção da peça. */
-  readonly largura: number;
+  /**
+   * Largura em pontos, ou "cheia" para ocupar a largura de quem a contém (até
+   * a largura máxima, quando dada). A altura segue a proporção da peça.
+   */
+  readonly largura: number | 'cheia';
+  /** Só com largura "cheia": não passa disto, em pontos. */
+  readonly maxima?: number;
   /** Cor da tinta; o padrão é a cor da marca no tema atual. */
   readonly cor?: string;
   /** Enfeite: o texto ao lado já diz tudo, então o leitor de tela pula a imagem. */
   readonly decorativa?: boolean;
 }
 
-export function Xilo({ nome, largura, cor, decorativa = false }: Props) {
+export function Xilo({ nome, largura, maxima, cor, decorativa = false }: Props) {
   const { cartela } = useTema();
   const { fonte, proporcao } = MASCARAS[nome];
-  const estilo = { width: largura, height: largura / proporcao, tintColor: cor ?? cartela.marca };
+  // "cheia" cabe em qualquer coluna: no dobrável aberto, a coluna é a metade da tela (ADR 0045).
+  const tamanho = largura === 'cheia'
+    ? { width: '100%' as const, aspectRatio: proporcao, ...(maxima ? { maxWidth: maxima } : {}) }
+    : { width: largura, height: largura / proporcao };
+  const estilo = { ...tamanho, tintColor: cor ?? cartela.marca };
   if (decorativa) {
     return <Image source={fonte} style={estilo} resizeMode="contain" testID={`xilo-${nome}`} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
   }

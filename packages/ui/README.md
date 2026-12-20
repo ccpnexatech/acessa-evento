@@ -34,7 +34,7 @@ Uma peça por arquivo, agrupada pelo papel ([ADR 0041](../../docs/adr/0041-respo
 | `componentes/base/` | `Texto`, `Titulo`, `Paragrafo`, `Icone`, `Tocavel` (o resto é feito delas) |
 | `componentes/acoes/` | `Botao`, `Chip` |
 | `componentes/formulario/` | `CampoTexto`, `CampoBusca`, `CaixaMarcar`, `OpcaoRadio`, `MensagemErro` |
-| `componentes/estrutura/` | `Tela`, `Secao`, `Cartao`, `Linha`, `Divisor` |
+| `componentes/estrutura/` | `Tela`, `Secao`, `Cartao`, `Linha`, `Divisor`, `Duas` (lista e detalhe lado a lado em janela larga) |
 | `componentes/feedback/` | `Aviso`, `Selo`, `Carregando`, `EstadoTela`, `ConfirmacaoDestrutiva` |
 | `componentes/pessoas/` | `Avatar`, `Foto` |
 

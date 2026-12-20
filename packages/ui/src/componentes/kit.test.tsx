@@ -8,6 +8,8 @@ import { ProvedorKit, useTema } from '../tema/ProvedorKit.tsx';
 import type { Adaptadores } from '../adaptadores.ts';
 import { Botao } from './acoes/Botao.tsx';
 import { Tela } from './estrutura/Tela.tsx';
+import { Duas } from './estrutura/Duas.tsx';
+import * as faixa from '../tema/faixa.ts';
 import { Avatar, iniciais, tintaDoNome } from './pessoas/Avatar.tsx';
 import { ConfirmacaoDestrutiva } from './feedback/ConfirmacaoDestrutiva.tsx';
 import { EstadoTela } from './feedback/EstadoTela.tsx';
@@ -123,6 +125,26 @@ describe('Tela em dobrável (ADR 0044)', () => {
     expect(coluna()).toMatchObject({ maxWidth: 480 });
     await com(<Tela titulo="Mapa" largura="cheia"><Texto>Corpo</Texto></Tela>);
     expect(coluna()).not.toHaveProperty('maxWidth');
+  });
+});
+
+describe('Duas (ADR 0045)', () => {
+  const largura = (width: number) => jest.spyOn(faixa, 'useFaixa').mockReturnValue(faixa.faixaDaLargura(width));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('no celular e no dobrável fechado, só a lista', async () => {
+    largura(466);
+    await com(<Duas lista={<Texto>Lista</Texto>} detalhe={<Texto>Detalhe</Texto>} />);
+    expect(screen.getByText('Lista')).toBeTruthy();
+    expect(screen.queryByText('Detalhe')).toBeNull();
+  });
+
+  it('no dobrável aberto, lista e detalhe em colunas iguais', async () => {
+    largura(626);
+    await com(<Duas lista={<Texto>Lista</Texto>} detalhe={<Texto>Detalhe</Texto>} />);
+    expect(screen.getByText('Detalhe')).toBeTruthy();
+    expect(estilo(screen.getByTestId('duas-lista')).flex).toBe(1);
+    expect(estilo(screen.getByTestId('duas-detalhe')).flex).toBe(1);
   });
 });
 

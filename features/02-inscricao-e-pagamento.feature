@@ -85,3 +85,22 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando a conexão volta e toco em "Pagar" de novo
     Então o mesmo pedido é consultado pela chave de idempotência
     E não existe uma segunda cobrança
+
+  Cenário: Cartão com a foto da capa
+    Dado que a organização pôs uma foto de capa com a descrição "Banda de forró no palco"
+    Quando abro "Explorar"
+    Então o cartão do evento mostra a foto, a data grande, o nome, quando e onde
+    E o leitor de tela diz "Banda de forró no palco"
+    E a acessibilidade oferecida aparece como ícones, e por extenso na página do evento
+
+  Cenário: Evento sem foto
+    Dado que o evento não tem foto de capa
+    Então a página do evento abre com a gravura de bandeirolas na cor do evento
+
+  Cenário: Lista e evento lado a lado no dobrável aberto
+    Dado que uso um celular dobrável aberto ou um tablet
+    Quando toco num evento em "Explorar"
+    Então a página do evento abre ao lado da lista, que continua à vista
+    E o cartão do evento aberto fica marcado
+    E "Fechar o evento" volta a mostrar "Escolha um evento"
+    E se eu fechar o aparelho, o evento continua aberto, agora na tela inteira

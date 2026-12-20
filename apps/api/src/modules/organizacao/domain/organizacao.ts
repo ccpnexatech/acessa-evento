@@ -59,6 +59,8 @@ const CAMPOS_EVENTO: Campos = {
   local: { tipo: 'texto', rotulo: 'Cidade ou local', max: 200, obrigatorio: true },
   demonstracao: { tipo: 'booleano', rotulo: 'Evento de demonstração' },
   tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO },
+  capaUrl: { tipo: 'url', rotulo: 'Foto da capa' },
+  capaDescricao: { tipo: 'texto', rotulo: 'Descrição da foto da capa', min: 5, max: 200 },
 };
 
 const CAMPOS_ALTERAR_EVENTO: Campos = {
@@ -73,6 +75,19 @@ const CAMPOS_ALTERAR_EVENTO: Campos = {
   publicado: { tipo: 'booleano', rotulo: 'Publicado', obrigatorio: true },
   feiraM2PorCredencial: { tipo: 'inteiro', rotulo: 'Metros quadrados por credencial', min: 1, max: 100, obrigatorio: true },
   tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO, obrigatorio: true },
+  capaUrl: { tipo: 'url', rotulo: 'Foto da capa' },
+  capaDescricao: { tipo: 'texto', rotulo: 'Descrição da foto da capa', min: 5, max: 200 },
+};
+
+/**
+ * Capa (ADR 0045): o endereço e a descrição vêm juntos, para pôr ou para tirar
+ * (os dois null). Foto sem descrição deixaria quem não enxerga sem saber o que ela mostra.
+ */
+const capaComDescricao = (v: Valores): void => {
+  const temUrl = Object.hasOwn(v, 'capaUrl');
+  if (temUrl !== Object.hasOwn(v, 'capaDescricao') || (temUrl && (v['capaUrl'] === null) !== (v['capaDescricao'] === null))) {
+    throw new ErroDominio('dados_invalidos', 'Foto da capa: envie o endereço e a descrição juntos.');
+  }
 };
 
 const ordemDasDatas = (inicio: unknown, fim: unknown): void => {
@@ -105,6 +120,7 @@ const semTermos = (corpo: unknown): unknown => {
 export function validarNovoEvento(corpo: unknown): Valores {
   const v = comTermos(corpo, validarCampos(CAMPOS_EVENTO, semTermos(corpo), 'criar'));
   ordemDasDatas(v['inicio'], v['fim']);
+  capaComDescricao(v);
   return v;
 }
 
@@ -118,6 +134,7 @@ export function validarAlteracaoDeEvento(corpo: unknown): { valores: Valores; te
     && Object.hasOwn(base as object, 'termos');
   const valores = comTermos(base, (temTema && Object.keys(resto).length === 0) || vazio ? {} : validarCampos(CAMPOS_ALTERAR_EVENTO, soTermos, 'alterar'));
   ordemDasDatas(valores['inicio'], valores['fim']);
+  capaComDescricao(valores);
   return temTema ? { valores, tema: validarTema(tema) } : { valores };
 }
 
