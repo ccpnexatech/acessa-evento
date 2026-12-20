@@ -48,7 +48,7 @@ flowchart LR
 - **Seguro no banco:** Row Level Security, dados sensíveis cifrados, auditoria encadeada.
 - **Acessibilidade provada:** contraste testado nos tokens, lint próprio e auditor automático em 14 telas × 3 temas.
 - **Testado como o usuário usa:** Detox no app nativo de release, com API e PostgreSQL de verdade, a cada PR.
-- **Decisões escritas:** [32 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
+- **Decisões escritas:** [34 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
 
 Detalhes em [arquitetura](docs/arquitetura.md) e [acessibilidade](docs/acessibilidade.md).
 
@@ -64,9 +64,9 @@ Detalhes em [arquitetura](docs/arquitetura.md) e [acessibilidade](docs/acessibil
 
 **Decisão.** Um [config plugin próprio](apps/mobile/plugins/com-detox.js), ligado só com `E2E=1`, que injeta o runner, regras de keep do Kotlin e tráfego local sem TLS. O build da loja nunca leva nada disso. Tarefas Gradle só do `:app` e 6 GB de heap. Seletores por rótulo acessível mais o tipo da view, iguais aos testes de componente, porque o leitor de tela lê o mesmo rótulo. API e banco reais nos fluxos críticos ([ADR 0032](docs/adr/0032-e2e-nativo-com-detox.md)).
 
-Depois, o CI passou a calcular a impressão digital do nativo (`@expo/fingerprint`). Se só o JavaScript mudou, ele reaproveita o APK em cache e troca apenas o bundle (`@expo/repack-app`), sem rodar o Gradle. A master sempre faz o build completo, como rede de segurança ([ADR 0034](docs/adr/README.md), em revisão).
+Depois, o CI passou a calcular a impressão digital do nativo (`@expo/fingerprint`). Se só o JavaScript mudou, ele reaproveita o APK em cache e troca apenas o bundle (`@expo/repack-app`), sem rodar o Gradle. A master sempre faz o build completo, como rede de segurança ([ADR 0034](docs/adr/0034-estrutura-do-ci-e-cache-do-nativo.md)).
 
-**Resultado.** 3 de 3 jornadas verdes no emulador a cada PR. O job caiu de 14m49s para 3m51s quando o nativo não muda; o repack leva 28 s. Junto, a API ganhou limite de requisições por IP (429 com `Retry-After`, mais rígido no login), o passo que faltava para publicá-la (em revisão).
+**Resultado.** 3 de 3 jornadas verdes no emulador a cada PR. O job caiu de 14m49s para 3m51s quando o nativo não muda; o repack leva 28 s. Junto, a API ganhou limite de requisições por IP (429 com `Retry-After`, mais rígido no login), o passo que faltava para publicá-la ([ADR 0033](docs/adr/0033-limite-de-requisicoes-por-ip.md)). No iOS, as mesmas jornadas rodam no simulador num runner macOS, sem conta Apple; a do ingresso offline fica só no Android, porque o simulador não desliga a rede.
 
 ## Rodar
 
