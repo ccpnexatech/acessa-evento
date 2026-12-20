@@ -9,10 +9,22 @@ const ORDEM: readonly Passo[] = ['oi', ...PASSOS_CONTADOS, 'pronto'];
 
 export const proximo = (passo: Passo): Passo => ORDEM[ORDEM.indexOf(passo) + 1] ?? 'pronto';
 export const anterior = (passo: Passo): Passo => ORDEM[ORDEM.indexOf(passo) - 1] ?? 'oi';
-export const contagem = (passo: Passo): string | null => {
+/** Onde a pessoa está, para o texto e para a barra: null na abertura e no fim. */
+export const progressoDoPasso = (passo: Passo): { readonly numero: number; readonly total: number } | null => {
   const indice = PASSOS_CONTADOS.indexOf(passo);
-  return indice < 0 ? null : `Passo ${indice + 1} de ${PASSOS_CONTADOS.length}`;
+  return indice < 0 ? null : { numero: indice + 1, total: PASSOS_CONTADOS.length };
 };
+export const contagem = (passo: Passo): string | null => {
+  const progresso = progressoDoPasso(passo);
+  return progresso ? `Passo ${progresso.numero} de ${progresso.total}` : null;
+};
+
+export const resumoDosInteresses = (total: number): string =>
+  total ? `Interesses: ${total} escolhido${total === 1 ? '' : 's'}` : 'Interesses: nenhum por enquanto';
+
+/** Liga ou desliga um item numa lista de escolhas, sem repetir. */
+export const alternarNaLista = <T,>(lista: readonly T[], valor: T, ligado: boolean): T[] =>
+  ligado ? [...lista.filter((item) => item !== valor), valor] : lista.filter((item) => item !== valor);
 
 /** O que o app usa do aparelho e da pessoa. Símbolo sempre com texto ao lado. */
 export const PEDIDOS: readonly { readonly simbolo: NomeXilo; readonly titulo: string; readonly texto: string }[] = [
