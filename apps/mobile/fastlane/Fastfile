@@ -132,8 +132,15 @@ platform :android do
     UI.user_error!("versionName #{version_name} != #{esperado['version']}") unless version_name == esperado['version']
     UI.user_error!("versionCode inválido: #{version_code}") unless version_code.match?(/\A[1-9]\d*\z/)
 
-    # -strict: falha com entrada sem assinatura ou certificado inválido.
-    sh('jarsigner', '-verify', '-strict', aab, log: false)
+    # Sem -strict: a chave de upload do Android é sempre autoassinada, e o -strict
+    # trata isso como cadeia inválida (sai com 4 até para uma chave correta).
+    # No lugar dele, exige "jar verified" e recusa entrada sem assinatura,
+    # certificado vencido ou ainda não válido.
+    verificacao, status = Open3.capture2e('jarsigner', '-verify', aab)
+    problema = verificacao[/unsigned entries|is unsigned|has expired|not yet valid/i]
+    unless status.success? && verificacao.include?('jar verified') && problema.nil?
+      UI.user_error!("Assinatura do AAB inválida#{problema ? " (#{problema})" : ''}:\n#{verificacao}")
+    end
     certificado = sh('keytool', '-printcert', '-jarfile', aab, log: false)
     impressao = certificado[/SHA256:\s*([0-9A-F:]+)/, 1].to_s
     UI.user_error!('Não achei a impressão SHA-256 do certificado') if impressao.empty?

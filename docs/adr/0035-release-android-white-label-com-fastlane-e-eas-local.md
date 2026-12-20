@@ -25,7 +25,7 @@ Restrições:
   3. `verificar`: confere o AAB antes de qualquer upload:
      - o pacote e o `versionName` batem com o app config da marca (lido com `expo config`, sem lista duplicada);
      - o `versionCode` é válido;
-     - a assinatura passa no `jarsigner -strict`;
+     - a assinatura passa no `jarsigner`, sem entrada sem assinatura nem certificado vencido. O `-strict` fica de fora porque recusa qualquer chave autoassinada, e toda chave de upload do Android é;
      - o certificado bate com a impressão SHA-256 esperada da marca. Isso pega keystore trocado entre marcas;
      - a URL da API está dentro do bundle JS.
 
