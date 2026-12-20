@@ -10,7 +10,7 @@
 | 0006 | [QR do ingresso assinado com Ed25519 e validado offline](0006-qr-do-ingresso-assinado-com-ed25519-e-validado-offline.md) | Aceita |
 | 0007 | [Pagamento atrás de uma interface, com adaptador simulado no MVP](0007-pagamento-atras-de-uma-interface-com-adaptador-simulado.md) | Aceita |
 | 0008 | [Assistente guiado por grafo de decisão, sem IA](0008-assistente-guiado-por-grafo-de-decisao-sem-ia.md) | Aceita |
-| 0009 | [Navegação com a Agenda como tela inicial e 3 abas](0009-navegacao-com-a-agenda-como-tela-inicial-e-3-abas.md) | Aceita |
+| 0009 | [Navegação com a Agenda como tela inicial e 3 abas](0009-navegacao-com-a-agenda-como-tela-inicial-e-3-abas.md) | Substituída pela 0043 |
 | 0010 | [Infraestrutura gratuita com monitor de disponibilidade](0010-infraestrutura-gratuita-com-monitor-de-disponibilidade.md) | Aceita |
 | 0011 | [Design system com tema de 5 chaves e 3 temas fixos de acessibilidade](0011-design-system-com-tema-de-5-chaves-e-3-temas-fixos-de-a.md) | Aceita |
 | 0012 | [Retenção de dados: 5 anos para fiscais, 30 dias para acessibilidade](0012-retencao-de-dados-5-anos-para-fiscais-30-dias-para-aces.md) | Aceita |
@@ -44,3 +44,4 @@
 | 0040 | [Registros de acesso do Marco Civil por 6 meses](0040-registros-de-acesso-do-marco-civil.md) | Aceita |
 | 0041 | [Uma responsabilidade por arquivo e fronteiras verificadas no app](0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md) | Aceita |
 | 0042 | [Vitrine de eventos com categoria, termos-chave e busca](0042-vitrine-com-categoria-termos-e-busca.md) | Aceita |
+| 0043 | [Quatro abas com Explorar e Perfil, e boas-vindas antes do acesso](0043-quatro-abas-com-explorar-e-perfil.md) | Aceita |

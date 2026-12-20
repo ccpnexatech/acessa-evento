@@ -38,8 +38,8 @@ export const controle = (texto: string | RegExp) =>
 /** `it` que só roda no Android; no iOS aparece como pulado no relatório. */
 export const soAndroid = (nome: string, fn: () => Promise<void>) =>
   (android() ? it : it.skip)(nome, fn);
-/** Aba inferior (Agenda, Ingresso, Ajuda). */
-export const aba = (nome: 'agenda' | 'ingresso' | 'ajuda') => element(by.id(`aba-${nome}`));
+/** Aba inferior (Agenda, Explorar, Ingresso, Perfil). */
+export const aba = (nome: 'agenda' | 'explorar' | 'ingresso' | 'perfil') => element(by.id(`aba-${nome}`));
 
 export async function verTexto(texto: string | RegExp, ms = ESPERA): Promise<void> {
   await waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms);

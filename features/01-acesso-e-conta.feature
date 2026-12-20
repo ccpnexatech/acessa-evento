@@ -53,13 +53,13 @@ Funcionalidade: Acesso sem senha, cadastro no primeiro acesso e conta
 
   Cenário: Baixar meus dados
     Dado que estou logado
-    Quando toco em "Baixar meus dados" em Ajuda
+    Quando toco em "Baixar meus dados" no Perfil
     Então recebo um arquivo com todos os dados que o sistema guarda sobre mim
     E o pedido fica registrado na auditoria
 
   Cenário: Excluir a conta
     Dado que estou logado e tenho um ingresso do "COCAL 2026"
-    Quando toco em "Excluir minha conta" em Ajuda
+    Quando toco em "Excluir minha conta" no Perfil
     Então vejo o que será apagado agora e o que a lei manda guardar
     E vejo o aviso "Seu ingresso deixa de valer. Isso não pode ser desfeito."
     Quando confirmo em "Excluir conta"

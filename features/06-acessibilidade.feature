@@ -28,7 +28,7 @@ Funcionalidade: Acessibilidade em todas as telas
     E nada fica escondido atrás da barra inferior
 
   Cenário: Alto contraste escolhido pelo participante
-    Quando ligo "Alto contraste" em Ajuda
+    Quando ligo "Alto contraste" no Perfil
     Então o app inteiro fica preto sobre branco com bordas em tudo
     E a escolha vale por cima das cores do evento
 
