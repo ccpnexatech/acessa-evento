@@ -6,6 +6,7 @@ import { criarServidor } from './servidor.ts';
 import { Roteador } from './roteador.ts';
 import { ErroHttp } from './tipos.ts';
 import { loggerSilencioso } from '../logger.ts';
+import { criarLimitador } from './limitador.ts';
 
 let servidor: Server;
 let base: string;
@@ -106,4 +107,25 @@ test('preflight: 204 para origem permitida, 403 para as outras', async () => {
   assert.match(ok.headers.get('access-control-allow-headers') ?? '', /idempotency-key/);
   const fora = await fetch(`${base}/eco`, { method: 'OPTIONS', headers: { origin: 'https://mal.exemplo' } });
   assert.equal(fora.status, 403);
+});
+
+test('passa do limite por IP: 429 com Retry-After, em Problem Details', async () => {
+  const r = new Roteador().registrar('GET', '/ola', async () => ({ status: 200, corpo: {} }));
+  const s = criarServidor({ roteador: r, logger: loggerSilencioso, corsOrigens: [], producao: false, confiarProxy: true,
+    limitador: criarLimitador({ porMinuto: 2, sensiveisPorMinuto: 1 }) });
+  await new Promise<void>((ok) => s.listen(0, ok));
+  const url = `http://127.0.0.1:${(s.address() as AddressInfo).port}/ola`;
+  try {
+    const de = (ip: string) => fetch(url, { headers: { 'x-forwarded-for': `9.9.9.9, ${ip}` } });
+    assert.equal((await de('1.1.1.1')).status, 200);
+    assert.equal((await de('1.1.1.1')).status, 200);
+    const bloqueada = await de('1.1.1.1');
+    assert.equal(bloqueada.status, 429);
+    assert.match(bloqueada.headers.get('retry-after') ?? '', /^\d+$/);
+    assert.equal(((await bloqueada.json()) as { codigo: string }).codigo, 'muitas_requisicoes');
+    // O IP real é o último salto: outro cliente atrás do mesmo proxy não é afetado.
+    assert.equal((await de('2.2.2.2')).status, 200);
+  } finally {
+    await new Promise<void>((ok) => s.close(() => ok()));
+  }
 });

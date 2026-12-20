@@ -63,3 +63,12 @@ test('SENTRY_DSN opcional e validado', () => {
   assert.deepEqual(lerConfig({ SENTRY_DSN: 'https://k@o1.ingest.sentry.io/7' }).sentryDsn, { chave: 'k', endpoint: 'https://o1.ingest.sentry.io/api/7/envelope/' });
   assert.throws(() => lerConfig({ SENTRY_DSN: 'qualquer coisa' }), /SENTRY_DSN inválido/);
 });
+
+test('limite por IP: ligado por padrão em produção, opcional fora, validado', () => {
+  assert.equal(lerConfig({}).limite, undefined);
+  assert.deepEqual(lerConfig({ LIMITE_POR_MINUTO: '30', LIMITE_SENSIVEIS_POR_MINUTO: '3', CONFIAR_PROXY: '1' }).limite,
+    { porMinuto: 30, sensiveisPorMinuto: 3, confiarProxy: true });
+  assert.deepEqual(lerConfig({ LIMITE_POR_MINUTO: '0' }).limite, { porMinuto: 0, sensiveisPorMinuto: 10, confiarProxy: false });
+  assert.throws(() => lerConfig({ LIMITE_POR_MINUTO: '-1' }), /LIMITE_POR_MINUTO inválido/);
+  assert.throws(() => lerConfig({ LIMITE_POR_MINUTO: '10', LIMITE_SENSIVEIS_POR_MINUTO: 'x' }), /LIMITE_SENSIVEIS_POR_MINUTO inválido/);
+});

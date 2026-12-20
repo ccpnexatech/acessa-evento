@@ -5,6 +5,7 @@
 import type { Server } from 'node:http';
 import { Roteador } from '../shared/http/roteador.ts';
 import { criarServidor } from '../shared/http/servidor.ts';
+import { criarLimitador } from '../shared/http/limitador.ts';
 import type { Logger } from '../shared/logger.ts';
 import type { Banco } from '../shared/db/banco.ts';
 import { CifradorAesGcm } from '../shared/cripto/aes-gcm.ts';
@@ -163,6 +164,9 @@ export function criarApp(d: Dependencias): Server {
     corsOrigens: d.config.corsOrigens,
     producao: d.config.ambiente === 'producao',
     relator,
+    ...(d.config.limite
+      ? { limitador: criarLimitador(d.config.limite), confiarProxy: d.config.limite.confiarProxy }
+      : {}),
   });
 }
 
