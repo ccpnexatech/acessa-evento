@@ -130,3 +130,17 @@ export function luhnValido(numero: string): boolean {
   }
   return soma % 10 === 0;
 }
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Filtros aplicados na cópia salva, quando o Explorar está sem internet
+ * (ADR 0048). Busca por nome, local ou assunto, sem acento e sem maiúscula.
+ */
+export function filtrarLocal(eventos: readonly ResumoEvento[], filtros: FiltrosEventos): ResumoEvento[] {
+  const busca = filtros.busca ? semAcento(filtros.busca) : null;
+  return eventos.filter((e) =>
+    (!filtros.recurso || e.recursosOferecidos.includes(filtros.recurso))
+    && (!filtros.tipo || e.tipo === filtros.tipo)
+    && (!busca || [e.nome, e.local, ...(e.termos ?? [])].some((t) => semAcento(t).includes(busca))));
+}

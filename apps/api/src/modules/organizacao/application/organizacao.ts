@@ -17,6 +17,8 @@ export interface EventoDetalhe extends EventoResumo {
   readonly local: string; readonly localId: string | null; readonly descricao: string | null; readonly fuso: string;
   readonly inscricoesAbertas: boolean; readonly recursosOferecidos: readonly string[]; readonly tema: Readonly<Record<string, unknown>>;
   readonly feiraM2PorCredencial: number; readonly organizacao: string;
+  /** Foto da capa e a descrição dela, juntas ou nenhuma (ADR 0045). */
+  readonly capaUrl: string | null; readonly capaDescricao: string | null;
 }
 export interface ItemProntidao { readonly item: string; readonly feito: boolean; readonly quantidade: number }
 export interface ConvitePendente {

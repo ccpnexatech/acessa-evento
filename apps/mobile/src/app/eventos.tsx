@@ -41,6 +41,7 @@ export default function Eventos() {
   const lista = (
     <TelaEventos
       api={api}
+      cofre={cofre}
       {...(interesses ? { interesses } : {})}
       {...(aberto ? { selecionado: aberto } : {})}
       onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}

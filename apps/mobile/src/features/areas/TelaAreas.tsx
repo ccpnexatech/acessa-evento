@@ -12,7 +12,7 @@ import { CartaoDeArea } from './componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
 import type { ApiAreas } from './api';
 import { periodoCurto } from '../../shared/formato';
-import { papeisPorExtenso, podeLer } from './modelo';
+import { papeisPorExtenso, podeAdministrar, podeLer } from './modelo';
 import type { Convite } from './modelo';
 
 const tituloDoConvite = (c: Convite): string => (c.parceiro ? `${c.parceiro}, no ${c.evento ?? 'evento'}` : c.evento ?? c.organizacao);
@@ -24,10 +24,12 @@ interface PropsAreas {
   readonly onLeitor: (slug: string) => void;
   readonly onPortal: (id: string) => void;
   readonly onCredenciais: () => void;
+  /** Foto da capa, para quem administra o evento (ADR 0048). */
+  readonly onCapa?: (slug: string) => void;
   readonly onVoltar: () => void;
 }
 
-export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVoltar }: PropsAreas) {
+export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onCapa, onVoltar }: PropsAreas) {
   const carga = useCarga(async () => {
     const [inicio, participacoes, credenciais] = await Promise.all([api.inicio(), api.participacoes(), api.credenciais()]);
     return { inicio, participacoes, credenciais };
@@ -69,6 +71,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
             <CartaoDeArea key={e.slug} titulo={e.nome} linhas={[periodoCurto(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
               <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug, podeLer(e.papeis))} />
               {podeLer(e.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${e.nome}`} onPress={() => onLeitor(e.slug)} /> : null}
+              {onCapa && podeAdministrar(e.papeis) ? <Botao variante="secundario" icone="camera" rotulo={`Foto da capa: ${e.nome}`} onPress={() => onCapa(e.slug)} /> : null}
             </CartaoDeArea>
           ))}
         </Secao>

@@ -1,6 +1,6 @@
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 /** Troca de visão por papel, "Chegou o dia", credenciais e o espaço do expositor (features 07, 08 e 10). */
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
@@ -20,6 +20,14 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('Minhas áreas', () => {
   const acoes = () => ({ onHoje: jest.fn(), onLeitor: jest.fn(), onPortal: jest.fn(), onCredenciais: jest.fn(), onVoltar: jest.fn() });
+
+  it('quem administra o evento vê "Foto da capa"; quem não administra, não (ADR 0048)', async () => {
+    const onCapa = jest.fn();
+    await montar(<TelaAreas api={apiFalsaAreas().api} {...acoes()} onCapa={onCapa} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Foto da capa: Jornada 2027' }));
+    expect(onCapa).toHaveBeenCalledWith('jornada-2027');
+    expect(screen.queryByRole('button', { name: 'Foto da capa: Ensaio geral' })).toBeNull();
+  });
 
   it('mostra só as visões que a pessoa tem, com o que fazer em cada uma', async () => {
     const a = acoes();
@@ -111,6 +119,14 @@ describe('Minhas credenciais', () => {
     expect(screen.getByText('Urgente: Troca de sala')).toBeOnTheScreen();
     expect(screen.getByText('Expositor · Xis Med')).toBeOnTheScreen();
     expect(screen.getByText('Credencial cancelada. Procure a organização.')).toBeOnTheScreen();
+  });
+
+  it('em janela larga, as credenciais ficam em duas colunas, e o QR cabe na coluna (ADR 0048)', async () => {
+    // A janela de teste tem 750 pt: faixa média.
+    await montar(<TelaCredenciais api={apiFalsaAreas().api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
+    await screen.findByRole('image');
+    expect(StyleSheet.flatten(screen.getByTestId('grade-credenciais').props.style)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    expect(StyleSheet.flatten(screen.getByTestId('tela-rolagem').props.contentContainerStyle)).not.toHaveProperty('maxWidth');
   });
 
   it('aviso que falha não esconde o QR; sem credencial, explica', async () => {

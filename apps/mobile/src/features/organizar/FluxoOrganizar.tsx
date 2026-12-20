@@ -4,7 +4,7 @@
  * e já grava os recursos oferecidos. Recebe a API por parâmetro.
  */
 import { useEffect, useState } from 'react';
-import type { ApiOrganizar } from './api';
+import type { ApiMontar } from './api';
 import { EtapaAcessibilidade, EtapaCriado, EtapaEvento, EtapaOrganizacao } from './etapas';
 import { RASCUNHO_VAZIO, capaDoRascunho, dataIso, errosDaCapa, errosDaOrganizacao, errosDoEvento, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
 import type { Erros, OrganizacaoMinha, RascunhoEvento } from './modelo';
@@ -12,7 +12,7 @@ import type { Erros, OrganizacaoMinha, RascunhoEvento } from './modelo';
 type Passo = 'organizacao' | 'evento' | 'acessibilidade' | 'criado';
 
 interface Props {
-  readonly api: ApiOrganizar;
+  readonly api: ApiMontar;
   readonly onPainel: (slug: string) => void;
   readonly onSair: () => void;
   /** Data de hoje (AAAA-MM-DD); os testes fixam. */

@@ -13,7 +13,7 @@ let orgA: string;
 let idBia: string;
 const EV = '/organizador/eventos/jornada-2027';
 interface Inicio { organizacoes: { id: string; nome: string; papeis: string[] }[]; eventos: { slug: string; papeis: string[] }[]; convites: { id: string; evento: string | null; papeis: string[] }[] }
-interface Evento { evento: { nome: string; papeis: string[]; publicado: boolean; tema: Record<string, string>; demonstracao: boolean }; prontidao: { item: string; feito: boolean }[]; numeros: Record<string, number> }
+interface Evento { evento: { nome: string; papeis: string[]; publicado: boolean; tema: Record<string, string>; demonstracao: boolean; capaUrl?: string | null; capaDescricao?: string | null }; prontidao: { item: string; feito: boolean }[]; numeros: Record<string, number> }
 interface Equipe { membros: { pessoaId: string; nome: string; papeis: string[]; cargo: string | null }[]; convites: { id: string; email: string; situacao: string }[]; papeis: unknown[] }
 
 before(async () => {
@@ -67,6 +67,13 @@ test('início do evento: checklist de prontidão começa vazio e acompanha o que
   const [localB] = await app.dono<{ id: string }>("insert into local (organizacao_id, nome) values ($1, 'Local B') returning id", [orgB?.id]);
   const trocado = await app.pedir<{ titulo: string }>('PATCH', EV, ana, { localId: localB?.id });
   assert.deepEqual([trocado.status, trocado.corpo.titulo], [409, 'O local não pertence à organização deste evento.']);
+  // Foto da capa (ADR 0048): a tela do app lê o que está gravado e troca ou tira a foto.
+  assert.deepEqual([depois.evento.capaUrl, depois.evento.capaDescricao], [null, null]);
+  assert.equal((await app.pedir('PATCH', EV, ana, { capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Auditório com plateia' })).status, 204);
+  const comCapa = (await app.pedir<Evento>('GET', EV, ana)).corpo.evento;
+  assert.deepEqual([comCapa.capaUrl, comCapa.capaDescricao], ['https://exemplo.org/capa.jpg', 'Auditório com plateia']);
+  assert.equal((await app.pedir('PATCH', EV, ana, { capaUrl: null, capaDescricao: null })).status, 204);
+  assert.equal((await app.pedir<Evento>('GET', EV, ana)).corpo.evento.capaUrl, null);
 });
 
 test('convite: só a convidada vê e aceita; os papéis entram de uma vez', async () => {

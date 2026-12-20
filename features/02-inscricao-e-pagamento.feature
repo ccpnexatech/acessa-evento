@@ -121,3 +121,9 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando puxo a lista para baixo
     Então os eventos são buscados de novo
     E quem usa leitor de tela tem "Tentar de novo" quando a busca falha
+
+  Cenário: Explorar sem internet
+    Dado que já abri o Explorar com internet neste celular
+    Quando abro o Explorar sem internet
+    Então vejo a última lista salva e "Sem internet", com a hora em que ela foi salva
+    E os filtros e a busca funcionam nessa lista

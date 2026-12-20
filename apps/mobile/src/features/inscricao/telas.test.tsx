@@ -3,11 +3,23 @@ import { ProvedorKit } from '@acessa-evento/ui';
 import { TelaEvento } from './TelaEvento';
 import { TelaEventos } from './TelaEventos';
 import { PainelSemEvento } from './componentes';
-import { EVENTO, OUTRO, apiFalsa } from './fixtures';
+import { EVENTO, OUTRO, apiFalsa, semRede } from './fixtures';
+import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
+import { CHAVE_VITRINE } from './sincronizacao';
 
 const HOJE = '2026-06-20';
 
 describe('TelaEventos', () => {
+  it('sem internet, mostra a última lista salva e avisa (ADR 0048)', async () => {
+    const cofre = cofreEmMemoria();
+    await cofre.gravar(CHAVE_VITRINE, JSON.stringify({ eventos: [EVENTO, OUTRO], salvaEm: '2026-06-19T15:00:00Z' }));
+    const { api } = apiFalsa(undefined, { eventos: jest.fn(async () => { throw semRede(); }) });
+    await render(<ProvedorKit><TelaEventos api={api} cofre={cofre} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    expect(await screen.findByText('Sem internet')).toBeTruthy();
+    expect(screen.getByText(/Mostrando a lista salva em 19 (de )?jun às 12:00/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Outro evento/ })).toBeTruthy();
+  });
+
   it('filtra eventos com Libras', async () => {
     const { api } = apiFalsa();
     await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);

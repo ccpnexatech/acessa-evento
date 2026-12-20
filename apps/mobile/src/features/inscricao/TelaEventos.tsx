@@ -6,14 +6,18 @@
 import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
+import { Aviso, Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
 import { useAdiado } from '../../shared/hooks/useAdiado';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { usePuxar } from '../../shared/hooks/usePuxar';
 import { combina } from '../../shared/vitrine/interesses';
 import type { Interesses } from '../../shared/vitrine/interesses';
 import { Xilo } from '../../shared/xilo/Xilo';
+import type { Cofre } from '../../shared/armazenamento/cofre';
+import { quando } from '../../shared/formato';
 import type { ApiInscricao } from './api';
+import { eventosComCopia } from './sincronizacao';
+import type { Vitrine } from './sincronizacao';
 import { FILTROS_RECURSO, TIPOS_EVENTO, buscaValida, situacao, temFiltro } from './modelo';
 import type { FiltrosEventos, RecursoEvento, ResumoEvento, TipoEvento } from './modelo';
 import { CartaoEvento } from './componentes';
@@ -31,6 +35,8 @@ interface Props {
   readonly hoje?: string;
   /** Evento aberto ao lado da lista, no dobrável aberto (ADR 0045): o cartão fica marcado. */
   readonly selecionado?: string;
+  /** Com o cofre, a lista abre sem internet com a última cópia (ADR 0048). */
+  readonly cofre?: Cofre;
 }
 
 const contagem = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
@@ -40,7 +46,7 @@ function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoE
   return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
 }
 
-export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado }: Props) {
+export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre }: Props) {
   // O teclado da busca não fica aberto por cima da página do evento.
   const onAbrir = (slug: string) => {
     Keyboard.dismiss();
@@ -53,7 +59,13 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
   const filtros: FiltrosEventos = { ...(recurso ? { recurso } : {}), ...(tipo ? { tipo } : {}), ...(buscaValida(busca) ? { busca } : {}) };
   const filtrando = temFiltro(filtros);
   const chave = `${recurso ?? ''}|${tipo ?? ''}|${buscaValida(busca) ?? ''}`;
-  const { dados, carregando, erro, recarregar } = useCarga(() => api.eventos(filtros), [api, chave]);
+  const carga = useCarga(
+    (): Promise<Vitrine> => (cofre ? eventosComCopia(api, cofre, filtros) : api.eventos(filtros).then((eventos) => ({ eventos, salvaEm: null }))),
+    [api, cofre, chave],
+  );
+  const { carregando, erro, recarregar } = carga;
+  const dados = carga.dados?.eventos ?? null;
+  const salvaEm = carga.dados?.salvaEm ?? null;
   const puxar = usePuxar(recarregar, carregando);
   const limpar = () => {
     setTexto('');
@@ -89,6 +101,9 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
         ))}
       </View>
 
+      {salvaEm && !erro ? (
+        <Aviso tom="aviso" titulo="Sem internet">{`Mostrando a lista salva ${quando(salvaEm, Date.now())}. Para se inscrever, conecte de novo.`}</Aviso>
+      ) : null}
       {dados && !erro ? (
         <View style={estilos.resumo}>
           <Texto variante="rotulo" tom="suave" accessibilityLiveRegion="polite">{carregando ? 'Procurando…' : contagem(dados.length)}</Texto>

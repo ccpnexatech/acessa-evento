@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
-import type { ApiOrganizar } from './api';
+import type { ApiMontar } from './api';
 import { FluxoOrganizar } from './FluxoOrganizar';
 
 const HOJE = '2026-12-20';
 
-function apiFalsa(parcial: Partial<ApiOrganizar> = {}): ApiOrganizar {
+function apiFalsa(parcial: Partial<ApiMontar> = {}): ApiMontar {
   return {
     organizacoes: jest.fn(async () => []),
     criarOrganizacao: jest.fn(async () => 'o9'),
@@ -15,7 +15,7 @@ function apiFalsa(parcial: Partial<ApiOrganizar> = {}): ApiOrganizar {
   };
 }
 
-const montar = async (api: ApiOrganizar) => {
+const montar = async (api: ApiMontar) => {
   const onPainel = jest.fn();
   await render(<ProvedorKit><FluxoOrganizar api={api} onPainel={onPainel} onSair={jest.fn()} hoje={HOJE} /></ProvedorKit>);
   return { onPainel };

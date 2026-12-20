@@ -85,3 +85,8 @@ Funcionalidade: Local, zonas e controle de acesso
   Cenário: Lugares reservados na sala
     Quando informo 8 lugares reservados no "Auditório"
     Então o detalhe da sala mostra quantos lugares são para cadeira de rodas, acompanhante e Libras
+
+  Cenário: Credenciais lado a lado no dobrável aberto
+    Dado que tenho mais de uma credencial
+    Quando abro "Minhas credenciais" num celular dobrável aberto ou num tablet
+    Então as credenciais aparecem em duas colunas, cada uma com o QR inteiro
