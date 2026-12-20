@@ -58,7 +58,13 @@ Funcionalidade: Acessibilidade em todas as telas
     Quando giro o celular ou o dobrável aberto
     Então o app gira junto e nenhum conteúdo é cortado
 
-  Cenário: Abas num trilho com o aparelho deitado
-    Dado que uso um dobrável aberto deitado ou um tablet
-    Então as abas "Agenda", "Explorar", "Ingresso" e "Perfil" ficam num trilho à esquerda, com o nome escrito
-    E no celular e no dobrável em pé elas continuam embaixo
+  Cenário: Rodapé flutuante em qualquer aparelho
+    Dado que uso um celular, um dobrável aberto ou um tablet
+    Então as abas ficam numa pílula flutuante embaixo, com no máximo 420 pontos de largura
+    E a pílula fica acima da barra de gestos do sistema
+    E o leitor de tela diz o nome de cada aba e qual está selecionada
+
+  Cenário: Toque que responde
+    Quando aperto um botão, um cartão ou uma aba
+    Então ele encolhe de leve enquanto o dedo está em cima
+    E com "reduzir movimento" ligado ele não encolhe

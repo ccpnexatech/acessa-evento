@@ -17,6 +17,19 @@ import { ProvedorKit, Tela, Botao, Texto } from '@acessa-evento/ui';
 
 As telas leem `useTema()` (`cartela`, `modo`, `fontes`, `vibrar`, `vibracaoLigada`) e nunca escrevem cor, tamanho ou fonte soltos. O lint do app recusa essas três coisas e também as primitivas cruas do React Native.
 
+## Tailwind (NativeWind)
+
+O preset `@acessa-evento/ui/tailwind` leva o kit para as classes ([ADR 0049](../../docs/adr/0049-tailwind-com-nativewind-e-rodape-flutuante.md)). O app o carrega em `tailwind.config.js`.
+
+| Classe | De onde vem |
+| --- | --- |
+| `bg-<papel>`, `text-<papel>`, `border-<papel>` | os papéis da cartela, por variável CSS (`--cor-superficie`...). O `ProvedorKit` preenche as variáveis com o tema em uso. |
+| `font-regular` a `font-extranegrito` | Plus Jakarta Sans, nos pesos do design |
+| `rounded-bloco` (24), `rounded-cartao` (28), `rounded-pilula` | os raios do design |
+| `shadow-suave`, `shadow-cartao`, `shadow-flutuante` | as sombras longas e fracas do design |
+
+Tamanho de texto continua pelas variantes do `<Texto>`, não por classe.
+
 ## Cor: uma chave gera tudo
 
 `gerarCartela(nome, modo)` recebe um dos 8 nomes da paleta fechada (`chaves`) e devolve 30 papéis: fundo, superfícies, texto, marca, destaque, status e 5 tintas. Faz isso nos modos claro, escuro e alto contraste. Um nome fora da lista cai no padrão (`petroleo`).
@@ -31,10 +44,10 @@ Uma peça por arquivo, agrupada pelo papel ([ADR 0041](../../docs/adr/0041-respo
 
 | Pasta | Peças |
 | --- | --- |
-| `componentes/base/` | `Texto`, `Titulo`, `Paragrafo`, `Icone`, `Tocavel` (o resto é feito delas) |
+| `componentes/base/` | `Texto`, `Titulo`, `Paragrafo`, `Icone`, `Tocavel` (encolhe ao apertar; o resto é feito delas) |
 | `componentes/acoes/` | `Botao`, `Chip` |
 | `componentes/formulario/` | `CampoTexto`, `CampoBusca`, `CaixaMarcar`, `OpcaoRadio`, `MensagemErro` |
-| `componentes/estrutura/` | `Tela` (com `aoAtualizar` para puxar e atualizar), `Secao`, `Cartao`, `Linha`, `Divisor`, `Duas` (lista e detalhe lado a lado em janela larga) |
+| `componentes/estrutura/` | `Tela` (com `aoAtualizar` para puxar e atualizar), `Secao`, `Cartao`, `Linha`, `Divisor`, `Duas` (lista e detalhe lado a lado em janela larga), `NavegacaoFlutuante` e `BotaoDaNavegacao` (o rodapé do design) |
 | `componentes/feedback/` | `Aviso`, `Selo`, `Carregando`, `EstadoTela`, `ConfirmacaoDestrutiva` |
 | `componentes/pessoas/` | `Avatar`, `Foto` |
 

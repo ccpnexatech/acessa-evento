@@ -7,7 +7,8 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./cor": "./src/cor/index.ts"
+    "./cor": "./src/cor/index.ts",
+    "./tailwind": "./tailwind.preset.cjs"
   },
   "scripts": {
     "sincronizar": "node scripts/sincronizar-tokens.ts",
@@ -21,21 +22,28 @@
     "@expo/vector-icons": ">=15",
     "react": ">=19",
     "react-native": ">=0.80",
-    "react-native-safe-area-context": ">=5"
+    "react-native-safe-area-context": ">=5",
+    "nativewind": ">=4.2",
+    "react-native-reanimated": ">=4"
   },
   "devDependencies": {
     "@testing-library/react-native": "14.1.1",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "jest": "30.5.2",
-    "jest-expo": "~58.0.14"
+    "jest-expo": "~58.0.14",
+    "nativewind": "4.2.7",
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "0.13.0",
+    "tailwindcss": "3.4.17"
   },
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
       "<rootDir>/src/**/*.test.tsx"
     ],
-    "testTimeout": 15000
+    "testTimeout": 15000,
+    "resolver": "react-native-reanimated/jest/resolver.js"
   },
   "license": "MIT"
 }

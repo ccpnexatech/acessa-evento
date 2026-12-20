@@ -8,7 +8,7 @@
  *   base/        Texto, Paragrafo, Icone, Tocavel (o resto é feito delas)
  *   acoes/       Botao, Chip
  *   formulario/  CampoTexto, CampoBusca, CaixaMarcar, OpcaoRadio, MensagemErro
- *   estrutura/   Tela, Secao, Cartao, Linha, Divisor, Duas
+ *   estrutura/   Tela, Secao, Cartao, Linha, Divisor, Duas, NavegacaoFlutuante
  *   feedback/    Aviso, Selo, Carregando, EstadoTela, ConfirmacaoDestrutiva
  *   pessoas/     Avatar, Foto
  */
@@ -56,6 +56,9 @@ export { Cartao } from './componentes/estrutura/Cartao.tsx';
 export { Linha } from './componentes/estrutura/Linha.tsx';
 export { Divisor } from './componentes/estrutura/Divisor.tsx';
 export { Duas } from './componentes/estrutura/Duas.tsx';
+export { NavegacaoFlutuante } from './componentes/estrutura/NavegacaoFlutuante.tsx';
+export { BotaoDaNavegacao } from './componentes/estrutura/BotaoDaNavegacao.tsx';
+export type { ItemDaNavegacao } from './componentes/estrutura/BotaoDaNavegacao.tsx';
 
 // feedback/
 export { Aviso } from './componentes/feedback/Aviso.tsx';

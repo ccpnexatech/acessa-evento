@@ -52,6 +52,7 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho |
 | `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
+| `shared/navegacao` | as abas do app e o rodapé flutuante ligado às rotas (ADR 0049) |
 | `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar) |
 
 ## Um papel por arquivo, e o nome diz o papel
@@ -76,7 +77,8 @@ A regra `arquitetura/uma-tela-por-arquivo` recusa um arquivo com duas telas ou c
 
 - Importe tudo de `@acessa-evento/ui`. Nunca de `packages/ui/src/...` nem de um atalho local.
 - Nada de `Text`, `Pressable`, `TextInput`, `Image`, `Modal`... do React Native: use `Texto`, `Tocavel`, `CampoTexto`, `Foto`, `ConfirmacaoDestrutiva`.
-- Cor só pela cartela: `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
+- **Estilo com Tailwind** (NativeWind, [ADR 0049](docs/adr/0049-tailwind-com-nativewind-e-rodape-flutuante.md)): em código novo, `className` com as classes do preset do kit (`bg-superficie`, `text-texto-suave`, `rounded-cartao`, `shadow-flutuante`, `font-negrito`). Nada de `StyleSheet.create` nem de arquivo de estilo; as telas antigas com `style` passam para classes quando forem redesenhadas.
+- Cor só pela cartela: pelas classes do preset ou, onde a peça pede valor (ícone, ondulação), `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
 - Tipo só pelas variantes do `<Texto>`. Nada de `fontSize`, `fontWeight`, `fontFamily`, `lineHeight`.
 - Peça nova do kit: `packages/ui/src/componentes/<papel>/<Nome>.tsx` (`base`, `acoes`, `formulario`, `estrutura`, `feedback`, `pessoas`), exportada em `src/index.ts` e coberta em `kit.test.tsx`. Detalhes no [README do kit](packages/ui/README.md).
 
