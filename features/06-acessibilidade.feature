@@ -57,3 +57,8 @@ Funcionalidade: Acessibilidade em todas as telas
   Cenário: Girar o celular
     Quando giro o celular ou o dobrável aberto
     Então o app gira junto e nenhum conteúdo é cortado
+
+  Cenário: Abas num trilho com o aparelho deitado
+    Dado que uso um dobrável aberto deitado ou um tablet
+    Então as abas "Agenda", "Explorar", "Ingresso" e "Perfil" ficam num trilho à esquerda, com o nome escrito
+    E no celular e no dobrável em pé elas continuam embaixo

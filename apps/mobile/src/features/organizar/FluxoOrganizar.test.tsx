@@ -55,6 +55,31 @@ describe('FluxoOrganizar', () => {
     expect(onPainel).toHaveBeenCalledWith('forro-pe-de-serra-2027');
   });
 
+  it('foto da capa só segue com descrição, e vai junto com a acessibilidade (ADR 0045)', async () => {
+    const api = apiFalsa({ organizacoes: jest.fn(async () => [{ id: 'o1', nome: 'Associação', papeis: ['dono'] }]) });
+    await montar(api);
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    await fireEvent.changeText(screen.getByLabelText('Nome do evento'), 'Sarau de Cordel');
+    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Cultura' }));
+    await fireEvent.changeText(screen.getByLabelText('Primeiro dia'), '10012027');
+    await fireEvent.changeText(screen.getByLabelText('Último dia'), '10012027');
+    await fireEvent.changeText(screen.getByLabelText('Cidade ou local'), 'Juazeiro do Norte');
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+
+    await fireEvent.changeText(screen.getByLabelText('Endereço da foto'), 'https://exemplo.org/sarau.jpg');
+    await fireEvent.press(screen.getByRole('button', { name: 'Criar evento' }));
+    expect(screen.getByText(/Quem não enxerga ouve esse texto/)).toBeOnTheScreen();
+    expect(api.criarEvento).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('O que a foto mostra'), 'Poeta lendo cordel no palco');
+    expect(screen.getByRole('image', { name: 'Poeta lendo cordel no palco' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Criar evento' }));
+    expect(await screen.findByRole('header', { name: 'Evento criado' })).toBeOnTheScreen();
+    expect(api.completar).toHaveBeenCalledWith(expect.any(String), {
+      recursosOferecidos: [], capaUrl: 'https://exemplo.org/sarau.jpg', capaDescricao: 'Poeta lendo cordel no palco',
+    });
+  });
+
   it('quem já é dono de uma organização começa com ela escolhida', async () => {
     const api = apiFalsa({ organizacoes: jest.fn(async () => [{ id: 'o1', nome: 'Associação', papeis: ['dono'] }, { id: 'o2', nome: 'Outra', papeis: ['credenciamento'] }]) });
     await montar(api);

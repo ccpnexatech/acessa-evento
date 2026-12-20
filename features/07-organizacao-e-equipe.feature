@@ -93,3 +93,11 @@ Funcionalidade: Organização, equipe e convites
     Quando abro "Convidar pessoa"
     Então cada papel é uma caixa de seleção com nome e uma frase dizendo o que ele permite
     E, ao enviar, ouço "Convite enviado para bia@exemplo.com.br"
+
+  Cenário: Pôr a foto da capa ao montar o evento
+    Dado que estou no passo 3 de "Montar meu evento"
+    Quando colo o endereço https de uma foto sem dizer o que ela mostra
+    Então vejo "Diga o que a foto mostra" e o evento ainda não é criado
+    Quando escrevo "Poeta lendo cordel no palco" em "O que a foto mostra"
+    Então vejo a prévia da foto
+    E ao criar o evento, a foto e a descrição vão juntas

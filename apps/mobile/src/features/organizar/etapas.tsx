@@ -5,10 +5,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { Aviso, Botao, CampoTexto, Chip, MensagemErro, OpcaoRadio, Paragrafo, Secao, Tela, Texto } from '@acessa-evento/ui';
+import { Aviso, Botao, CampoTexto, Chip, Foto, MensagemErro, OpcaoRadio, Paragrafo, Secao, Tela, Texto } from '@acessa-evento/ui';
 import { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO } from '../../shared/vitrine/vocabulario';
 import { Xilo } from '../../shared/xilo/Xilo';
-import { mascaraData } from './modelo';
+import { errosDaCapa, mascaraData } from './modelo';
 import type { Erros, OrganizacaoMinha, RascunhoEvento } from './modelo';
 
 interface PropsPasso {
@@ -78,7 +78,7 @@ export function EtapaEvento({ rascunho: r, erros, mudar, onVoltar, onContinuar }
   );
 }
 
-export function EtapaAcessibilidade({ rascunho: r, mudar, onVoltar, onContinuar, enviando, erroEnvio }: PropsPasso & { enviando: boolean; erroEnvio: string | null }) {
+export function EtapaAcessibilidade({ rascunho: r, erros, mudar, onVoltar, onContinuar, enviando, erroEnvio }: PropsPasso & { enviando: boolean; erroEnvio: string | null }) {
   const alternar = (v: (typeof FILTROS_RECURSO)[number]['valor'], ligado: boolean) =>
     mudar({ recursos: ligado ? [...r.recursos, v] : r.recursos.filter((x) => x !== v) });
   return (
@@ -104,6 +104,29 @@ export function EtapaAcessibilidade({ rascunho: r, mudar, onVoltar, onContinuar,
         autoCapitalize="none"
       />
       <CampoTexto rotulo="Descrição (opcional)" value={r.descricao} onChangeText={(v) => mudar({ descricao: v })} multiline grande maxLength={2000} />
+      <Secao titulo="Foto da capa (opcional)">
+        <Paragrafo secundario>A foto aparece no cartão e no topo da página do evento. Sem foto, o evento ganha a gravura de bandeirolas na cor dele.</Paragrafo>
+        <CampoTexto
+          rotulo="Endereço da foto"
+          dica="Comece com https://. Use uma foto que você pode publicar."
+          value={r.capaUrl}
+          onChangeText={(v) => mudar({ capaUrl: v })}
+          erro={erros.capaUrl ?? null}
+          keyboardType="url"
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={300}
+        />
+        <CampoTexto
+          rotulo="O que a foto mostra"
+          dica="Quem não enxerga ouve este texto. Ex.: banda de forró no palco, com o público dançando"
+          value={r.capaDescricao}
+          onChangeText={(v) => mudar({ capaDescricao: v })}
+          erro={erros.capaDescricao ?? null}
+          maxLength={200}
+        />
+        {r.capaUrl.trim() && !Object.keys(errosDaCapa(r)).length ? <Foto uri={r.capaUrl.trim()} descricao={r.capaDescricao.trim()} /> : null}
+      </Secao>
       <MensagemErro texto={erroEnvio} />
     </Moldura>
   );
