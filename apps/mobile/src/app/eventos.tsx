@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Duas, useFaixa } from '@acessa-evento/ui';
 import { TelaEventos } from '../features/inscricao/TelaEventos';
-import { PainelSemEvento } from '../features/inscricao/componentes';
+import { PainelSemEvento } from '../features/inscricao/PainelSemEvento';
 import { apiInscricao } from '../features/inscricao/api';
 import { useIngressosOpcional } from '../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../shared/sessao/ProvedorSessao';

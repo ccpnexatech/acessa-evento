@@ -10,7 +10,11 @@ import type { ApiInscricao } from './api';
 import { capaDoEvento } from './modelo';
 import type { DetalheEvento } from './modelo';
 import { periodo, reais } from '../../shared/formato';
-import { CapaDoEvento, SelosRecursos, Dado, SeloTipo, TermosDoEvento } from './componentes';
+import { CapaDoEvento } from './CapaDoEvento';
+import { Dado } from './Dado';
+import { SeloTipo } from './SeloTipo';
+import { SelosRecursos } from './SelosRecursos';
+import { TermosDoEvento } from './TermosDoEvento';
 
 interface PropsEvento {
   readonly slug: string;

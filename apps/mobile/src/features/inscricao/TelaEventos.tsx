@@ -20,7 +20,7 @@ import { eventosComCopia } from './sincronizacao';
 import type { Vitrine } from './sincronizacao';
 import { FILTROS_RECURSO, TIPOS_EVENTO, buscaValida, situacao, temFiltro } from './modelo';
 import type { FiltrosEventos, RecursoEvento, ResumoEvento, TipoEvento } from './modelo';
-import { CartaoEvento } from './componentes';
+import { CartaoEvento } from './CartaoEvento';
 import type { Ingresso } from './modelo';
 import { agruparPorMes } from './agrupamentoPorMes';
 import { EsqueletoDaLista } from './EsqueletoDaLista';

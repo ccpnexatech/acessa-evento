@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { TelaEvento } from './TelaEvento';
 import { TelaEventos } from './TelaEventos';
-import { PainelSemEvento } from './componentes';
+import { PainelSemEvento } from './PainelSemEvento';
 import { EVENTO, INGRESSO, OUTRO, apiFalsa, semRede } from './fixtures';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { CHAVE_VITRINE } from './sincronizacao';
