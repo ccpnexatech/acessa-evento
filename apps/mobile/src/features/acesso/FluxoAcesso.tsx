@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 import type { ArmazenamentoSessao } from '../../shared/sessao/armazenamento';
-import { TelaCodigo, TelaEntrar, TelaPrimeiroAcesso } from './etapas';
+import { EtapaCodigo, EtapaEntrar, EtapaPrimeiroAcesso } from './etapas';
 
 import { VERSAO_TERMOS } from '../../shared/termos/textos';
 
@@ -26,7 +26,7 @@ export function FluxoAcesso({ api, sessao, onPronto, onExplorar }: Props) {
   switch (passo.tipo) {
     case 'entrar':
       return (
-        <TelaEntrar
+        <EtapaEntrar
           {...(onExplorar ? { onExplorar } : {})}
           onPedirCodigo={async (email) => {
             await api.pedirCodigo(email);
@@ -36,7 +36,7 @@ export function FluxoAcesso({ api, sessao, onPronto, onExplorar }: Props) {
       );
     case 'codigo':
       return (
-        <TelaCodigo
+        <EtapaCodigo
           email={passo.email}
           onVoltar={() => setPasso({ tipo: 'entrar' })}
           onReenviar={() => api.pedirCodigo(passo.email)}
@@ -51,7 +51,7 @@ export function FluxoAcesso({ api, sessao, onPronto, onExplorar }: Props) {
       );
     case 'primeiro-acesso':
       return (
-        <TelaPrimeiroAcesso
+        <EtapaPrimeiroAcesso
           nomeInicial={passo.conta.nomeCracha ?? ''}
           onConcluir={async ({ nomeCracha, aceitaTermos }) => {
             onPronto(await api.concluirPrimeiroAcesso({ nomeCracha, aceitaTermos, versaoTermos: VERSAO_TERMOS }));

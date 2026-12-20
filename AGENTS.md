@@ -1,0 +1,99 @@
+# Guia para agentes de IA (e pessoas) no Acessa Evento
+
+Este arquivo vale para qualquer ferramenta de IA que abrir o repositório (Claude Code, Copilot, Cursor, Codex...). O `CLAUDE.md` aponta para cá. As regras abaixo não são sugestão: o lint e os testes recusam o que foge delas. Quando um erro de lint citar um ADR, leia o ADR antes de contornar.
+
+## Antes de escrever código
+
+1. **Leia antes de criar.** Procure se já existe a peça, a regra ou o formatador. A maior parte da bagunça que já tivemos foi código duplicado com nome diferente ([ADR 0041](docs/adr/0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md)).
+2. **Decisão nova vira ADR.** Se a mudança troca uma decisão registrada em `docs/adr/`, escreva um ADR novo que a substitui. ADR aceito não se edita.
+3. **Comportamento novo começa no Gherkin** (`features/*.feature`, em pt-BR).
+4. **Código, nomes, commits e textos em português do Brasil.** Commits seguem Conventional Commits (o hook `commit-msg` recusa o resto).
+5. **Expo muda a cada SDK.** Para qualquer API do Expo ou do React Native, siga `apps/mobile/AGENTS.md`: leia a versão em `package.json` e a documentação daquela versão, não a memória.
+
+## Onde cada coisa mora
+
+```
+apps/api/                 Node 22 sem framework (ADR 0014)
+  src/modules/<m>/domain        regras puras, sem I/O
+  src/modules/<m>/application   casos de uso e portas
+  src/modules/<m>/adapters      HTTP e Postgres
+apps/mobile/src/
+  app/                    rotas do Expo Router: finas, só parâmetros, provedores e navegação
+  features/<x>/           um fluxo do produto (agenda, inscricao, credenciamento...)
+  shared/<assunto>/       o que mais de uma feature usa, por assunto
+packages/ui/              kit Acessa UI: única fonte de cor, tipo, ícone e peça visual (ADR 0039)
+packages/tokens/          espaço, raio e tamanho; as cores são escritas pelo kit
+```
+
+### Quem pode importar quem (o lint confere)
+
+| De | Pode importar | Não pode |
+| --- | --- | --- |
+| `app/` | `features`, `shared`, kit | `fixtures` |
+| `features/<x>/` | a própria feature, `shared`, kit | **outra feature**, `fixtures` |
+| `shared/` | `shared`, kit | `features`, `app` |
+| `packages/ui` | `tokens`, React Native | o app, módulos do Expo |
+
+**Duas features precisam da mesma coisa?** Ela sobe para `shared/<assunto>/`. Se for peça visual genérica (botão, chip, cartão), sobe para o kit. Nunca importe de uma feature vizinha.
+
+O que já está em `shared` (procure aqui antes de escrever):
+
+| Pasta | Para quê |
+| --- | --- |
+| `shared/api` | cliente HTTP, `ErroApi`, `semRede`, `falhaTemporaria` |
+| `shared/sessao` | sessão, API de acesso e armazenamento seguro do token |
+| `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura |
+| `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
+| `shared/armazenamento` | cofre local (arquivos) |
+| `shared/termos` | termos e privacidade (texto e tela) |
+| `shared/erros` | relator de erros (Sentry sem SDK) e `TelaErro` |
+| `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
+| `shared/aparelho` | brilho da tela |
+| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga` |
+
+## Um papel por arquivo, e o nome diz o papel
+
+Dentro de `features/<x>/`:
+
+| Arquivo | O que tem | O que não tem |
+| --- | --- | --- |
+| `Tela<Nome>.tsx` | **uma** tela, que recebe navegação e portas por props | outra tela, chamada HTTP direta, regra de negócio |
+| `Fluxo<Nome>.tsx` | tela com passos e estado próprio | os passos, que ficam em `etapas.tsx` (`Etapa<Nome>`) |
+| `Provedor<Nome>.tsx` | contexto React e o hook `use<Nome>` | JSX de tela |
+| `componentes.tsx` | peças visuais só desta feature, feitas com o kit | peça genérica (essa vai para o kit) |
+| `modelo.ts` | tipos e regras puras | React, I/O, `fetch` |
+| `api.ts` | chamadas HTTP da feature | tipos de domínio, formatação, cofre |
+| `sincronizacao.ts`, `fila.ts` | cópia offline e fila de reenvio | tela |
+| `fixtures.ts` | dado de teste | nada que o app use |
+| `<arquivo>.test.ts(x)` | o teste, ao lado do arquivo testado | |
+
+A regra `arquitetura/uma-tela-por-arquivo` recusa um arquivo com duas telas ou com nome diferente da tela que exporta.
+
+## Interface: só pelo kit
+
+- Importe tudo de `@acessa-evento/ui`. Nunca de `packages/ui/src/...` nem de um atalho local.
+- Nada de `Text`, `Pressable`, `TextInput`, `Image`, `Modal`... do React Native: use `Texto`, `Tocavel`, `CampoTexto`, `Foto`, `ConfirmacaoDestrutiva`.
+- Cor só pela cartela: `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
+- Tipo só pelas variantes do `<Texto>`. Nada de `fontSize`, `fontWeight`, `fontFamily`, `lineHeight`.
+- Peça nova do kit: `packages/ui/src/componentes/<papel>/<Nome>.tsx` (`base`, `acoes`, `formulario`, `estrutura`, `feedback`, `pessoas`), exportada em `src/index.ts` e coberta em `kit.test.tsx`. Detalhes no [README do kit](packages/ui/README.md).
+
+## Acessibilidade não é opcional
+
+Todo toque tem papel e nome, todo campo tem rótulo visível, toda imagem tem descrição, cor nunca é o único sinal e vibração nunca é o único aviso ([ADR 0020](docs/adr/0020-acessibilidade-verificada-na-escrita-e-nos-testes.md)). O lint (`tools/eslint/acessibilidade.mjs`) e `src/testes/acessibilidade.test.tsx` conferem.
+
+## Antes de dizer que terminou
+
+```bash
+npm run lint        # inclui acessibilidade e fronteiras
+npm run typecheck
+npm test            # ou só o workspace: npm test -w apps/mobile
+npm run verify      # o mesmo portão do pre-push e do CI
+```
+
+Se um teste falhar, rode de novo só o que falhou enquanto corrige. Não desligue regra de lint nem pule teste para ficar verde: mude o código ou escreva o ADR que muda a regra.
+
+## O que a IA não faz neste projeto
+
+- O assistente do app é um grafo de decisão revisado pela organização, **sem IA** ([ADR 0008](docs/adr/0008-assistente-guiado-por-grafo-de-decisao-sem-ia.md)). Não troque por chamada a modelo de linguagem.
+- As gravuras são arte generativa em código, sem IA geradora de imagem (`packages/xilos/README.md`).
+- Não gere dado pessoal real em fixture ou semente.

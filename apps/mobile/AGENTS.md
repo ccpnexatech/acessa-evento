@@ -1,3 +1,5 @@
+> **Regras do projeto primeiro:** onde cada arquivo mora, quem pode importar quem e como usar o kit estão no [AGENTS.md da raiz](../../AGENTS.md). Este arquivo trata só do Expo.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

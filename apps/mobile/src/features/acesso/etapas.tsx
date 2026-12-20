@@ -1,6 +1,6 @@
 /**
- * Telas do acesso sem senha (prototipo: 1 Entrar, 2 Código, 3 Primeiro acesso).
- * Cada tela recebe callbacks; quem decide o próximo passo é o FluxoAcesso.
+ * Etapas do acesso sem senha (prototipo: 1 Entrar, 2 Código, 3 Primeiro acesso).
+ * Cada etapa recebe callbacks; quem decide o próximo passo é o FluxoAcesso.
  */
 import { useState } from 'react';
 import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
@@ -12,7 +12,7 @@ import { ErroApi } from '../../shared/api/cliente';
 const mensagem = (e: unknown): string => (e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 
-export function TelaEntrar({ onPedirCodigo, onExplorar }: { onPedirCodigo: (email: string) => Promise<void>; onExplorar?: () => void }) {
+export function EtapaEntrar({ onPedirCodigo, onExplorar }: { onPedirCodigo: (email: string) => Promise<void>; onExplorar?: () => void }) {
   const [email, setEmail] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -67,7 +67,7 @@ interface PropsCodigo {
   readonly onVoltar: () => void;
 }
 
-export function TelaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodigo) {
+export function EtapaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodigo) {
   const [codigo, setCodigo] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -127,7 +127,7 @@ interface PropsPrimeiroAcesso {
   readonly onConcluir: (dados: { nomeCracha: string; aceitaTermos: boolean }) => Promise<void>;
 }
 
-export function TelaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAcesso) {
+export function EtapaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAcesso) {
   const [nome, setNome] = useState(nomeInicial);
   const [aceite, setAceite] = useState(false);
   const [erroNome, setErroNome] = useState<string | null>(null);

@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import acessibilidade from './tools/eslint/acessibilidade.mjs';
+import arquitetura from './tools/eslint/arquitetura.mjs';
 
 // Primitivas do React Native que têm peça no kit (ADR 0039).
 const PRIMITIVAS = ['Text', 'TextInput', 'Pressable', 'TouchableOpacity', 'TouchableHighlight', 'TouchableWithoutFeedback', 'Button', 'ActivityIndicator', 'ImageBackground', 'StatusBar', 'Switch', 'Modal'];
@@ -42,6 +43,13 @@ function blocosDoApp() {
           { selector: "VariableDeclarator[init.callee.name='useTema'] > ObjectPattern > Property[key.name='cores']", message: 'Os nomes antigos de cor (cores.ink900...) saíram do app. Leia os papéis da cartela: useTema().cartela.' },
         ],
       },
+    },
+    {
+      // Uma tela por arquivo, com o nome dela (ADR 0041).
+      files: [`${app}/features/**/*.tsx`, `${app}/shared/**/*.tsx`],
+      ignores: testes,
+      plugins: { arquitetura },
+      rules: { 'arquitetura/uma-tela-por-arquivo': 'error' },
     },
     {
       // O kit não conhece o app: nada de apps/ nem de pacotes do Expo.

@@ -27,7 +27,18 @@ As telas leem `useTema()` (`cartela`, `modo`, `fontes`, `vibrar`) e nunca escrev
 
 ## Peças
 
-`Tela`, `Botao`, `Texto`, `Titulo`, `CampoTexto`, `CampoBusca`, `CaixaMarcar`, `OpcaoRadio`, `MensagemErro`, `Paragrafo`, `Cartao`, `Selo`, `Aviso`, `Linha`, `Secao`, `Divisor`, `Carregando`, `EstadoTela`, `Avatar`, `Foto`, `ConfirmacaoDestrutiva`, `Icone` e `Tocavel`.
+Uma peça por arquivo, agrupada pelo papel ([ADR 0041](../../docs/adr/0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md)). O app importa sempre de `@acessa-evento/ui`, nunca de dentro de `src/` (o lint recusa).
+
+| Pasta | Peças |
+| --- | --- |
+| `componentes/base/` | `Texto`, `Titulo`, `Paragrafo`, `Icone`, `Tocavel` (o resto é feito delas) |
+| `componentes/acoes/` | `Botao`, `Chip` |
+| `componentes/formulario/` | `CampoTexto`, `CampoBusca`, `CaixaMarcar`, `OpcaoRadio`, `MensagemErro` |
+| `componentes/estrutura/` | `Tela`, `Secao`, `Cartao`, `Linha`, `Divisor` |
+| `componentes/feedback/` | `Aviso`, `Selo`, `Carregando`, `EstadoTela`, `ConfirmacaoDestrutiva` |
+| `componentes/pessoas/` | `Avatar`, `Foto` |
+
+**Peça nova:** crie `componentes/<papel>/<Nome>.tsx`, exporte em `src/index.ts`, cubra em `kit.test.tsx` e use só `useTema()`, tokens e outras peças do kit. Se a peça só faz sentido numa feature do app, ela fica em `features/<x>/componentes.tsx`; sobe para o kit quando a segunda feature precisar.
 
 ## Testes
 

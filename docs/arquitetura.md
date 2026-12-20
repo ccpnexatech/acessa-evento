@@ -43,11 +43,13 @@ apps/
       <módulo>/adapters      HTTP e Postgres
     src/main/     composição: liga portas a adaptadores
     db/           migrações SQL numeradas e sementes
-  mobile/         Expo Router, organizado por feature
-    src/app/          rotas finas (só navegação)
-    src/features/     telas, regras e sincronização de cada fluxo
-    src/shared/       tema, componentes, cliente HTTP, cofre
-packages/ui/      kit de interface (ADR 0039): cartela gerada, tipo, ícones e componentes
+  mobile/         Expo Router, organizado por feature (ADR 0041)
+    src/app/          rotas finas: parâmetros, provedores, navegação
+    src/features/<x>/ um fluxo: Tela*, Fluxo*, Provedor*, modelo, api, sincronizacao
+    src/shared/       o que mais de uma feature usa, por assunto:
+                      api · sessao · portao (QR e leitor) · formato · termos ·
+                      armazenamento · erros · aparelho · kit (fiação do kit)
+packages/ui/      kit de interface (ADR 0039): cartela gerada, tipo, ícones e uma peça por arquivo
 packages/tokens/  tokens base (espaço, raio, tamanho); cores escritas pelo kit
 features/         comportamento esperado em Gherkin (pt-BR)
 docs/adr/         decisões
@@ -55,7 +57,7 @@ tools/eslint/     regras próprias de acessibilidade
 scripts/          portão de qualidade, dev, segurança
 ```
 
-O lint impede que `domain` e `application` importem banco, rede ou adaptadores ([ADR 0014](adr/0014-api-em-node-nativo.md)). No app, as telas recebem navegação, câmera e vibração por props; por isso são testadas sem simulador ([ADR 0019](adr/0019-expo-router.md)).
+O lint impede que `domain` e `application` importem banco, rede ou adaptadores ([ADR 0014](adr/0014-api-em-node-nativo.md)). No app, impede que uma feature importe outra e que `shared` dependa de feature ([ADR 0041](adr/0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md)). As telas recebem navegação, câmera e vibração por props; por isso são testadas sem simulador ([ADR 0019](adr/0019-expo-router.md)).
 
 ## Três fluxos que valem o estudo
 
@@ -96,7 +98,7 @@ sequenceDiagram
 - A API assina com o crypto nativo do Node; o app confere com `@noble/curves`. Um **vetor de teste idêntico** nos dois lados impede que os formatos se desencontrem.
 - O banco não guarda "válido" ou "repetido": calcula pela ordem de horário. Dois portões offline chegam ao mesmo relatório em qualquer ordem de envio.
 
-Código: [`apps/api/src/shared/qr/token.ts`](../apps/api/src/shared/qr/token.ts), [`apps/mobile/src/features/credenciamento/modelo.ts`](../apps/mobile/src/features/credenciamento/modelo.ts), [`apps/api/db/migracoes/0008_credenciamento.sql`](../apps/api/db/migracoes/0008_credenciamento.sql).
+Código: [`apps/api/src/shared/qr/token.ts`](../apps/api/src/shared/qr/token.ts), [`apps/mobile/src/shared/portao/token.ts`](../apps/mobile/src/shared/portao/token.ts), [`apps/mobile/src/features/credenciamento/modelo.ts`](../apps/mobile/src/features/credenciamento/modelo.ts), [`apps/api/db/migracoes/0008_credenciamento.sql`](../apps/api/db/migracoes/0008_credenciamento.sql).
 
 ### 2. Pagar sem cobrar duas vezes
 
@@ -175,4 +177,4 @@ Todo push passa pelo mesmo portão na máquina e no CI: lint (com regras própri
 
 ## Mapa das decisões
 
-Os [24 ADRs](adr/README.md) seguem o formato MADR simplificado: contexto, decisão, consequências (o que se ganha e o que se paga). ADR aceito não se edita; uma mudança gera outro que o substitui, como o 0013 substituiu o 0004 (Prisma → SQL puro) e o 0017 substituiu o 0003 (Supabase Auth → autenticação própria).
+Os [ADRs](adr/README.md) seguem o formato MADR simplificado: contexto, decisão, consequências (o que se ganha e o que se paga). ADR aceito não se edita; uma mudança gera outro que o substitui, como o 0013 substituiu o 0004 (Prisma → SQL puro) e o 0017 substituiu o 0003 (Supabase Auth → autenticação própria).
