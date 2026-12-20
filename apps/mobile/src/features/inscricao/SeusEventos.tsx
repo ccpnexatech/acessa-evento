@@ -33,13 +33,17 @@ export function SeusEventos({ eventos, aoAbrir }: Props) {
   return (
     <View className="gap-3">
       <Titulo nivel="secao">{eventos.length === 1 ? 'Seu evento' : `Seus eventos (${eventos.length})`}</Titulo>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4" contentContainerClassName="gap-3 px-4 pb-2">
+      <View className="-mx-4">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row gap-3 px-4 pb-2">
         {eventos.map((evento, indice) => (
           <EntradaNaLista key={evento.slug} indice={indice}>
             <CartaoDoMeuEvento evento={evento} aoAbrir={() => aoAbrir(evento.slug)} />
           </EntradaNaLista>
         ))}
+        </View>
       </ScrollView>
+      </View>
     </View>
   );
 }

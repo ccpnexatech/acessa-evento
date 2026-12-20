@@ -4,19 +4,20 @@
  */
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { espaco } from '@acessa-evento/tokens';
-import { CampoBusca, Carregando, Chip, EstadoTela, MensagemErro, Secao, Tela } from '@acessa-evento/ui';
-import type { NomeIcone } from '@acessa-evento/ui';
+import { ScrollView, View } from 'react-native';
+import { CampoBusca, Chip, EstadoTela, MensagemErro, Tela } from '@acessa-evento/ui';
 import { usePuxar } from '../../shared/hooks/usePuxar';
 import { useAgenda } from './ProvedorAgenda';
-import { AbasDias, AvisoConexao, CartaoAtividade } from './componentes';
+import { AbasDias } from './AbasDias';
+import { AvisoConexao } from './AvisoConexao';
+import { CartaoAtividade } from './CartaoAtividade';
+import { EsqueletoDaAgenda } from './EsqueletoDaAgenda';
+import { ICONE_DO_RECURSO } from './SelosDeRecurso';
+import { SecaoDeSessoes } from './SecaoDeSessoes';
 import { NOME_RECURSO, diaInicial, diaLocal, dias as calcularDias, filtrar, secoes } from './modelo';
 import type { Recurso } from './modelo';
 
 const RECURSOS: readonly Recurso[] = ['libras', 'legenda', 'audiodescricao'];
-
-const ICONE_RECURSO: Readonly<Record<Recurso, NomeIcone>> = { libras: 'libras', legenda: 'legenda', audiodescricao: 'audio' };
 
 interface PropsAgenda {
   readonly onAbrir: (atividadeId: string) => void;
@@ -45,7 +46,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
   }, [agenda, fuso, diaAtivo, busca, recursos, soFavoritas, favoritas, agora]);
 
   if (carregando && !agenda) {
-    return <Tela titulo="Agenda"><Carregando rotulo="Carregando a agenda" /></Tela>;
+    return <Tela titulo="Agenda"><EsqueletoDaAgenda /></Tela>;
   }
 
   if (!agenda) {
@@ -70,12 +71,16 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
       {topo}
       <AvisoConexao conexao={conexao} pendentes={pendentes} salvaHaTempo={conexao === 'offline'} />
       <MensagemErro texto={erro} />
-      <AbasDias dias={listaDias} ativo={diaAtivo} onMudar={setDia} />
+      <AbasDias dias={listaDias} ativo={diaAtivo} aoMudar={setDia} />
       <CampoBusca rotulo="Buscar palestra ou palestrante" value={busca} onChangeText={setBusca} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Filtros" contentContainerStyle={estilos.filtros}>
+      <View className="-mx-4">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Filtros">
+          <View className="flex-row gap-2 px-4">
         <Chip rotulo="Favoritas" icone="favorito" ligado={soFavoritas} onMudar={setSoFavoritas} />
-        {RECURSOS.map((r) => <Chip key={r} rotulo={NOME_RECURSO[r]} icone={ICONE_RECURSO[r]} ligado={recursos.includes(r)} onMudar={() => alternarRecurso(r)} />)}
-      </ScrollView>
+        {RECURSOS.map((r) => <Chip key={r} rotulo={NOME_RECURSO[r]} icone={ICONE_DO_RECURSO[r]} ligado={recursos.includes(r)} onMudar={() => alternarRecurso(r)} />)}
+        </View>
+        </ScrollView>
+      </View>
 
       {nenhum ? (
         <EstadoTela
@@ -88,7 +93,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
         />
       ) : (
         visiveis.map((s) => (
-          <Secao key={s.titulo} titulo={`${s.titulo} · ${s.atividades.length === 1 ? '1 sessão' : `${s.atividades.length} sessões`}`}>
+          <SecaoDeSessoes key={s.titulo} titulo={s.titulo} total={s.atividades.length}>
             {s.atividades.map((a) => (
               <CartaoAtividade
                 key={a.id}
@@ -97,17 +102,14 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
                 agora={s.titulo === 'Agora'}
                 favorita={favoritas.has(a.id)}
                 selecionado={a.id === selecionada}
-                onAbrir={() => onAbrir(a.id)}
-                onFavoritar={() => void alternarFavorita(a.id)}
+                aoAbrir={() => onAbrir(a.id)}
+                aoFavoritar={() => void alternarFavorita(a.id)}
               />
             ))}
-          </Secao>
+          </SecaoDeSessoes>
         ))
       )}
     </Tela>
   );
 }
 
-const estilos = StyleSheet.create({
-  filtros: { flexDirection: 'row', gap: espaco['2'], paddingRight: espaco['4'] },
-});

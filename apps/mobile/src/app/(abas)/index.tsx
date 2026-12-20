@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Duas, useFaixa } from '@acessa-evento/ui';
 import { TelaAgenda } from '../../features/agenda/TelaAgenda';
 import { TelaDetalhe } from '../../features/agenda/TelaDetalhe';
-import { PainelSemAtividade } from '../../features/agenda/componentes';
+import { PainelSemAtividade } from '../../features/agenda/PainelSemAtividade';
 import { AtalhoIngresso } from '../../features/inscricao/AtalhoIngresso';
 import { useIngressos } from '../../features/inscricao/ProvedorIngressos';
 import { EVENTO_SLUG } from '../../shared/config';

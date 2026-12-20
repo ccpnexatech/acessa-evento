@@ -69,7 +69,11 @@
       "!src/**/*.test.{ts,tsx}"
     ],
     "testTimeout": 15000,
-    "resolver": "react-native-reanimated/jest/resolver.js"
+    "resolver": "react-native-reanimated/jest/resolver.js",
+    "globalSetup": "<rootDir>/jest/tailwind.global.js",
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest/tailwind.setup.js"
+    ]
   },
   "license": "MIT"
 }

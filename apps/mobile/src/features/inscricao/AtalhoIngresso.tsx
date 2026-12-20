@@ -1,37 +1,32 @@
 /**
- * Ingresso no topo da Agenda com "Mostrar QR" (feature 03, "Valor em 3 segundos").
- * Com fonte grande, texto e botão empilham em vez de partir palavras (AC2).
+ * "Seu ingresso" no topo da Agenda (feature 03, "Valor em 3 segundos"), como
+ * no design: cartão escuro com o botão "Mostrar QR" na cor de destaque. Com
+ * fonte grande, o botão desce para baixo do texto em vez de partir palavras (AC2).
  */
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { espaco, raio } from '@acessa-evento/tokens';
-import { Botao, Icone, Texto, useTema } from '@acessa-evento/ui';
+import { View } from 'react-native';
+import { Icone, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import type { Ingresso } from './modelo';
 
-export function AtalhoIngresso({ ingresso, onMostrar }: { ingresso: Ingresso; onMostrar: () => void }) {
-  const { cartela: c, modo } = useTema();
-  const { fontScale } = useWindowDimensions();
-  const empilhar = fontScale >= 1.3;
+interface Props {
+  readonly ingresso: Ingresso;
+  readonly onMostrar: () => void;
+}
+
+export function AtalhoIngresso({ ingresso, onMostrar }: Props) {
+  const { cartela } = useTema();
   return (
-    <View style={[estilos.cartao, empilhar && estilos.empilhado, { backgroundColor: c.marca }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: c.texto }]}>
-      <View style={estilos.texto}>
-        <View style={estilos.linha}>
-          <Icone nome="ingresso" cor={c.sobreMarca} />
-          <Texto variante="rotulo" tom="sobreMarca">Seu ingresso</Texto>
+    <View className="flex-row flex-wrap items-center gap-3 rounded-bloco bg-texto py-3.5 pl-5 pr-3.5">
+      <View className="min-w-40 flex-1 gap-0.5">
+        <Texto variante="rotulo" tom="fundo">Seu ingresso</Texto>
+        <Texto variante="corpoForte" tom="fundo">{ingresso.tipo}</Texto>
+        <Texto variante="legenda" tom="fundo">{ingresso.checkin ? 'Check-in feito' : 'Funciona sem internet'}</Texto>
+      </View>
+      <Tocavel accessibilityRole="button" accessibilityLabel="Mostrar QR" vibracao="leve" onPress={onMostrar}>
+        <View className="h-12 flex-row items-center gap-2 rounded-pilula bg-destaque px-4">
+          <Icone nome="leitor" cor={cartela.sobreDestaque} tamanho={20} />
+          <Texto variante="corpoForte" tom="sobreDestaque">Mostrar QR</Texto>
         </View>
-        <Texto variante="titulo" tom="sobreMarca">{ingresso.tipo}</Texto>
-        <Texto tom="sobreMarca">{ingresso.checkin ? 'Check-in feito' : 'Funciona sem internet'}</Texto>
-      </View>
-      <View style={empilhar ? null : estilos.botao}>
-        <Botao variante="secundario" icone="leitor" rotulo="Mostrar QR" onPress={onMostrar} />
-      </View>
+      </Tocavel>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  cartao: { flexDirection: 'row', alignItems: 'center', gap: espaco['3'], padding: espaco['4'], borderRadius: raio.lg },
-  empilhado: { flexDirection: 'column', alignItems: 'stretch' },
-  texto: { flex: 1, gap: espaco['1'] },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'] },
-  botao: { flexShrink: 0 },
-});

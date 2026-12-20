@@ -7,7 +7,8 @@ import { espaco, raio } from '@acessa-evento/tokens';
 import { Avatar, Botao, Cartao, EstadoTela, Icone, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
 import { useAgenda } from './ProvedorAgenda';
-import { BotaoFavorito, Selos } from './componentes';
+import { BotaoFavorito } from './BotaoFavorito';
+import { SelosDeRecurso } from './SelosDeRecurso';
 import { hora } from './modelo';
 
 /** No dobrável aberto, o detalhe fica ao lado da agenda e o botão do topo diz "Fechar a palestra" (ADR 0047). */
@@ -31,7 +32,7 @@ export function TelaDetalhe({ atividadeId, onVoltar, rotuloVoltar = 'Voltar para
       titulo={a.titulo}
       voltar={onVoltar}
       rotuloVoltar={rotuloVoltar}
-      acao={<BotaoFavorito titulo={a.titulo} ligado={favorita} onPress={() => void alternarFavorita(a.id)} />}
+      acao={<BotaoFavorito titulo={a.titulo} ligado={favorita} aoTocar={() => void alternarFavorita(a.id)} />}
       rodape={
         <Botao
           variante={favorita ? 'secundario' : 'primario'}
@@ -41,7 +42,7 @@ export function TelaDetalhe({ atividadeId, onVoltar, rotuloVoltar = 'Voltar para
         />
       }
     >
-      <Selos recursos={a.recursos} />
+      <SelosDeRecurso recursos={a.recursos} />
       <Info icone="hora" rotulo="Quando" valor={`${quando}, ${hora(a.inicio, fuso)} às ${hora(a.fim, fuso)}`} />
       {a.sala ? <Info icone="local" rotulo="Onde" valor={`${a.sala.nome} · ${a.sala.local}`} detalhe={a.sala.acessibilidade} /> : null}
       {a.palestrantes.length ? (

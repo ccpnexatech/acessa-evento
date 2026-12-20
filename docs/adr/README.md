@@ -52,3 +52,4 @@
 | 0048 | [Explorar sem internet, credenciais em colunas e tela da foto da capa](0048-explorar-sem-internet-credenciais-em-colunas-e-tela-da-capa.md) | Aceita |
 | 0049 | [Tailwind com NativeWind, rodapé flutuante e toque que encolhe](0049-tailwind-com-nativewind-e-rodape-flutuante.md) | Aceita |
 | 0050 | [Listas pensadas para quem tem vários eventos](0050-listas-com-varios-eventos.md) | Aceita |
+| 0051 | [Agenda no desenho do design, uma peça por arquivo e Tailwind nos testes](0051-agenda-do-design-e-pecas-em-arquivos-proprios.md) | Aceita |

@@ -4,12 +4,14 @@
  * Ao apertar, encolhe para 97% com a mola firme do design (ADR 0049); com
  * "reduzir movimento" ligado, não encolhe.
  * O anel usa outline, que não mexe no layout, na cor de foco da cartela.
+ * Todo controle tem ao menos 48 pt de altura.
  * Todo controle tocável do app usa este componente; o lint de acessibilidade o vigia.
  */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import type { GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/ProvedorKit.tsx';
 import type { Vibracao } from '../../adaptadores.ts';
 
@@ -21,6 +23,8 @@ export interface PropsTocavel extends PressableProps {
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 const MOLA_FIRME = { stiffness: 300, damping: 24 } as const;
 const ESCALA_APERTADO = 0.97;
+/** Todo toque tem pelo menos 48 pt de altura (ADR 0020); quem chama pode pedir mais. */
+const ALVO_MINIMO: ViewStyle = { minHeight: tamanho.touchMin };
 
 export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut, vibracao, android_ripple, ...props }: PropsTocavel) {
   const { cartela, vibrar, reduzirMovimento } = useTema();
@@ -59,7 +63,7 @@ export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut
         setFocado(false);
         onBlur?.(e);
       }}
-      style={[estiloProprio, anel, estiloDaEscala]}
+      style={[ALVO_MINIMO, estiloProprio, anel, estiloDaEscala]}
     />
   );
 }

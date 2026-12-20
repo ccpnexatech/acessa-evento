@@ -75,10 +75,10 @@ export default tseslint.config(
   },
   {
     // Arquivos CommonJS que o Expo, o Detox, o Jest e o Tailwind carregam com require().
-    files: ['apps/mobile/.detoxrc.js', 'apps/mobile/e2e/jest.config.js', 'apps/mobile/fingerprint.config.js', 'apps/mobile/plugins/**/*.js', 'apps/mobile/tailwind.config.js', 'packages/ui/tailwind.preset.cjs'],
+    files: ['apps/mobile/.detoxrc.js', 'apps/mobile/e2e/jest.config.js', 'apps/mobile/fingerprint.config.js', 'apps/mobile/plugins/**/*.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/jest/**/*.js', 'packages/ui/tailwind.preset.cjs'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { module: 'writable', require: 'readonly', process: 'readonly' },
+      globals: { module: 'writable', require: 'readonly', process: 'readonly', __dirname: 'readonly' },
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
