@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import { FluxoAcesso, VERSAO_TERMOS } from './FluxoAcesso';
-import { sessaoEmMemoria } from './sessao';
-import type { ApiAcesso, Conta } from './api';
+import { sessaoEmMemoria } from '../../shared/sessao/armazenamento';
+import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 
 const contaNova: Conta = { id: 'p1', email: 'novo@exemplo.com.br', nomeCracha: null, primeiroAcessoPendente: true, versaoTermos: VERSAO_TERMOS };
 

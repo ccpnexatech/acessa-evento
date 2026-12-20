@@ -76,13 +76,6 @@ export const papeisPorExtenso = (papeis: readonly string[]): string => papeis.ma
 /** Papéis que abrem o leitor neste celular (os mesmos que a API aceita em /acessos). */
 export const podeLer = (papeis: readonly string[]): boolean => papeis.some((p) => ['dono', 'admin', 'credenciamento', 'operacao'].includes(p));
 
-export const reais = (centavos: number): string => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
-
-export function periodo(inicio: string, fim: string): string {
-  const f = (d: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace('.', '');
-  return inicio === fim ? f(inicio) : `${f(inicio)} a ${f(fim)}`;
-}
-
 export const CHAVE_CREDENCIAIS = 'credenciais';
 
 /**

@@ -9,13 +9,12 @@ import { Botao, Carregando, EstadoTela, Icone, MensagemErro, QR, Selo, Tela, Tex
 import { espaco, raio } from '@acessa-evento/tokens';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { useIngressos } from './ProvedorIngressos';
-import { periodo } from './modelo';
 import type { Ingresso } from './modelo';
+import { horaCurta, periodo } from '../../shared/formato';
 
 /** Devolve a função que restaura o brilho anterior. */
 export type AumentarBrilho = () => () => void;
 
-const hora = (iso: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 function CartaoIngresso({ ingresso: i }: { ingresso: Ingresso }) {
   const { cartela: c, modo } = useTema();
@@ -29,7 +28,7 @@ function CartaoIngresso({ ingresso: i }: { ingresso: Ingresso }) {
       </View>
       {i.checkin ? (
         <View accessibilityLiveRegion="polite">
-          <Selo tom="sucesso" icone="sucesso" rotulo={`Check-in feito às ${hora(i.checkin.em)}, no ${i.checkin.portao}`} />
+          <Selo tom="sucesso" icone="sucesso" rotulo={`Check-in feito às ${horaCurta(i.checkin.em)}, no ${i.checkin.portao}`} />
         </View>
       ) : null}
       <View style={estilos.qr}>

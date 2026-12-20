@@ -7,7 +7,7 @@ import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorCredenciamento } from './ProvedorCredenciamento';
 import { FluxoCredenciamento } from './FluxoCredenciamento';
-import type { PropsLeitor } from './FluxoCredenciamento';
+import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
 import type { CheckinLocal } from './modelo';
 import { AGORA, ANA, CAIO, PACOTE, token } from './fixtures';
 

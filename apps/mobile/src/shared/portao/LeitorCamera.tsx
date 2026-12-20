@@ -1,14 +1,18 @@
 /**
- * Adaptadores nativos do credenciamento: câmera (expo-camera) e vibração
- * (expo-haptics). As telas recebem só as portas, então os testes não precisam deles.
+ * Câmera que lê o QR no portão (expo-camera). É o adaptador nativo da porta
+ * `PropsLeitor`: os fluxos de credenciamento e de leitura por ponto recebem
+ * o leitor por prop, então os testes usam um leitor falso, sem câmera.
  */
 import { StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Haptics from 'expo-haptics';
 import { espaco } from '@acessa-evento/tokens';
 import { Botao, Paragrafo } from '@acessa-evento/ui';
-import type { PropsLeitor } from './FluxoCredenciamento';
-import type { Resultado } from './modelo';
+
+/** Porta do leitor de QR. */
+export interface PropsLeitor {
+  /** Chamado uma vez por QR lido. */
+  readonly onLer: (texto: string) => void;
+}
 
 export function LeitorCamera({ onLer }: PropsLeitor) {
   const [permissao, pedir] = useCameraPermissions();
@@ -32,16 +36,6 @@ export function LeitorCamera({ onLer }: PropsLeitor) {
       accessibilityLabel="Câmera lendo QR"
     />
   );
-}
-
-/** Curta para "pode entrar", dupla para "já entrou", erro para "não reconhecido". */
-export function vibrar(tipo: Resultado['tipo']): void {
-  const t = tipo === 'valido'
-    ? Haptics.NotificationFeedbackType.Success
-    : tipo === 'repetido'
-      ? Haptics.NotificationFeedbackType.Warning
-      : Haptics.NotificationFeedbackType.Error;
-  void Haptics.notificationAsync(t).catch(() => undefined);
 }
 
 const estilos = StyleSheet.create({

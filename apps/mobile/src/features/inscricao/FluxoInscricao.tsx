@@ -12,8 +12,9 @@ import { espaco, raio } from '@acessa-evento/tokens';
 import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { ApiInscricao } from './api';
-import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
+import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido } from './modelo';
 import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoPedido } from './modelo';
+import { reais } from '../../shared/formato';
 
 type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 const PASSOS: readonly { id: Passo; nome: string }[] = [

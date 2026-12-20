@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ErroApi } from '../api/cliente';
 import type { Requisitor } from '../api/cliente';
 import { cofreEmMemoria } from '../armazenamento/cofre';
-import { sessaoEmMemoria } from '../../features/acesso/sessao';
-import type { ApiAcesso, Conta } from '../../features/acesso/api';
+import { sessaoEmMemoria } from './armazenamento';
+import type { ApiAcesso, Conta } from './api';
 import { pendentesDaEquipe, registrarLeitor } from './dadosDaEquipe';
 import { ProvedorSessao, useSessao } from './ProvedorSessao';
 

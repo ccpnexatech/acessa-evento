@@ -1,7 +1,7 @@
-import { ErroApi } from '../../shared/api/cliente';
+import { ErroApi, falhaTemporaria } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
-import { FilaCheckins, LOTE, semConexao } from './fila';
+import { FilaCheckins, LOTE } from './fila';
 
 const c = (n: number) => ({ id: `id-${n}`, ingressoId: `i-${n}`, portao: 'Portão 1', metodo: 'qr' as const, feitoEm: '2026-07-01T11:00:00.000Z' });
 
@@ -35,10 +35,10 @@ describe('FilaCheckins', () => {
     expect(fila.pendentes).toHaveLength(0);
   });
 
-  it('semConexao reconhece rede e 5xx', () => {
-    expect(semConexao(new ErroApi(0, 'x', 'x'))).toBe(true);
-    expect(semConexao(new ErroApi(503, 'x', 'x'))).toBe(true);
-    expect(semConexao(new ErroApi(403, 'x', 'x'))).toBe(false);
-    expect(semConexao(new Error('x'))).toBe(false);
+  it('falhaTemporaria reconhece rede e 5xx', () => {
+    expect(falhaTemporaria(new ErroApi(0, 'x', 'x'))).toBe(true);
+    expect(falhaTemporaria(new ErroApi(503, 'x', 'x'))).toBe(true);
+    expect(falhaTemporaria(new ErroApi(403, 'x', 'x'))).toBe(false);
+    expect(falhaTemporaria(new Error('x'))).toBe(false);
   });
 });

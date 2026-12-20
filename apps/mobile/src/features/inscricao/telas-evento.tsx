@@ -9,8 +9,9 @@ import { Aviso, Botao, Carregando, Cartao, Chip, EstadoTela, Icone, Paragrafo, S
 import type { NomeIcone } from '@acessa-evento/ui';
 import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiInscricao } from './api';
-import { NOME_RECURSO_EVENTO, periodo, reais } from './modelo';
+import { NOME_RECURSO_EVENTO } from './modelo';
 import type { DetalheEvento, RecursoEvento, ResumoEvento } from './modelo';
+import { periodo, reais } from '../../shared/formato';
 
 function SelosRecursos({ recursos }: { recursos: readonly RecursoEvento[] }) {
   if (!recursos.length) return null;

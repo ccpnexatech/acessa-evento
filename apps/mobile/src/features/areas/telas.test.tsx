@@ -5,10 +5,11 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
-import { apiAreas, papeisPorExtenso, periodo, podeLer, reais } from './api';
+import { apiAreas, papeisPorExtenso, podeLer } from './api';
 import { TelaAreas, TelaCredenciais, TelaHoje } from './telas';
 import { TelaPortal } from './TelaPortal';
 import { HOJE, INICIO, PORTAL_PRONTO, apiFalsaAreas } from './fixtures';
+import { periodoCurto, reais } from '../../shared/formato';
 
 const montar = (tela: React.ReactElement) => render(<ProvedorKit>{tela}</ProvedorKit>);
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));
@@ -217,6 +218,6 @@ describe('cliente da API das áreas', () => {
     expect(papeisPorExtenso(['admin', 'novo'])).toBe('Administração, novo');
     expect([podeLer(['conteudo']), podeLer(['operacao'])]).toEqual([false, true]);
     expect(reais(360000).replace(/\s/g, ' ')).toBe('R$ 3.600,00');
-    expect([periodo('2027-03-01', '2027-03-03'), periodo('2027-03-01', '2027-03-01')]).toEqual(['1 de mar a 3 de mar', '1 de mar']);
+    expect([periodoCurto('2027-03-01', '2027-03-03'), periodoCurto('2027-03-01', '2027-03-01')]).toEqual(['1 de mar a 3 de mar', '1 de mar']);
   });
 });

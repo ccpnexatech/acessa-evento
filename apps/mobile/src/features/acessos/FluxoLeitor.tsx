@@ -9,16 +9,17 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { Xilo } from '../../shared/xilo/Xilo';
-import type { PropsLeitor } from '../credenciamento/FluxoCredenciamento';
-import { ORIENTACAO_RECURSO, quando } from '../credenciamento/modelo';
-import type { Resultado } from '../credenciamento/modelo';
 import { useLeitor } from './ProvedorLeitor';
-import { NOME_DA_CATEGORIA, buscarCredencial, explicar } from './leitor';
+import { buscarCredencial, explicar } from './leitor';
 import type { Credencial, Meia, ResultadoLeitura } from './leitor';
+import { quando } from '../../shared/formato';
+import { NOME_DA_CATEGORIA, ORIENTACAO_RECURSO } from '../../shared/portao/rotulos';
+import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
+import type { SinalDeLeitura } from '../../shared/portao/vibracao';
 
 interface Props {
   readonly Leitor: ComponentType<PropsLeitor>;
-  readonly vibrar: (tipo: Resultado['tipo']) => void;
+  readonly vibrar: (sinal: SinalDeLeitura) => void;
   readonly onSair: () => void;
   readonly agora?: () => number;
 }
@@ -27,7 +28,7 @@ type Modo = { readonly tela: 'inicio' } | { readonly tela: 'leitor' } | { readon
   | { readonly tela: 'manual'; readonly credencial: Credencial }
   | { readonly tela: 'resultado'; readonly resultado: ResultadoLeitura; readonly voltarPara: 'leitor' | 'busca' };
 
-const VIBRACAO: Readonly<Record<ResultadoLeitura['tipo'], Resultado['tipo']>> = { liberado: 'valido', repetido: 'repetido', negado: 'invalido', invalido: 'invalido' };
+const VIBRACAO: Readonly<Record<ResultadoLeitura['tipo'], SinalDeLeitura>> = { liberado: 'valido', repetido: 'repetido', negado: 'invalido', invalido: 'invalido' };
 
 export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props) {
   const l = useLeitor();

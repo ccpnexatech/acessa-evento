@@ -4,9 +4,9 @@
  */
 import { useState } from 'react';
 import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
-import { TelaTexto } from '../termos/TelaTexto';
-import { PRIVACIDADE, TERMOS } from '../termos/textos';
-import type { Documento } from '../termos/textos';
+import { TelaTexto } from '../../shared/termos/TelaTexto';
+import { PRIVACIDADE, TERMOS } from '../../shared/termos/textos';
+import type { Documento } from '../../shared/termos/textos';
 import { ErroApi } from '../../shared/api/cliente';
 
 const mensagem = (e: unknown): string => (e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.');

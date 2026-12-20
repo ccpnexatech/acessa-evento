@@ -3,11 +3,11 @@
  * Recebe a API e o armazenamento por parâmetro (injeção), para teste e troca.
  */
 import { useState } from 'react';
-import type { ApiAcesso, Conta } from './api';
-import type { ArmazenamentoSessao } from './sessao';
+import type { ApiAcesso, Conta } from '../../shared/sessao/api';
+import type { ArmazenamentoSessao } from '../../shared/sessao/armazenamento';
 import { TelaCodigo, TelaEntrar, TelaPrimeiroAcesso } from './telas';
 
-import { VERSAO_TERMOS } from '../termos/textos';
+import { VERSAO_TERMOS } from '../../shared/termos/textos';
 
 export { VERSAO_TERMOS };
 

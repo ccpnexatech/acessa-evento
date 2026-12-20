@@ -7,13 +7,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import type { Requisitor } from '../../shared/api/cliente';
-import { ErroApi } from '../../shared/api/cliente';
+import { ErroApi, falhaTemporaria } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
-import { FilaCheckins, semConexao } from './fila';
+import { FilaCheckins } from './fila';
 import { avaliarIngresso, avaliarLeitura, primeiroCheckin } from './modelo';
 import type { Pacote, Resultado } from './modelo';
-import { verificadorNoble } from './verificador';
+import { verificadorNoble } from '../../shared/portao/verificador';
 
 export type ConexaoEquipe = 'online' | 'offline' | 'sincronizando';
 
@@ -70,7 +70,7 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
       setErro(null);
     } catch (e) {
       setConexao('offline');
-      if (!semConexao(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar os check-ins.');
+      if (!falhaTemporaria(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar os check-ins.');
     } finally {
       setNaFila(fila.pendentes.length);
       sincronizando.current = false;
@@ -86,7 +86,7 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
       setConexao('online');
       await cofre.gravar(chavePacote, JSON.stringify(r.dados));
     } catch (e) {
-      if (semConexao(e)) setConexao('offline');
+      if (falhaTemporaria(e)) setConexao('offline');
       else setErro(e instanceof Error ? e.message : 'Não foi possível baixar a lista.');
     } finally {
       setCarregando(false);

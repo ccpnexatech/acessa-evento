@@ -1,5 +1,5 @@
 /** Contrato da API de acesso e conta, do ponto de vista do app. */
-import type { ClienteApi } from '../../shared/api/cliente';
+import type { ClienteApi } from '../api/cliente';
 
 export interface Entrada {
   readonly token: string;

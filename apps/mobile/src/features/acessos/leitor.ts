@@ -3,10 +3,11 @@
  * este aparelho já fez, decide "pode entrar", "já entrou", "não entra aqui" ou
  * "QR não reconhecido", sem internet.
  */
-import { lerToken } from '../credenciamento/token';
-import type { Verificador } from '../credenciamento/token';
+import { lerToken } from '../../shared/portao/token';
+import type { Verificador } from '../../shared/portao/token';
 import { decidir } from './regra';
 import type { Excecao, MotivoNegado, Regra } from './regra';
+import { NOME_DA_CATEGORIA } from '../../shared/portao/rotulos';
 
 export interface Credencial {
   readonly id: string;
@@ -89,11 +90,6 @@ export function avaliarLeitura(texto: string, ponto: Ponto, pacote: PacoteAcesso
   if (!credencial) return { tipo: 'invalido', motivo: 'desconhecida' };
   return avaliarCredencial(credencial, ponto, pacote, locais, agoraMs);
 }
-
-export const NOME_DA_CATEGORIA: Readonly<Record<string, string>> = {
-  congressista: 'Congressista', palestrante: 'Palestrante', convidado: 'Convidado', expositor: 'Expositor', equipe: 'Equipe',
-  alimentacao: 'Alimentação', entretenimento: 'Entretenimento', limpeza: 'Limpeza', seguranca: 'Segurança', montagem: 'Montagem', marketing: 'Marketing',
-};
 
 /** O que a equipe lê na tela quando a leitura não libera. Texto, não só cor. */
 export function explicar(r: Exclude<ResultadoLeitura, { tipo: 'liberado' | 'repetido' }>): { titulo: string; oQueFazer: string } {

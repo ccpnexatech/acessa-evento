@@ -5,7 +5,7 @@ import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
-import type { PropsLeitor } from '../credenciamento/FluxoCredenciamento';
+import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
 import { ProvedorLeitor } from './ProvedorLeitor';
 import { FluxoLeitor } from './FluxoLeitor';
 import type { LeituraLocal } from './leitor';

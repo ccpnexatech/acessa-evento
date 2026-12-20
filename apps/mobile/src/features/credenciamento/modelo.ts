@@ -3,8 +3,8 @@
  * a leitura do QR decide "pode entrar", "já entrou" ou "não reconhecido"
  * sem internet, com a lista baixada e a fila local.
  */
-import { lerToken } from './token';
-import type { Verificador } from './token';
+import { lerToken } from '../../shared/portao/token';
+import type { Verificador } from '../../shared/portao/token';
 
 export interface Participante {
   readonly ingressoId: string;
@@ -58,15 +58,6 @@ export function avaliarLeitura(texto: string, pacote: Pacote, verificador: Verif
   return avaliarIngresso(leitura.conteudo.i, pacote, locais);
 }
 
-/** O que a equipe faz por cada recurso pedido na inscrição. */
-export const ORIENTACAO_RECURSO: Readonly<Record<string, { precisa: string; onde: string }>> = {
-  libras: { precisa: 'Precisa de intérprete de Libras', onde: 'Indique os lugares reservados perto do intérprete, à esquerda do palco.' },
-  legenda: { precisa: 'Pediu legenda ao vivo', onde: 'Mostre o QR da legenda no celular, no balcão de informações.' },
-  audiodescricao: { precisa: 'Precisa de audiodescrição', onde: 'Entregue um fone de audiodescrição no balcão de acessibilidade.' },
-  acesso_sem_degraus: { precisa: 'Precisa de acesso sem degraus', onde: 'Indique a rampa da entrada lateral e os lugares para cadeira de rodas.' },
-  acompanhante: { precisa: 'Vem com acompanhante', onde: 'Libere a entrada da pessoa de apoio junto com este ingresso.' },
-};
-
 const sem = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function buscarPorNome(pacote: Pacote, termo: string): Participante[] {
@@ -75,15 +66,3 @@ export function buscarPorNome(pacote: Pacote, termo: string): Participante[] {
   return pacote.participantes.filter((p) => sem(p.nome).includes(t)).slice(0, 30);
 }
 
-export function horaCurta(iso: string, fuso = 'America/Fortaleza'): string {
-  return new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-}
-
-/** "hoje às 08:12" ou "em 1 jul às 08:12". */
-export function quando(iso: string, agoraMs: number, fuso = 'America/Fortaleza'): string {
-  const dia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(d);
-  const data = new Date(iso);
-  if (dia(data) === dia(new Date(agoraMs))) return `hoje às ${horaCurta(iso, fuso)}`;
-  const curto = new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, day: 'numeric', month: 'short' }).format(data).replace('.', '');
-  return `em ${curto} às ${horaCurta(iso, fuso)}`;
-}

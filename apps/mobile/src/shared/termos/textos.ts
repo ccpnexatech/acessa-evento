@@ -14,7 +14,7 @@
  * (EXPO_PUBLIC_CONTROLADOR e EXPO_PUBLIC_CONTATO_PRIVACIDADE), para que o
  * repositório público não carregue dados de ninguém.
  */
-import { CONTATO_PRIVACIDADE, CONTROLADOR } from '../../shared/config';
+import { CONTATO_PRIVACIDADE, CONTROLADOR } from '../config';
 
 export interface SecaoTexto {
   readonly titulo: string;

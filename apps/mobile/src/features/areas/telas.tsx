@@ -11,10 +11,11 @@ import { useCarga } from '../../shared/hooks/useCarga';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { Aviso as AvisoKit, Botao, Carregando as CarregandoKit, Cartao as CartaoKit, MensagemErro, Paragrafo, Secao as SecaoKit, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { Xilo } from '../../shared/xilo/Xilo';
-import { NOME_DA_CATEGORIA } from '../acessos/leitor';
-import { credenciaisComCopia, papeisPorExtenso, periodo, podeLer } from './api';
+import { credenciaisComCopia, papeisPorExtenso, podeLer } from './api';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiAreas, Aviso, Convite } from './api';
+import { horaCurta, periodoCurto } from '../../shared/formato';
+import { NOME_DA_CATEGORIA } from '../../shared/portao/rotulos';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return <SecaoKit titulo={titulo}>{children}</SecaoKit>;
@@ -88,7 +89,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
       {d?.inicio.eventos.length ? (
         <Secao titulo="Eventos em que você trabalha">
           {d.inicio.eventos.map((e) => (
-            <Cartao key={e.slug} titulo={e.nome} linhas={[periodo(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
+            <Cartao key={e.slug} titulo={e.nome} linhas={[periodoCurto(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
               <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug, podeLer(e.papeis))} />
               {podeLer(e.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${e.nome}`} onPress={() => onLeitor(e.slug)} /> : null}
             </Cartao>
@@ -118,7 +119,6 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
   );
 }
 
-const hora = (iso: string) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' }).format(new Date(iso));
 
 /** "Chegou o dia": o que pede atenção primeiro, depois as entradas registradas por ponto. Nunca chama o número de lotação. */
 export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slug: string; onLeitor?: () => void; onVoltar: () => void }) {
@@ -153,12 +153,12 @@ export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slu
                 linhas={[
                   p.zona ?? 'Entrada do evento',
                   p.ativo ? `${p.entradas} ${p.entradas === 1 ? 'entrada' : 'entradas'}${p.saidas ? `, ${p.saidas} ${p.saidas === 1 ? 'saída' : 'saídas'}` : ''}${p.negadas ? `, ${p.negadas} ${p.negadas === 1 ? 'barrada' : 'barradas'}` : ''}.` : 'Ponto desligado.',
-                  p.ultimaLeituraEm ? `Última leitura às ${hora(p.ultimaLeituraEm)}.` : null,
+                  p.ultimaLeituraEm ? `Última leitura às ${horaCurta(p.ultimaLeituraEm)}.` : null,
                 ]}
               />
             ))}
           </Secao>
-          <Paragrafo secundario>{`Atualizado às ${hora(h.geradoEm)}.`}</Paragrafo>
+          <Paragrafo secundario>{`Atualizado às ${horaCurta(h.geradoEm)}.`}</Paragrafo>
           <Botao variante="secundario" rotulo="Atualizar" onPress={carga.recarregar} />
         </>
       ) : null}
@@ -193,7 +193,7 @@ export function TelaCredenciais({ api, cofre, onVoltar }: { api: ApiAreas; cofre
       {d?.credenciais.map((c) => {
         const categoria = NOME_DA_CATEGORIA[c.categoria] ?? c.categoria;
         return (
-          <Cartao key={c.id} titulo={`${categoria}${c.parceiro ? ` · ${c.parceiro}` : ''}`} linhas={[c.evento.nome, `${periodo(c.evento.inicio, c.evento.fim)} · ${c.evento.local}`, c.revogada ? 'Credencial cancelada. Procure a organização.' : 'Mostre este QR na entrada. Funciona sem internet.']}>
+          <Cartao key={c.id} titulo={`${categoria}${c.parceiro ? ` · ${c.parceiro}` : ''}`} linhas={[c.evento.nome, `${periodoCurto(c.evento.inicio, c.evento.fim)} · ${c.evento.local}`, c.revogada ? 'Credencial cancelada. Procure a organização.' : 'Mostre este QR na entrada. Funciona sem internet.']}>
             {c.qr ? <View style={estilos.qr}><DesenhoQr valor={c.qr} tamanho={lado} rotulo={`QR da credencial de ${categoria} no ${c.evento.nome}. Mostre na entrada.`} /></View> : null}
           </Cartao>
         );

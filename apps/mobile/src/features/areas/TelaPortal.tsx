@@ -7,9 +7,10 @@
 import { useState } from 'react';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela, Texto } from '@acessa-evento/ui';
-import { papeisPorExtenso, reais } from './api';
+import { papeisPorExtenso } from './api';
 import type { ApiAreas, Portal } from './api';
 import { Carregando, Cartao, Secao } from './telas';
+import { reais } from '../../shared/formato';
 
 const SITUACAO_ESTANDE: Readonly<Record<string, string>> = { reservado: 'Reservado para você', vendido: 'Vendido' };
 const SITUACAO_MONTAGEM: Readonly<Record<string, string>> = { pendente: 'faltam documentos', em_analise: 'em análise pela organização', aprovada: 'aprovada', recusada: 'recusada' };

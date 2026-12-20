@@ -9,12 +9,12 @@ import type { Requisitor } from '../api/cliente';
 import { API_URL, EVENTO_SLUG } from '../config';
 import { cofreArquivos, lerJson } from '../armazenamento/cofre';
 import type { Cofre } from '../armazenamento/cofre';
-import { apiAcesso } from '../../features/acesso/api';
-import type { ApiAcesso, Conta } from '../../features/acesso/api';
-import { sessaoSegura } from '../../features/acesso/sessao';
+import { apiAcesso } from './api';
+import type { ApiAcesso, Conta } from './api';
+import { sessaoSegura } from './armazenamento';
 import { relator } from '../erros/monitoramento';
 import { apagarDadosDaEquipe } from './dadosDaEquipe';
-import type { ArmazenamentoSessao } from '../../features/acesso/sessao';
+import type { ArmazenamentoSessao } from './armazenamento';
 
 export type EstadoSessao = { readonly tipo: 'carregando' } | { readonly tipo: 'anonimo' } | { readonly tipo: 'logado'; readonly conta: Conta };
 

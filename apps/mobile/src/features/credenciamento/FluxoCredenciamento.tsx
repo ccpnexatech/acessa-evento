@@ -9,17 +9,16 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { useCredenciamento } from './ProvedorCredenciamento';
-import { ORIENTACAO_RECURSO, buscarPorNome, quando } from './modelo';
+import { buscarPorNome } from './modelo';
 import type { Participante, Resultado } from './modelo';
-
-export interface PropsLeitor {
-  /** Chamado uma vez por QR lido. */
-  readonly onLer: (texto: string) => void;
-}
+import { quando } from '../../shared/formato';
+import { ORIENTACAO_RECURSO } from '../../shared/portao/rotulos';
+import type { SinalDeLeitura } from '../../shared/portao/vibracao';
+import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
 
 interface Props {
   readonly Leitor: ComponentType<PropsLeitor>;
-  readonly vibrar: (tipo: Resultado['tipo']) => void;
+  readonly vibrar: (sinal: SinalDeLeitura) => void;
   readonly onSair: () => void;
   readonly agora?: () => number;
 }

@@ -5,7 +5,7 @@
  */
 import { avaliarLeitura } from '../features/credenciamento/modelo';
 import type { Pacote, Participante } from '../features/credenciamento/modelo';
-import { verificadorNoble } from '../features/credenciamento/verificador';
+import { verificadorNoble } from '../shared/portao/verificador';
 import { AGORA, CHAVE, EVENTO_ID, PACOTE, token } from '../features/credenciamento/fixtures';
 
 const id = (n: number) => `01900000-0000-7000-8000-${String(n).padStart(12, '0')}`;
