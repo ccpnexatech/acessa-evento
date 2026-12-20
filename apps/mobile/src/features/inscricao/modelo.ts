@@ -74,22 +74,6 @@ export interface Ingresso {
   readonly checkin: { readonly em: string; readonly portao: string } | null;
 }
 
-export const reais = (centavos: number): string =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
-
-/** "1 a 3 de julho de 2026" — datas de calendário, sem fuso. Anos diferentes aparecem os dois (relatório U6). */
-export function periodo(inicio: string, fim: string): string {
-  const f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
-  if (inicio === fim) return f(inicio, { day: 'numeric', month: 'long', year: 'numeric' });
-  if (inicio.slice(0, 4) !== fim.slice(0, 4)) {
-    return `${f(inicio, { day: 'numeric', month: 'long', year: 'numeric' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  }
-  const mesmoMes = inicio.slice(0, 7) === fim.slice(0, 7);
-  return mesmoMes
-    ? `${f(inicio, { day: 'numeric' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`
-    : `${f(inicio, { day: 'numeric', month: 'long' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-}
-
 /** Só dígitos, agrupados de 4 em 4 para leitura. */
 export const formatarCartao = (texto: string): string =>
   texto.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');

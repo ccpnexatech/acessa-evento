@@ -1,12 +1,13 @@
 /** Cenários de 03-agenda-offline.feature na interface, buscando por papel e nome. */
 import { Text } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorAgenda } from './ProvedorAgenda';
-import { TelaAgenda, TelaDetalhe } from './telas';
+import { TelaAgenda } from './TelaAgenda';
+import { TelaDetalhe } from './TelaDetalhe';
 import type { Agenda } from './modelo';
 
 const agenda: Agenda = {
@@ -37,9 +38,9 @@ function rede(online = true) {
 
 async function montar(filho: React.ReactNode, r = rede(), cofre = cofreEmMemoria()) {
   await render(
-    <TemaProvider>
+    <ProvedorKit>
       <ProvedorAgenda slug="cocal-2026" requisitar={r.requisitar} cofre={cofre}>{filho}</ProvedorAgenda>
-    </TemaProvider>,
+    </ProvedorKit>,
   );
   return { r, cofre };
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { apiAreas } from '../features/areas/api';
-import { TelaAreas } from '../features/areas/telas';
+import { TelaAreas } from '../features/areas/TelaAreas';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 
 export default function Areas() {

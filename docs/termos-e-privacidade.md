@@ -1,6 +1,6 @@
 # Termos de uso e Política de privacidade do Acessa Evento
 
-Esta página repete, palavra por palavra, os textos que o app mostra. Ela é gerada pelo teste `apps/mobile/src/features/termos/textos.test.ts`; não edite à mão.
+Esta página repete, palavra por palavra, os textos que o app mostra. Ela é gerada pelo teste `apps/mobile/src/shared/termos/textos.test.ts`; não edite à mão.
 
 ## Como excluir a sua conta
 

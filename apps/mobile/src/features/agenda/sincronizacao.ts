@@ -5,13 +5,11 @@
  * - FavoritosOffline: marca na hora, guarda numa fila e envia quando der.
  *   PUT e DELETE são idempotentes, então repetir a fila é seguro.
  */
-import { ErroApi } from '../../shared/api/cliente';
+import { ErroApi, falhaTemporaria } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { Agenda } from './modelo';
-
-export const semConexao = (e: unknown): boolean => e instanceof ErroApi && e.status === 0;
 
 export interface AgendaSalva {
   readonly agenda: Agenda;
@@ -114,7 +112,7 @@ export class FavoritosOffline {
       try {
         await this.#requisitar(p.marcar ? 'PUT' : 'DELETE', `/favoritos/${p.atividadeId}`);
       } catch (e) {
-        if (semConexao(e) || (e instanceof ErroApi && e.status >= 500)) throw e;
+        if (falhaTemporaria(e)) throw e;
         // 404: a atividade saiu da agenda; 401: a sessão acabou. Nos dois, descartar o pedido.
       }
       this.#estado = { ...this.#estado, fila: resto };

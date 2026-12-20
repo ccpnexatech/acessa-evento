@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { apiAreas } from '../features/areas/api';
-import { TelaCredenciais } from '../features/areas/telas';
+import { TelaCredenciais } from '../features/areas/TelaCredenciais';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 
 export default function Credenciais() {

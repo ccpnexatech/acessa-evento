@@ -6,7 +6,7 @@
 import { Image } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import { xilos } from '@acessa-evento/xilos';
-import { useTema } from '../tema/TemaProvider';
+import { useTema } from '@acessa-evento/ui';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- imagem estática: o empacotador só resolve com require literal. */
 const MASCARAS = {
@@ -44,9 +44,9 @@ interface Props {
 }
 
 export function Xilo({ nome, largura, cor, decorativa = false }: Props) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const { fonte, proporcao } = MASCARAS[nome];
-  const estilo = { width: largura, height: largura / proporcao, tintColor: cor ?? cores.primary600 };
+  const estilo = { width: largura, height: largura / proporcao, tintColor: cor ?? cartela.marca };
   if (decorativa) {
     return <Image source={fonte} style={estilo} resizeMode="contain" testID={`xilo-${nome}`} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
   }

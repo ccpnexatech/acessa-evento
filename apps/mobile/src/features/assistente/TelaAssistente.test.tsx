@@ -1,7 +1,7 @@
 /** Cenários de 05-assistente-guiado.feature. */
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import { nomeDoBotaoDoCanal, TelaAssistente } from './TelaAssistente';
 import { ASSISTENTE } from './fixtures';
@@ -25,7 +25,7 @@ function servicoFalso({ salvo = null as Assistente | null, online = true } = {})
 }
 
 async function montar(s = servicoFalso(), abrirLink = jest.fn()) {
-  await render(<TemaProvider><TelaAssistente servico={s.servico} abrirLink={abrirLink} onFechar={jest.fn()} /></TemaProvider>);
+  await render(<ProvedorKit><TelaAssistente servico={s.servico} abrirLink={abrirLink} onFechar={jest.fn()} /></ProvedorKit>);
   await screen.findByRole('header', { name: /Pergunta 1 de 2/ });
   return { ...s, abrirLink };
 }
@@ -90,7 +90,7 @@ describe('TelaAssistente', () => {
 
   it('sem internet e sem nada salvo, explica', async () => {
     const s = servicoFalso({ online: false });
-    await render(<TemaProvider><TelaAssistente servico={s.servico} abrirLink={jest.fn()} onFechar={jest.fn()} /></TemaProvider>);
+    await render(<ProvedorKit><TelaAssistente servico={s.servico} abrirLink={jest.fn()} onFechar={jest.fn()} /></ProvedorKit>);
     expect(await screen.findByText(/Precisamos de internet uma vez/)).toBeTruthy();
   });
 });

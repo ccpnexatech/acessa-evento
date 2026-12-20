@@ -1,4 +1,5 @@
-import { formatarCartao, luhnValido, periodo, reais } from './modelo';
+import { formatarCartao, luhnValido } from './modelo';
+import { periodo, reais } from '../../shared/formato';
 
 describe('modelo da inscrição', () => {
   it('formata valores em reais', () => {

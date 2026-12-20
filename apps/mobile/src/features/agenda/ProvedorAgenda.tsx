@@ -8,8 +8,9 @@ import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import type { Requisitor } from '../../shared/api/cliente';
 import type { Cofre } from '../../shared/armazenamento/cofre';
-import { AgendaOffline, FavoritosOffline, semConexao } from './sincronizacao';
+import { AgendaOffline, FavoritosOffline } from './sincronizacao';
 import type { Agenda } from './modelo';
+import { semRede } from '../../shared/api/cliente';
 
 export type Conexao = 'online' | 'offline' | 'sincronizando';
 
@@ -58,7 +59,7 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
     } catch (e) {
       if (!vivo.current) return;
       setConexao('offline');
-      if (!semConexao(e)) setErro(e instanceof Error ? e.message : 'Não foi possível atualizar a agenda.');
+      if (!semRede(e)) setErro(e instanceof Error ? e.message : 'Não foi possível atualizar a agenda.');
     } finally {
       if (vivo.current) setCarregando(false);
     }

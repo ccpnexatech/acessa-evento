@@ -1,6 +1,7 @@
-import { avaliarLeitura, buscarPorNome, quando } from './modelo';
-import { verificadorNoble } from './verificador';
+import { avaliarLeitura, buscarPorNome } from './modelo';
+import { verificadorNoble } from '../../shared/portao/verificador';
 import { AGORA, ANA, CAIO, NOVO, PACOTE, token } from './fixtures';
+import { quando } from '../../shared/formato';
 
 const v = verificadorNoble(PACOTE.chaves);
 

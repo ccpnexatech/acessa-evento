@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { TelaTexto } from '../features/termos/TelaTexto';
-import { PRIVACIDADE } from '../features/termos/textos';
+import { TelaTexto } from '../shared/termos/TelaTexto';
+import { PRIVACIDADE } from '../shared/termos/textos';
 
 export default function Privacidade() {
   const router = useRouter();

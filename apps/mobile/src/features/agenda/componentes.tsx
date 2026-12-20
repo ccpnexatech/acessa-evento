@@ -5,10 +5,8 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
+import { Avatar, Cartao, Icone, Selo, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Tocavel } from '../../shared/ui/Tocavel';
-import { Avatar, Cartao, Icone, Selo, Texto } from '../../shared/ui/componentes';
 import { NOME_RECURSO, hora } from './modelo';
 import type { Atividade, Dia, Recurso } from './modelo';
 import type { Conexao } from './ProvedorAgenda';
@@ -68,26 +66,6 @@ export function AbasDias({ dias, ativo, onMudar }: { dias: readonly Dia[]; ativo
   );
 }
 
-export function Chip({ rotulo, ligado, onMudar, icone }: { rotulo: string; ligado: boolean; onMudar: (v: boolean) => void; icone?: NomeIcone }) {
-  const { cartela: c, modo } = useTema();
-  return (
-    <Tocavel
-      accessibilityRole="togglebutton"
-      accessibilityState={{ checked: ligado }}
-      accessibilityLabel={rotulo}
-      vibracao="selecao"
-      onPress={() => onMudar(!ligado)}
-      style={[
-        estilos.chip,
-        { backgroundColor: ligado ? c.marcaSuave : c.superficie, borderColor: ligado ? c.marca : c.bordaControle },
-        modo === 'alto-contraste' && { borderWidth: 2, borderColor: c.texto },
-      ]}
-    >
-      {ligado ? <Icone nome="certo" tamanho={18} cor={c.sobreMarcaSuave} /> : icone ? <Icone nome={icone} tamanho={18} cor={c.textoSuave} /> : null}
-      <Texto variante="corpoForte" style={{ color: ligado ? c.sobreMarcaSuave : c.texto }}>{rotulo}</Texto>
-    </Tocavel>
-  );
-}
 
 export function Selos({ recursos }: { recursos: readonly Recurso[] }) {
   if (!recursos.length) return null;
@@ -169,7 +147,6 @@ const estilos = StyleSheet.create({
   aviso: { flexDirection: 'row', alignItems: 'flex-start', gap: espaco['2'], padding: espaco['3'], borderRadius: raio.md },
   abas: { flexDirection: 'row', gap: espaco['2'] },
   aba: { flex: 1, minHeight: 64, borderRadius: raio.lg, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: espaco['2'] },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: espaco['1'], minHeight: tamanho.touchMin, paddingHorizontal: espaco['4'], borderRadius: raio.pill, borderWidth: 1 },
   selos: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco['2'], marginTop: espaco['1'] },
   fav: { width: tamanho.touchMin, height: tamanho.touchMin, alignItems: 'center', justifyContent: 'center' },
   cartao: { flexDirection: 'row', alignItems: 'flex-start', paddingRight: espaco['1'] },

@@ -10,17 +10,19 @@ import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { cores, temas } from '@acessa-evento/tokens';
 import type { Tema } from '@acessa-evento/tokens';
-import { TemaProvider } from '../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../shared/api/cliente';
 import type { Requisitor } from '../shared/api/cliente';
 import { cofreEmMemoria } from '../shared/armazenamento/cofre';
-import { sessaoEmMemoria } from '../features/acesso/sessao';
-import type { ApiAcesso } from '../features/acesso/api';
+import { sessaoEmMemoria } from '../shared/sessao/armazenamento';
+import type { ApiAcesso } from '../shared/sessao/api';
 import { FluxoAcesso } from '../features/acesso/FluxoAcesso';
 import { ProvedorAgenda } from '../features/agenda/ProvedorAgenda';
-import { TelaAgenda, TelaDetalhe } from '../features/agenda/telas';
+import { TelaAgenda } from '../features/agenda/TelaAgenda';
+import { TelaDetalhe } from '../features/agenda/TelaDetalhe';
 import type { Agenda } from '../features/agenda/modelo';
-import { TelaEvento, TelaEventos } from '../features/inscricao/telas-evento';
+import { TelaEvento } from '../features/inscricao/TelaEvento';
+import { TelaEventos } from '../features/inscricao/TelaEventos';
 import { FluxoInscricao } from '../features/inscricao/FluxoInscricao';
 import { ProvedorIngressos } from '../features/inscricao/ProvedorIngressos';
 import { TelaIngressos } from '../features/inscricao/TelaIngressos';
@@ -30,16 +32,18 @@ import { TelaAssistente } from '../features/assistente/TelaAssistente';
 import { ASSISTENTE } from '../features/assistente/fixtures';
 import { ProvedorCredenciamento } from '../features/credenciamento/ProvedorCredenciamento';
 import { FluxoCredenciamento } from '../features/credenciamento/FluxoCredenciamento';
-import type { PropsLeitor } from '../features/credenciamento/FluxoCredenciamento';
+import type { PropsLeitor } from '../shared/portao/LeitorCamera';
 import { AGORA, CAIO, PACOTE, token } from '../features/credenciamento/fixtures';
 import { ProvedorLeitor } from '../features/acessos/ProvedorLeitor';
 import { FluxoLeitor } from '../features/acessos/FluxoLeitor';
 import { AGORA as AGORA_LEITOR, INGRESSO_CAIO, PACOTE as PACOTE_ACESSOS, qr } from '../features/acessos/fixtures';
-import { TelaAreas, TelaCredenciais, TelaHoje } from '../features/areas/telas';
+import { TelaAreas } from '../features/areas/TelaAreas';
+import { TelaCredenciais } from '../features/areas/TelaCredenciais';
+import { TelaHoje } from '../features/areas/TelaHoje';
 import { TelaPortal } from '../features/areas/TelaPortal';
 import { apiFalsaAreas } from '../features/areas/fixtures';
 import { TelaAbertura } from '../features/abertura/TelaAbertura';
-import { TelaErro } from '../shared/ui/TelaErro';
+import { TelaErro } from '../shared/erros/TelaErro';
 import { auditar, descrever } from './auditoria';
 import type { No } from './auditoria';
 
@@ -212,7 +216,7 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('auditoria de acessibilidade', () => {
   it.each(MATRIZ)('%s no tema %s: sem violações', async (_tela, tema: Tema, caso) => {
-    await render(<TemaProvider temaForcado={tema}>{caso.montar()}</TemaProvider>);
+    await render(<ProvedorKit temaForcado={tema}>{caso.montar()}</ProvedorKit>);
     await caso.preparar();
     const violacoes = auditar(screen.toJSON() as No | No[] | null, cores[tema].surface000);
     expect(descrever(violacoes)).toBe('');
@@ -259,7 +263,7 @@ describe('fonte em 200% e movimento', () => {
 it('sem violações também nos estados de erro e sem internet', async () => {
   const offline = (async () => { throw new ErroApi(0, 'sem_conexao', 'Sem internet.'); }) as Requisitor;
   for (const tema of temas) {
-    await render(<TemaProvider temaForcado={tema}><ProvedorAgenda slug="cocal-2026" requisitar={offline} cofre={cofreEmMemoria()}><TelaAgenda onAbrir={jest.fn()} /></ProvedorAgenda></TemaProvider>);
+    await render(<ProvedorKit temaForcado={tema}><ProvedorAgenda slug="cocal-2026" requisitar={offline} cofre={cofreEmMemoria()}><TelaAgenda onAbrir={jest.fn()} /></ProvedorAgenda></ProvedorKit>);
     await screen.findByRole('header', { name: 'Agenda indisponível' });
     expect(descrever(auditar(screen.toJSON() as No | No[] | null, cores[tema].surface000))).toBe('');
   }

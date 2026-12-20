@@ -6,15 +6,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import type { Requisitor } from '../../shared/api/cliente';
-import { ErroApi } from '../../shared/api/cliente';
+import { ErroApi, falhaTemporaria } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import { registrarLeitor } from '../../shared/sessao/dadosDaEquipe';
-import { semConexao } from '../credenciamento/fila';
-import { verificadorNoble } from '../credenciamento/verificador';
+import { verificadorNoble } from '../../shared/portao/verificador';
 import { FilaLeituras } from './fila';
-import { avaliarCredencial, avaliarLeitura } from './leitor';
-import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './leitor';
+import { avaliarCredencial, avaliarLeitura } from './modelo';
+import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './modelo';
 
 export interface ValorLeitor {
   readonly pacote: PacoteAcessos | null;
@@ -69,7 +68,7 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
       setErro(null);
     } catch (e) {
       setConexao('offline');
-      if (!semConexao(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar as leituras.');
+      if (!falhaTemporaria(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar as leituras.');
     } finally {
       setNaFila(fila.pendentes.length);
       ocupado.current = false;
@@ -85,7 +84,7 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
       setConexao('online');
       await cofre.gravar(chavePacote, JSON.stringify(r.dados));
     } catch (e) {
-      if (semConexao(e)) setConexao('offline');
+      if (falhaTemporaria(e)) setConexao('offline');
       else setErro(e instanceof Error ? e.message : 'Não foi possível baixar a lista.');
     } finally {
       setCarregando(false);
@@ -162,7 +161,7 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
       setPacote((p) => (p ? { ...p, meias: p.meias.map((m) => (m.id === meiaId ? { ...m, resultado } : m)) } : p));
       return null;
     } catch (e) {
-      return semConexao(e) ? 'Sem internet: a conferência não foi registrada. Anote e registre quando a conexão voltar.' : e instanceof Error ? e.message : 'Não foi possível registrar.';
+      return falhaTemporaria(e) ? 'Sem internet: a conferência não foi registrada. Anote e registre quando a conexão voltar.' : e instanceof Error ? e.message : 'Não foi possível registrar.';
     }
   }, [requisitar, slug]);
 

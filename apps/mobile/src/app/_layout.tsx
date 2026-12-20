@@ -3,9 +3,9 @@ import { useEffect, useMemo } from 'react';
 import Constants from 'expo-constants';
 import { Stack, useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
-import { TemaProvider } from '../shared/tema/TemaProvider';
-import { adaptadoresDoApp } from '../shared/tema/adaptadores';
-import { useFontesDoKit } from '../shared/tema/fontes';
+import { ProvedorKit } from '@acessa-evento/ui';
+import { adaptadoresDoApp } from '../shared/kit/adaptadores';
+import { useFontesDoKit } from '../shared/kit/fontes';
 import { ProvedorSessao, useSessao } from '../shared/sessao/ProvedorSessao';
 import { ProvedorAgenda } from '../features/agenda/ProvedorAgenda';
 import { ProvedorIngressos } from '../features/inscricao/ProvedorIngressos';
@@ -13,7 +13,7 @@ import { apiInscricao } from '../features/inscricao/api';
 import { cofreArquivos } from '../shared/armazenamento/cofre';
 import { EVENTO_SLUG, SENTRY_DSN } from '../shared/config';
 import { iniciarMonitoramento, relator } from '../shared/erros/monitoramento';
-import { TelaErro } from '../shared/ui/TelaErro';
+import { TelaErro } from '../shared/erros/TelaErro';
 
 iniciarMonitoramento(SENTRY_DSN, Constants.expoConfig?.version ?? '0.0.0');
 
@@ -23,9 +23,9 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
     relator().capturar(error, { etiquetas: { origem: 'tela' } });
   }, [error]);
   return (
-    <TemaProvider>
+    <ProvedorKit>
       <TelaErro onTentarDeNovo={() => void retry()} />
-    </TemaProvider>
+    </ProvedorKit>
   );
 }
 
@@ -77,10 +77,10 @@ function Rotas() {
 export default function Layout() {
   const fontes = useFontesDoKit();
   return (
-    <TemaProvider cofre={cofreArquivos} adaptadores={adaptadoresDoApp} fontes={fontes}>
+    <ProvedorKit cofre={cofreArquivos} adaptadores={adaptadoresDoApp} fontes={fontes}>
       <ProvedorSessao>
         <Rotas />
       </ProvedorSessao>
-    </TemaProvider>
+    </ProvedorKit>
   );
 }

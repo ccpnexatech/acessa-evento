@@ -5,13 +5,15 @@ import type { Tema } from '@acessa-evento/tokens';
 import { gerarCartela } from '../cor/gerar.ts';
 import { ProvedorKit, useTema } from '../tema/ProvedorKit.tsx';
 import type { Adaptadores } from '../adaptadores.ts';
-import { Botao } from './Botao.tsx';
-import { Tela } from './Tela.tsx';
-import { Avatar, iniciais, tintaDoNome } from './Pessoas.tsx';
-import { ConfirmacaoDestrutiva } from './Dialogo.tsx';
-import { EstadoTela, Selo } from './Blocos.tsx';
-import { CaixaMarcar, OpcaoRadio } from './Campos.tsx';
-import { Texto } from './Texto.tsx';
+import { Botao } from './acoes/Botao.tsx';
+import { Tela } from './estrutura/Tela.tsx';
+import { Avatar, iniciais, tintaDoNome } from './pessoas/Avatar.tsx';
+import { ConfirmacaoDestrutiva } from './feedback/ConfirmacaoDestrutiva.tsx';
+import { EstadoTela } from './feedback/EstadoTela.tsx';
+import { Selo } from './feedback/Selo.tsx';
+import { CaixaMarcar } from './formulario/CaixaMarcar.tsx';
+import { OpcaoRadio } from './formulario/OpcaoRadio.tsx';
+import { Texto } from './base/Texto.tsx';
 
 const com = (ui: ReactNode, tema: Tema = 'light', extra: { chave?: string; adaptadores?: Adaptadores } = {}) =>
   render(<ProvedorKit temaForcado={tema} {...extra}>{ui}</ProvedorKit>);

@@ -14,6 +14,15 @@ export class ErroApi extends Error {
   }
 }
 
+/** O pedido nem chegou ao servidor (sem internet, DNS, tempo esgotado). */
+export const semRede = (e: unknown): boolean => e instanceof ErroApi && e.status === 0;
+
+/**
+ * Falha que passa sozinha: sem rede ou servidor fora (5xx). Quem tem fila
+ * offline guarda o pedido e tenta de novo; qualquer outro erro é definitivo.
+ */
+export const falhaTemporaria = (e: unknown): boolean => semRede(e) || (e instanceof ErroApi && e.status >= 500);
+
 export interface OpcoesCliente {
   readonly baseUrl: string;
   readonly obterToken?: () => Promise<string | null>;

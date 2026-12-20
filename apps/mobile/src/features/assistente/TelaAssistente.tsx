@@ -5,11 +5,9 @@
  */
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import { Tocavel } from '../../shared/ui/Tocavel';
+import { Botao, Carregando, MensagemErro, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { Botao, Carregando, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { dataRevisao, linkCanal, progresso } from './modelo';
 import type { Assistente, Canal } from './modelo';
 import type { AssistenteOffline } from './sincronizacao';
@@ -148,17 +146,17 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
 }
 
 function PerguntaAtual({ rotulo, texto }: { rotulo?: string; texto: string }) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={rotulo ? `${rotulo}. ${texto}` : texto} style={estilos.pergunta}>
-      {rotulo ? <Texto variante="corpoForte" style={[estilos.progresso, { color: cores.primary700 }]}>{rotulo}</Texto> : null}
-      <Texto variante="tituloGrande" style={[estilos.textoPergunta, { color: cores.ink900 }]}>{texto}</Texto>
+      {rotulo ? <Texto variante="corpoForte" style={[estilos.progresso, { color: cartela.marcaForte }]}>{rotulo}</Texto> : null}
+      <Texto variante="tituloGrande" style={[estilos.textoPergunta, { color: cartela.texto }]}>{texto}</Texto>
     </View>
   );
 }
 
 function BotaoOpcao({ rotulo, selecionada, onPress }: { rotulo: string; selecionada: boolean; onPress: () => void }) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   return (
     <Tocavel
       accessibilityRole="button"
@@ -167,11 +165,11 @@ function BotaoOpcao({ rotulo, selecionada, onPress }: { rotulo: string; selecion
       onPress={onPress}
       style={({ pressed }) => [
         estilos.opcao,
-        { borderColor: selecionada ? cores.primary600 : cores.borderControl, backgroundColor: selecionada ? cores.primary050 : cores.surface000, opacity: pressed ? 0.85 : 1 },
+        { borderColor: selecionada ? cartela.marca : cartela.bordaControle, backgroundColor: selecionada ? cartela.marcaClara : cartela.fundo, opacity: pressed ? 0.85 : 1 },
       ]}
     >
-      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{selecionada ? `✓ ${rotulo}` : rotulo}</Texto>
-      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink600 }]}>›</Texto>
+      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cartela.texto }]}>{selecionada ? `✓ ${rotulo}` : rotulo}</Texto>
+      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cartela.textoSuave }]}>›</Texto>
     </Tocavel>
   );
 }
@@ -185,15 +183,15 @@ export function nomeDoBotaoDoCanal(c: Pick<Canal, 'tipo' | 'rotulo'>): string {
 }
 
 function TelaCanais({ canais, abrirLink, onVoltar }: { canais: readonly Canal[]; abrirLink: (url: string) => void; onVoltar: () => void }) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   return (
     <Tela titulo="Falar com a organização" voltar={onVoltar} rotuloVoltar="Voltar ao assistente">
       {canais.map((c) => {
         const link = linkCanal(c);
         return (
-          <View key={`${c.tipo}-${c.valor}`} style={[estilos.canal, { backgroundColor: cores.surface100 }]}>
-            <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{c.rotulo}</Texto>
-            <Texto variante="corpoGrande" style={[estilos.valorCanal, { color: cores.ink600 }]}>{c.valor}</Texto>
+          <View key={`${c.tipo}-${c.valor}`} style={[estilos.canal, { backgroundColor: cartela.superficie }]}>
+            <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cartela.texto }]}>{c.rotulo}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.valorCanal, { color: cartela.textoSuave }]}>{c.valor}</Texto>
             {link ? <Botao variante="secundario" icone="abrirFora" rotulo={nomeDoBotaoDoCanal(c)} onPress={() => abrirLink(link)} /> : null}
           </View>
         );

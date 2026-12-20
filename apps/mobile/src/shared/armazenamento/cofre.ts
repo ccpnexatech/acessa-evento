@@ -1,6 +1,6 @@
 /**
  * Armazenamento local de dados não sensíveis (agenda, favoritos, fila offline).
- * Dados sensíveis, como o token, ficam no SecureStore (features/acesso/sessao.ts).
+ * Dados sensíveis, como o token, ficam no SecureStore (shared/sessao/armazenamento.ts).
  */
 import { File, Paths } from 'expo-file-system';
 

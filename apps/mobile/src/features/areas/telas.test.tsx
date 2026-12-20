@@ -2,15 +2,19 @@ import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 /** Troca de visão por papel, "Chegou o dia", credenciais e o espaço do expositor (features 07, 08 e 10). */
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
-import { apiAreas, papeisPorExtenso, periodo, podeLer, reais } from './api';
-import { TelaAreas, TelaCredenciais, TelaHoje } from './telas';
+import { apiAreas } from './api';
+import { TelaAreas } from './TelaAreas';
+import { TelaCredenciais } from './TelaCredenciais';
+import { TelaHoje } from './TelaHoje';
 import { TelaPortal } from './TelaPortal';
 import { HOJE, INICIO, PORTAL_PRONTO, apiFalsaAreas } from './fixtures';
+import { periodoCurto, reais } from '../../shared/formato';
+import { papeisPorExtenso, podeLer } from './modelo';
 
-const montar = (tela: React.ReactElement) => render(<TemaProvider>{tela}</TemaProvider>);
+const montar = (tela: React.ReactElement) => render(<ProvedorKit>{tela}</ProvedorKit>);
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));
 afterEach(() => jest.restoreAllMocks());
 
@@ -217,6 +221,6 @@ describe('cliente da API das áreas', () => {
     expect(papeisPorExtenso(['admin', 'novo'])).toBe('Administração, novo');
     expect([podeLer(['conteudo']), podeLer(['operacao'])]).toEqual([false, true]);
     expect(reais(360000).replace(/\s/g, ' ')).toBe('R$ 3.600,00');
-    expect([periodo('2027-03-01', '2027-03-03'), periodo('2027-03-01', '2027-03-01')]).toEqual(['1 de mar a 3 de mar', '1 de mar']);
+    expect([periodoCurto('2027-03-01', '2027-03-03'), periodoCurto('2027-03-01', '2027-03-01')]).toEqual(['1 de mar a 3 de mar', '1 de mar']);
   });
 });

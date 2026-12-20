@@ -42,3 +42,4 @@
 | 0038 | [TypeScript 7 no typecheck, TypeScript 6 como API para as ferramentas](0038-typescript-7-no-typecheck-e-6-como-api.md) | Aceita |
 | 0039 | [Kit de interface em pacote próprio, com a cartela gerada por uma chave fechada](0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md) | Aceita |
 | 0040 | [Registros de acesso do Marco Civil por 6 meses](0040-registros-de-acesso-do-marco-civil.md) | Aceita |
+| 0041 | [Uma responsabilidade por arquivo e fronteiras verificadas no app](0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md) | Aceita |

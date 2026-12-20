@@ -1,6 +1,7 @@
 /** Dados de exemplo e API de mentira para os testes das áreas. */
-import type { ApiAreas, Hoje, Inicio, MinhaCredencial, Participacao, Portal } from './api';
+import type { ApiAreas } from './api';
 import { CRED, qr } from '../acessos/fixtures';
+import type { Hoje, Inicio, MinhaCredencial, Participacao, Portal } from './modelo';
 
 export const INICIO: Inicio = {
   eventos: [

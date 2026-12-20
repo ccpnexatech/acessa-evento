@@ -54,7 +54,7 @@ E, acima das quatro, o que nenhuma delas substitui: **teste com pessoas com defi
 - **Cor nunca sozinha.** Filtro ligado ganha "✓"; ingresso esgotado aparece riscado **e** com a palavra "Esgotado"; "Agora" é um selo com texto.
 - **Anunciar o que muda sem mudar de tela.** Perda de internet, passo da inscrição e resultado do check-in são falados (`announceForAccessibility`; região viva no Android).
 - **Cartão que não some.** No alto contraste, cartão e fundo são brancos; o cartão ganha contorno preto (`contornoCartao`). Achado olhando as capturas lado a lado, não por teste.
-- **Anel de foco de 3 pt** em todo controle, para teclado externo e switch, sem deslocar o layout (`outline`). O componente [`Tocavel`](../apps/mobile/src/shared/ui/Tocavel.tsx) é o único `Pressable` do app.
+- **Anel de foco de 3 pt** em todo controle, para teclado externo e switch, sem deslocar o layout (`outline`). O componente [`Tocavel`](../packages/ui/src/componentes/base/Tocavel.tsx), do kit, é o único `Pressable` do app.
 - **Login sem senha.** Código de 6 números por e-mail: nada para memorizar (WCAG 2.2, critério 3.3.8, autenticação acessível).
 - **Dado de acessibilidade é sensível.** Opcional, só a organização vê, apagado 30 dias depois do evento.
 

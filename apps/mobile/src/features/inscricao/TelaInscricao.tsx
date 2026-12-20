@@ -1,6 +1,6 @@
 /** Carrega o evento e abre o fluxo de inscrição. */
 import { useCarga } from '../../shared/hooks/useCarga';
-import { Carregando, EstadoTela, Tela } from '../../shared/ui/componentes';
+import { Carregando, EstadoTela, Tela } from '@acessa-evento/ui';
 import type { ApiInscricao } from './api';
 import { FluxoInscricao } from './FluxoInscricao';
 import type { Ingresso } from './modelo';

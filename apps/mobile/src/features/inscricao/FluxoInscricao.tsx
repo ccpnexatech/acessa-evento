@@ -9,12 +9,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
+import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
-import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import type { ApiInscricao } from './api';
-import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
+import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido } from './modelo';
 import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoPedido } from './modelo';
+import { reais } from '../../shared/formato';
 
 type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 const PASSOS: readonly { id: Passo; nome: string }[] = [
@@ -33,7 +33,7 @@ interface Props {
 }
 
 export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngresso, onCancelar }: Props) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const [passo, setPasso] = useState<Passo>('ingresso');
   const [tipoId, setTipoId] = useState<string | null>(null);
   const [motivo, setMotivo] = useState<MotivoMeia | null>(null);
@@ -115,7 +115,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const cabecalho = (
     <>
       <Botao variante="texto" rotulo={indice === 0 ? 'Cancelar inscrição' : 'Voltar'} onPress={() => (indice === 0 ? onCancelar() : ir(PASSOS[indice - 1]?.id ?? 'ingresso'))} />
-      <Texto variante="corpoForte" style={[estilos.passo, { color: cores.primary700 }]}>{`Passo ${indice + 1} de 3 · ${evento.nome}`}</Texto>
+      <Texto variante="corpoForte" style={[estilos.passo, { color: cartela.marcaForte }]}>{`Passo ${indice + 1} de 3 · ${evento.nome}`}</Texto>
     </>
   );
 
@@ -200,10 +200,10 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
     <Tela titulo="Pagamento" rodape={<Botao rotulo={rotuloPagar} rotuloCarregando="Processando…" carregando={enviando} onPress={pagar} />}>
       {cabecalho}
       <MensagemErro tom="info" texto="Ambiente de teste. Nenhum dinheiro é cobrado." />
-      <View accessible style={[estilos.resumo, { backgroundColor: cores.surface100 }]}>
-        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink600 }]}>Resumo</Texto>
-        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink900 }]}>{`${tipo?.nome ?? ''} · ${tipo ? reais(tipo.precoCentavos) : ''}`}</Texto>
-        {recursos.length ? <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink600 }]}>{`${recursos.length === 1 ? '1 recurso de acessibilidade pedido' : `${recursos.length} recursos de acessibilidade pedidos`}`}</Texto> : null}
+      <View accessible style={[estilos.resumo, { backgroundColor: cartela.superficie }]}>
+        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cartela.textoSuave }]}>Resumo</Texto>
+        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cartela.texto }]}>{`${tipo?.nome ?? ''} · ${tipo ? reais(tipo.precoCentavos) : ''}`}</Texto>
+        {recursos.length ? <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cartela.textoSuave }]}>{`${recursos.length === 1 ? '1 recurso de acessibilidade pedido' : `${recursos.length} recursos de acessibilidade pedidos`}`}</Texto> : null}
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel="Forma de pagamento" style={estilos.grupo}>
         <OpcaoRadio rotulo="Pix" dica="Aprovação na hora." marcado={metodo === 'pix'} onPress={() => trocarMetodo('pix')} />

@@ -4,7 +4,6 @@
  * "feitos" guarda o histórico local para reconhecer quem já entrou por aqui.
  */
 import type { Requisitor } from '../../shared/api/cliente';
-import { ErroApi } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { CheckinLocal } from './modelo';
@@ -71,4 +70,3 @@ export class FilaCheckins {
   }
 }
 
-export const semConexao = (e: unknown): boolean => e instanceof ErroApi && (e.status === 0 || e.status >= 500);

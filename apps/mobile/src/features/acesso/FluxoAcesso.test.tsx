@@ -1,10 +1,10 @@
 /** Cenários de 01-acesso-e-conta.feature na interface, buscando por papel e nome. */
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import { FluxoAcesso, VERSAO_TERMOS } from './FluxoAcesso';
-import { sessaoEmMemoria } from './sessao';
-import type { ApiAcesso, Conta } from './api';
+import { sessaoEmMemoria } from '../../shared/sessao/armazenamento';
+import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 
 const contaNova: Conta = { id: 'p1', email: 'novo@exemplo.com.br', nomeCracha: null, primeiroAcessoPendente: true, versaoTermos: VERSAO_TERMOS };
 
@@ -21,7 +21,7 @@ function apiFalsa(parcial: Partial<ApiAcesso> = {}): jest.Mocked<ApiAcesso> {
 
 async function montar(api = apiFalsa(), sessao = sessaoEmMemoria()) {
   const onPronto = jest.fn();
-  await render(<TemaProvider><FluxoAcesso api={api} sessao={sessao} onPronto={onPronto} /></TemaProvider>);
+  await render(<ProvedorKit><FluxoAcesso api={api} sessao={sessao} onPronto={onPronto} /></ProvedorKit>);
   return { api, sessao, onPronto };
 }
 

@@ -1,13 +1,13 @@
 /** Cenários de 04-ingresso-e-credenciamento.feature no aparelho da equipe. */
 import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorCredenciamento } from './ProvedorCredenciamento';
 import { FluxoCredenciamento } from './FluxoCredenciamento';
-import type { PropsLeitor } from './FluxoCredenciamento';
+import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
 import type { CheckinLocal } from './modelo';
 import { AGORA, ANA, CAIO, PACOTE, token } from './fixtures';
 
@@ -35,11 +35,11 @@ let n = 0;
 async function montar(r = rede(), cofre = cofreEmMemoria()) {
   const vibrar = jest.fn();
   await render(
-    <TemaProvider>
+    <ProvedorKit>
       <ProvedorCredenciamento slug="cocal-2026" requisitar={r.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`} agora={() => AGORA}>
         <FluxoCredenciamento Leitor={LeitorFalso} vibrar={vibrar} onSair={jest.fn()} agora={() => AGORA} />
       </ProvedorCredenciamento>
-    </TemaProvider>,
+    </ProvedorKit>,
   );
   await screen.findByRole('button', { name: 'Ler QR' });
   return { ...r, vibrar };
@@ -143,11 +143,11 @@ describe('sem lista no aparelho', () => {
     const r = rede();
     r.estado.online = false;
     await render(
-      <TemaProvider>
+      <ProvedorKit>
         <ProvedorCredenciamento slug="cocal-2026" requisitar={r.requisitar} cofre={cofreEmMemoria()} gerarId={() => 'x'}>
           <FluxoCredenciamento Leitor={LeitorFalso} vibrar={jest.fn()} onSair={jest.fn()} />
         </ProvedorCredenciamento>
-      </TemaProvider>,
+      </ProvedorKit>,
     );
     expect(await screen.findByRole('button', { name: 'Baixar a lista' })).toBeTruthy();
     r.estado.online = true;

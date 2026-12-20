@@ -26,7 +26,11 @@ export interface ValorTema {
   readonly chave: NomeChave;
   /** Cores pelos papéis do kit (marca, texto, superficie...). */
   readonly cartela: Cartela;
-  /** Mesmas cores com os nomes antigos dos tokens (primary600...). */
+  /**
+   * Mesmas cores com os nomes antigos dos tokens (primary600...).
+   * @deprecated O app não lê mais estes nomes (o lint recusa). Use `cartela`.
+   * Fica só para quem consumir o kit fora do app até a próxima versão maior.
+   */
   readonly cores: CoresLegadas;
   readonly contraste: PreferenciaContraste;
   readonly definirContraste: (p: PreferenciaContraste) => void;
@@ -136,7 +140,7 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
 
 export function useTema(): ValorTema {
   const valor = useContext(ContextoTema);
-  if (!valor) throw new Error('useTema precisa estar dentro de <TemaProvider>.');
+  if (!valor) throw new Error('useTema precisa estar dentro de <ProvedorKit>.');
   return valor;
 }
 
