@@ -125,3 +125,18 @@ export function textoDaConexao(conexao: Conexao, pendentes: number, salvaHaTempo
   if (salvaHaTempo) return 'Sem internet. Você está vendo a última agenda salva.';
   return 'Sem internet. Seu ingresso e a agenda continuam disponíveis.';
 }
+
+/** Duração escrita como no design: "45 min", "2 h", "1 h 30". */
+export function duracao(inicio: string, fim: string): string {
+  const minutos = Math.max(0, Math.round((Date.parse(fim) - Date.parse(inicio)) / 60000));
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (!horas) return `${resto} min`;
+  return resto ? `${horas} h ${String(resto).padStart(2, '0')}` : `${horas} h`;
+}
+
+/** A sessão está acontecendo neste instante. */
+export function acontecendoAgora(atividade: Pick<Atividade, 'inicio' | 'fim'>, agora: Date): boolean {
+  const instante = agora.getTime();
+  return Date.parse(atividade.inicio) <= instante && instante < Date.parse(atividade.fim);
+}

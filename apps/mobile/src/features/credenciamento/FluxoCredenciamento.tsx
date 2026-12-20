@@ -9,7 +9,10 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { useCredenciamento } from './ProvedorCredenciamento';
-import { buscarPorNome } from './modelo';
+import { buscarPorNome, entradasDoEvento } from './modelo';
+import { PainelDeEntradas } from './PainelDeEntradas';
+import { StatusDaFila } from './StatusDaFila';
+import { UltimasEntradas } from './UltimasEntradas';
 import type { Participante, Resultado } from './modelo';
 import { quando } from '../../shared/formato';
 import { ORIENTACAO_RECURSO } from '../../shared/portao/rotulos';
@@ -79,32 +82,20 @@ export function FluxoCredenciamento({ Leitor, vibrar, onSair, agora = Date.now }
   return <TelaInicio onLer={() => setModo({ tela: 'leitor' })} onBuscar={() => setModo({ tela: 'busca' })} onSair={onSair} />;
 }
 
-function StatusFila() {
-  const { cartela } = useTema();
-  const { naFila, conexao } = useCredenciamento();
-  const texto = naFila === 0
-    ? conexao === 'offline' ? 'Sem internet. Nada na fila.' : 'Tudo enviado.'
-    : `${naFila} na fila${conexao === 'offline' ? '. Enviamos quando a internet voltar.' : '. Enviando…'}`;
-  const pendente = naFila > 0 || conexao === 'offline';
-  return (
-    <View accessibilityLiveRegion="polite" style={[estilos.status, { backgroundColor: pendente ? cartela.avisoSuave : cartela.sucessoSuave }]}>
-      <Texto variante="subtitulo" style={[estilos.statusTexto, { color: pendente ? cartela.aviso : cartela.sucesso }]}>{texto}</Texto>
-    </View>
-  );
-}
-
 function TelaInicio({ onLer, onBuscar, onSair }: { onLer: () => void; onBuscar: () => void; onSair: () => void }) {
   const c = useCredenciamento();
   const pacote = c.pacote;
   if (!pacote) return null;
   const baixada = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(pacote.geradoEm));
+  const entradas = entradasDoEvento(pacote.participantes, c.primeiraEntrada);
   return (
-    <Tela titulo="Credenciamento" rodape={<Botao rotulo="Ler QR" onPress={onLer} />} voltar={onSair}>
-      <Paragrafo>{pacote.evento.nome}</Paragrafo>
-      <StatusFila />
+    <Tela titulo="Credenciamento" sobretitulo={pacote.evento.nome} rodape={<Botao icone="leitor" rotulo="Ler QR" onPress={onLer} />} voltar={onSair}>
+      <PainelDeEntradas entraram={entradas.total} inscritos={pacote.participantes.length} portao={c.portao} />
+      <StatusDaFila />
       <MensagemErro texto={c.erro} />
       <CampoTexto rotulo="Portão" dica="Aparece no relatório e para quem já entrou." value={c.portao} onChangeText={c.definirPortao} maxLength={40} />
-      <Botao variante="secundario" rotulo="Buscar pelo nome" onPress={onBuscar} />
+      <Botao variante="secundario" icone="buscar" rotulo="Buscar pelo nome" onPress={onBuscar} />
+      <UltimasEntradas entradas={entradas.ultimas} />
       <Paragrafo secundario>{`Lista com ${pacote.participantes.length === 1 ? '1 participante' : `${pacote.participantes.length} participantes`}, baixada às ${baixada}.`}</Paragrafo>
       <Botao variante="texto" rotulo="Atualizar a lista" onPress={() => void c.sincronizar().then(c.baixarPacote)} />
       <Paragrafo secundario>Não saia da conta com check-ins na fila: eles só existem neste aparelho até serem enviados.</Paragrafo>
@@ -119,7 +110,7 @@ function TelaLeitor({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLe
     <View style={[estilos.leitor, { backgroundColor: cartela.fundo }]}>
       <View style={estilos.leitorTopo}>
         <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.titulo, { color: cartela.texto }]}>Aponte para o QR</Texto>
-        <StatusFila />
+        <StatusDaFila />
       </View>
       <View style={estilos.camera}>
         <Leitor
@@ -233,8 +224,6 @@ function TelaManual({ participante: p, onConfirmar, onVoltar }: { participante: 
 }
 
 const estilos = StyleSheet.create({
-  status: { padding: espaco['3'], borderRadius: raio.md },
-  statusTexto: {},
   leitor: { flex: 1 },
   leitorTopo: { padding: espaco['4'], paddingTop: espaco['12'], gap: espaco['3'] },
   camera: { flex: 1, marginHorizontal: espaco['4'], borderRadius: raio.lg, overflow: 'hidden' },

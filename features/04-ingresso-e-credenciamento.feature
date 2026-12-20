@@ -20,6 +20,18 @@ Funcionalidade: Ingresso com QR offline e check-in na entrada
     Então vejo abas com o nome de cada evento e um QR por vez, grande
     E tocar em "Feira do Livro" mostra o QR desse evento
 
+  Cenário: Ingresso como um ticket
+    Quando abro a aba "Ingresso"
+    Então vejo uma faixa escura com o tipo do ingresso e o nome do evento
+    E o QR grande num quadro branco, meu nome e o selo "Disponível sem internet"
+
+  Cenário: Portão da equipe com a cara do design
+    Dado que sou da equipe no "Portão A"
+    Quando abro o credenciamento
+    Então vejo em número grande quantas pessoas já entraram, de quantas inscritas
+    E vejo as últimas entradas com nome, tipo, portão e hora
+    E o botão "Ler QR" fica fixo embaixo
+
   Cenário: Check-in válido
     Dado que sou da equipe no "Portão 1"
     Quando leio o QR de um ingresso válido que ainda não entrou

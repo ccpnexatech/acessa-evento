@@ -1,4 +1,4 @@
-import { avaliarLeitura, buscarPorNome } from './modelo';
+import { avaliarLeitura, buscarPorNome, entradasDoEvento } from './modelo';
 import { verificadorNoble } from '../../shared/portao/verificador';
 import { AGORA, ANA, CAIO, NOVO, PACOTE, token } from './fixtures';
 import { quando } from '../../shared/formato';
@@ -38,5 +38,23 @@ describe('apoio', () => {
   it('diz "hoje às" ou a data', () => {
     expect(quando('2026-07-01T11:12:00.000Z', AGORA)).toBe('hoje às 08:12');
     expect(quando('2026-06-30T11:12:00.000Z', AGORA)).toBe('em 30 de jun às 08:12');
+  });
+});
+
+describe('entradas do evento', () => {
+  it('conta quem entrou e lista as últimas, da mais nova para a mais antiga', () => {
+    const entradas: Record<string, { em: string; portao: string }> = {
+      [ANA]: { em: '2026-07-01T11:00:00Z', portao: 'Portão A' },
+      [CAIO]: { em: '2026-07-01T11:30:00Z', portao: 'Portão B' },
+    };
+    const resultado = entradasDoEvento(PACOTE.participantes, (id) => entradas[id] ?? null);
+    expect(resultado.total).toBe(2);
+    expect(resultado.ultimas.map((entrada) => entrada.portao)).toEqual(['Portão B', 'Portão A']);
+  });
+
+  it('respeita o limite da lista', () => {
+    const resultado = entradasDoEvento(PACOTE.participantes, () => ({ em: '2026-07-01T11:00:00Z', portao: 'A' }), 1);
+    expect(resultado.ultimas).toHaveLength(1);
+    expect(resultado.total).toBe(PACOTE.participantes.length);
   });
 });
