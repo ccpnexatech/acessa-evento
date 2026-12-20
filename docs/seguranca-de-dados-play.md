@@ -1,0 +1,38 @@
+# Segurança de dados no Google Play
+
+Respostas para o formulário **Segurança dos dados** do Play Console, tiradas do que o código faz. Revise sempre que um dado novo entrar no app.
+
+## Links pedidos pelo Play
+
+| Campo | Valor |
+| --- | --- |
+| Política de privacidade | `https://github.com/ccpnexatech/acessa-evento/blob/master/docs/termos-e-privacidade.md` |
+| Exclusão de conta (link web) | O mesmo endereço: a seção "Como excluir a sua conta" explica o caminho no app e o pedido por e-mail, sem o app |
+| Exclusão no app | Ajuda → Seus dados → Excluir minha conta (`DELETE /conta`) |
+
+## Coleta e compartilhamento
+
+| Tipo de dado no Play | O que é no app | Coletado | Compartilhado | Obrigatório | Finalidade |
+| --- | --- | --- | --- | --- | --- |
+| Informações pessoais → E-mail | E-mail da conta | Sim | Não¹ | Sim | Funcionalidade do app, gerenciamento da conta |
+| Informações pessoais → Nome | Nome do crachá | Sim | Sim, com a organização do evento | Sim | Funcionalidade do app |
+| Informações de saúde e condicionamento físico → Saúde | Pedidos de acessibilidade (podem revelar deficiência) e motivo da meia-entrada | Sim | Sim, com a organização do evento | Não | Funcionalidade do app |
+| Informações financeiras → Histórico de compras | Pedidos e ingressos | Sim | Sim, com a organização do evento | Sim, para comprar | Funcionalidade do app |
+| Atividade no app → Outras ações | Atividades salvas na agenda, entradas no evento | Sim | Entradas sim, com a organização | Não | Funcionalidade do app |
+| Informações e desempenho do app → Registros de falhas | Erros técnicos sem e-mail nem token (Sentry) | Sim | Não¹ | Sim | Análise, para corrigir falhas |
+
+¹ Envio a operadores que trabalham em nosso nome (Render, Neon, Brevo, Sentry) não conta como compartilhamento no Play.
+
+**Não coletados:** localização, contatos, fotos e vídeos, arquivos, áudio, mensagens, navegação na web, identificadores de publicidade e documentos de identidade. O leitor de QR usa a câmera só no aparelho da equipe, sem guardar imagem.
+
+## Práticas de segurança
+
+- Dados criptografados em trânsito: **sim** (HTTPS).
+- A pessoa pode pedir a exclusão dos dados: **sim**, no app e por e-mail.
+- Segue a política de famílias: **não se aplica** (o app não é para crianças).
+
+## O que ainda depende de quem publica
+
+- Definir `CONTROLADOR` e `CONTATO_PRIVACIDADE` (veja [release Android](release-android.md)).
+- Ter aceitas as cláusulas contratuais padrão da ANPD (Resolução CD/ANPD 19/2024) com Render, Neon, Brevo e Sentry, já que os servidores ficam fora do Brasil. A política afirma isso.
+- Se a operação tiver fins econômicos, guardar por 6 meses os registros de acesso à aplicação (IP, data e hora), como pede o Marco Civil da Internet (Lei 12.965/2014, art. 15). Hoje a API não guarda esses registros além dos logs do Render.

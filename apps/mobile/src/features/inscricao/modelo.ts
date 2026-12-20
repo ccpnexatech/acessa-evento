@@ -44,14 +44,14 @@ export interface TipoIngresso {
 /** Motivos de meia-entrada iguais aos da API. O documento é conferido na entrada, nunca enviado (feature 09). */
 export type MotivoMeia = 'estudante' | 'idoso' | 'pcd' | 'acompanhante_pcd' | 'jovem_baixa_renda' | 'professor' | 'doador_sangue';
 
-export const MOTIVOS_MEIA: readonly { valor: MotivoMeia; rotulo: string; aviso: string }[] = [
+export const MOTIVOS_MEIA: readonly { valor: MotivoMeia; rotulo: string; aviso: string; dica?: string }[] = [
   { valor: 'estudante', rotulo: 'Estudante', aviso: 'Leve a carteira de estudante. Ela será conferida na entrada.' },
   { valor: 'idoso', rotulo: 'Pessoa com 60 anos ou mais', aviso: 'Leve um documento com foto que mostre sua idade. Ele será conferido na entrada.' },
   { valor: 'pcd', rotulo: 'Pessoa com deficiência', aviso: 'Leve um documento que comprove a deficiência. Ele será conferido na entrada.' },
   { valor: 'acompanhante_pcd', rotulo: 'Acompanhante de pessoa com deficiência', aviso: 'Entre junto com a pessoa que você acompanha. O documento dela será conferido na entrada.' },
-  { valor: 'jovem_baixa_renda', rotulo: 'Jovem de baixa renda (ID Jovem)', aviso: 'Leve a ID Jovem. Ela será conferida na entrada.' },
-  { valor: 'professor', rotulo: 'Professor', aviso: 'Leve um comprovante de que você dá aula. Ele será conferido na entrada.' },
-  { valor: 'doador_sangue', rotulo: 'Doador de sangue', aviso: 'Leve a carteira de doador. Ela será conferida na entrada.' },
+  { valor: 'jovem_baixa_renda', rotulo: 'Jovem de 15 a 29 anos de baixa renda (ID Jovem)', aviso: 'Leve a ID Jovem. Ela será conferida na entrada.' },
+  { valor: 'professor', rotulo: 'Professor', dica: 'Onde a lei do estado garante ou o evento oferece.', aviso: 'Leve um comprovante de que você dá aula. Ele será conferido na entrada.' },
+  { valor: 'doador_sangue', rotulo: 'Doador de sangue', dica: 'Onde a lei do estado garante ou o evento oferece.', aviso: 'Leve a carteira de doador. Ela será conferida na entrada.' },
 ];
 
 export interface DetalheEvento extends ResumoEvento {

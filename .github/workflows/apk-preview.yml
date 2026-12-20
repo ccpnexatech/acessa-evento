@@ -40,6 +40,8 @@ jobs:
       # mas não fala com API nenhuma (o resumo do job avisa).
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA }}
       EXPO_PUBLIC_EVENTO: ${{ vars.EVENTO_PUBLICO || 'simulacao-2026' }}
+      EXPO_PUBLIC_CONTROLADOR: ${{ vars.CONTROLADOR }}
+      EXPO_PUBLIC_CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
     outputs:
       apk: ${{ steps.apk.outputs.nome }}
     steps:

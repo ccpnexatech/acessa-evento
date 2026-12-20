@@ -203,6 +203,9 @@ jobs:
           EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
           EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA }}
           EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
+          # Quem controla os dados e o canal do encarregado, nos termos e na privacidade (LGPD, arts. 9 e 41).
+          EXPO_PUBLIC_CONTROLADOR: ${{ vars.CONTROLADOR }}
+          EXPO_PUBLIC_CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}

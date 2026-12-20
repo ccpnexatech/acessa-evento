@@ -40,7 +40,7 @@ test('cada rota responde com o status e o corpo do contrato', async () => {
   const conta = await fetch(`${base}/conta`, { headers: auth });
   assert.equal(((await conta.json()) as { email: string }).email, 'a@b.com');
 
-  const pa = await fetch(`${base}/conta/primeiro-acesso`, { method: 'PUT', ...json({ nomeCracha: 'Ana Lima', aceitaTermos: true, versaoTermos: '2026-11-03' }, token) });
+  const pa = await fetch(`${base}/conta/primeiro-acesso`, { method: 'PUT', ...json({ nomeCracha: 'Ana Lima', aceitaTermos: true, versaoTermos: '2026-12-20' }, token) });
   assert.equal(pa.status, 200);
 
   const exp = await fetch(`${base}/conta/exportacao`, { headers: auth });
