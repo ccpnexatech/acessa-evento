@@ -4,8 +4,9 @@ import type { Cofre } from '../../shared/armazenamento/cofre';
 import { useAdiado } from '../../shared/hooks/useAdiado';
 import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiInscricao } from './api';
-import { buscaValida, temFiltro } from './modelo';
-import type { FiltrosEventos, RecursoEvento, TipoEvento } from './modelo';
+import { buscaValida, temFiltro } from './filtrosDaVitrine';
+import type { FiltrosEventos } from './filtrosDaVitrine';
+import type { RecursoEvento, TipoEvento } from './modelo';
 import { eventosComCopia } from './sincronizacao';
 import type { Vitrine } from './sincronizacao';
 

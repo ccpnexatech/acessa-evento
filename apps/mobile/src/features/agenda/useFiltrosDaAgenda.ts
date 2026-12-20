@@ -1,8 +1,9 @@
 /** Estado dos filtros da agenda: dia, busca, recursos e favoritas, e as seções que sobram. */
 import { useMemo, useState } from 'react';
 import { FILTRO_VAZIO, alternarRecurso, secoesDoDia, temFiltro } from './filtros';
-import { diaInicial, dias as calcularDias } from './modelo';
-import type { Atividade, Filtro, Recurso } from './modelo';
+import { diaInicial, dias as calcularDias } from './tempo';
+import type { Atividade, Recurso } from './modelo';
+import type { Filtro } from './filtros';
 
 interface Entrada {
   readonly atividades: readonly Atividade[];

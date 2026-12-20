@@ -1,7 +1,7 @@
 /** Os dias do evento em pílulas, como no design: o dia escolhido é cheio na cor da marca. */
 import { View } from 'react-native';
 import { Texto, Tocavel } from '@acessa-evento/ui';
-import type { Dia } from './modelo';
+import type { Dia } from './tempo';
 
 interface Props {
   readonly dias: readonly Dia[];

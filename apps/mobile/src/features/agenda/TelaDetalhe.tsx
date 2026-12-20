@@ -12,7 +12,8 @@ import { InformacaoDaSessao } from './InformacaoDaSessao';
 import { NumerosDaSessao } from './NumerosDaSessao';
 import { PessoaQueFala } from './PessoaQueFala';
 import { SelosDeRecurso } from './SelosDeRecurso';
-import { NOME_RECURSO, acontecendoAgora, duracao, hora } from './modelo';
+import { NOME_RECURSO } from './modelo';
+import { acontecendoAgora, duracao, hora } from './tempo';
 
 interface Props {
   readonly atividadeId: string;

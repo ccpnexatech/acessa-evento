@@ -6,8 +6,9 @@
  */
 import { useRef, useState } from 'react';
 import type { ApiInscricao, PedidoInscricao } from './api';
-import { formatarCartao, luhnValido } from './modelo';
-import type { Ingresso, Metodo } from './modelo';
+import { formatarCartao, luhnValido } from './pagamento';
+import type { Ingresso } from './modelo';
+import type { Metodo } from './pagamento';
 import { desfechoDaFalha } from './regrasDaInscricao';
 
 interface Opcoes {

@@ -1,4 +1,5 @@
-import { acontecendoAgora, diaInicial, diaLocal, dias, duracao, filtrar, hora, secoes } from './modelo';
+import { acontecendoAgora, diaInicial, diaLocal, dias, duracao, hora } from './tempo';
+import { filtrar, secoes } from './filtros';
 import type { Atividade } from './modelo';
 
 const FUSO = 'America/Fortaleza';

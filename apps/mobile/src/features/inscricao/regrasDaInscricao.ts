@@ -1,7 +1,8 @@
 /** Regras puras da inscrição em passos: ordem, validação, pedido e o que fazer quando o pagamento falha. */
 import { ErroApi } from '../../shared/api/cliente';
 import type { PedidoInscricao } from './api';
-import type { Metodo, MotivoMeia, RecursoPedido, TipoIngresso } from './modelo';
+import type { Metodo } from './pagamento';
+import type { MotivoMeia, RecursoPedido, TipoIngresso } from './modelo';
 
 export type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 
