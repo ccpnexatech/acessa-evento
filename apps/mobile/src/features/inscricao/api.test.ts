@@ -15,8 +15,10 @@ describe('apiInscricao', () => {
   it('lista eventos com e sem filtro', async () => {
     const r = rede({ eventos: [EVENTO] });
     expect(await r.api.eventos()).toEqual([EVENTO]);
-    await r.api.eventos('libras');
-    expect(r.chamadas.map((c) => c.caminho)).toEqual(['/eventos', '/eventos?recurso=libras']);
+    await r.api.eventos({ recurso: 'libras' });
+    await r.api.eventos({ tipo: 'show', busca: '  forró   pé ' });
+    await r.api.eventos({ busca: 'a' });
+    expect(r.chamadas.map((c) => c.caminho)).toEqual(['/eventos', '/eventos?recurso=libras', '/eventos?tipo=show&q=forr%C3%B3+p%C3%A9', '/eventos']);
   });
 
   it('manda a chave de idempotência no cabeçalho', async () => {

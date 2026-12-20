@@ -49,6 +49,18 @@ export const icones = {
   menos: 'minus',
   atualizar: 'refresh',
   inicio: 'home-outline',
+  explorar: 'compass-outline',
+  organizar: 'calendar-plus',
+  editar: 'pencil-outline',
+  termo: 'tag-outline',
+  aparencia: 'palette-outline',
+  movimento: 'motion-outline',
+  congresso: 'microphone-variant',
+  festival: 'party-popper',
+  show: 'music-note-outline',
+  curso: 'school-outline',
+  esporte: 'run',
+  cultura: 'drama-masks',
 } as const;
 export type NomeIcone = keyof typeof icones;
 

@@ -172,7 +172,7 @@ export function EtapaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAc
           </>
         }
       />
-      <Paragrafo secundario>Você pode baixar ou apagar seus dados a qualquer momento, em Ajuda.</Paragrafo>
+      <Paragrafo secundario>Você pode baixar ou apagar seus dados a qualquer momento, no Perfil.</Paragrafo>
       <MensagemErro texto={erroGeral} />
     </Tela>
   );

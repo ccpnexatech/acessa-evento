@@ -15,7 +15,7 @@ import { ProvedorKit, Tela, Botao, Texto } from '@acessa-evento/ui';
 </ProvedorKit>
 ```
 
-As telas leem `useTema()` (`cartela`, `modo`, `fontes`, `vibrar`) e nunca escrevem cor, tamanho ou fonte soltos. O lint do app recusa essas três coisas e também as primitivas cruas do React Native.
+As telas leem `useTema()` (`cartela`, `modo`, `fontes`, `vibrar`, `vibracaoLigada`) e nunca escrevem cor, tamanho ou fonte soltos. O lint do app recusa essas três coisas e também as primitivas cruas do React Native.
 
 ## Cor: uma chave gera tudo
 

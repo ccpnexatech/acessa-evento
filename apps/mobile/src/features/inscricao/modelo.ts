@@ -1,5 +1,8 @@
 /** Tipos e regras puras da inscrição (feature 02), iguais aos da API. */
-export type RecursoEvento = 'libras' | 'legenda' | 'audiodescricao' | 'acesso_sem_degraus';
+import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
+
+export { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo } from '../../shared/vitrine/vocabulario';
+export type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
 export type RecursoPedido = RecursoEvento | 'acompanhante';
 export type Metodo = 'pix' | 'cartao';
 
@@ -20,6 +23,20 @@ export const PEDIDOS_ACESSIBILIDADE: readonly { valor: RecursoPedido; rotulo: st
   { valor: 'acompanhante', rotulo: 'Acompanhante', dica: 'Entrada de uma pessoa de apoio com você.' },
 ];
 
+/** Filtros da vitrine. A busca só vai para a API com 2 letras ou mais, como a API pede. */
+export interface FiltrosEventos {
+  readonly recurso?: RecursoEvento;
+  readonly tipo?: TipoEvento;
+  readonly busca?: string;
+}
+
+export const buscaValida = (texto: string | undefined): string | undefined => {
+  const t = (texto ?? '').trim().replace(/\s+/g, ' ');
+  return t.length >= 2 ? t.slice(0, 60) : undefined;
+};
+
+export const temFiltro = (f: FiltrosEventos): boolean => Boolean(f.recurso || f.tipo || buscaValida(f.busca));
+
 export interface ResumoEvento {
   readonly id: string;
   readonly slug: string;
@@ -29,6 +46,16 @@ export interface ResumoEvento {
   readonly local: string;
   readonly recursosOferecidos: readonly RecursoEvento[];
   readonly inscricoesAbertas: boolean;
+  /** Ausentes numa API antiga: o cartão mostra só o resto. */
+  readonly tipo?: TipoEvento;
+  readonly termos?: readonly string[];
+}
+
+/** Situação do evento hoje, para o selo do cartão: "Acontecendo agora", "Hoje" ou nada. */
+export function situacao(e: Pick<ResumoEvento, 'inicio' | 'fim'>, hoje: string): 'agora' | 'encerrado' | 'futuro' {
+  if (e.fim < hoje) return 'encerrado';
+  if (e.inicio <= hoje) return 'agora';
+  return 'futuro';
 }
 
 export interface TipoIngresso {
@@ -59,6 +86,9 @@ export interface DetalheEvento extends ResumoEvento {
   readonly fuso: string;
   readonly tipos: readonly TipoIngresso[];
   readonly destaques: readonly { readonly titulo: string; readonly inicio: string }[];
+  /** Quem organiza e quem responde por ele (A3 do design). Ausentes numa API antiga. */
+  readonly organizacao?: string | null;
+  readonly mesa?: readonly { readonly nome: string; readonly cargo: string | null }[];
 }
 
 export interface Ingresso {

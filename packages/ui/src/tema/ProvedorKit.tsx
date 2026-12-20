@@ -19,6 +19,7 @@ import type { Adaptadores, Guarda, Vibracao } from '../adaptadores.ts';
 export type PreferenciaContraste = 'sistema' | 'ligado' | 'desligado';
 const PREFERENCIAS: readonly PreferenciaContraste[] = ['sistema', 'ligado', 'desligado'];
 const CHAVE_PREFERENCIA = 'preferencia-contraste';
+const CHAVE_VIBRACAO = 'preferencia-vibracao';
 
 export interface ValorTema {
   readonly tema: Tema;
@@ -39,6 +40,9 @@ export interface ValorTema {
   /** A pessoa pediu menos movimento no aparelho. */
   readonly reduzirMovimento: boolean;
   readonly vibrar: (tipo: Vibracao) => void;
+  /** A pessoa pode desligar a vibração do app (boas-vindas e Perfil). Ligada por padrão. */
+  readonly vibracaoLigada: boolean;
+  readonly definirVibracao: (ligada: boolean) => void;
 }
 
 const ContextoTema = createContext<ValorTema | null>(null);
@@ -102,12 +106,16 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
   const sistema = useContrasteDoSistema();
   const reduzirMovimento = useMenosMovimento();
   const [contraste, setContraste] = useState<PreferenciaContraste>('sistema');
+  const [vibracaoLigada, setVibracaoLigada] = useState(true);
 
   useEffect(() => {
     if (!cofre) return;
     let vivo = true;
     void cofre.ler(CHAVE_PREFERENCIA).then((v) => {
       if (vivo && v && (PREFERENCIAS as readonly string[]).includes(v)) setContraste(v as PreferenciaContraste);
+    }).catch(() => undefined);
+    void cofre.ler(CHAVE_VIBRACAO).then((v) => {
+      if (vivo && v === 'desligada') setVibracaoLigada(false);
     }).catch(() => undefined);
     return () => {
       vivo = false;
@@ -119,22 +127,28 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
     void cofre?.gravar(CHAVE_PREFERENCIA, p).catch(() => undefined);
   }, [cofre]);
 
+  const definirVibracao = useCallback((ligada: boolean) => {
+    setVibracaoLigada(ligada);
+    void cofre?.gravar(CHAVE_VIBRACAO, ligada ? 'ligada' : 'desligada').catch(() => undefined);
+  }, [cofre]);
+
   const vibrarAdaptador = adaptadores?.vibrar;
   const vibrar = useCallback((tipo: Vibracao) => {
+    if (!vibracaoLigada) return;
     try {
       vibrarAdaptador?.(tipo);
     } catch {
       // Vibração é enfeite: falhar nunca quebra a tela.
     }
-  }, [vibrarAdaptador]);
+  }, [vibrarAdaptador, vibracaoLigada]);
 
   const valor = useMemo<ValorTema>(() => {
     const tema = temaForcado ?? resolverTema(esquema, altoContraste ?? contrasteAtivo(contraste, sistema));
     const modo = modoDoTema[tema];
     const nome = nomeValido(chave);
     const cartela = gerarCartela(nome, modo);
-    return { tema, modo, chave: nome, cartela, cores: coresLegadas(cartela), contraste, definirContraste, fontes, reduzirMovimento, vibrar };
-  }, [esquema, altoContraste, temaForcado, contraste, sistema, definirContraste, chave, fontes, reduzirMovimento, vibrar]);
+    return { tema, modo, chave: nome, cartela, cores: coresLegadas(cartela), contraste, definirContraste, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao };
+  }, [esquema, altoContraste, temaForcado, contraste, sistema, definirContraste, chave, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao]);
   return <ContextoTema.Provider value={valor}>{children}</ContextoTema.Provider>;
 }
 

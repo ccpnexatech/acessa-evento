@@ -1,56 +1,149 @@
 /**
- * Descoberta (protótipo Z1): lista de eventos com filtro de Libras.
+ * Explorar (A2 do design): busca por nome, cidade ou termo, categorias,
+ * filtros de acessibilidade e cartões com data, categoria e recursos.
  * Aberta sem login; a navegação chega por callback.
  */
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { espaco, tamanho } from '@acessa-evento/tokens';
-import { Carregando, Cartao, Chip, EstadoTela, Selo, Tela, Texto, Tocavel } from '@acessa-evento/ui';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { espaco } from '@acessa-evento/tokens';
+import { Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
+import { useAdiado } from '../../shared/hooks/useAdiado';
 import { useCarga } from '../../shared/hooks/useCarga';
+import { combina } from '../../shared/vitrine/interesses';
+import type { Interesses } from '../../shared/vitrine/interesses';
+import { Xilo } from '../../shared/xilo/Xilo';
 import type { ApiInscricao } from './api';
-import type { ResumoEvento } from './modelo';
-import { periodo } from '../../shared/formato';
-import { SelosRecursos, Dado } from './componentes';
+import { FILTROS_RECURSO, TIPOS_EVENTO, buscaValida, situacao, temFiltro } from './modelo';
+import type { FiltrosEventos, RecursoEvento, ResumoEvento, TipoEvento } from './modelo';
+import { CartaoEvento } from './componentes';
 
-function CartaoEvento({ evento: e, onAbrir }: { evento: ResumoEvento; onAbrir: () => void }) {
-  const quando = periodo(e.inicio, e.fim);
-  return (
-    <Tocavel
-      accessibilityRole="button"
-      accessibilityLabel={`${e.nome}. ${quando}, ${e.local}${e.inscricoesAbertas ? '. Inscrições abertas' : ''}`}
-      accessibilityHint="Abre a página do evento"
-      onPress={onAbrir}
-      style={({ pressed }) => ({ minHeight: tamanho.touchLg, opacity: pressed ? 0.88 : 1 })}
-    >
-      <Cartao>
-        {e.inscricoesAbertas ? <Selo rotulo="Inscrições abertas" tom="sucesso" icone="sucesso" /> : null}
-        <Texto variante="titulo">{e.nome}</Texto>
-        <Dado icone="agenda">{quando}</Dado>
-        <Dado icone="local">{e.local}</Dado>
-        <SelosRecursos recursos={e.recursosOferecidos} />
-      </Cartao>
-    </Tocavel>
-  );
+const hojeEm = (fuso = 'America/Fortaleza') => new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(new Date());
+
+interface Props {
+  readonly api: ApiInscricao;
+  readonly onAbrir: (slug: string) => void;
+  /** CTA para quem organiza: abre "Montar meu evento". */
+  readonly onOrganizar?: () => void;
+  /** O que a pessoa contou nas boas-vindas: sem filtro, esses eventos vêm primeiro em "Para você". */
+  readonly interesses?: Interesses;
+  /** Data de hoje (AAAA-MM-DD); os testes fixam. */
+  readonly hoje?: string;
 }
 
-export function TelaEventos({ api, onAbrir }: { api: ApiInscricao; onAbrir: (slug: string) => void }) {
-  const [comLibras, setComLibras] = useState(false);
-  const { dados, carregando, erro, recarregar } = useCarga(() => api.eventos(comLibras ? 'libras' : undefined), [api, comLibras]);
+const contagem = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
+
+/** O primeiro que está acontecendo ou o próximo com inscrição aberta ganha o cartão grande. */
+function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoEvento | undefined {
+  return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
+}
+
+export function TelaEventos({ api, onAbrir, onOrganizar, interesses, hoje = hojeEm() }: Props) {
+  const [texto, setTexto] = useState('');
+  const [tipo, setTipo] = useState<TipoEvento | undefined>();
+  const [recurso, setRecurso] = useState<RecursoEvento | undefined>();
+  const busca = useAdiado(texto);
+  const filtros: FiltrosEventos = { ...(recurso ? { recurso } : {}), ...(tipo ? { tipo } : {}), ...(buscaValida(busca) ? { busca } : {}) };
+  const filtrando = temFiltro(filtros);
+  const chave = `${recurso ?? ''}|${tipo ?? ''}|${buscaValida(busca) ?? ''}`;
+  const { dados, carregando, erro, recarregar } = useCarga(() => api.eventos(filtros), [api, chave]);
+  const limpar = () => {
+    setTexto('');
+    setTipo(undefined);
+    setRecurso(undefined);
+  };
+  const destaque = !filtrando && dados ? escolherDestaque(dados, hoje) : undefined;
+  const semDestaque = dados?.filter((e) => e !== destaque) ?? [];
+  const paraVoce = !filtrando && interesses ? semDestaque.filter((e) => combina(e, interesses)) : [];
+  const resto = semDestaque.filter((e) => !paraVoce.includes(e));
+
   return (
-    <Tela titulo="Eventos">
-      <View accessibilityLabel="Filtros" style={estilos.filtros}>
-        <Chip rotulo="Com Libras" icone="libras" ligado={comLibras} onMudar={setComLibras} />
+    <Tela titulo="Eventos" sobretitulo="Explorar">
+      <Paragrafo secundario>Shows, cursos, feiras e congressos com a acessibilidade dita antes de você chegar.</Paragrafo>
+      <CampoBusca
+        rotulo="Buscar eventos"
+        placeholder="Nome, cidade ou assunto"
+        value={texto}
+        onChangeText={setTexto}
+        autoCorrect={false}
+      />
+
+      <View accessibilityLabel="Categorias" style={estilos.faixa}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.linhaChips}>
+          {TIPOS_EVENTO.map((t) => (
+            <Chip key={t.valor} rotulo={t.rotulo} icone={t.icone} ligado={tipo === t.valor} onMudar={(l) => setTipo(l ? t.valor : undefined)} />
+          ))}
+        </ScrollView>
       </View>
-      {carregando ? <Carregando rotulo="Carregando eventos" /> : null}
-      {erro ? <EstadoTela tipo="erro" titulo="Não deu para carregar" texto={erro} rotuloAcao="Tentar de novo" onAcao={recarregar} /> : null}
-      {dados && !carregando && dados.length === 0 ? (
-        <EstadoTela tipo="vazio" titulo={comLibras ? 'Nenhum evento com intérprete de Libras por enquanto.' : 'Nenhum evento publicado por enquanto.'} />
+      <View accessibilityLabel="Acessibilidade" style={estilos.chips}>
+        {FILTROS_RECURSO.map((r) => (
+          <Chip key={r.valor} rotulo={r.rotulo} icone={r.icone} ligado={recurso === r.valor} onMudar={(l) => setRecurso(l ? r.valor : undefined)} />
+        ))}
+      </View>
+
+      {dados && !erro ? (
+        <View style={estilos.resumo}>
+          <Texto variante="rotulo" tom="suave" accessibilityLiveRegion="polite">{carregando ? 'Procurando…' : contagem(dados.length)}</Texto>
+          {filtrando ? <Botao variante="texto" icone="fechar" rotulo="Limpar filtros" onPress={limpar} /> : null}
+        </View>
       ) : null}
-      {!carregando && dados?.map((e) => <CartaoEvento key={e.id} evento={e} onAbrir={() => onAbrir(e.slug)} />)}
+
+      {carregando && !dados ? <Carregando rotulo="Carregando eventos" /> : null}
+      {erro ? (
+        <EstadoTela
+          tipo="erro"
+          titulo="Não deu para carregar"
+          texto={erro}
+          rotuloAcao="Tentar de novo"
+          onAcao={recarregar}
+          ilustracao={<Xilo nome="semInternet" largura={120} />}
+        />
+      ) : null}
+      {dados && !erro && dados.length === 0 ? (
+        <EstadoTela
+          tipo="vazio"
+          titulo={filtrando ? 'Nenhum evento com esses filtros.' : 'Nenhum evento publicado por enquanto.'}
+          texto={filtrando ? 'Tire um filtro ou busque por outra palavra.' : 'Volte daqui a pouco: eventos novos aparecem aqui.'}
+          {...(filtrando ? { rotuloAcao: 'Limpar filtros', onAcao: limpar } : {})}
+          ilustracao={<Xilo nome="nadaPorAqui" largura={120} />}
+        />
+      ) : null}
+
+      {!erro && destaque ? (
+        <View style={estilos.bloco}>
+          <Titulo nivel="secao">Em destaque</Titulo>
+          <CartaoEvento evento={destaque} hoje={hoje} destaque onAbrir={() => onAbrir(destaque.slug)} />
+        </View>
+      ) : null}
+      {!erro && paraVoce.length ? (
+        <View style={estilos.bloco}>
+          <Titulo nivel="secao">Para você</Titulo>
+          <Texto tom="suave">Pelo que você contou nas boas-vindas.</Texto>
+          {paraVoce.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} onAbrir={() => onAbrir(e.slug)} />)}
+        </View>
+      ) : null}
+      {!erro && resto.length ? (
+        <View style={estilos.bloco}>
+          {destaque || paraVoce.length ? <Titulo nivel="secao">Mais eventos</Titulo> : null}
+          {resto.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} onAbrir={() => onAbrir(e.slug)} />)}
+        </View>
+      ) : null}
+
+      {onOrganizar ? (
+        <Cartao>
+          <Xilo nome="faixaBandeirolas" largura={280} decorativa />
+          <Titulo nivel="cartao">Vai organizar um evento?</Titulo>
+          <Paragrafo secundario>Monte o seu em poucos passos, com inscrição, ingresso que funciona sem internet e acessibilidade desde o começo.</Paragrafo>
+          <Botao variante="secundario" icone="organizar" rotulo="Montar meu evento" onPress={onOrganizar} />
+        </Cartao>
+      ) : null}
     </Tela>
   );
 }
 
 const estilos = StyleSheet.create({
-  filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco['2'] },
+  faixa: { marginHorizontal: -espaco['4'] },
+  linhaChips: { gap: espaco['2'], paddingHorizontal: espaco['4'] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco['2'] },
+  resumo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  bloco: { gap: espaco['3'] },
 });
