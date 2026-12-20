@@ -5,7 +5,10 @@
  */
 import { useEffect, useState } from 'react';
 import type { ApiMontar } from './api';
-import { EtapaAcessibilidade, EtapaCriado, EtapaEvento, EtapaOrganizacao } from './etapas';
+import { EtapaAcessibilidade } from './EtapaAcessibilidade';
+import { EtapaCriado } from './EtapaCriado';
+import { EtapaEvento } from './EtapaEvento';
+import { EtapaOrganizacao } from './EtapaOrganizacao';
 import { RASCUNHO_VAZIO, capaDoRascunho, dataIso, errosDaCapa, errosDaOrganizacao, errosDoEvento, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
 import type { Erros, OrganizacaoMinha, RascunhoEvento } from './modelo';
 

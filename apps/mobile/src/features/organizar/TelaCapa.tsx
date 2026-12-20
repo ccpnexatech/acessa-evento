@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Aviso, Botao, Carregando, EstadoTela, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
 import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiOrganizar } from './api';
-import { CamposDaCapa } from './componentes';
+import { CamposDaCapa } from './CamposDaCapa';
 import { capaDoRascunho, errosDaCapa } from './modelo';
 import type { CamposCapa, CapaDoEvento, Erros } from './modelo';
 

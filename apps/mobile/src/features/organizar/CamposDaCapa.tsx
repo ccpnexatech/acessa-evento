@@ -1,4 +1,3 @@
-/** Peças de "Montar meu evento" usadas em mais de uma tela da feature. */
 import { CampoTexto, Foto } from '@acessa-evento/ui';
 import { errosDaCapa } from './modelo';
 import type { CamposCapa, Erros } from './modelo';
