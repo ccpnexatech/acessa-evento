@@ -9,7 +9,7 @@ import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiInscricao } from './api';
 import type { DetalheEvento } from './modelo';
 import { periodo, reais } from '../../shared/formato';
-import { SelosRecursos, Dado, SeloTipo, TermosDoEvento } from './componentes';
+import { CapaDoEvento, SelosRecursos, Dado, SeloTipo, TermosDoEvento } from './componentes';
 
 interface PropsEvento {
   readonly slug: string;
@@ -46,6 +46,7 @@ function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVol
       : null;
   return (
     <Tela titulo={e.nome} voltar={onVoltar} rodape={acao}>
+      <CapaDoEvento />
       <Cartao>
         {e.tipo ? <SeloTipo tipo={e.tipo} /> : null}
         <Dado icone="agenda">{periodo(e.inicio, e.fim)}</Dado>

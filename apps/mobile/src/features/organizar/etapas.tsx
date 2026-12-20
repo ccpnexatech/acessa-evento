@@ -21,7 +21,7 @@ interface PropsPasso {
 
 function Moldura({ titulo, passo, onVoltar, rodape, children }: { titulo: string; passo: number; onVoltar: () => void; rodape: ReactNode; children: ReactNode }) {
   return (
-    <Tela titulo={titulo} sobretitulo={`Montar meu evento, passo ${passo} de 3`} voltar={onVoltar} rodape={rodape}>
+    <Tela titulo={titulo} sobretitulo={`Montar meu evento, passo ${passo} de 3`} largura="formulario" voltar={onVoltar} rodape={rodape}>
       {children}
     </Tela>
   );

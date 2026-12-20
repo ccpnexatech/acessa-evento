@@ -37,6 +37,7 @@ export function EtapaEntrar({ onPedirCodigo, onExplorar }: { onPedirCodigo: (ema
   return (
     <Tela
       titulo="Entre para ver seu ingresso e a agenda"
+      largura="formulario"
       rodape={<Botao rotulo="Receber código" rotuloCarregando="Enviando…" carregando={enviando} onPress={enviar} />}
     >
       <Paragrafo secundario>Use o e-mail da sua inscrição. Vamos enviar um código de 6 números. Não precisa de senha.</Paragrafo>
@@ -101,7 +102,7 @@ export function EtapaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodi
   };
 
   return (
-    <Tela titulo="Digite o código" voltar={onVoltar} rotuloVoltar="Voltar e trocar o e-mail" rodape={<Botao rotulo="Entrar" rotuloCarregando="Entrando…" carregando={enviando} onPress={entrar} />}>
+    <Tela titulo="Digite o código" largura="formulario" voltar={onVoltar} rotuloVoltar="Voltar e trocar o e-mail" rodape={<Botao rotulo="Entrar" rotuloCarregando="Entrando…" carregando={enviando} onPress={entrar} />}>
       <Paragrafo secundario>{`Enviamos 6 números para ${email}. O código vale por 10 minutos.`}</Paragrafo>
       <CampoTexto
         rotulo="Código de 6 números"
@@ -156,7 +157,7 @@ export function EtapaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAc
 
   if (lendo) return <TelaTexto documento={lendo} onVoltar={() => setLendo(null)} />;
   return (
-    <Tela titulo="Boas-vindas" rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={enviando} onPress={concluir} />}>
+    <Tela titulo="Boas-vindas" largura="formulario" rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={enviando} onPress={concluir} />}>
       <Paragrafo secundario>Falta só confirmar duas coisas.</Paragrafo>
       <CampoTexto rotulo="Nome no crachá" dica="Como você quer ser chamado no evento" erro={erroNome} value={nome} onChangeText={setNome} autoComplete="name" textContentType="name" />
       <CaixaMarcar

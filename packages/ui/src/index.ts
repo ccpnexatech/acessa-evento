@@ -21,6 +21,8 @@ export type { Adaptadores, Guarda, Vibracao } from './adaptadores.ts';
 export { ProvedorKit, contornoCartao, contrasteAtivo, resolverTema, useTema } from './tema/ProvedorKit.tsx';
 export type { PreferenciaContraste, ValorTema } from './tema/ProvedorKit.tsx';
 export { QR } from './qr.ts';
+export { faixaDaLargura, useFaixa, LARGURA_FORMULARIO, LARGURA_LEITURA } from './tema/faixa.ts';
+export type { Faixa } from './tema/faixa.ts';
 
 // base/
 export { Texto, Titulo } from './componentes/base/Texto.tsx';

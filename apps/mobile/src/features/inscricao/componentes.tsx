@@ -1,11 +1,12 @@
 /**
  * Peças só da inscrição, montadas com o kit.
  */
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { Cartao, Icone, Selo, Texto, Tocavel, useTema } from '@acessa-evento/ui';
+import { Cartao, Icone, LARGURA_LEITURA, Selo, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
 import { periodo } from '../../shared/formato';
+import { Xilo } from '../../shared/xilo/Xilo';
 import { NOME_RECURSO_EVENTO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo, situacao } from './modelo';
 import type { RecursoEvento, ResumoEvento, TipoEvento } from './modelo';
 
@@ -108,8 +109,26 @@ export function CartaoEvento({ evento: e, hoje, destaque = false, onAbrir }: { e
   );
 }
 
+/**
+ * Topo da página do evento: campo na cor clara da chave do evento com a
+ * gravura de bandeirolas na cor da marca. Cada evento fica com cara própria
+ * sem cor solta (estudo de impacto visual, fase 1). É só decoração: o leitor
+ * de tela pula direto para o título.
+ */
+export function CapaDoEvento() {
+  const { cartela: c } = useTema();
+  const { width } = useWindowDimensions();
+  const largura = Math.min(width, LARGURA_LEITURA) - espaco['4'] * 4;
+  return (
+    <View style={[estilos.capa, { backgroundColor: c.marcaClara }]} testID="capa-do-evento">
+      <Xilo nome="faixaBandeirolas" largura={largura} decorativa />
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
   flex: { flex: 1 },
+  capa: { borderRadius: raio.lg, paddingVertical: espaco['6'], alignItems: 'center' },
   selos: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco['2'] },
   dado: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'] },
   cartao: { flexDirection: 'row', gap: espaco['3'] },

@@ -45,3 +45,15 @@ Funcionalidade: Acessibilidade em todas as telas
     Dado que uso teclado externo ou switch
     Então consigo chegar a todos os controles na ordem visual
     E vejo o anel de foco de 3 pontos em cada um
+
+  Cenário: Celular dobrável aberto e fechado
+    Dado que uso um celular dobrável, como o iPhone Duo ou o Galaxy Z Fold
+    Quando abro o aparelho com um evento na tela
+    Então o app ocupa a tela toda, sem faixas vazias dos lados
+    E o texto fica numa coluna de no máximo 560 pontos de largura
+    E nada fica escondido atrás da barra da câmera, de qualquer lado
+    E o evento continua aberto quando fecho o aparelho de novo
+
+  Cenário: Girar o celular
+    Quando giro o celular ou o dobrável aberto
+    Então o app gira junto e nenhum conteúdo é cortado
