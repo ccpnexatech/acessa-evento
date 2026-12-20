@@ -186,7 +186,7 @@ function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado
 
 function TelaBusca({ onEscolher, onVoltar, agora }: { onEscolher: (p: Participante) => void; onVoltar: () => void; agora: number }) {
   const { cores } = useTema();
-  const { pacote } = useCredenciamento();
+  const { pacote, primeiraEntrada } = useCredenciamento();
   const [termo, setTermo] = useState('');
   const achados = pacote ? buscarPorNome(pacote, termo) : [];
   return (
@@ -197,16 +197,16 @@ function TelaBusca({ onEscolher, onVoltar, agora }: { onEscolher: (p: Participan
           {achados.length === 0 ? 'Ninguém com esse nome na lista.' : achados.length === 1 ? '1 pessoa encontrada.' : `${achados.length} pessoas encontradas.`}
         </Texto>
       ) : null}
-      {achados.map((p) => (
+      {achados.map((p) => ({ p, entrada: primeiraEntrada(p.ingressoId) })).map(({ p, entrada }) => (
         <Tocavel
           key={p.ingressoId}
           accessibilityRole="button"
-          accessibilityLabel={`${p.nome}, ${p.tipo}${p.checkin ? `, já entrou ${quando(p.checkin.em, agora)}` : ''}`}
+          accessibilityLabel={`${p.nome}, ${p.tipo}${entrada ? `, já entrou ${quando(entrada.em, agora)}` : ''}`}
           onPress={() => onEscolher(p)}
           style={({ pressed }) => [estilos.pessoa, { backgroundColor: cores.surface100, opacity: pressed ? 0.85 : 1 }]}
         >
           <Texto variante="titulo" style={[estilos.recursoTitulo, { color: cores.ink900 }]}>{p.nome}</Texto>
-          <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink600 }]}>{p.checkin ? `${p.tipo} · já entrou ${quando(p.checkin.em, agora)}` : p.tipo}</Texto>
+          <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink600 }]}>{entrada ? `${p.tipo} · já entrou ${quando(entrada.em, agora)}` : p.tipo}</Texto>
         </Tocavel>
       ))}
     </Tela>

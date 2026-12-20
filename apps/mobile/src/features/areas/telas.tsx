@@ -42,7 +42,8 @@ const tituloDoConvite = (c: Convite): string => (c.parceiro ? `${c.parceiro}, no
 
 interface PropsAreas {
   readonly api: ApiAreas;
-  readonly onHoje: (slug: string) => void;
+  /** `leitor`: o papel da pessoa permite usar o celular como leitor (relatório F5). */
+  readonly onHoje: (slug: string, leitor: boolean) => void;
   readonly onLeitor: (slug: string) => void;
   readonly onPortal: (id: string) => void;
   readonly onCredenciais: () => void;
@@ -89,7 +90,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
         <Secao titulo="Eventos em que você trabalha">
           {d.inicio.eventos.map((e) => (
             <Cartao key={e.slug} titulo={e.nome} linhas={[periodo(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
-              <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug)} />
+              <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug, podeLer(e.papeis))} />
               {podeLer(e.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${e.nome}`} onPress={() => onLeitor(e.slug)} /> : null}
             </Cartao>
           ))}

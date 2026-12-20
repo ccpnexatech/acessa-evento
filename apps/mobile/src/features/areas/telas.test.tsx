@@ -30,7 +30,7 @@ describe('Minhas áreas', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Usar este celular como leitor: Jornada 2027' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir o espaço de Xis Med' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ver credenciais e QR' }));
-    expect([a.onHoje.mock.calls, a.onLeitor.mock.calls, a.onPortal.mock.calls, a.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027']], [['jornada-2027']], [['pe1']], 1]);
+    expect([a.onHoje.mock.calls, a.onLeitor.mock.calls, a.onPortal.mock.calls, a.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027', true]], [['jornada-2027']], [['pe1']], 1]);
   });
 
   it('convite: diz para onde é e com quais papéis; aceitar recarrega', async () => {

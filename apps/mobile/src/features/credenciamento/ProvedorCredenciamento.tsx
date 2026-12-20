@@ -11,7 +11,7 @@ import { ErroApi } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import { FilaCheckins, semConexao } from './fila';
-import { avaliarIngresso, avaliarLeitura } from './modelo';
+import { avaliarIngresso, avaliarLeitura, primeiroCheckin } from './modelo';
 import type { Pacote, Resultado } from './modelo';
 import { verificadorNoble } from './verificador';
 
@@ -23,6 +23,8 @@ export interface ValorCredenciamento {
   readonly erro: string | null;
   readonly conexao: ConexaoEquipe;
   readonly naFila: number;
+  /** Primeira entrada conhecida, do servidor ou deste aparelho (relatório F7). */
+  readonly primeiraEntrada: (ingressoId: string) => { readonly em: string; readonly portao: string } | null;
   readonly portao: string;
   readonly definirPortao: (p: string) => void;
   readonly baixarPacote: () => Promise<void>;
@@ -153,9 +155,11 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
     return r;
   }, [pacote, fila, registrar]);
 
+  // naFila entra nas dependências: muda a cada check-in, e com ele o histórico local.
+  const primeiraEntrada = useCallback((id: string) => (pacote ? primeiroCheckin(id, pacote, fila.feitos) : null), [pacote, fila, naFila]);
   const valor = useMemo<ValorCredenciamento>(
-    () => ({ pacote, carregando, erro, conexao, naFila, portao, definirPortao, baixarPacote, sincronizar, ler, checkinManual }),
-    [pacote, carregando, erro, conexao, naFila, portao, definirPortao, baixarPacote, sincronizar, ler, checkinManual],
+    () => ({ pacote, carregando, erro, conexao, naFila, primeiraEntrada, portao, definirPortao, baixarPacote, sincronizar, ler, checkinManual }),
+    [pacote, carregando, erro, conexao, naFila, primeiraEntrada, portao, definirPortao, baixarPacote, sincronizar, ler, checkinManual],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
