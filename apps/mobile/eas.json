@@ -13,6 +13,20 @@
     "production": {
       "autoIncrement": true,
       "env": { "EXPO_PUBLIC_EVENTO": "cocal-2026" }
+    },
+    "release-base": {
+      "extends": "production",
+      "distribution": "store",
+      "credentialsSource": "local",
+      "android": { "buildType": "app-bundle" }
+    },
+    "release-acessa-evento": {
+      "extends": "release-base",
+      "env": { "MARCA": "acessa-evento", "EXPO_PUBLIC_EVENTO": "cocal-2026" }
+    },
+    "release-feira-viva": {
+      "extends": "release-base",
+      "env": { "MARCA": "feira-viva", "EXPO_PUBLIC_EVENTO": "simulacao-2026" }
     }
   }
 }

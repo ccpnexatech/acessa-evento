@@ -36,3 +36,4 @@
 | 0032 | [Testes de ponta a ponta no app nativo com Detox](0032-e2e-nativo-com-detox.md) | Proposta |
 | 0033 | [Limite de requisições por IP, em memória](0033-limite-de-requisicoes-por-ip.md) | Aceita |
 | 0034 | [Estrutura do CI e cache do build nativo por impressão digital](0034-estrutura-do-ci-e-cache-do-nativo.md) | Aceita |
+| 0035 | [Release Android white-label: Fastlane orquestrando o EAS local, um keystore por marca](0035-release-android-white-label-com-fastlane-e-eas-local.md) | Proposta |
