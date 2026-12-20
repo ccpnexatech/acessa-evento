@@ -11,12 +11,26 @@ describe('TelaAjuda', () => {
     expect(screen.getByRole('radio', { name: 'Como o sistema', checked: false })).toBeTruthy();
   });
 
-  it('mostra quem entrou e sai', async () => {
+  it('mostra quem entrou e pede confirmação antes de sair', async () => {
     const onSair = jest.fn();
     await render(<TemaProvider><TelaAjuda nome="Ana" onSair={onSair} /></TemaProvider>);
     expect(screen.getByText('Você entrou como Ana.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(onSair).not.toHaveBeenCalled();
+    expect(await screen.findByText('Sair da conta?')).toBeTruthy();
+    const botoes = screen.getAllByRole('button', { name: 'Sair' });
+    await fireEvent.press(botoes[botoes.length - 1]!);
     expect(onSair).toHaveBeenCalled();
+  });
+
+  it('com fila pendente, diz quantas entradas se perdem e deixa ficar (U4)', async () => {
+    const onSair = jest.fn();
+    await render(<TemaProvider><TelaAjuda nome="Ana" onSair={onSair} contarPendentes={async () => 3} /></TemaProvider>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(await screen.findByText(/3 entradas registradas neste celular ainda não foram enviadas/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ficar e enviar depois' }));
+    expect(onSair).not.toHaveBeenCalled();
+    expect(screen.queryByText('Há entradas na fila')).toBeNull();
   });
 
   it('Credenciamento só aparece para a equipe', async () => {

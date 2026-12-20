@@ -3,6 +3,7 @@ import { TelaAjuda } from '../../features/ajuda/TelaAjuda';
 import { eventosDaEquipe } from '../../features/credenciamento/equipe';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
+import { pendentesDaEquipe } from '../../shared/sessao/dadosDaEquipe';
 
 export default function Ajuda() {
   const { estado, sair, requisitar, cofre } = useSessao();
@@ -13,6 +14,7 @@ export default function Ajuda() {
     <TelaAjuda
       nome={nome}
       onSair={() => void sair()}
+      contarPendentes={() => pendentesDaEquipe(cofre)}
       onVerEventos={() => router.push('/eventos')}
       onAssistente={() => router.push('/assistente')}
       onAreas={() => router.push('/areas')}

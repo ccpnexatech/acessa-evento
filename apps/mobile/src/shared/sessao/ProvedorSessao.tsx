@@ -13,6 +13,7 @@ import { apiAcesso } from '../../features/acesso/api';
 import type { ApiAcesso, Conta } from '../../features/acesso/api';
 import { sessaoSegura } from '../../features/acesso/sessao';
 import { relator } from '../erros/monitoramento';
+import { apagarDadosDaEquipe } from './dadosDaEquipe';
 import type { ArmazenamentoSessao } from '../../features/acesso/sessao';
 
 export type EstadoSessao = { readonly tipo: 'carregando' } | { readonly tipo: 'anonimo' } | { readonly tipo: 'logado'; readonly conta: Conta };
@@ -99,10 +100,9 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     await cofre.apagar(CHAVE_CONTA);
     await cofre.apagar(`favoritos-${EVENTO_SLUG}`);
     await cofre.apagar('ingressos');
-    // A lista da equipe tem nomes e pedidos de acessibilidade: não fica no aparelho depois de sair.
-    for (const chave of ['equipe-eventos', 'credenciamento-portao', `credenciamento-${EVENTO_SLUG}-pacote`, `credenciamento-${EVENTO_SLUG}-fila`]) {
-      await cofre.apagar(chave);
-    }
+    // As listas da equipe têm nomes e pedidos de acessibilidade: nada fica no aparelho depois de sair,
+    // nem as do leitor por ponto (relatório F1). Quem chama avisa antes se houver fila pendente (U4).
+    await apagarDadosDaEquipe(cofre);
     setEstado({ tipo: 'anonimo' });
   }, [api, sessao, cofre]);
 

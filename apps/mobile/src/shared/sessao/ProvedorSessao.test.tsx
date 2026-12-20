@@ -5,6 +5,7 @@ import type { Requisitor } from '../api/cliente';
 import { cofreEmMemoria } from '../armazenamento/cofre';
 import { sessaoEmMemoria } from '../../features/acesso/sessao';
 import type { ApiAcesso, Conta } from '../../features/acesso/api';
+import { pendentesDaEquipe, registrarLeitor } from './dadosDaEquipe';
 import { ProvedorSessao, useSessao } from './ProvedorSessao';
 
 const conta: Conta = { id: 'p1', email: 'ana@exemplo.com.br', nomeCracha: 'Ana', primeiroAcessoPendente: false, versaoTermos: 'v' };
@@ -65,6 +66,20 @@ describe('ProvedorSessao', () => {
     expect(await screen.findByText('anonimo')).toBeTruthy();
     expect(sessao.atual()).toBeNull();
     expect(cofre.conteudo.size).toBe(0);
+  });
+
+  it('sair apaga também as listas do leitor por ponto de qualquer evento (F1)', async () => {
+    const cofre = cofreEmMemoria();
+    await registrarLeitor(cofre, 'jornada-ct');
+    await cofre.gravar('acessos-jornada-ct-pacote', '{"credenciais":[{"nome":"Ana"}]}');
+    await cofre.gravar('acessos-jornada-ct-fila', '{"pendentes":[{}],"feitas":[]}');
+    await cofre.gravar('credenciamento-cocal-2026-fila', '{"pendentes":[{},{}],"feitos":[]}');
+    expect(await pendentesDaEquipe(cofre)).toBe(3);
+    await montar(api(async () => conta), 'tok', cofre);
+    await fireEvent.press(await screen.findByText('logado Ana'));
+    expect(await screen.findByText('anonimo')).toBeTruthy();
+    expect([...cofre.conteudo.keys()]).toEqual([]);
+    expect(await pendentesDaEquipe(cofre)).toBe(0);
   });
 });
 
