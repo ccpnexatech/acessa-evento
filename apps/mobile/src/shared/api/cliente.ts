@@ -65,7 +65,7 @@ export function criarRequisitor(o: OpcoesCliente): Requisitor {
     }
 
     const texto = resposta.status === 304 ? '' : await resposta.text();
-    let dados: unknown = undefined;
+    let dados: unknown;
     try {
       dados = texto ? JSON.parse(texto) : undefined;
     } catch {
