@@ -5,8 +5,8 @@ import { TelaCredenciais } from '../features/areas/telas';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 
 export default function Credenciais() {
-  const { requisitar } = useSessao();
+  const { requisitar, cofre } = useSessao();
   const router = useRouter();
   const api = useMemo(() => apiAreas(requisitar), [requisitar]);
-  return <TelaCredenciais api={api} onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/areas'))} />;
+  return <TelaCredenciais api={api} cofre={cofre} onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/areas'))} />;
 }

@@ -11,7 +11,7 @@ export default function Areas() {
   return (
     <TelaAreas
       api={api}
-      onHoje={(slug) => router.push(`/hoje/${slug}`)}
+      onHoje={(slug, leitor) => router.push(`/hoje/${slug}${leitor ? '?leitor=1' : ''}`)}
       onLeitor={(slug) => router.push(`/leitor/${slug}`)}
       onPortal={(id) => router.push(`/portal/${id}`)}
       onCredenciais={() => router.push('/credenciais')}

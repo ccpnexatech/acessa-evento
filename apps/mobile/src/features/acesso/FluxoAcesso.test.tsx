@@ -59,6 +59,23 @@ describe('FluxoAcesso', () => {
     expect(onPronto).toHaveBeenCalledWith(expect.objectContaining({ nomeCracha: 'Caio Ponte' }));
   });
 
+  it('lê os termos e a privacidade sem perder o nome digitado e sem marcar o aceite (U1)', async () => {
+    await montar();
+    await digitar('E-mail', 'novo@exemplo.com.br');
+    await tocar('Receber código');
+    await digitar('Código de 6 números', '814233');
+    await tocar('Entrar');
+    await screen.findByRole('header', { name: 'Boas-vindas' });
+    await digitar('Nome no crachá', 'Caio Ponte');
+    await tocar('Ler os Termos de uso');
+    expect(screen.getByRole('header', { name: 'Termos de uso' })).toBeOnTheScreen();
+    await tocar('Voltar');
+    expect(screen.getByDisplayValue('Caio Ponte')).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: /Li e aceito/ })).not.toBeChecked();
+    await tocar('Ler a Política de privacidade');
+    expect(screen.getByText(/apagados 30 dias depois que o evento termina/)).toBeOnTheScreen();
+  });
+
   it('quem já concluiu o primeiro acesso vai direto para o app', async () => {
     const pronta = { ...contaNova, nomeCracha: 'Ana', primeiroAcessoPendente: false };
     const { onPronto } = await montar(apiFalsa({ obterConta: jest.fn(async () => pronta) }));

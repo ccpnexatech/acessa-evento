@@ -1,3 +1,4 @@
+import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 /** Troca de visão por papel, "Chegou o dia", credenciais e o espaço do expositor (features 07, 08 e 10). */
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -29,7 +30,7 @@ describe('Minhas áreas', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Usar este celular como leitor: Jornada 2027' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir o espaço de Xis Med' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ver credenciais e QR' }));
-    expect([a.onHoje.mock.calls, a.onLeitor.mock.calls, a.onPortal.mock.calls, a.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027']], [['jornada-2027']], [['pe1']], 1]);
+    expect([a.onHoje.mock.calls, a.onLeitor.mock.calls, a.onPortal.mock.calls, a.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027', true]], [['jornada-2027']], [['pe1']], 1]);
   });
 
   it('convite: diz para onde é e com quais papéis; aceitar recarrega', async () => {
@@ -100,7 +101,7 @@ describe('Chegou o dia', () => {
 
 describe('Minhas credenciais', () => {
   it('QR de cada credencial válida, aviso urgente em texto e a cancelada sem QR', async () => {
-    await montar(<TelaCredenciais api={apiFalsaAreas().api} onVoltar={jest.fn()} />);
+    await montar(<TelaCredenciais api={apiFalsaAreas().api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
     await screen.findByRole('image', { name: 'QR da credencial de Palestrante no Jornada 2027. Mostre na entrada.' });
     expect(screen.getAllByRole('image')).toHaveLength(1);
     expect(screen.getByText('Urgente: Troca de sala')).toBeOnTheScreen();
@@ -109,12 +110,24 @@ describe('Minhas credenciais', () => {
   });
 
   it('aviso que falha não esconde o QR; sem credencial, explica', async () => {
-    const t = await montar(<TelaCredenciais api={apiFalsaAreas({ avisos: async () => { throw new Error('caiu'); } }).api} onVoltar={jest.fn()} />);
+    const t = await montar(<TelaCredenciais api={apiFalsaAreas({ avisos: async () => { throw new Error('caiu'); } }).api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
     await screen.findByRole('image');
     expect(screen.queryByRole('header', { name: 'Avisos' })).toBeNull();
     await t.unmount();
-    await montar(<TelaCredenciais api={apiFalsaAreas({ credenciais: async () => [] }).api} onVoltar={jest.fn()} />);
+    await montar(<TelaCredenciais api={apiFalsaAreas({ credenciais: async () => [] }).api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
     await screen.findByText('Você ainda não tem credencial em nenhum evento.');
+  });
+});
+
+describe('Minhas credenciais sem internet (F4)', () => {
+  it('abre a cópia salva no aparelho e avisa', async () => {
+    const cofre = cofreEmMemoria();
+    const t = await montar(<TelaCredenciais api={apiFalsaAreas().api} cofre={cofre} onVoltar={jest.fn()} />);
+    await screen.findByRole('image');
+    await t.unmount();
+    await montar(<TelaCredenciais api={apiFalsaAreas({ credenciais: async () => { throw new Error('Sem conexão'); } }).api} cofre={cofre} onVoltar={jest.fn()} />);
+    expect(await screen.findByText('Sem internet')).toBeOnTheScreen();
+    expect(screen.getByRole('image', { name: 'QR da credencial de Palestrante no Jornada 2027. Mostre na entrada.' })).toBeOnTheScreen();
   });
 });
 
