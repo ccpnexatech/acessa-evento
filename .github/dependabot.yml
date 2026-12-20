@@ -22,17 +22,27 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
     ignore:
+      # Pacotes do SDK do Expo: a versão certa é a que `npx expo install --fix`
+      # escolhe para o SDK atual, não a última do npm. O Dependabot propôs
+      # react 19.3.1 sem atualizar o lock de todo o workspace e
+      # @react-native/jest-preset 0.89 com RN 0.88; os dois quebraram o CI.
+      # Sobem juntos, à mão, no upgrade do SDK (passando pelo e2e).
       - dependency-name: expo
-        update-types: [version-update:semver-major]
       - dependency-name: 'expo-*'
-        update-types: [version-update:semver-major]
+      - dependency-name: jest-expo
+      - dependency-name: '@expo/metro-runtime'
+      - dependency-name: react-native
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: react
+      - dependency-name: react-dom
       - dependency-name: '@expo/*'
         update-types: [version-update:semver-major]
-      - dependency-name: react-native
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      - dependency-name: react
+      # Tipos acompanham o Node em produção (22, .nvmrc), não o último Node.
+      - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
-      - dependency-name: react-dom
+      # 2.x é só ESM e mudou os caminhos de import: migração própria, não bump.
+      - dependency-name: '@noble/curves'
         update-types: [version-update:semver-major]
       # Versão fixa fora da matriz oficial (ADR 0032): sobe só com o e2e verde à mão.
       - dependency-name: detox
