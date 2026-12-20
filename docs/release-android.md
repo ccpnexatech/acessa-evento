@@ -27,9 +27,9 @@ MARCA=feira-viva npx expo config --type public
 
 ## Configuração única (uma vez por repositório)
 
-1. **Conta Expo.** Crie um token em expo.dev → Access tokens. Salve-o como **secret do repositório** `EXPO_TOKEN`.
-2. **Projeto no EAS.** Rode `npx eas-cli@28.5.0 init` (uma vez, na sua máquina) e copie o id do projeto. Salve-o como **variável do repositório** `EAS_PROJECT_ID`.
-3. **URL da API de produção.** Salve-a como **variável do repositório** `EXPO_PUBLIC_API_URL`. A release de verdade falha sem ela. O ensaio usa o padrão do app.
+1. **Projeto no EAS.** Em expo.dev, crie **um** projeto para todas as marcas: nome `Acessa Evento`, slug `acessa-evento` (precisa bater com o `app.json`). Copie o Project ID e salve-o como **variável do repositório** `EAS_PROJECT_ID`.
+2. **Conta Expo.** Crie um token em Account settings → Access tokens. Salve-o como **secret do repositório** `EXPO_TOKEN`.
+3. **URL da API.** É a mesma **variável do repositório** `API_URL_PUBLICA` que o APK de preview usa. O workflow passa o valor para o app como `EXPO_PUBLIC_API_URL`. A release de verdade falha sem ela. O ensaio usa o padrão do app.
 4. **Ambiente `ensaio`.** Crie em Settings → Environments, sem segredos e sem proteção.
 
 ## Por marca

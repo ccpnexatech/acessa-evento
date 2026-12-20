@@ -65,13 +65,13 @@ jobs:
     outputs:
       marcas: ${{ steps.matriz.outputs.marcas }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Cache liberado aqui: este job não assina nem publica nada, e o job de
       # build não lê cache nenhum.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 # zizmor: ignore[cache-poisoning]
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 # zizmor: ignore[cache-poisoning]
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -146,22 +146,22 @@ jobs:
     env:
       RELEASE_ENSAIO: ${{ inputs.ensaio && '1' || '0' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Sem cache de dependências neste job: ele assina e publica, e um cache
       # envenenado por outro workflow entraria no AAB (zizmor: cache-poisoning).
       # O build fica alguns minutos mais lento; release não é caminho quente.
-      # (O setup-node v4 só usa cache com a entrada `cache`; o zizmor supõe o padrão do v5.)
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 # zizmor: ignore[cache-poisoning]
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-disabled: true
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
@@ -184,6 +184,14 @@ jobs:
           echo "${BUNDLETOOL_SHA256}  $destino" | sha256sum -c -
           echo "BUNDLETOOL_JAR=$destino" >> "$GITHUB_ENV"
 
+      # O R8 e o dex estouram a memória padrão do Gradle no release (ver apk-preview).
+      # O eas build --local gera o projeto nativo do zero, então a memória vai no
+      # gradle.properties do usuário, que vale por cima do gerado.
+      - name: Memória do Gradle
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n' >> ~/.gradle/gradle.properties
+
       - name: Fastlane release (credenciais, eas build --local, verificação, Play)
         working-directory: apps/mobile
         env:
@@ -193,7 +201,7 @@ jobs:
           FASTLANE_HIDE_CHANGELOG: '1'
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
-          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA }}
           EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -226,11 +234,11 @@ jobs:
 
       - name: Atestado de proveniência (SLSA)
         if: ${{ !inputs.ensaio }}
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: apps/mobile/dist/release/${{ matrix.marca }}.aab
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: aab-${{ matrix.marca }}
           path: |
@@ -248,7 +256,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: aab-*
           path: release
