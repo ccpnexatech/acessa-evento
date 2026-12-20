@@ -1,4 +1,5 @@
 /** Raiz: kit (tema, fontes, vibração), sessão e guardas de rota. Agenda, ingresso e inscrição só para quem entrou. */
+import '../../global.css';
 import { useEffect, useMemo } from 'react';
 import Constants from 'expo-constants';
 import { Stack, useRouter } from 'expo-router';

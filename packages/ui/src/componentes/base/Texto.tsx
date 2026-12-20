@@ -9,10 +9,10 @@ import { estiloDeTipo } from '../../tipos.ts';
 import type { Peso, Variante } from '../../tipos.ts';
 import type { Cartela } from '../../cor/gerar.ts';
 
-export type Tom = 'texto' | 'suave' | 'marca' | 'forte' | 'sobreMarca' | 'sobreMarcaSuave' | 'sobreDestaque' | 'sucesso' | 'aviso' | 'erro' | 'vivo';
+export type Tom = 'texto' | 'fundo' | 'suave' | 'marca' | 'forte' | 'sobreMarca' | 'sobreMarcaSuave' | 'sobreDestaque' | 'sucesso' | 'aviso' | 'erro' | 'vivo';
 
 const PAPEL: Readonly<Record<Tom, keyof Cartela>> = {
-  texto: 'texto', suave: 'textoSuave', marca: 'marca', forte: 'marcaForte', sobreMarca: 'sobreMarca', sobreMarcaSuave: 'sobreMarcaSuave',
+  texto: 'texto', fundo: 'fundo', suave: 'textoSuave', marca: 'marca', forte: 'marcaForte', sobreMarca: 'sobreMarca', sobreMarcaSuave: 'sobreMarcaSuave',
   sobreDestaque: 'sobreDestaque', sucesso: 'sucesso', aviso: 'aviso', erro: 'erro', vivo: 'vivo',
 };
 

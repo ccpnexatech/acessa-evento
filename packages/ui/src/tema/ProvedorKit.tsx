@@ -8,13 +8,15 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AccessibilityInfo, Platform, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View, useColorScheme } from 'react-native';
+import { vars } from 'nativewind';
 import type { Tema } from '@acessa-evento/tokens';
 import { gerarCartela, nomeValido } from '../cor/gerar.ts';
 import type { Cartela, Modo, NomeChave } from '../cor/gerar.ts';
 import { coresLegadas, modoDoTema } from '../cor/legado.ts';
 import type { CoresLegadas } from '../cor/legado.ts';
 import type { Adaptadores, Guarda, Vibracao } from '../adaptadores.ts';
+import { variaveisDaCartela } from './variaveis.ts';
 
 export type PreferenciaContraste = 'sistema' | 'ligado' | 'desligado';
 const PREFERENCIAS: readonly PreferenciaContraste[] = ['sistema', 'ligado', 'desligado'];
@@ -149,7 +151,13 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
     const cartela = gerarCartela(nome, modo);
     return { tema, modo, chave: nome, cartela, cores: coresLegadas(cartela), contraste, definirContraste, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao };
   }, [esquema, altoContraste, temaForcado, contraste, sistema, definirContraste, chave, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao]);
-  return <ContextoTema.Provider value={valor}>{children}</ContextoTema.Provider>;
+  // As classes do Tailwind leem a cartela por estas variáveis (ADR 0049).
+  const variaveis = useMemo(() => vars(variaveisDaCartela(valor.cartela)), [valor.cartela]);
+  return (
+    <ContextoTema.Provider value={valor}>
+      <View style={[estilos.raiz, variaveis]}>{children}</View>
+    </ContextoTema.Provider>
+  );
 }
 
 export function useTema(): ValorTema {
@@ -165,3 +173,5 @@ export function useTema(): ValorTema {
 export function contornoCartao(c: CoresLegadas): { borderWidth: number; borderColor: string } | null {
   return c.surface100 === c.surface000 ? { borderWidth: 2, borderColor: c.borderHairline } : null;
 }
+
+const estilos = StyleSheet.create({ raiz: { flex: 1 } });

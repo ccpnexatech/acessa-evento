@@ -1,6 +1,6 @@
 # 0046. Trilho lateral na janela expandida e capa em "Montar meu evento"
 
-- Status: Aceita
+- Status: Aceita; o trilho lateral foi substituído pela [0049](0049-tailwind-com-nativewind-e-rodape-flutuante.md)
 - Data: 2026-12-20
 - Complementa: [ADR 0043](0043-quatro-abas-com-explorar-e-perfil.md) (a posição das abas) e [ADR 0045](0045-capa-do-evento-e-lista-ao-lado-no-dobravel.md) (quem define a capa)
 

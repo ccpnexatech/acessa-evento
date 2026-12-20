@@ -31,7 +31,10 @@ Funcionalidade: Boas-vindas para quem chega e Perfil
 
   Cenário: Quatro abas
     Dado que entrei no app
-    Então a barra tem "Agenda", "Explorar", "Ingresso" e "Perfil", sempre com o nome escrito
+    Então o rodapé tem "Agenda", "Explorar", "Ingresso" e "Perfil"
+    E a aba aberta é uma pílula escura com o ícone e o nome escrito
+    E as outras mostram só o ícone, com o nome para o leitor de tela
+    E o "Ingresso" é um círculo na cor de destaque, a ação principal do app
 
   Cenário: Perfil reúne conta, ajuda e preferências
     Quando abro a aba "Perfil"

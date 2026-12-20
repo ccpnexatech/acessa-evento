@@ -47,6 +47,7 @@
 | 0043 | [Quatro abas com Explorar e Perfil, e boas-vindas antes do acesso](0043-quatro-abas-com-explorar-e-perfil.md) | Aceita |
 | 0044 | [Layout adaptativo pela largura da janela, para dobráveis](0044-layout-adaptativo-por-largura-para-dobraveis.md) | Aceita |
 | 0045 | [Capa do evento e lista ao lado do evento no dobrável aberto](0045-capa-do-evento-e-lista-ao-lado-no-dobravel.md) | Aceita |
-| 0046 | [Trilho lateral na janela expandida e capa em "Montar meu evento"](0046-trilho-lateral-e-capa-no-montar-meu-evento.md) | Aceita |
+| 0046 | [Trilho lateral na janela expandida e capa em "Montar meu evento"](0046-trilho-lateral-e-capa-no-montar-meu-evento.md) | Trilho substituído pela 0049 |
 | 0047 | [Compartilhar o evento, puxar para atualizar e agenda ao lado no dobrável](0047-compartilhar-evento-puxar-para-atualizar-e-agenda-ao-lado.md) | Aceita |
 | 0048 | [Explorar sem internet, credenciais em colunas e tela da foto da capa](0048-explorar-sem-internet-credenciais-em-colunas-e-tela-da-capa.md) | Aceita |
+| 0049 | [Tailwind com NativeWind, rodapé flutuante e toque que encolhe](0049-tailwind-com-nativewind-e-rodape-flutuante.md) | Aceita |

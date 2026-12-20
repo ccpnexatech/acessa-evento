@@ -9,6 +9,7 @@ import type { Adaptadores } from '../adaptadores.ts';
 import { Botao } from './acoes/Botao.tsx';
 import { Tela } from './estrutura/Tela.tsx';
 import { Duas } from './estrutura/Duas.tsx';
+import { NavegacaoFlutuante } from './estrutura/NavegacaoFlutuante.tsx';
 import * as faixa from '../tema/faixa.ts';
 import { Avatar, iniciais, tintaDoNome } from './pessoas/Avatar.tsx';
 import { ConfirmacaoDestrutiva } from './feedback/ConfirmacaoDestrutiva.tsx';
@@ -226,5 +227,36 @@ describe('peças de escolha e estado', () => {
   it('selo de tinta usa a cor própria da tinta', async () => {
     await com(<Selo rotulo="Trilha 2" tom={2} />);
     expect(estilo(screen.getByText('Trilha 2')).color).toBe(gerarCartela('petroleo', 'claro').tintas[1].texto);
+  });
+});
+
+describe('NavegacaoFlutuante', () => {
+  const itens = (aoTocar: jest.Mock) => [
+    { chave: 'agenda', rotulo: 'Agenda', icone: 'agenda' as const, ativo: true, testID: 'aba-agenda', aoTocar },
+    { chave: 'ingresso', rotulo: 'Ingresso', icone: 'ingresso' as const, ativo: false, central: true, aoTocar },
+    { chave: 'perfil', rotulo: 'Perfil', icone: 'pessoa' as const, ativo: false, aoTocar },
+  ];
+
+  it('é uma lista de abas: cada botão tem nome, e só a ativa está selecionada', async () => {
+    await com(<NavegacaoFlutuante itens={itens(jest.fn())} />);
+    expect(screen.getByTestId('navegacao-flutuante').props).toMatchObject({ accessibilityRole: 'tablist', accessibilityLabel: 'Navegação principal' });
+    expect(screen.getByRole('tab', { name: 'Agenda' }).props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByRole('tab', { name: 'Perfil' }).props.accessibilityState).toEqual({ selected: false });
+  });
+
+  it('a aba ativa mostra o nome escrito; as outras só o ícone, com o nome para o leitor', async () => {
+    await com(<NavegacaoFlutuante itens={itens(jest.fn())} />);
+    expect(screen.getByText('Agenda')).toBeTruthy();
+    expect(screen.queryByText('Perfil')).toBeNull();
+    expect(screen.queryByText('Ingresso')).toBeNull();
+  });
+
+  it('tocar vibra de leve e troca de aba', async () => {
+    const vibrar = jest.fn();
+    const aoTocar = jest.fn();
+    await com(<NavegacaoFlutuante itens={itens(aoTocar)} />, 'light', { adaptadores: { vibrar } });
+    await fireEvent.press(screen.getByRole('tab', { name: 'Ingresso' }));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+    expect(vibrar).toHaveBeenCalledWith('selecao');
   });
 });
