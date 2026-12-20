@@ -16,10 +16,14 @@ export interface RascunhoEvento {
   /** Separados por vírgula, como a pessoa digita. */
   readonly termos: string;
   readonly descricao: string;
+  /** Foto da capa (opcional): endereço https e o que ela mostra, sempre juntos (ADR 0045). */
+  readonly capaUrl: string;
+  readonly capaDescricao: string;
 }
 
 export const RASCUNHO_VAZIO: RascunhoEvento = {
   organizacaoId: null, nomeOrganizacao: '', nome: '', tipo: null, inicio: '', fim: '', local: '', recursos: [], termos: '', descricao: '',
+  capaUrl: '', capaDescricao: '',
 };
 
 /** Só quem é dono ou admin cria evento na organização. */
@@ -77,4 +81,25 @@ export function errosDoEvento(r: RascunhoEvento, hoje: string): Erros {
   else if (inicio && fim < inicio) e.fim = 'O último dia vem depois do primeiro.';
   if (!r.local.trim()) e.local = 'Diga a cidade ou o local.';
   return e;
+}
+
+const HTTPS = /^https:\/\/[^\s/]+\.[^\s]+$/;
+
+/** Mesmas regras da API (ADR 0045): endereço https de até 300 letras e descrição de 5 a 200, os dois ou nenhum. */
+export function errosDaCapa(r: RascunhoEvento): Erros {
+  const url = r.capaUrl.trim();
+  const descricao = r.capaDescricao.trim();
+  if (!url && !descricao) return {};
+  const e: Erros = {};
+  if (!url) e.capaUrl = 'Cole o endereço da foto, ou apague a descrição.';
+  else if (!HTTPS.test(url) || url.length > 300) e.capaUrl = 'Use um endereço que comece com https://.';
+  if (descricao.length < 5) e.capaDescricao = 'Diga o que a foto mostra, com 5 letras ou mais. Quem não enxerga ouve esse texto.';
+  else if (descricao.length > 200) e.capaDescricao = 'Use até 200 letras.';
+  return e;
+}
+
+/** A capa pronta para a API, ou nada quando a pessoa não quis foto. */
+export function capaDoRascunho(r: RascunhoEvento): { capaUrl: string; capaDescricao: string } | null {
+  const capaUrl = r.capaUrl.trim();
+  return capaUrl ? { capaUrl, capaDescricao: r.capaDescricao.trim() } : null;
 }

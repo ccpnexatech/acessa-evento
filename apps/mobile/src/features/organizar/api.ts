@@ -19,7 +19,7 @@ export interface ApiOrganizar {
   criarOrganizacao(nome: string): Promise<string>;
   /** Cria em rascunho. Se o endereço já existir, tenta uma vez com um final diferente. */
   criarEvento(organizacaoId: string, evento: NovoEvento): Promise<string>;
-  completar(slug: string, dados: { recursosOferecidos: readonly RecursoEvento[]; descricao?: string }): Promise<void>;
+  completar(slug: string, dados: { recursosOferecidos: readonly RecursoEvento[]; descricao?: string; capaUrl?: string; capaDescricao?: string }): Promise<void>;
 }
 
 export function apiOrganizar(requisitar: Requisitor, sufixo: () => string = () => Math.random().toString(36).slice(2, 6)): ApiOrganizar {

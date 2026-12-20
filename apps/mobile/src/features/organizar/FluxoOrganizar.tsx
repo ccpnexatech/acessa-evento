@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import type { ApiOrganizar } from './api';
 import { EtapaAcessibilidade, EtapaCriado, EtapaEvento, EtapaOrganizacao } from './etapas';
-import { RASCUNHO_VAZIO, dataIso, errosDaOrganizacao, errosDoEvento, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
+import { RASCUNHO_VAZIO, capaDoRascunho, dataIso, errosDaCapa, errosDaOrganizacao, errosDoEvento, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
 import type { Erros, OrganizacaoMinha, RascunhoEvento } from './modelo';
 
 type Passo = 'organizacao' | 'evento' | 'acessibilidade' | 'criado';
@@ -75,8 +75,9 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
         termos: termosDoTexto(rascunho.termos),
       });
       const descricao = rascunho.descricao.trim();
-      if (rascunho.recursos.length || descricao) {
-        await api.completar(slug, { recursosOferecidos: rascunho.recursos, ...(descricao ? { descricao } : {}) });
+      const capa = capaDoRascunho(rascunho);
+      if (rascunho.recursos.length || descricao || capa) {
+        await api.completar(slug, { recursosOferecidos: rascunho.recursos, ...(descricao ? { descricao } : {}), ...(capa ?? {}) });
       }
       setCriado(slug);
       setPasso('criado');
@@ -94,7 +95,12 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
     case 'evento':
       return <EtapaEvento {...comum} onVoltar={() => setPasso('organizacao')} onContinuar={() => seguir(errosDoEvento(rascunho, hoje), 'acessibilidade')} />;
     case 'acessibilidade':
-      return <EtapaAcessibilidade {...comum} enviando={enviando} erroEnvio={erroEnvio} onVoltar={() => setPasso('evento')} onContinuar={() => void criar()} />;
+      return <EtapaAcessibilidade {...comum} enviando={enviando} erroEnvio={erroEnvio} onVoltar={() => setPasso('evento')} onContinuar={() => {
+        // A capa é conferida antes de criar: nada vai para a API com foto sem descrição.
+        const e = errosDaCapa(rascunho);
+        setErros(e);
+        if (!Object.keys(e).length) void criar();
+      }} />;
     case 'criado':
       return <EtapaCriado nome={rascunho.nome.trim()} onAbrirPainel={() => criado && onPainel(criado)} onConcluir={onSair} />;
   }

@@ -1,4 +1,4 @@
-import { RASCUNHO_VAZIO, dataIso, errosDaOrganizacao, errosDoEvento, mascaraData, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
+import { RASCUNHO_VAZIO, capaDoRascunho, dataIso, errosDaCapa, errosDaOrganizacao, errosDoEvento, mascaraData, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
 
 describe('montar meu evento', () => {
   it('lê datas do jeito brasileiro e recusa data que não existe', () => {
@@ -33,5 +33,16 @@ describe('montar meu evento', () => {
     expect(errosDoEvento(ok, '2026-12-20')).toEqual({});
     expect(errosDoEvento({ ...ok, fim: '09/01/2027' }, '2026-12-20').fim).toMatch(/depois/);
     expect(errosDoEvento({ ...ok, inicio: '10/01/2026' }, '2026-12-20').inicio).toMatch(/passou/);
+  });
+
+  it('capa: endereço https e descrição sempre juntos, como a API (ADR 0045)', () => {
+    const r = { ...RASCUNHO_VAZIO, capaUrl: ' https://exemplo.org/capa.jpg ', capaDescricao: ' Palco com bandeirolas ' };
+    expect(errosDaCapa(RASCUNHO_VAZIO)).toEqual({});
+    expect(errosDaCapa(r)).toEqual({});
+    expect(capaDoRascunho(r)).toEqual({ capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Palco com bandeirolas' });
+    expect(capaDoRascunho(RASCUNHO_VAZIO)).toBeNull();
+    expect(errosDaCapa({ ...r, capaUrl: 'http://exemplo.org/a.jpg' }).capaUrl).toMatch(/https/);
+    expect(errosDaCapa({ ...r, capaUrl: '' }).capaUrl).toMatch(/apague a descrição/);
+    expect(errosDaCapa({ ...r, capaDescricao: 'foto' }).capaDescricao).toMatch(/Quem não enxerga/);
   });
 });
