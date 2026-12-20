@@ -4,16 +4,18 @@
  */
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { espaco, raio, tamanho } from '@acessa-evento/tokens';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, MensagemErro } from '../../shared/ui/componentes';
+import { Avatar, Botao, CampoBusca, Carregando, Cartao, EstadoTela, Icone, MensagemErro, Secao, Tela, Texto } from '../../shared/ui/componentes';
+import type { NomeIcone } from '@acessa-evento/ui';
 import { useAgenda } from './ProvedorAgenda';
 import { AbasDias, AvisoConexao, BotaoFavorito, CartaoAtividade, Chip, Selos } from './componentes';
 import { NOME_RECURSO, diaInicial, diaLocal, dias as calcularDias, filtrar, hora, secoes } from './modelo';
 import type { Recurso } from './modelo';
 
 const RECURSOS: readonly Recurso[] = ['libras', 'legenda', 'audiodescricao'];
+const ICONE_RECURSO: Readonly<Record<Recurso, NomeIcone>> = { libras: 'libras', legenda: 'legenda', audiodescricao: 'audio' };
 
 interface PropsAgenda {
   readonly onAbrir: (atividadeId: string) => void;
@@ -23,7 +25,6 @@ interface PropsAgenda {
 }
 
 export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAgenda) {
-  const { cores } = useTema();
   const { agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita, atualizar } = useAgenda();
   const fuso = agenda?.evento.fuso ?? 'America/Fortaleza';
   const listaDias = useMemo(() => calcularDias(agenda?.atividades ?? [], fuso), [agenda, fuso]);
@@ -39,22 +40,20 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
   }, [agenda, fuso, diaAtivo, busca, recursos, soFavoritas, favoritas, agora]);
 
   if (carregando && !agenda) {
-    return (
-      <View style={[estilos.centro, { backgroundColor: cores.surface000 }]}>
-        <ActivityIndicator accessibilityLabel="Carregando a agenda" />
-      </View>
-    );
+    return <Tela titulo="Agenda"><Carregando rotulo="Carregando a agenda" /></Tela>;
   }
 
   if (!agenda) {
     return (
-      <View style={[estilos.centro, { backgroundColor: cores.surface000, padding: espaco['4'] }]}>
-        <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Agenda indisponível</Text>
-        <Text style={[estilos.texto, { color: cores.ink600 }]}>
-          {erro ?? 'Precisamos de internet uma vez para baixar a agenda. Depois ela funciona sem conexão.'}
-        </Text>
-        <Botao rotulo="Tentar de novo" onPress={() => void atualizar()} />
-      </View>
+      <Tela titulo="Agenda">
+        <EstadoTela
+          tipo="semInternet"
+          titulo="Agenda indisponível"
+          texto={erro ?? 'Precisamos de internet uma vez para baixar a agenda. Depois ela funciona sem conexão.'}
+          rotuloAcao="Tentar de novo"
+          onAcao={() => void atualizar()}
+        />
+      </Tela>
     );
   }
 
@@ -62,40 +61,29 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
   const nenhum = visiveis.length === 0;
 
   return (
-    <ScrollView style={{ backgroundColor: cores.surface000 }} contentContainerStyle={estilos.conteudo}>
-      <Text style={[estilos.sub, { color: cores.primary600 }]}>{agenda.evento.nome}</Text>
-      <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Agenda</Text>
+    <Tela titulo="Agenda" sobretitulo={agenda.evento.nome}>
       {topo}
       <AvisoConexao conexao={conexao} pendentes={pendentes} salvaHaTempo={conexao === 'offline'} />
       <MensagemErro texto={erro} />
       <AbasDias dias={listaDias} ativo={diaAtivo} onMudar={setDia} />
-      <TextInput
-        accessibilityLabel="Buscar palestra ou palestrante"
-        placeholder="Buscar palestra ou palestrante"
-        placeholderTextColor={cores.ink600}
-        value={busca}
-        onChangeText={setBusca}
-        style={[estilos.busca, { backgroundColor: cores.surface100, color: cores.ink900, borderBottomColor: cores.borderControl }]}
-      />
-      <View accessibilityLabel="Filtros" style={estilos.filtros}>
-        <Chip rotulo="Favoritas" ligado={soFavoritas} onMudar={setSoFavoritas} />
-        {RECURSOS.map((r) => <Chip key={r} rotulo={NOME_RECURSO[r]} ligado={recursos.includes(r)} onMudar={() => alternarRecurso(r)} />)}
-      </View>
+      <CampoBusca rotulo="Buscar palestra ou palestrante" value={busca} onChangeText={setBusca} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Filtros" contentContainerStyle={estilos.filtros}>
+        <Chip rotulo="Favoritas" icone="favorito" ligado={soFavoritas} onMudar={setSoFavoritas} />
+        {RECURSOS.map((r) => <Chip key={r} rotulo={NOME_RECURSO[r]} icone={ICONE_RECURSO[r]} ligado={recursos.includes(r)} onMudar={() => alternarRecurso(r)} />)}
+      </ScrollView>
 
       {nenhum ? (
-        <View style={estilos.vazio}>
-          <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>Nenhuma sessão encontrada</Text>
-          <Text style={[estilos.texto, { color: cores.ink600 }]}>Tente outro dia ou tire algum filtro.</Text>
-          {busca || recursos.length || soFavoritas ? (
-            <Botao variante="texto" rotulo="Limpar busca e filtros" onPress={() => { setBusca(''); setRecursos([]); setSoFavoritas(false); }} />
-          ) : null}
-        </View>
+        <EstadoTela
+          tipo="vazio"
+          titulo="Nenhuma sessão encontrada"
+          texto="Tente outro dia ou tire algum filtro."
+          {...(busca || recursos.length || soFavoritas
+            ? { rotuloAcao: 'Limpar busca e filtros', onAcao: () => { setBusca(''); setRecursos([]); setSoFavoritas(false); } }
+            : {})}
+        />
       ) : (
         visiveis.map((s) => (
-          <View key={s.titulo} style={estilos.grupo}>
-            <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>
-              {`${s.titulo} · ${s.atividades.length === 1 ? '1 sessão' : `${s.atividades.length} sessões`}`}
-            </Text>
+          <Secao key={s.titulo} titulo={`${s.titulo} · ${s.atividades.length === 1 ? '1 sessão' : `${s.atividades.length} sessões`}`}>
             {s.atividades.map((a) => (
               <CartaoAtividade
                 key={a.id}
@@ -107,88 +95,88 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
                 onFavoritar={() => void alternarFavorita(a.id)}
               />
             ))}
-          </View>
+          </Secao>
         ))
       )}
-    </ScrollView>
+    </Tela>
   );
 }
 
 export function TelaDetalhe({ atividadeId, onVoltar }: { atividadeId: string; onVoltar: () => void }) {
-  const { cores } = useTema();
   const { agenda, favoritas, alternarFavorita } = useAgenda();
   const a = agenda?.atividades.find((x) => x.id === atividadeId);
   const fuso = agenda?.evento.fuso ?? 'America/Fortaleza';
 
   if (!a) {
     return (
-      <View style={[estilos.centro, { backgroundColor: cores.surface000, padding: espaco['4'] }]}>
-        <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Palestra não encontrada</Text>
-        <Text style={[estilos.texto, { color: cores.ink600 }]}>Ela pode ter saído da agenda.</Text>
-        <Botao rotulo="Voltar para a agenda" onPress={onVoltar} />
-      </View>
+      <Tela titulo="Palestra não encontrada" voltar={onVoltar} rotuloVoltar="Voltar para a agenda">
+        <EstadoTela tipo="vazio" titulo="Ela pode ter saído da agenda." />
+      </Tela>
     );
   }
 
   const favorita = favoritas.has(a.id);
   const quando = new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(a.inicio));
   return (
-    <View style={{ flex: 1, backgroundColor: cores.surface000 }}>
-      <ScrollView contentContainerStyle={estilos.conteudo}>
-        <Botao variante="texto" rotulo="Voltar para a agenda" onPress={onVoltar} />
-        <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>{a.titulo}</Text>
-        <Selos recursos={a.recursos} />
-        <Info rotulo="Quando" valor={`${quando}, ${hora(a.inicio, fuso)} às ${hora(a.fim, fuso)}`} />
-        {a.sala ? <Info rotulo="Onde" valor={`${a.sala.nome} · ${a.sala.local}`} detalhe={a.sala.acessibilidade} /> : null}
-        {a.palestrantes.length ? (
-          <View style={estilos.grupo}>
-            <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>Quem fala</Text>
-            {a.palestrantes.map((p) => (
-              <Text key={p.nome} style={[estilos.texto, { color: cores.ink900 }]}>
+    <Tela
+      titulo={a.titulo}
+      voltar={onVoltar}
+      rotuloVoltar="Voltar para a agenda"
+      acao={<BotaoFavorito titulo={a.titulo} ligado={favorita} onPress={() => void alternarFavorita(a.id)} />}
+      rodape={
+        <Botao
+          variante={favorita ? 'secundario' : 'primario'}
+          icone={favorita ? 'favoritado' : 'favorito'}
+          rotulo={favorita ? 'Nas suas favoritas' : 'Salvar nas favoritas'}
+          onPress={() => void alternarFavorita(a.id)}
+        />
+      }
+    >
+      <Selos recursos={a.recursos} />
+      <Info icone="hora" rotulo="Quando" valor={`${quando}, ${hora(a.inicio, fuso)} às ${hora(a.fim, fuso)}`} />
+      {a.sala ? <Info icone="local" rotulo="Onde" valor={`${a.sala.nome} · ${a.sala.local}`} detalhe={a.sala.acessibilidade} /> : null}
+      {a.palestrantes.length ? (
+        <Secao titulo="Quem fala">
+          {a.palestrantes.map((p) => (
+            <View key={p.nome} style={estilos.pessoa}>
+              <Avatar nome={p.nome} tamanho={48} />
+              <Texto variante="corpoGrande" style={estilos.flex}>
                 {p.nome}
-                {p.cargo ? <Text style={{ color: cores.ink600 }}>{`\n${p.cargo}`}</Text> : null}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-        {a.resumo ? (
-          <View style={estilos.grupo}>
-            <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>Sobre</Text>
-            <Text style={[estilos.texto, { color: cores.ink900 }]}>{a.resumo}</Text>
-          </View>
-        ) : null}
-      </ScrollView>
-      <View style={[estilos.rodape, { borderTopColor: cores.borderHairline }]}>
-        <BotaoFavorito titulo={a.titulo} ligado={favorita} onPress={() => void alternarFavorita(a.id)} />
-        <Text style={[estilos.texto, { color: cores.ink900, flex: 1 }]}>{favorita ? 'Nas suas favoritas' : 'Toque na estrela para salvar nas favoritas'}</Text>
-      </View>
-    </View>
+                {p.cargo ? <Texto tom="suave">{`\n${p.cargo}`}</Texto> : null}
+              </Texto>
+            </View>
+          ))}
+        </Secao>
+      ) : null}
+      {a.resumo ? (
+        <Secao titulo="Sobre">
+          <Texto variante="corpoGrande">{a.resumo}</Texto>
+        </Secao>
+      ) : null}
+    </Tela>
   );
 }
 
-function Info({ rotulo, valor, detalhe }: { rotulo: string; valor: string; detalhe?: string | null }) {
-  const { cores } = useTema();
+function Info({ icone, rotulo, valor, detalhe }: { icone: NomeIcone; rotulo: string; valor: string; detalhe?: string | null }) {
+  const { cartela: c } = useTema();
   return (
-    <View accessible style={[estilos.info, { backgroundColor: cores.surface100 }]}>
-      <Text style={[estilos.infoRotulo, { color: cores.ink600 }]}>{rotulo}</Text>
-      <Text style={[estilos.texto, { color: cores.ink900 }]}>{valor}</Text>
-      {detalhe ? <Text style={[estilos.texto, { color: cores.ink600 }]}>{detalhe}</Text> : null}
-    </View>
+    <Cartao>
+      <View accessible style={estilos.info}>
+        <View style={[estilos.iconeInfo, { backgroundColor: c.marcaSuave }]}><Icone nome={icone} cor={c.sobreMarcaSuave} /></View>
+        <View style={estilos.flex}>
+          <Texto variante="rotulo" tom="suave">{rotulo}</Texto>
+          <Texto variante="corpoGrande">{valor}</Texto>
+          {detalhe ? <Texto tom="suave">{detalhe}</Texto> : null}
+        </View>
+      </View>
+    </Cartao>
   );
 }
 
 const estilos = StyleSheet.create({
-  centro: { flex: 1, justifyContent: 'center', gap: espaco['3'] },
-  conteudo: { padding: espaco['4'], paddingTop: espaco['12'], gap: espaco['4'] },
-  sub: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
-  titulo: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
-  secao: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  texto: { fontSize: 18, lineHeight: 28 },
-  busca: { minHeight: tamanho.touchLg, paddingHorizontal: espaco['3'], fontSize: 18, borderBottomWidth: 2, borderTopLeftRadius: raio.sm, borderTopRightRadius: raio.sm },
-  filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco['2'] },
-  grupo: { gap: espaco['3'] },
-  vazio: { gap: espaco['2'], paddingVertical: espaco['6'] },
-  info: { padding: espaco['4'], borderRadius: raio.lg, gap: espaco['1'] },
-  infoRotulo: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
-  rodape: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'], padding: espaco['4'], borderTopWidth: StyleSheet.hairlineWidth },
+  flex: { flex: 1 },
+  filtros: { flexDirection: 'row', gap: espaco['2'], paddingRight: espaco['4'] },
+  pessoa: { flexDirection: 'row', alignItems: 'center', gap: espaco['3'] },
+  info: { flexDirection: 'row', gap: espaco['3'] },
+  iconeInfo: { width: 40, height: 40, borderRadius: raio.pill, alignItems: 'center', justifyContent: 'center' },
 });

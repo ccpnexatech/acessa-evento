@@ -5,6 +5,7 @@
  */
 import { useMemo } from 'react';
 import { View } from 'react-native';
+import { QR } from '@acessa-evento/ui';
 import qrcode from 'qrcode-generator';
 
 export function matrizQr(texto: string): boolean[][] {
@@ -46,12 +47,12 @@ export function DesenhoQr({ valor, tamanho, rotulo }: Props) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={rotulo}
-      style={{ width: tamanho, height: tamanho, backgroundColor: '#FFFFFF', padding: modulo * MARGEM }}
+      style={{ width: tamanho, height: tamanho, backgroundColor: QR.fundo, padding: modulo * MARGEM }}
     >
       {matriz.map((linha, l) => (
         <View key={l} style={{ height: modulo, flexDirection: 'row' }}>
           {faixas(linha).map((f) => (
-            <View key={f.inicio} style={{ position: 'absolute', left: f.inicio * modulo, width: f.tamanho * modulo, height: modulo, backgroundColor: '#000000' }} />
+            <View key={f.inicio} style={{ position: 'absolute', left: f.inicio * modulo, width: f.tamanho * modulo, height: modulo, backgroundColor: QR.modulo }} />
           ))}
         </View>
       ))}

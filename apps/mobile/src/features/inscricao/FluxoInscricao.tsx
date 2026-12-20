@@ -7,11 +7,11 @@
  * definitiva (recusado, esgotado) ou a troca de forma de pagamento gera outra.
  */
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import type { ApiInscricao } from './api';
 import { PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
 import type { DetalheEvento, Ingresso, Metodo, RecursoPedido } from './modelo';
@@ -54,7 +54,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
       primeira.current = false;
       return;
     }
-    AccessibilityInfo.announceForAccessibility(pronto ? `Você está no ${evento.nome}` : `Passo ${indice + 1} de 3, ${PASSOS[indice]?.nome}`);
+    AccessibilityInfo.announceForAccessibility(pronto ? `Inscrição confirmada: ${evento.nome}` : `Passo ${indice + 1} de 3, ${PASSOS[indice]?.nome}`);
   }, [indice, pronto, evento.nome]);
 
   const ir = (p: Passo) => {
@@ -101,7 +101,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
 
   if (pronto) {
     return (
-      <Tela titulo={`Você está no ${evento.nome}`} rodape={<Botao rotulo="Ver meu ingresso" onPress={onVerIngresso} />}>
+      <Tela titulo={`Inscrição confirmada: ${evento.nome}`} rodape={<Botao rotulo="Ver meu ingresso" onPress={onVerIngresso} />}>
         <Paragrafo>{`Ingresso ${pronto.tipo}. Ele já está na aba Ingresso e funciona sem internet.`}</Paragrafo>
         <Paragrafo secundario>Enviamos o recibo para o seu e-mail.</Paragrafo>
       </Tela>
@@ -111,7 +111,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const cabecalho = (
     <>
       <Botao variante="texto" rotulo={indice === 0 ? 'Cancelar inscrição' : 'Voltar'} onPress={() => (indice === 0 ? onCancelar() : ir(PASSOS[indice - 1]?.id ?? 'ingresso'))} />
-      <Text style={[estilos.passo, { color: cores.primary700 }]}>{`Passo ${indice + 1} de 3 · ${evento.nome}`}</Text>
+      <Texto variante="corpoForte" style={[estilos.passo, { color: cores.primary700 }]}>{`Passo ${indice + 1} de 3 · ${evento.nome}`}</Texto>
     </>
   );
 
@@ -168,9 +168,9 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
       {cabecalho}
       <MensagemErro tom="info" texto="Ambiente de teste. Nenhum dinheiro é cobrado." />
       <View accessible style={[estilos.resumo, { backgroundColor: cores.surface100 }]}>
-        <Text style={[estilos.resumoLinha, { color: cores.ink600 }]}>Resumo</Text>
-        <Text style={[estilos.resumoLinha, { color: cores.ink900 }]}>{`${tipo?.nome ?? ''} · ${tipo ? reais(tipo.precoCentavos) : ''}`}</Text>
-        {recursos.length ? <Text style={[estilos.resumoLinha, { color: cores.ink600 }]}>{`${recursos.length === 1 ? '1 recurso de acessibilidade pedido' : `${recursos.length} recursos de acessibilidade pedidos`}`}</Text> : null}
+        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink600 }]}>Resumo</Texto>
+        <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink900 }]}>{`${tipo?.nome ?? ''} · ${tipo ? reais(tipo.precoCentavos) : ''}`}</Texto>
+        {recursos.length ? <Texto variante="corpoGrande" style={[estilos.resumoLinha, { color: cores.ink600 }]}>{`${recursos.length === 1 ? '1 recurso de acessibilidade pedido' : `${recursos.length} recursos de acessibilidade pedidos`}`}</Texto> : null}
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel="Forma de pagamento" style={estilos.grupo}>
         <OpcaoRadio rotulo="Pix" dica="Aprovação na hora." marcado={metodo === 'pix'} onPress={() => trocarMetodo('pix')} />
@@ -197,8 +197,8 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
 }
 
 const estilos = StyleSheet.create({
-  passo: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  passo: {},
   grupo: { gap: espaco['2'] },
   resumo: { padding: espaco['4'], borderRadius: raio.lg, gap: espaco['1'] },
-  resumoLinha: { fontSize: 18, lineHeight: 26 },
+  resumoLinha: {},
 });

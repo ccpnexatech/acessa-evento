@@ -3,7 +3,7 @@ import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TemaProvider } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { TelaAssistente } from './TelaAssistente';
+import { nomeDoBotaoDoCanal, TelaAssistente } from './TelaAssistente';
 import { ASSISTENTE } from './fixtures';
 import type { Assistente } from './modelo';
 import type { Avaliacao } from './sincronizacao';
@@ -59,7 +59,7 @@ describe('TelaAssistente', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Não encontrei. Falar com a organização' }));
     expect(screen.getByRole('header', { name: 'Falar com a organização' })).toBeTruthy();
     expect(screen.getByText('Ao lado da entrada principal')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Enviar e-mail: E-mail da organização' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Enviar e-mail' }));
     expect(abrirLink).toHaveBeenCalledWith('mailto:contato@exemplo.com.br');
   });
 
@@ -93,4 +93,9 @@ describe('TelaAssistente', () => {
     await render(<TemaProvider><TelaAssistente servico={s.servico} abrirLink={jest.fn()} onFechar={jest.fn()} /></TemaProvider>);
     expect(await screen.findByText(/Precisamos de internet uma vez/)).toBeTruthy();
   });
+});
+
+it('o botão do canal não repete o nome quando o rótulo já diz o canal (U6)', () => {
+  expect(nomeDoBotaoDoCanal({ tipo: 'whatsapp', rotulo: 'WhatsApp (só mensagens)' })).toBe('Abrir o WhatsApp');
+  expect(nomeDoBotaoDoCanal({ tipo: 'telefone', rotulo: 'Central do evento' })).toBe('Ligar: Central do evento');
 });

@@ -37,7 +37,7 @@ describe('TelaEvento', () => {
     await render(<TemaProvider><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={onInscrever} /></TemaProvider>);
     expect(await screen.findByRole('header', { name: 'COCAL 2026' })).toBeTruthy();
     expect(screen.getByText(/1 a 3 de julho de 2026/)).toBeTruthy();
-    expect(screen.getByText('• Libras')).toBeTruthy();
+    expect(screen.getByLabelText(/Acessibilidade: .*Libras/)).toBeTruthy();
     expect(screen.getByText('Abertura')).toBeTruthy();
     expect(screen.getByText(/a partir de R\$\s450,00/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Inscrever-se' }));

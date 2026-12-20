@@ -46,7 +46,7 @@ describe('Participante', () => {
     await verTexto('Ambiente de teste. Nenhum dinheiro é cobrado.');
     await tocar('Gerar código Pix');
 
-    await verTexto(`Você está no ${EVENTO}`, 30_000);
+    await verTexto(`Inscrição confirmada: ${EVENTO}`, 30_000);
     await tocar('Ver meu ingresso');
     await verRotulo(/^QR do ingresso de Ana Participante\..*/);
     await verTexto('Disponível sem internet');

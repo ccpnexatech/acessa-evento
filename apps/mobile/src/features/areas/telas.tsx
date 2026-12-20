@@ -5,41 +5,36 @@
  */
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { espaco, raio } from '@acessa-evento/tokens';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, Carregando as CarregandoKit, Cartao as CartaoKit, MensagemErro, Paragrafo, Secao as SecaoKit, Tela, Texto } from '../../shared/ui/componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
 import { NOME_DA_CATEGORIA } from '../acessos/leitor';
 import { papeisPorExtenso, periodo, podeLer } from './api';
 import type { ApiAreas, Aviso, Convite } from './api';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
-  const { cores } = useTema();
-  return (
-    <View style={estilos.secao}>
-      <Text accessibilityRole="header" style={[estilos.secaoTitulo, { color: cores.ink900 }]}>{titulo}</Text>
-      {children}
-    </View>
-  );
+  return <SecaoKit titulo={titulo}>{children}</SecaoKit>;
 }
 
+/** Cartão de área: título, linhas e ações. "Atenção" usa o tom de aviso, com borda e texto, não só cor. */
 export function Cartao({ titulo, linhas, tom = 'neutro', children }: { titulo: string; linhas?: readonly (string | null | undefined)[]; tom?: 'neutro' | 'atencao'; children?: ReactNode }) {
-  const { cores } = useTema();
+  const { cartela: c } = useTema();
   const atencao = tom === 'atencao';
   return (
-    <View style={[estilos.cartao, { backgroundColor: atencao ? cores.warning100 : cores.surface100, borderColor: atencao ? cores.warning700 : cores.borderHairline }]}>
-      <Text style={[estilos.cartaoTitulo, { color: atencao ? cores.warning700 : cores.ink900 }]}>{titulo}</Text>
-      {(linhas ?? []).filter(Boolean).map((l) => <Text key={l} style={[estilos.linha, { color: cores.ink900 }]}>{l}</Text>)}
+    <CartaoKit style={atencao ? { backgroundColor: c.avisoSuave, borderColor: c.aviso, borderWidth: 2 } : null}>
+      <Texto variante="titulo" style={atencao ? { color: c.aviso } : null}>{titulo}</Texto>
+      {(linhas ?? []).filter(Boolean).map((l) => <Texto variante="corpoGrande" key={l}>{l}</Texto>)}
       {children}
-    </View>
+    </CartaoKit>
   );
 }
 
 export function Carregando({ rotulo }: { rotulo: string }) {
-  return <ActivityIndicator accessibilityLabel={rotulo} />;
+  return <CarregandoKit rotulo={rotulo} />;
 }
 
 const tituloDoConvite = (c: Convite): string => (c.parceiro ? `${c.parceiro}, no ${c.evento ?? 'evento'}` : c.evento ?? c.organizacao);
@@ -75,8 +70,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
   const d = carga.dados;
   const vazio = d && d.inicio.eventos.length === 0 && d.inicio.convites.length === 0 && d.participacoes.length === 0 && d.credenciais.length === 0;
   return (
-    <Tela titulo="Minhas áreas">
-      <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
+    <Tela titulo="Minhas áreas" voltar={onVoltar}>
       {carga.carregando && !d ? <Carregando rotulo="Carregando suas áreas" /> : null}
       <MensagemErro texto={carga.erro ?? erro} />
       {carga.erro ? <Botao variante="secundario" rotulo="Tentar de novo" onPress={carga.recarregar} /> : null}
@@ -130,8 +124,7 @@ export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slu
   const h = carga.dados;
   const atencao = h?.pontos.filter((p) => p.atencao) ?? [];
   return (
-    <Tela titulo="Chegou o dia" rodape={onLeitor ? <Botao rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
-      <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
+    <Tela titulo="Chegou o dia" voltar={onVoltar} rodape={onLeitor ? <Botao icone="leitor" rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
       {carga.carregando && !h ? <Carregando rotulo="Carregando as entradas" /> : null}
       <MensagemErro texto={carga.erro} />
       {h ? (
@@ -184,8 +177,7 @@ export function TelaCredenciais({ api, onVoltar }: { api: ApiAreas; onVoltar: ()
   const d = carga.dados;
   const lado = Math.min(width - espaco['8'] * 2, 300);
   return (
-    <Tela titulo="Minhas credenciais">
-      <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
+    <Tela titulo="Minhas credenciais" voltar={onVoltar}>
       {carga.carregando && !d ? <Carregando rotulo="Carregando suas credenciais" /> : null}
       <MensagemErro texto={carga.erro} />
       {d?.avisos.length ? (
@@ -207,10 +199,5 @@ export function TelaCredenciais({ api, onVoltar }: { api: ApiAreas; onVoltar: ()
 }
 
 const estilos = StyleSheet.create({
-  secao: { gap: espaco['3'] },
-  secaoTitulo: { fontSize: 22, lineHeight: 30, fontWeight: '700' },
-  cartao: { padding: espaco['4'], borderRadius: raio.lg, borderWidth: 1, gap: espaco['2'] },
-  cartaoTitulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  linha: { fontSize: 18, lineHeight: 26 },
   qr: { alignItems: 'center', paddingVertical: espaco['2'] },
 });

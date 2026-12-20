@@ -4,11 +4,12 @@
  * máximo e volta ao sair; a porta `aumentarBrilho` vem da rota.
  */
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { QR } from '@acessa-evento/ui';
 import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
-import { Botao, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, Carregando, EstadoTela, Icone, MensagemErro, Selo, Tela, Texto } from '../../shared/ui/componentes';
 import { useIngressos } from './ProvedorIngressos';
 import { periodo } from './modelo';
 import type { Ingresso } from './modelo';
@@ -19,24 +20,29 @@ export type AumentarBrilho = () => () => void;
 const hora = (iso: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 function CartaoIngresso({ ingresso: i }: { ingresso: Ingresso }) {
-  const { cores } = useTema();
+  const { cartela: c, modo } = useTema();
   const { width } = useWindowDimensions();
   const lado = Math.min(width - espaco['4'] * 4, 320);
   return (
-    <View style={[estilos.cartao, { backgroundColor: cores.surface100, borderColor: cores.primary600 }]}>
-      <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>{i.evento.nome}</Text>
+    <View style={[estilos.cartao, { backgroundColor: c.superficie, borderColor: modo === 'alto-contraste' ? c.texto : c.borda }]}>
+      <View style={[estilos.faixa, { backgroundColor: c.marca }]}>
+        <Texto variante="rotulo" tom="sobreMarca">{i.tipo}</Texto>
+        <Texto variante="titulo" tom="sobreMarca" accessibilityRole="header" centro>{i.evento.nome}</Texto>
+      </View>
       {i.checkin ? (
-        <View accessibilityLiveRegion="polite" style={[estilos.selo, { backgroundColor: cores.success100 }]}>
-          <Text style={[estilos.seloTexto, { color: cores.success700 }]}>{`Check-in feito às ${hora(i.checkin.em)}, no ${i.checkin.portao}`}</Text>
+        <View accessibilityLiveRegion="polite">
+          <Selo tom="sucesso" icone="sucesso" rotulo={`Check-in feito às ${hora(i.checkin.em)}, no ${i.checkin.portao}`} />
         </View>
       ) : null}
       <View style={estilos.qr}>
         <DesenhoQr valor={i.qr} tamanho={lado} rotulo={`QR do ingresso de ${i.nome ?? 'participante'}. Mostre na entrada.`} />
       </View>
-      <Text style={[estilos.nome, { color: cores.ink900 }]}>{i.nome ?? 'Complete seu nome no crachá'}</Text>
-      <Text style={[estilos.linha, { color: cores.ink900 }]}>{i.tipo}</Text>
-      <Text style={[estilos.linha, { color: cores.ink600 }]}>{`${periodo(i.evento.inicio, i.evento.fim)} · ${i.evento.local}`}</Text>
-      <Text style={[estilos.linha, { color: cores.primary700, fontWeight: '700' }]}>Disponível sem internet</Text>
+      <Texto variante="tituloGrande" centro>{i.nome ?? 'Complete seu nome no crachá'}</Texto>
+      <Texto variante="corpoGrande" tom="suave" centro>{`${periodo(i.evento.inicio, i.evento.fim)} · ${i.evento.local}`}</Texto>
+      <View style={estilos.offline}>
+        <Icone nome="certo" cor={c.marcaForte} tamanho={20} />
+        <Texto variante="corpoForte" tom="forte">Disponível sem internet</Texto>
+      </View>
     </View>
   );
 }
@@ -58,7 +64,7 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
   if (carregando && !temQr) {
     return (
       <Tela titulo="Ingresso">
-        <ActivityIndicator accessibilityLabel="Carregando seus ingressos" />
+        <Carregando rotulo="Carregando seus ingressos" />
       </Tela>
     );
   }
@@ -66,7 +72,7 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
     return (
       <Tela titulo="Ingresso">
         {offline ? <MensagemErro tom="info" texto="Sem internet. Não conseguimos conferir seus ingressos agora." /> : null}
-        <Paragrafo>Você ainda não tem ingresso.</Paragrafo>
+        <EstadoTela tipo="vazio" titulo="Você ainda não tem ingresso." texto="Escolha um evento para se inscrever. O ingresso aparece aqui e funciona sem internet." />
         <Botao rotulo="Ver eventos" onPress={onVerEventos} />
       </Tela>
     );
@@ -80,11 +86,8 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  cartao: { padding: espaco['4'], borderRadius: raio.lg, borderWidth: 2, gap: espaco['2'], alignItems: 'center' },
-  titulo: { fontSize: 22, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
-  qr: { padding: espaco['2'], backgroundColor: '#FFFFFF', borderRadius: raio.md },
-  nome: { fontSize: 24, lineHeight: 32, fontWeight: '700', textAlign: 'center' },
-  linha: { fontSize: 18, lineHeight: 26, textAlign: 'center' },
-  selo: { paddingHorizontal: espaco['3'], paddingVertical: espaco['2'], borderRadius: raio.md },
-  seloTexto: { fontSize: 18, lineHeight: 26, fontWeight: '700', textAlign: 'center' },
+  cartao: { borderRadius: raio.lg, borderWidth: 1, gap: espaco['3'], alignItems: 'center', paddingBottom: espaco['4'], overflow: 'hidden' },
+  faixa: { alignSelf: 'stretch', alignItems: 'center', gap: espaco['1'], padding: espaco['4'] },
+  qr: { padding: espaco['2'], backgroundColor: QR.fundo, borderRadius: raio.md },
+  offline: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'] },
 });

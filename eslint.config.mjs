@@ -49,4 +49,37 @@ export default tseslint.config(
       'acessibilidade/imagem-com-descricao': 'error',
     },
   },
+  {
+    // Kit como única fonte de interface (ADR 0039): texto, toque, campo e cor
+    // vêm de @acessa-evento/ui. Nada de primitiva crua nem cor ou tamanho solto.
+    files: ['apps/mobile/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', 'apps/mobile/src/testes/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'react-native',
+          importNames: ['Text', 'TextInput', 'Pressable', 'TouchableOpacity', 'TouchableHighlight', 'TouchableWithoutFeedback', 'Button', 'ActivityIndicator', 'ImageBackground', 'StatusBar', 'Switch', 'Modal'],
+          message: 'Use a peça do kit (@acessa-evento/ui): Texto, CampoTexto, Tocavel, Botao, Carregando, ConfirmacaoDestrutiva...',
+        }],
+      }],
+      'no-restricted-syntax': ['error',
+        { selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]', message: 'Cor só pela cartela do kit (useTema().cartela). Nada de hex solto.' },
+        { selector: 'Property[key.name=/^(fontSize|fontWeight|fontFamily|lineHeight)$/]', message: 'Tipo só pelas variantes do <Texto> do kit.' },
+      ],
+    },
+  },
+  {
+    // A gravura (xilo) é a única imagem própria do app; foto passa pelo <Foto> do kit.
+    files: ['apps/mobile/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx', 'apps/mobile/src/testes/**', 'apps/mobile/src/shared/xilo/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'react-native',
+          importNames: ['Text', 'TextInput', 'Pressable', 'TouchableOpacity', 'TouchableHighlight', 'TouchableWithoutFeedback', 'Button', 'ActivityIndicator', 'ImageBackground', 'StatusBar', 'Switch', 'Modal', 'Image'],
+          message: 'Use a peça do kit (@acessa-evento/ui): Texto, CampoTexto, Tocavel, Botao, Carregando, Foto, ConfirmacaoDestrutiva...',
+        }],
+      }],
+    },
+  },
 );

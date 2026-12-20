@@ -4,12 +4,12 @@
  * Funciona sem internet depois da primeira abertura.
  */
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Tocavel } from '../../shared/ui/Tocavel';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { Botao, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, Carregando, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { dataRevisao, linkCanal, progresso } from './modelo';
 import type { Assistente, Canal } from './modelo';
 import type { AssistenteOffline } from './sincronizacao';
@@ -78,10 +78,9 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
 
   if (!assistente || !no || !atual) {
     return (
-      <Tela titulo="Assistente do evento">
-        {carregando ? <ActivityIndicator accessibilityLabel="Carregando o assistente" /> : null}
+      <Tela titulo="Assistente do evento" voltar={onFechar}>
+        {carregando ? <Carregando rotulo="Carregando o assistente" /> : null}
         <MensagemErro texto={erro} />
-        <Botao variante="texto" rotulo="Voltar" onPress={onFechar} />
       </Tela>
     );
   }
@@ -152,8 +151,8 @@ function PerguntaAtual({ rotulo, texto }: { rotulo?: string; texto: string }) {
   const { cores } = useTema();
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={rotulo ? `${rotulo}. ${texto}` : texto} style={estilos.pergunta}>
-      {rotulo ? <Text style={[estilos.progresso, { color: cores.primary700 }]}>{rotulo}</Text> : null}
-      <Text style={[estilos.textoPergunta, { color: cores.ink900 }]}>{texto}</Text>
+      {rotulo ? <Texto variante="corpoForte" style={[estilos.progresso, { color: cores.primary700 }]}>{rotulo}</Texto> : null}
+      <Texto variante="tituloGrande" style={[estilos.textoPergunta, { color: cores.ink900 }]}>{texto}</Texto>
     </View>
   );
 }
@@ -171,42 +170,47 @@ function BotaoOpcao({ rotulo, selecionada, onPress }: { rotulo: string; selecion
         { borderColor: selecionada ? cores.primary600 : cores.borderControl, backgroundColor: selecionada ? cores.primary050 : cores.surface000, opacity: pressed ? 0.85 : 1 },
       ]}
     >
-      <Text style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{selecionada ? `✓ ${rotulo}` : rotulo}</Text>
-      <Text style={[estilos.rotuloOpcao, { color: cores.ink600 }]}>›</Text>
+      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{selecionada ? `✓ ${rotulo}` : rotulo}</Texto>
+      <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink600 }]}>›</Texto>
     </Tocavel>
   );
 }
 
 const ACAO_CANAL: Readonly<Record<Canal['tipo'], string>> = { email: 'Enviar e-mail', telefone: 'Ligar', whatsapp: 'Abrir o WhatsApp', balcao: '' };
+const NOME_CANAL: Readonly<Record<Canal['tipo'], string>> = { email: 'e-mail', telefone: 'telefone', whatsapp: 'whatsapp', balcao: 'balcão' };
+
+/** "Abrir o WhatsApp", sem repetir o nome quando o rótulo já diz o canal (relatório U6). */
+export function nomeDoBotaoDoCanal(c: Pick<Canal, 'tipo' | 'rotulo'>): string {
+  return c.rotulo.toLocaleLowerCase('pt-BR').includes(NOME_CANAL[c.tipo]) ? ACAO_CANAL[c.tipo] : `${ACAO_CANAL[c.tipo]}: ${c.rotulo}`;
+}
 
 function TelaCanais({ canais, abrirLink, onVoltar }: { canais: readonly Canal[]; abrirLink: (url: string) => void; onVoltar: () => void }) {
   const { cores } = useTema();
   return (
-    <Tela titulo="Falar com a organização">
+    <Tela titulo="Falar com a organização" voltar={onVoltar} rotuloVoltar="Voltar ao assistente">
       {canais.map((c) => {
         const link = linkCanal(c);
         return (
           <View key={`${c.tipo}-${c.valor}`} style={[estilos.canal, { backgroundColor: cores.surface100 }]}>
-            <Text style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{c.rotulo}</Text>
-            <Text style={[estilos.valorCanal, { color: cores.ink600 }]}>{c.valor}</Text>
-            {link ? <Botao variante="secundario" rotulo={`${ACAO_CANAL[c.tipo]}: ${c.rotulo}`} onPress={() => abrirLink(link)} /> : null}
+            <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cores.ink900 }]}>{c.rotulo}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.valorCanal, { color: cores.ink600 }]}>{c.valor}</Texto>
+            {link ? <Botao variante="secundario" icone="abrirFora" rotulo={nomeDoBotaoDoCanal(c)} onPress={() => abrirLink(link)} /> : null}
           </View>
         );
       })}
-      <Botao variante="texto" rotulo="Voltar ao assistente" onPress={onVoltar} />
     </Tela>
   );
 }
 
 const estilos = StyleSheet.create({
   pergunta: { gap: espaco['1'] },
-  progresso: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
-  textoPergunta: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
+  progresso: {},
+  textoPergunta: {},
   opcoes: { gap: espaco['2'] },
   opcao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espaco['2'], minHeight: tamanho.touchLg, padding: espaco['4'], borderWidth: 2, borderRadius: raio.md },
-  rotuloOpcao: { fontSize: 18, lineHeight: 26, fontWeight: '700', flexShrink: 1 },
+  rotuloOpcao: { flexShrink: 1 },
   avaliacao: { gap: espaco['3'] },
   simNao: { flexDirection: 'row', gap: espaco['3'] },
   canal: { padding: espaco['4'], borderRadius: raio.lg, gap: espaco['2'] },
-  valorCanal: { fontSize: 18, lineHeight: 26 },
+  valorCanal: {},
 });
