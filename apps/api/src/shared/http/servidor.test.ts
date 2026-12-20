@@ -129,3 +129,10 @@ test('passa do limite por IP: 429 com Retry-After, em Problem Details', async ()
     await new Promise<void>((ok) => s.close(() => ok()));
   }
 });
+
+test('IPv4 dentro de IPv6 vira IPv4 puro; IPv6 e IPv4 ficam como estão', async () => {
+  const { semPrefixoV4 } = await import('./servidor.ts');
+  assert.equal(semPrefixoV4('::ffff:127.0.0.1'), '127.0.0.1');
+  assert.equal(semPrefixoV4('203.0.113.7'), '203.0.113.7');
+  assert.equal(semPrefixoV4('2001:db8::1'), '2001:db8::1');
+});

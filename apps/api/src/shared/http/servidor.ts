@@ -15,6 +15,9 @@ import type { Roteador } from './roteador.ts';
 import type { Logger } from '../logger.ts';
 import type { RelatorErros } from '../erros/relator.ts';
 import { ipDoCliente } from './limitador.ts';
+
+/** Socket dual-stack entrega IPv4 como "::ffff:1.2.3.4"; o registro guarda o IPv4 puro. */
+export const semPrefixoV4 = (ip: string): string => (ip.startsWith('::ffff:') && isIP(ip.slice(7)) === 4 ? ip.slice(7) : ip);
 import type { Limitador } from './limitador.ts';
 
 export interface OpcoesServidor {
@@ -92,7 +95,7 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
         consulta: url.searchParams,
         cabecalhos: achatar(req.headers),
         corpo,
-        ...(isIP(ip) ? { ip } : {}),
+        ...(isIP(ip) ? { ip: semPrefixoV4(ip) } : {}),
       };
       resposta = await rota.manipulador(requisicao);
     }
