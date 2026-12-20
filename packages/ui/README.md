@@ -30,6 +30,8 @@ O preset `@acessa-evento/ui/tailwind` leva o kit para as classes ([ADR 0049](../
 
 Tamanho de texto continua pelas variantes do `<Texto>`, não por classe.
 
+**Sombra não entra nem sai por condição** ([ADR 0051](../../docs/adr/0051-agenda-do-design-e-pecas-em-arquivos-proprios.md)): no NativeWind 4, uma sombra que aparece num novo render trava a tela. Peça com estado mantém a sombra nos dois estados e troca só a cor.
+
 ## Cor: uma chave gera tudo
 
 `gerarCartela(nome, modo)` recebe um dos 8 nomes da paleta fechada (`chaves`) e devolve 30 papéis: fundo, superfícies, texto, marca, destaque, status e 5 tintas. Faz isso nos modos claro, escuro e alto contraste. Um nome fora da lista cai no padrão (`petroleo`).

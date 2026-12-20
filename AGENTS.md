@@ -64,7 +64,7 @@ Dentro de `features/<x>/`:
 | `Tela<Nome>.tsx` | **uma** tela, que recebe navegação e portas por props | outra tela, chamada HTTP direta, regra de negócio |
 | `Fluxo<Nome>.tsx` | tela com passos e estado próprio | os passos, que ficam em `etapas.tsx` (`Etapa<Nome>`) |
 | `Provedor<Nome>.tsx` | contexto React e o hook `use<Nome>` | JSX de tela |
-| `componentes.tsx` | peças visuais só desta feature, feitas com o kit | peça genérica (essa vai para o kit) |
+| `<Peca>.tsx` (ex.: `CartaoAtividade.tsx`) | **uma** peça visual só desta feature, feita com o kit e com o nome do que exporta ([ADR 0051](docs/adr/0051-agenda-do-design-e-pecas-em-arquivos-proprios.md)). O `componentes.tsx` antigo de cada feature se divide assim quando ela é redesenhada | peça genérica (essa vai para o kit) |
 | `modelo.ts` | tipos e regras puras | React, I/O, `fetch` |
 | `api.ts` | chamadas HTTP da feature | tipos de domínio, formatação, cofre |
 | `sincronizacao.ts`, `fila.ts` | cópia offline e fila de reenvio | tela |

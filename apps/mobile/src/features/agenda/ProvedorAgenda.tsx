@@ -9,10 +9,10 @@ import { AppState } from 'react-native';
 import type { Requisitor } from '../../shared/api/cliente';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import { AgendaOffline, FavoritosOffline } from './sincronizacao';
-import type { Agenda } from './modelo';
+import type { Agenda, Conexao } from './modelo';
 import { semRede } from '../../shared/api/cliente';
 
-export type Conexao = 'online' | 'offline' | 'sincronizando';
+export type { Conexao } from './modelo';
 
 export interface ValorAgenda {
   readonly agenda: Agenda | null;

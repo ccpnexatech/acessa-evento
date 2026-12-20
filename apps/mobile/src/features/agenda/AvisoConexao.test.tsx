@@ -1,7 +1,7 @@
 import { AccessibilityInfo } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
-import { AvisoConexao } from './componentes';
+import { AvisoConexao } from './AvisoConexao';
 
 describe('AvisoConexao', () => {
   beforeEach(() => jest.clearAllMocks());

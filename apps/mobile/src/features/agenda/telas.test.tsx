@@ -8,7 +8,7 @@ import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorAgenda } from './ProvedorAgenda';
 import { TelaAgenda } from './TelaAgenda';
 import { TelaDetalhe } from './TelaDetalhe';
-import { PainelSemAtividade } from './componentes';
+import { PainelSemAtividade } from './PainelSemAtividade';
 import type { Agenda } from './modelo';
 
 const agenda: Agenda = {

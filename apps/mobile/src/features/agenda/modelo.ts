@@ -113,3 +113,15 @@ export function diaInicial(lista: readonly Dia[], agora: Date, fuso: string): st
   const hoje = diaLocal(agora.toISOString(), fuso);
   return lista.find((d) => d.id === hoje)?.id ?? lista[0]?.id ?? null;
 }
+
+/** Estado da cópia local da agenda frente ao servidor. */
+export type Conexao = 'online' | 'offline' | 'sincronizando';
+
+/** O que a faixa de conexão diz; null quando está tudo em dia. */
+export function textoDaConexao(conexao: Conexao, pendentes: number, salvaHaTempo: boolean): string | null {
+  if (conexao === 'online') return null;
+  if (conexao === 'sincronizando') return 'Atualizando a agenda.';
+  if (pendentes) return `Sem internet. ${pendentes === 1 ? '1 favorito será enviado' : `${pendentes} favoritos serão enviados`} quando a conexão voltar.`;
+  if (salvaHaTempo) return 'Sem internet. Você está vendo a última agenda salva.';
+  return 'Sem internet. Seu ingresso e a agenda continuam disponíveis.';
+}

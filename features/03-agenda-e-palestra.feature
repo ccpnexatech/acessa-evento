@@ -14,6 +14,14 @@ Funcionalidade: Agenda como tela inicial e detalhe da palestra
     E vejo meu ingresso no topo com o botão "Mostrar QR"
     E vejo a seção "Agora" com a sessão em andamento
 
+  Cenário: Agenda com a cara do design
+    Quando abro a "Agenda"
+    Então "Seu ingresso" é um cartão escuro com "Mostrar QR" na cor de destaque
+    E os dias são pílulas, com o dia escolhido cheio na cor da marca
+    E cada bloco ("Agora", "A seguir") é um cartão com as sessões separadas por linha fina
+    E cada sessão mostra o horário num bloco colorido à esquerda e a estrela à direita
+    E enquanto a agenda carrega vejo o desenho dela, e o leitor de tela ouve "Carregando a agenda"
+
   Cenário: Trocar de dia
     Quando toco em "Qui 2 jul"
     Então vejo as sessões de quinta-feira
