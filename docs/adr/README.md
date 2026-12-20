@@ -39,3 +39,4 @@
 | 0035 | [Release Android white-label: Fastlane orquestrando o EAS local, um keystore por marca](0035-release-android-white-label-com-fastlane-e-eas-local.md) | Proposta |
 | 0036 | [Banco de produção no Neon, API no Render por Blueprint](0036-banco-de-producao-no-neon.md) | Aceita |
 | 0037 | [E-mail pela API da Brevo, sem domínio próprio](0037-email-pela-brevo-sem-dominio.md) | Aceita |
+| 0038 | [TypeScript 7 no typecheck, TypeScript 6 como API para as ferramentas](0038-typescript-7-no-typecheck-e-6-como-api.md) | Aceita |

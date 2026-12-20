@@ -42,7 +42,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "node ../../scripts/tsc.ts -p tsconfig.json",
     "test": "jest --ci",
     "medir": "jest src/testes/medicao.test.ts",
     "detox:build": "E2E=1 expo prebuild -p android --clean --no-install && detox build -c android.conectado",

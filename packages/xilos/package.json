@@ -11,7 +11,7 @@
     "./png/*": "./png/*"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "node ../../scripts/tsc.ts -p tsconfig.json",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "license": "MIT"
