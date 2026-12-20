@@ -105,6 +105,16 @@ describe('TelaEvento', () => {
     expect(screen.getByRole('button', { name: 'Fechar o evento' })).toBeTruthy();
   });
 
+  it('compartilha o evento carregado; sem a porta, não mostra o botão (ADR 0047)', async () => {
+    const onCompartilhar = jest.fn();
+    await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} onCompartilhar={onCompartilhar} /></ProvedorKit>);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Compartilhar o evento' }));
+    expect(onCompartilhar).toHaveBeenCalledWith(expect.objectContaining({ slug: 'cocal-2026' }));
+    await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} /></ProvedorKit>);
+    await screen.findByRole('header', { name: 'COCAL 2026' });
+    expect(screen.queryByRole('button', { name: 'Compartilhar o evento' })).toBeNull();
+  });
+
   it('sem login, mostra datas, local, acessibilidade, programação e "Inscrever-se"', async () => {
     const onInscrever = jest.fn();
     await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={onInscrever} /></ProvedorKit>);

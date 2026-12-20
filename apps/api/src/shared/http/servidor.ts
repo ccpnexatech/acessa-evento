@@ -46,6 +46,8 @@ const SEGURANCA: Readonly<Record<string, string>> = {
   'cache-control': 'no-store',
 };
 
+const CSP_PAGINA = "default-src 'none'; img-src https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 export function criarServidor(opcoes: OpcoesServidor): Server {
   const limite = opcoes.limiteCorpoBytes ?? 64 * 1024;
   const servidor = createServer((req, res) => {
@@ -106,14 +108,17 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
     }
   }
 
-  const temCorpo = resposta.corpo !== undefined;
-  const tipo = resposta.status >= 400 ? 'application/problem+json' : 'application/json';
+  const html = resposta.html;
+  const temCorpo = html !== undefined || resposta.corpo !== undefined;
+  const tipo = html !== undefined ? 'text/html' : resposta.status >= 400 ? 'application/problem+json' : 'application/json';
   res.writeHead(resposta.status, {
     ...cabecalhosBase,
+    // A página pública só mostra a foto da capa (https) e o próprio estilo; nada de script.
+    ...(html !== undefined ? { 'content-security-policy': CSP_PAGINA } : {}),
     ...(temCorpo ? { 'content-type': `${tipo}; charset=utf-8` } : {}),
     ...resposta.cabecalhos,
   });
-  res.end(temCorpo ? JSON.stringify(resposta.corpo) : undefined);
+  res.end(html ?? (temCorpo ? JSON.stringify(resposta.corpo) : undefined));
 
   o.logger.log('info', 'requisicao', {
     id,

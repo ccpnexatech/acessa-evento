@@ -128,6 +128,19 @@ describe('Tela em dobrável (ADR 0044)', () => {
   });
 });
 
+describe('Tela com puxar para atualizar (ADR 0047)', () => {
+  it('só liga o gesto quando a tela pede, e chama a recarga', async () => {
+    await com(<Tela titulo="Agenda"><Texto>Corpo</Texto></Tela>);
+    expect(screen.getByTestId('tela-rolagem').props.refreshControl).toBeUndefined();
+    const aoAtualizar = jest.fn();
+    await com(<Tela titulo="Agenda" aoAtualizar={aoAtualizar} atualizando><Texto>Corpo</Texto></Tela>);
+    const controle = screen.getByTestId('tela-rolagem').props.refreshControl as { props: { refreshing: boolean; onRefresh: () => void } };
+    expect(controle.props.refreshing).toBe(true);
+    controle.props.onRefresh();
+    expect(aoAtualizar).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('Duas (ADR 0045)', () => {
   const largura = (width: number) => jest.spyOn(faixa, 'useFaixa').mockReturnValue(faixa.faixaDaLargura(width));
   afterEach(() => jest.restoreAllMocks());

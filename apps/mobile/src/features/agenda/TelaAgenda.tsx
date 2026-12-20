@@ -8,6 +8,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { CampoBusca, Carregando, Chip, EstadoTela, MensagemErro, Secao, Tela } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
+import { usePuxar } from '../../shared/hooks/usePuxar';
 import { useAgenda } from './ProvedorAgenda';
 import { AbasDias, AvisoConexao, CartaoAtividade } from './componentes';
 import { NOME_RECURSO, diaInicial, diaLocal, dias as calcularDias, filtrar, secoes } from './modelo';
@@ -22,9 +23,11 @@ interface PropsAgenda {
   readonly agora?: () => Date;
   /** Conteúdo acima dos filtros, como o atalho do ingresso. */
   readonly topo?: ReactNode;
+  /** Palestra aberta ao lado, no dobrável aberto (ADR 0047). */
+  readonly selecionada?: string;
 }
 
-export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAgenda) {
+export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionada }: PropsAgenda) {
   const { agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita, atualizar } = useAgenda();
   const fuso = agenda?.evento.fuso ?? 'America/Fortaleza';
   const listaDias = useMemo(() => calcularDias(agenda?.atividades ?? [], fuso), [agenda, fuso]);
@@ -33,6 +36,8 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
   const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [soFavoritas, setSoFavoritas] = useState(false);
   const diaAtivo = dia ?? diaInicial(listaDias, agora(), fuso);
+  // A agenda já se atualiza sozinha ao voltar para o app; puxar é o atalho de quem quer agora.
+  const puxar = usePuxar(atualizar);
 
   const visiveis = useMemo(() => {
     const doDia = (agenda?.atividades ?? []).filter((a) => diaLocal(a.inicio, fuso) === diaAtivo);
@@ -61,7 +66,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
   const nenhum = visiveis.length === 0;
 
   return (
-    <Tela titulo="Agenda" sobretitulo={agenda.evento.nome}>
+    <Tela titulo="Agenda" sobretitulo={agenda.evento.nome} {...puxar}>
       {topo}
       <AvisoConexao conexao={conexao} pendentes={pendentes} salvaHaTempo={conexao === 'offline'} />
       <MensagemErro texto={erro} />
@@ -91,6 +96,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo }: PropsAge
                 fuso={fuso}
                 agora={s.titulo === 'Agora'}
                 favorita={favoritas.has(a.id)}
+                selecionado={a.id === selecionada}
                 onAbrir={() => onAbrir(a.id)}
                 onFavoritar={() => void alternarFavorita(a.id)}
               />

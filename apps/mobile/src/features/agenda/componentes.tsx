@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { Avatar, Cartao, Icone, Selo, Texto, Tocavel, useTema } from '@acessa-evento/ui';
+import { Avatar, Cartao, EstadoTela, Icone, Selo, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
 import { NOME_RECURSO, hora } from './modelo';
 import type { Atividade, Dia, Recurso } from './modelo';
@@ -101,15 +101,18 @@ interface PropsCartao {
   readonly favorita: boolean;
   readonly onAbrir: () => void;
   readonly onFavoritar: () => void;
+  /** No dobrável aberto, a palestra que está aberta ao lado (ADR 0047). */
+  readonly selecionado?: boolean;
 }
 
-export function CartaoAtividade({ atividade: a, fuso, agora, favorita, onAbrir, onFavoritar }: PropsCartao) {
+export function CartaoAtividade({ atividade: a, fuso, agora, favorita, onAbrir, onFavoritar, selecionado = false }: PropsCartao) {
   const { cartela: c } = useTema();
   const horario = `${hora(a.inicio, fuso)} às ${hora(a.fim, fuso)}`;
   return (
-    <Cartao destaque={agora} style={estilos.cartao}>
+    <Cartao destaque={agora || selecionado} style={estilos.cartao}>
       <Tocavel
         accessibilityRole="button"
+        accessibilityState={{ selected: selecionado }}
         accessibilityLabel={`${a.titulo}. ${horario}${a.sala ? `, ${a.sala.nome}` : ''}${agora ? '. Acontecendo agora' : ''}`}
         accessibilityHint="Abre os detalhes"
         onPress={onAbrir}
@@ -142,7 +145,18 @@ export function CartaoAtividade({ atividade: a, fuso, agora, favorita, onAbrir, 
   );
 }
 
+/** Coluna da direita no dobrável aberto, antes de escolher uma palestra. */
+export function PainelSemAtividade() {
+  const { cartela: c } = useTema();
+  return (
+    <View style={[estilos.painel, { backgroundColor: c.fundo }]}>
+      <EstadoTela tipo="vazio" titulo="Escolha uma palestra" texto="Toque numa sessão da agenda para ver horário, sala e quem fala aqui, sem perder o lugar na lista." />
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
+  painel: { flex: 1, justifyContent: 'center', padding: espaco['6'] },
   flex: { flex: 1 },
   aviso: { flexDirection: 'row', alignItems: 'flex-start', gap: espaco['2'], padding: espaco['3'], borderRadius: raio.md },
   abas: { flexDirection: 'row', gap: espaco['2'] },

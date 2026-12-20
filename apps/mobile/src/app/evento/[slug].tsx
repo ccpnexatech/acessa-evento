@@ -4,6 +4,7 @@ import { TelaEvento } from '../../features/inscricao/TelaEvento';
 import { apiInscricao } from '../../features/inscricao/api';
 import { useIngressosOpcional } from '../../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
+import { compartilharEvento } from '../../shared/compartilhar/evento';
 
 /**
  * Página do evento com a navegação ligada. Serve à rota e à coluna da direita
@@ -30,6 +31,7 @@ export function PaginaDoEvento({ slug: s, onVoltar, rotuloVoltar }: { slug: stri
       }}
       onVerIngresso={() => router.navigate('/ingresso')}
       onVoltar={onVoltar}
+      onCompartilhar={(e) => void compartilharEvento(e)}
       {...(rotuloVoltar ? { rotuloVoltar } : {})}
     />
   );

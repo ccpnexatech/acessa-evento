@@ -104,3 +104,20 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     E o cartão do evento aberto fica marcado
     E "Fechar o evento" volta a mostrar "Escolha um evento"
     E se eu fechar o aparelho, o evento continua aberto, agora na tela inteira
+
+  Cenário: Compartilhar o evento com um amigo
+    Dado que estou na página de um evento
+    Quando toco em "Compartilhar o evento"
+    Então o menu de compartilhar do celular abre com o nome, as datas, o local e o link do evento
+    E quem recebe o link no WhatsApp vê a prévia com a foto da capa e a acessibilidade oferecida
+    E a página do link tem o botão "Abrir no app Acessa Evento"
+
+  Cenário: Link de um evento que saiu do ar
+    Quando alguém abre o link de um evento que não existe mais
+    Então vê "Evento não encontrado"
+
+  Cenário: Puxar a lista para ver o que há de novo
+    Dado que estou em "Explorar"
+    Quando puxo a lista para baixo
+    Então os eventos são buscados de novo
+    E quem usa leitor de tela tem "Tentar de novo" quando a busca falha
