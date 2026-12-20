@@ -1,0 +1,138 @@
+name: apk-preview
+
+# APK de preview para instalar direto no celular (sideload), sem loja e sem conta.
+# Não é o release de loja: esse é o release-android (ADR 0035), que gera AAB assinado por marca.
+#
+# - pull_request (só quando este arquivo muda): builda e guarda o APK como artefato. Sem release.
+# - workflow_dispatch: o mesmo, sob demanda.
+# - tag v*: builda e publica uma GitHub Release marcada como pré-release, com o APK e o SHA256.
+#
+# Assinatura: chave de debug que o prebuild do Expo gera. Serve para quem quer ver o app
+# rodando; não serve para loja e não deve ser tratada como identidade do app.
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/apk-preview.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: apk-preview-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+  EXPO_NO_TELEMETRY: '1'
+  NPM_CONFIG_FUND: 'false'
+
+jobs:
+  build:
+    name: build (apk arm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # Embutidas no bundle no build. Sem a variável do repositório, o APK abre,
+      # mas não fala com API nenhuma (o resumo do job avisa).
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA }}
+      EXPO_PUBLIC_EVENTO: ${{ vars.EVENTO_PUBLICO || 'simulacao-2026' }}
+    outputs:
+      apk: ${{ steps.apk.outputs.nome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Só a master grava cache; PR e tag leem.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      - run: npm ci
+
+      - name: Prebuild (sem E2E, igual ao app de verdade)
+        working-directory: apps/mobile
+        run: npx expo prebuild -p android --clean --no-install
+
+      - name: Memória do Gradle (R8 e dex estouram o padrão)
+        working-directory: apps/mobile/android
+        run: |
+          # O gradle.properties gerado não termina em quebra de linha: sem o \n inicial,
+          # a linha nova grudaria na última propriedade do Expo.
+          sed -i '/^org.gradle.jvmargs=/d' gradle.properties
+          printf '\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n' >> gradle.properties
+
+      - name: Build release (arm64-v8a e armeabi-v7a)
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Nomeia o APK e calcula o SHA256
+        id: apk
+        env:
+          REF: ${{ github.ref_name }}
+          EVENTO: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENTO" = push ]; then versao="$REF"; else versao="${SHA:0:7}"; fi
+          nome="acessa-evento-${versao}.apk"
+          mkdir -p saida
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "saida/$nome"
+          (cd saida && sha256sum "$nome" > "$nome.sha256")
+          echo "nome=$nome" >> "$GITHUB_OUTPUT"
+          {
+            echo "### APK de preview"
+            echo "- Arquivo: \`$nome\` ($(du -h "saida/$nome" | cut -f1))"
+            echo "- SHA256: \`$(cut -d' ' -f1 "saida/$nome.sha256")\`"
+            echo "- Evento: \`$EXPO_PUBLIC_EVENTO\`"
+            if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+              echo "- :warning: \`vars.API_URL_PUBLICA\` não definida: o APK não fala com nenhuma API publicada."
+            else
+              echo "- API: \`$EXPO_PUBLIC_API_URL\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-preview
+          path: saida/
+          retention-days: 14
+          if-no-files-found: error
+
+  publicar:
+    name: publicar (pré-release)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-preview
+          path: saida
+
+      - name: Cria a GitHub Release
+        working-directory: saida
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" ./*.apk ./*.sha256 \
+            --repo "$REPO" --verify-tag --prerelease --generate-notes \
+            --title "Acessa Evento $TAG (preview)"

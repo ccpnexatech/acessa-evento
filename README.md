@@ -4,6 +4,9 @@
 Inscrição, agenda, ingresso que funciona sem internet, check-in por QR e um assistente de dúvidas, pensados primeiro para quem usa leitor de tela, Libras, cadeira de rodas ou fonte grande.
 
 [![verificar](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml)
+[![e2e-android](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml)
+
+**Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/acessa-evento/releases).
 
 <p align="center">
   <img src="docs/imagens/capa.png" width="720" alt="Três telas do app lado a lado. Agenda com o atalho do ingresso no topo, filtros de Libras, Legenda e Audiodescrição e a sessão de agora com selos de Libras e Legenda. Ingresso com o QR, o tipo Participante e o aviso Disponível sem internet. Credenciamento com o resultado Pode entrar e o aviso Precisa de intérprete de Libras, com a orientação de onde indicar o lugar.">
@@ -44,9 +47,26 @@ flowchart LR
 - **Offline onde importa:** agenda, ingresso, check-in e assistente.
 - **Seguro no banco:** Row Level Security, dados sensíveis cifrados, auditoria encadeada.
 - **Acessibilidade provada:** contraste testado nos tokens, lint próprio e auditor automático em 14 telas × 3 temas.
-- **Decisões escritas:** [24 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
+- **Testado como o usuário usa:** Detox no app nativo de release, com API e PostgreSQL de verdade, a cada PR.
+- **Decisões escritas:** [32 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
 
 Detalhes em [arquitetura](docs/arquitetura.md) e [acessibilidade](docs/acessibilidade.md).
+
+## Caso de estudo: E2E nativo no Expo 58
+
+**Contexto.** O app tinha 248 testes de componente, mas nenhum provava que o binário de release abre, faz login, inscreve e mostra o ingresso sem internet. Expo 58, React Native 0.88, nova arquitetura, sem `android/` no git (CNG).
+
+**Problema.** O Detox oficialmente cobre até o RN 0.84, e o plugin da comunidade (`@config-plugins/detox`) parou no Expo 53: procura `proguard-android.txt`, enquanto o Expo 58 gera `proguard-android-optimize.txt`. No CI, três falhas em sequência:
+
+1. O Gradle estourou memória no R8 e ainda compilava todos os módulos em debug para o teste.
+2. O app abria e o Detox não conectava. O logcat mostrava `NoClassDefFoundError` em `kotlin.coroutines`: o R8 do release tinha removido o Kotlin que o APK de teste usa. Não era incompatibilidade do RN 0.88.
+3. Um seletor por rótulo casava duas views no Android: o texto do rótulo e a descrição do campo.
+
+**Decisão.** Um [config plugin próprio](apps/mobile/plugins/com-detox.js), ligado só com `E2E=1`, que injeta o runner, regras de keep do Kotlin e tráfego local sem TLS. O build da loja nunca leva nada disso. Tarefas Gradle só do `:app` e 6 GB de heap. Seletores por rótulo acessível mais o tipo da view, iguais aos testes de componente, porque o leitor de tela lê o mesmo rótulo. API e banco reais nos fluxos críticos ([ADR 0032](docs/adr/0032-e2e-nativo-com-detox.md)).
+
+Depois, o CI passou a calcular a impressão digital do nativo (`@expo/fingerprint`). Se só o JavaScript mudou, ele reaproveita o APK em cache e troca apenas o bundle (`@expo/repack-app`), sem rodar o Gradle. A master sempre faz o build completo, como rede de segurança ([ADR 0034](docs/adr/README.md), em revisão).
+
+**Resultado.** 3 de 3 jornadas verdes no emulador a cada PR. O job caiu de 14m49s para 3m51s quando o nativo não muda; o repack leva 28 s. Junto, a API ganhou limite de requisições por IP (429 com `Retry-After`, mais rígido no login), o passo que faltava para publicá-la (em revisão).
 
 ## Rodar
 
@@ -67,7 +87,8 @@ O `npm run dev` mostra um QR para abrir o app no celular, em qualquer rede. Rote
 | Decisão do check-in sem internet | **2 ms** de mediana, lista de 3.000 pessoas |
 | Auditoria de acessibilidade | **42 de 42** telas e temas sem violação |
 | Recursos de acessibilidade | **8 de 8** implementados |
-| Testes | **178** no app, **176** na API (45 contra PostgreSQL real) |
+| Testes | **248** no app, **307** na API (113 contra PostgreSQL real), **3** jornadas Detox no app nativo |
+| E2E no CI quando o PR só muda JavaScript | **4 min** (eram 15), reaproveitando o build nativo |
 
 Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impacto.md).
 

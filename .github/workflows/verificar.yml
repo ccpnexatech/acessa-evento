@@ -1,23 +1,115 @@
 name: verificar
 
+# Portão de qualidade de todo PR e da master, em jobs paralelos.
+# Localmente, o hook pre-push roda o mesmo conjunto em sequência (npm run verify).
+# A proteção da master exige só o job final "verificar", que resume os outros.
+
 on:
+  pull_request:
   push:
     branches: [master]
+  merge_group:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: verificar-${{ github.ref }}
-  cancel-in-progress: true
+  group: verificar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+  # Telemetria do Expo e avisos do npm fora do log.
+  EXPO_NO_TELEMETRY: '1'
+  NPM_CONFIG_FUND: 'false'
 
 jobs:
-  verificar:
+  titulo:
+    name: título do PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # O título vira a mensagem do squash na master: precisa seguir Conventional Commits.
+      - name: Conventional Commits
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$TITULO" > "$RUNNER_TEMP/titulo.txt"
+          node scripts/commit-msg.ts "$RUNNER_TEMP/titulo.txt"
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  tipos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  unidade:
+    name: unidade (${{ matrix.alvo }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - alvo: api
+            comando: npm test -w apps/api
+          - alvo: app
+            comando: npm test -w apps/mobile -- --coverage --coverageReporters=text-summary
+          - alvo: pacotes e scripts
+            comando: node --test "scripts/**/*.test.ts" "tools/**/*.test.ts" && npm test -w packages/tokens -w packages/xilos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Testes
+        run: |
+          set -o pipefail
+          ${{ matrix.comando }} 2>&1 | tee "$RUNNER_TEMP/saida.txt"
+      # Resumo de cobertura na página do job, sem serviço de terceiros.
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Unidade: ${{ matrix.alvo }}"
+            echo '```'
+            grep -E '^(# (tests|pass|fail)|# all files|Tests:|Statements|Branches|Functions|Lines)' "$RUNNER_TEMP/saida.txt" || echo "sem resumo"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  integracao:
+    name: integração (PostgreSQL)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CI: 'true'
       DATABASE_URL_TESTE: postgres://postgres:postgres@127.0.0.1:5432/postgres
     services:
       postgres:
@@ -31,10 +123,41 @@ jobs:
           --health-timeout 2s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run verify
+      - run: npm run e2e
+
+  seguranca:
+    name: segurança
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run security
+
+  verificar:
+    # Único check exigido pela proteção da master: passa só se todos passaram
+    # (o do título é pulado fora de PR e conta como sucesso).
+    if: always()
+    needs: [titulo, lint, tipos, unidade, integracao, seguranca]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Resultado
+        env:
+          RESULTADOS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTADOS"
+          if echo "$RESULTADOS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::Algum job do portão de qualidade falhou."
+            exit 1
+          fi
