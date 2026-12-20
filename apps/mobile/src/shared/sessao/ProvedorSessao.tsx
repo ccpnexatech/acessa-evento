@@ -2,21 +2,22 @@
  * Quem está usando o app e com quais serviços (API, armazenamento).
  * As rotas leem daqui; testes injetam versões falsas pelas props.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { criarClienteApi, criarRequisitor, ErroApi } from '../api/cliente';
+import { criarClienteApi, criarRequisitor } from '../api/cliente';
 import type { Requisitor } from '../api/cliente';
-import { API_URL, EVENTO_SLUG } from '../config';
-import { cofreArquivos, lerJson } from '../armazenamento/cofre';
+import { cofreArquivos } from '../armazenamento/cofre';
 import type { Cofre } from '../armazenamento/cofre';
+import { API_URL } from '../config';
+import { useDestinoGuardado } from '../hooks/useDestinoGuardado';
 import { apiAcesso } from './api';
 import type { ApiAcesso, Conta } from './api';
 import { sessaoSegura } from './armazenamento';
-import { relator } from '../erros/monitoramento';
-import { apagarDadosDaEquipe } from './dadosDaEquipe';
 import type { ArmazenamentoSessao } from './armazenamento';
+import { CHAVE_CONTA, limparAparelho, restaurarSessao } from './restauracao';
+import type { EstadoSessao } from './restauracao';
 
-export type EstadoSessao = { readonly tipo: 'carregando' } | { readonly tipo: 'anonimo' } | { readonly tipo: 'logado'; readonly conta: Conta };
+export type { EstadoSessao } from './restauracao';
 
 export interface ValorSessao {
   readonly estado: EstadoSessao;
@@ -33,7 +34,6 @@ export interface ValorSessao {
   readonly consumirDestino: () => string | null;
 }
 
-const CHAVE_CONTA = 'conta';
 const Contexto = createContext<ValorSessao | null>(null);
 
 interface Props {
@@ -44,49 +44,17 @@ interface Props {
   readonly cofre?: Cofre;
 }
 
-export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInjetado, sessao = sessaoSegura, cofre = cofreArquivos }: Props) {
-  const requisitar = useMemo(() => reqInjetado ?? criarRequisitor({ baseUrl: API_URL, obterToken: () => sessao.ler() }), [reqInjetado, sessao]);
+export function ProvedorSessao({ children, api: apiInjetada, requisitar: requisitorInjetado, sessao = sessaoSegura, cofre = cofreArquivos }: Props) {
+  const requisitar = useMemo(() => requisitorInjetado ?? criarRequisitor({ baseUrl: API_URL, obterToken: () => sessao.ler() }), [requisitorInjetado, sessao]);
   const api = useMemo(() => apiInjetada ?? apiAcesso(criarClienteApi({ baseUrl: API_URL, obterToken: () => sessao.ler() })), [apiInjetada, sessao]);
   const [estado, setEstado] = useState<EstadoSessao>({ tipo: 'carregando' });
-  const destino = useRef<string | null>(null);
-  const lembrarDestino = useCallback((rota: string | null) => {
-    destino.current = rota;
-  }, []);
-  const consumirDestino = useCallback(() => {
-    const guardado = destino.current;
-    destino.current = null;
-    return guardado;
-  }, []);
+  const { lembrarDestino, consumirDestino } = useDestinoGuardado();
 
   useEffect(() => {
     let vivo = true;
-    void (async () => {
-      // Se o Keychain falhar (aparelho bloqueado no boot, app sem entitlement),
-      // a pessoa entra de novo. Sem isso, a tela ficava em branco para sempre.
-      const token = await sessao.ler().catch((erro: unknown) => {
-        relator().capturar(erro, { etiquetas: { origem: 'sessao' } });
-        return null;
-      });
-      if (!token) {
-        if (vivo) setEstado({ tipo: 'anonimo' });
-        return;
-      }
-      try {
-        const conta = await api.obterConta();
-        if (!conta.primeiroAcessoPendente) await cofre.gravar(CHAVE_CONTA, JSON.stringify(conta));
-        if (vivo) setEstado(conta.primeiroAcessoPendente ? { tipo: 'anonimo' } : { tipo: 'logado', conta });
-      } catch (erro) {
-        // Sem internet, quem já entrou continua entrando: a agenda e o ingresso funcionam offline.
-        if (erro instanceof ErroApi && erro.status === 0) {
-          const salva = await lerJson<Conta>(cofre, CHAVE_CONTA);
-          if (vivo) setEstado(salva ? { tipo: 'logado', conta: salva } : { tipo: 'anonimo' });
-          return;
-        }
-        await sessao.apagar();
-        await cofre.apagar(CHAVE_CONTA);
-        if (vivo) setEstado({ tipo: 'anonimo' });
-      }
-    })();
+    void restaurarSessao(api, sessao, cofre).then((restaurado) => {
+      if (vivo) setEstado(restaurado);
+    });
     return () => {
       vivo = false;
     };
@@ -96,25 +64,18 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     setEstado({ tipo: 'logado', conta });
     void cofre.gravar(CHAVE_CONTA, JSON.stringify(conta));
   }, [cofre]);
-  const limparAparelho = useCallback(async () => {
-    await sessao.apagar();
-    await cofre.apagar(CHAVE_CONTA);
-    await cofre.apagar(`favoritos-${EVENTO_SLUG}`);
-    await cofre.apagar('ingressos');
-    await cofre.apagar('credenciais');
-    // As listas da equipe têm nomes e pedidos de acessibilidade: nada fica no aparelho depois de sair,
-    // nem as do leitor por ponto (relatório F1). Quem chama avisa antes se houver fila pendente (U4).
-    await apagarDadosDaEquipe(cofre);
+  const sairDoAparelho = useCallback(async () => {
+    await limparAparelho(sessao, cofre);
     setEstado({ tipo: 'anonimo' });
   }, [sessao, cofre]);
   const sair = useCallback(async () => {
     await api.sair().catch(() => undefined);
-    await limparAparelho();
-  }, [api, limparAparelho]);
+    await sairDoAparelho();
+  }, [api, sairDoAparelho]);
   const excluirConta = useCallback(async () => {
     await api.excluirConta();
-    await limparAparelho();
-  }, [api, limparAparelho]);
+    await sairDoAparelho();
+  }, [api, sairDoAparelho]);
 
   const valor = useMemo(
     () => ({ estado, api, requisitar, sessao, cofre, entrou, sair, excluirConta, lembrarDestino, consumirDestino }),
