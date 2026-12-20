@@ -4,7 +4,7 @@ Capturas do app real, num emulador Android, com os dados do evento de simulaçã
 
 > **Desatualizadas desde o kit de interface ([ADR 0039](adr/0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md)).** As telas agora têm barra do topo com Voltar fixo, abas com ícone, Plus Jakarta Sans, avatares gerados e a cartela da chave do evento. Os textos e fluxos abaixo continuam valendo; falta só rodar o script num emulador para trocar as imagens.
 >
-> Também entraram depois das capturas: o motivo da meia-entrada no passo 1 da inscrição (feature 09), a seção **Seus dados** em Ajuda (baixar os dados, excluir a conta, termos e privacidade) e os links dos termos fora da caixa de aceite nas boas-vindas. O texto dos termos está em [`apps/mobile/src/features/termos/textos.ts`](../apps/mobile/src/features/termos/textos.ts) e precisa de revisão jurídica antes do lançamento.
+> Também entraram depois das capturas: o motivo da meia-entrada no passo 1 da inscrição (feature 09), a seção **Seus dados** em Ajuda (baixar os dados, excluir a conta, termos e privacidade) e os links dos termos fora da caixa de aceite nas boas-vindas. O texto dos termos está em [`apps/mobile/src/features/termos/textos.ts`](../apps/mobile/src/features/termos/textos.ts), revisado contra LGPD, CDC, lei da meia-entrada e regras do Google Play; a versão web está em [termos e privacidade](termos-e-privacidade.md).
 
 ## Fluxos
 

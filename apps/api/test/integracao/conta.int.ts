@@ -66,11 +66,11 @@ test('jornada completa: código, primeiro acesso, conta, exportação, saída e 
   const { token, primeiroAcesso } = await entrar('caio@exemplo.com.br');
   assert.equal(primeiroAcesso, true);
 
-  const semAceite = await chamar('PUT', '/conta/primeiro-acesso', { nomeCracha: 'Caio Ponte', aceitaTermos: false, versaoTermos: '2026-11-03' }, token);
+  const semAceite = await chamar('PUT', '/conta/primeiro-acesso', { nomeCracha: 'Caio Ponte', aceitaTermos: false, versaoTermos: '2026-12-20' }, token);
   assert.equal(semAceite.status, 422);
   assert.equal(semAceite.corpo['titulo'], 'Para continuar, aceite os termos.');
 
-  const ok = await chamar('PUT', '/conta/primeiro-acesso', { nomeCracha: 'Caio Ponte', aceitaTermos: true, versaoTermos: '2026-11-03' }, token);
+  const ok = await chamar('PUT', '/conta/primeiro-acesso', { nomeCracha: 'Caio Ponte', aceitaTermos: true, versaoTermos: '2026-12-20' }, token);
   assert.equal(ok.status, 200);
   assert.equal(ok.corpo['primeiroAcessoPendente'], false);
 

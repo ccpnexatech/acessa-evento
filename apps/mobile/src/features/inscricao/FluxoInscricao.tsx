@@ -161,6 +161,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
                 <OpcaoRadio
                   key={m.valor}
                   rotulo={m.rotulo}
+                  dica={m.dica ?? null}
                   marcado={m.valor === motivo}
                   onPress={() => {
                     setMotivo(m.valor);
@@ -180,7 +181,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
     return (
       <Tela titulo="Precisa de algum recurso?" rodape={<Botao rotulo="Continuar" onPress={() => ir('pagamento')} />}>
         {cabecalho}
-        <Paragrafo secundario>É opcional. Só a organização vê, para preparar o evento, e apagamos 30 dias depois que ele termina.</Paragrafo>
+        <Paragrafo secundario>É opcional. Ao marcar, você autoriza a organização a usar essa informação só para preparar o seu atendimento. Ela é apagada 30 dias depois do evento, e você pode pedir para apagar antes.</Paragrafo>
         {PEDIDOS_ACESSIBILIDADE.map((r) => (
           <CaixaMarcar
             key={r.valor}

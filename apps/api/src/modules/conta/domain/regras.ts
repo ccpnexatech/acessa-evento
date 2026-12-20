@@ -7,7 +7,7 @@ export const MAX_PEDIDOS_JANELA = 3;
 export const JANELA_PEDIDOS_MS = 10 * 60_000;
 export const VALIDADE_SESSAO_MS = 30 * 24 * 60 * 60_000;
 /** Versão vigente dos Termos de uso e da Política de privacidade (data de publicação). */
-export const VERSAO_TERMOS = '2026-11-03';
+export const VERSAO_TERMOS = '2026-12-20';
 
 export type CodigoErroConta =
   | 'email_invalido'

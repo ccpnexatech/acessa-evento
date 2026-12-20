@@ -70,7 +70,7 @@ async function entrar(email: string, nome: string): Promise<string> {
   const { token } = (await (await fetch(`${base}/acesso/entrar`, { method: 'POST', headers: json, body: JSON.stringify({ email, codigo }) })).json()) as { token: string };
   await fetch(`${base}/conta/primeiro-acesso`, {
     method: 'PUT', headers: { ...json, authorization: `Bearer ${token}` },
-    body: JSON.stringify({ nomeCracha: nome, aceitaTermos: true, versaoTermos: '2026-11-03' }),
+    body: JSON.stringify({ nomeCracha: nome, aceitaTermos: true, versaoTermos: '2026-12-20' }),
   });
   return token;
 }

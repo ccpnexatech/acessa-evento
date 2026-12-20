@@ -157,10 +157,11 @@ export function TelaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAce
   if (lendo) return <TelaTexto documento={lendo} onVoltar={() => setLendo(null)} />;
   return (
     <Tela titulo="Boas-vindas" rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={enviando} onPress={concluir} />}>
-      <Paragrafo secundario>Falta só confirmar duas coisas. Você pode mudar tudo depois em Ajuda.</Paragrafo>
+      <Paragrafo secundario>Falta só confirmar duas coisas.</Paragrafo>
       <CampoTexto rotulo="Nome no crachá" dica="Como você quer ser chamado no evento" erro={erroNome} value={nome} onChangeText={setNome} autoComplete="name" textContentType="name" />
       <CaixaMarcar
         rotulo="Li e aceito os Termos de uso e a Política de privacidade"
+        dica="Menos de 18 anos: peça a quem é responsável por você para ler junto."
         marcado={aceite}
         onMudar={setAceite}
         erro={erroAceite}

@@ -30,7 +30,8 @@ MARCA=feira-viva npx expo config --type public
 1. **Projeto no EAS.** Em expo.dev, crie **um** projeto para todas as marcas: nome `Acessa Evento`, slug `acessa-evento` (precisa bater com o `app.json`). Copie o Project ID e salve-o como **variável do repositório** `EAS_PROJECT_ID`.
 2. **Conta Expo.** Crie um token em Account settings → Access tokens. Salve-o como **secret do repositório** `EXPO_TOKEN`.
 3. **URL da API.** É a mesma **variável do repositório** `API_URL_PUBLICA` que o APK de preview usa. O workflow passa o valor para o app como `EXPO_PUBLIC_API_URL`. A release de verdade falha sem ela. O ensaio usa o padrão do app.
-4. **Ambiente `ensaio`.** Crie em Settings → Environments, sem segredos e sem proteção.
+4. **Controlador e encarregado de dados.** Variáveis do repositório `CONTROLADOR` (nome e CNPJ de quem publica o app) e `CONTATO_PRIVACIDADE` (e-mail do encarregado). O app mostra as duas nos termos e na privacidade. Sem elas, os textos apontam para a página da loja, o que não basta para a LGPD. Veja [termos e privacidade](termos-e-privacidade.md) e [segurança de dados no Play](seguranca-de-dados-play.md).
+5. **Ambiente `ensaio`.** Crie em Settings → Environments, sem segredos e sem proteção.
 
 ## Por marca
 
