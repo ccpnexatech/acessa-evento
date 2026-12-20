@@ -47,7 +47,8 @@ apps/
     src/app/          rotas finas (só navegação)
     src/features/     telas, regras e sincronização de cada fluxo
     src/shared/       tema, componentes, cliente HTTP, cofre
-packages/tokens/  design system: 3 temas, contraste testado
+packages/ui/      kit de interface (ADR 0039): cartela gerada, tipo, ícones e componentes
+packages/tokens/  tokens base (espaço, raio, tamanho); cores escritas pelo kit
 features/         comportamento esperado em Gherkin (pt-BR)
 docs/adr/         decisões
 tools/eslint/     regras próprias de acessibilidade

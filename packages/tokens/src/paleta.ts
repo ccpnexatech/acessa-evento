@@ -1,5 +1,6 @@
 /**
- * Paleta fechada da aparência do evento (ADR 0011 e 0029). O organizador escolhe
+ * Paleta fechada da aparência do evento (ADR 0011, 0029 e 0039). Os valores vêm do
+ * gerador do kit (`@acessa-evento/ui`), que é a única fonte de cor. O organizador escolhe
  * o nome de duas cores; o valor de cada uma em cada tema mora aqui e é conferido
  * pelo teste de contraste. Assim nenhuma escolha consegue deixar um texto ilegível.
  *
@@ -15,40 +16,37 @@ export interface CorDaPaleta {
   readonly texto: string;
 }
 
-const ESCURO = '#0e1615';
-const CLARO = '#ffffff';
-
 export const paleta: Readonly<Record<Tema, Readonly<Record<NomeDaPaleta, CorDaPaleta>>>> = {
-  light: {
-    azul: { fundo: '#1d4ed8', texto: CLARO },
-    verde: { fundo: '#17663a', texto: CLARO },
-    vinho: { fundo: '#8a1c3c', texto: CLARO },
-    laranja: { fundo: '#a84300', texto: CLARO },
-    roxo: { fundo: '#6b2fb3', texto: CLARO },
-    grafite: { fundo: '#37424a', texto: CLARO },
-    petroleo: { fundo: '#0a5c69', texto: CLARO },
-    terracota: { fundo: '#9c3d22', texto: CLARO },
+  // Gerado por packages/ui/scripts/sincronizar-tokens.ts a partir das chaves do kit. Não edite à mão.
+  'light': {
+    petroleo: { fundo: '#0a5c69', texto: '#ffffff' },
+    azul: { fundo: '#1d4ed8', texto: '#ffffff' },
+    verde: { fundo: '#17663a', texto: '#ffffff' },
+    vinho: { fundo: '#891847', texto: '#ffffff' },
+    laranja: { fundo: '#9e5504', texto: '#ffffff' },
+    roxo: { fundo: '#6b2fb3', texto: '#ffffff' },
+    grafite: { fundo: '#37424a', texto: '#ffffff' },
+    terracota: { fundo: '#973023', texto: '#ffffff' },
   },
-  dark: {
-    azul: { fundo: '#8ab4ff', texto: ESCURO },
-    verde: { fundo: '#7ee0aa', texto: ESCURO },
-    vinho: { fundo: '#ff9db5', texto: ESCURO },
-    laranja: { fundo: '#ffb37a', texto: ESCURO },
-    roxo: { fundo: '#c9a6ff', texto: ESCURO },
-    grafite: { fundo: '#c3cdd3', texto: ESCURO },
-    petroleo: { fundo: '#6fd0dd', texto: ESCURO },
-    terracota: { fundo: '#f2a48c', texto: ESCURO },
+  'dark': {
+    petroleo: { fundo: '#7ec4d3', texto: '#090e0f' },
+    azul: { fundo: '#94b6fe', texto: '#0c0d11' },
+    verde: { fundo: '#81cb99', texto: '#0b0e0c' },
+    vinho: { fundo: '#ff90b1', texto: '#100c0d' },
+    laranja: { fundo: '#f4a260', texto: '#100c0a' },
+    roxo: { fundo: '#c3a4ff', texto: '#0e0d10' },
+    grafite: { fundo: '#acb9c3', texto: '#0a0e10' },
+    terracota: { fundo: '#fe9785', texto: '#110c0b' },
   },
-  // Alto contraste: fundo branco, então cada cor fica bem escura, com texto branco (7:1 ou mais).
   'alto-contraste': {
-    azul: { fundo: '#0b2e8a', texto: CLARO },
-    verde: { fundo: '#0a4424', texto: CLARO },
-    vinho: { fundo: '#5c0f26', texto: CLARO },
-    laranja: { fundo: '#6b2a00', texto: CLARO },
-    roxo: { fundo: '#43187a', texto: CLARO },
-    grafite: { fundo: '#1f272c', texto: CLARO },
-    petroleo: { fundo: '#003a43', texto: CLARO },
-    terracota: { fundo: '#63230f', texto: CLARO },
+    petroleo: { fundo: '#023e48', texto: '#ffffff' },
+    azul: { fundo: '#0119a9', texto: '#ffffff' },
+    verde: { fundo: '#004120', texto: '#ffffff' },
+    vinho: { fundo: '#6f0135', texto: '#ffffff' },
+    laranja: { fundo: '#582c01', texto: '#ffffff' },
+    roxo: { fundo: '#4c018b', texto: '#ffffff' },
+    grafite: { fundo: '#2f3a41', texto: '#ffffff' },
+    terracota: { fundo: '#720700', texto: '#ffffff' },
   },
 };
 

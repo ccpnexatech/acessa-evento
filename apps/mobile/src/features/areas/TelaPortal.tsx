@@ -5,10 +5,8 @@
  * Marca, serviços e montagem são editados na área web; aqui aparecem para conferência.
  */
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
 import { useCarga } from '../../shared/hooks/useCarga';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { papeisPorExtenso, reais } from './api';
 import type { ApiAreas, Portal } from './api';
 import { Carregando, Cartao, Secao } from './telas';
@@ -20,7 +18,6 @@ const TIPO_MONTAGEM: Readonly<Record<string, string>> = { basica: 'Montagem bás
 const ate = (iso: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' }).format(new Date(iso)).replace('.', '');
 
 export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; onVoltar: () => void }) {
-  const { cores } = useTema();
   const carga = useCarga(async () => {
     const portal = await api.portal(id);
     // O mapa é cortesia para escolher estande; sem ele, o resto do espaço abre igual.
@@ -53,8 +50,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
   const p: Portal | undefined = carga.dados?.portal;
   if (!p) {
     return (
-      <Tela titulo="Meu espaço">
-        <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
+      <Tela titulo="Meu espaço" voltar={onVoltar}>
         {carga.carregando ? <Carregando rotulo="Carregando o seu espaço" /> : null}
         <MensagemErro texto={carga.erro} />
       </Tela>
@@ -66,15 +62,13 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
   const livres = carga.dados?.livres ?? [];
 
   return (
-    <Tela titulo={p.participacao.parceiro}>
-      <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
-      <Paragrafo>{`${p.participacao.evento.nome} · você é ${papeisPorExtenso([p.participacao.papel ?? 'equipe']).toLowerCase()}`}</Paragrafo>
+    <Tela titulo={p.participacao.parceiro} sobretitulo={`${p.participacao.evento.nome} · você é ${papeisPorExtenso([p.participacao.papel ?? 'equipe']).toLowerCase()}`} voltar={onVoltar}>
       <MensagemErro texto={erro} />
       <MensagemErro texto={aviso} tom="info" />
 
       <Secao titulo={p.pendencias.length ? 'O que fazer agora' : 'Tudo pronto'}>
         {p.pendencias.length === 0 ? <Paragrafo>Estande, marca, montagem e contrato estão em ordem.</Paragrafo> : null}
-        {p.pendencias.map((t, i) => <Text key={t} style={[estilos.item, { color: cores.ink900 }]}>{`${i + 1}. ${t}`}</Text>)}
+        {p.pendencias.map((t, i) => <Texto variante="corpoGrande" key={t}>{`${i + 1}. ${t}`}</Texto>)}
       </Secao>
 
       <Secao titulo="Estandes e nível">
@@ -111,7 +105,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
         {contrato ? (
           <Cartao titulo={contrato.situacao === 'assinado' ? 'Contrato assinado' : 'Contrato aguardando assinatura'} linhas={[reais(contrato.valorCentavos), contrato.via === 'aceite_no_app' ? null : 'A assinatura deste contrato é feita fora do app; a organização registra aqui.']}>
             <Botao variante="texto" rotulo={abrirTexto ? 'Esconder o texto do contrato' : 'Ler o contrato'} onPress={() => setAbrirTexto((v) => !v)} />
-            {abrirTexto ? <Text style={[estilos.contrato, { color: cores.ink900 }]}>{contrato.corpo}</Text> : null}
+            {abrirTexto ? <Texto variante="corpo">{contrato.corpo}</Texto> : null}
             {responsavel && contrato.situacao === 'enviado' && contrato.via === 'aceite_no_app' ? (
               <>
                 <CaixaMarcar rotulo="Li o contrato e concordo" marcado={li} onMudar={setLi} />
@@ -143,7 +137,3 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
   );
 }
 
-const estilos = StyleSheet.create({
-  item: { fontSize: 18, lineHeight: 26 },
-  contrato: { fontSize: 16, lineHeight: 24 },
-});

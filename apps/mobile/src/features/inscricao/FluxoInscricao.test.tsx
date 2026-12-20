@@ -47,13 +47,13 @@ describe('FluxoInscricao', () => {
     expect(screen.getByText('Escolha um tipo de ingresso.')).toBeTruthy();
   });
 
-  it('Pix aprovado: pede Libras, mostra o aviso de teste e confirma "Você está no COCAL 2026"', async () => {
+  it('Pix aprovado: pede Libras, mostra o aviso de teste e confirma "Inscrição confirmada: COCAL 2026"', async () => {
     const { chamadas, onConcluido } = await montar();
     await irAtePagamento(['Intérprete de Libras']);
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Passo 3 de 3, Pagamento');
     expect(screen.getByText('Ambiente de teste. Nenhum dinheiro é cobrado.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
-    expect(await screen.findByRole('header', { name: 'Você está no COCAL 2026' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Inscrição confirmada: COCAL 2026' })).toBeTruthy();
     expect(chamadas[0]?.pedido).toEqual({ tipoIngressoId: 't1', recursos: ['libras'], metodo: 'pix' });
     expect(onConcluido).toHaveBeenCalledWith(INGRESSO);
   });
@@ -67,7 +67,7 @@ describe('FluxoInscricao', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Pagar/ }));
     expect(await screen.findByText('Pagamento não aprovado. Tente outro cartão ou pague com Pix.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Pagar/ }));
-    await screen.findByRole('header', { name: 'Você está no COCAL 2026' });
+    await screen.findByRole('header', { name: 'Inscrição confirmada: COCAL 2026' });
     expect(chamadas[0]?.pedido.cartao).toEqual({ numero: '4000000000000002' });
     expect(chamadas[0]?.chave).not.toBe(chamadas[1]?.chave);
   });
@@ -89,7 +89,7 @@ describe('FluxoInscricao', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
     expect(await screen.findByText(/Não cobramos duas vezes/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
-    await screen.findByRole('header', { name: 'Você está no COCAL 2026' });
+    await screen.findByRole('header', { name: 'Inscrição confirmada: COCAL 2026' });
     expect(chamadas.map((c) => c.chave)).toEqual([chamadas[0]?.chave, chamadas[0]?.chave]);
   });
 

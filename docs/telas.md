@@ -2,6 +2,8 @@
 
 Capturas do app real, num emulador Android, com os dados do evento de simulação. Geradas por [`scripts/capturas.sh`](../scripts/capturas.sh); para atualizar, rode o script de novo.
 
+> **Desatualizadas desde o kit de interface ([ADR 0039](adr/0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md)).** As telas agora têm barra do topo com Voltar fixo, abas com ícone, Plus Jakarta Sans, avatares gerados e a cartela da chave do evento. Os textos e fluxos abaixo continuam valendo; falta só rodar o script num emulador para trocar as imagens.
+
 ## Fluxos
 
 | Inscrição | Agenda | Assistente |

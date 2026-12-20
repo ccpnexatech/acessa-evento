@@ -1,0 +1,130 @@
+import type { ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { Tema } from '@acessa-evento/tokens';
+import { gerarCartela } from '../cor/gerar.ts';
+import { ProvedorKit, useTema } from '../tema/ProvedorKit.tsx';
+import type { Adaptadores } from '../adaptadores.ts';
+import { Botao } from './Botao.tsx';
+import { Tela } from './Tela.tsx';
+import { Avatar, iniciais, tintaDoNome } from './Pessoas.tsx';
+import { ConfirmacaoDestrutiva } from './Dialogo.tsx';
+import { EstadoTela, Selo } from './Blocos.tsx';
+import { CaixaMarcar, OpcaoRadio } from './Campos.tsx';
+import { Texto } from './Texto.tsx';
+
+const com = (ui: ReactNode, tema: Tema = 'light', extra: { chave?: string; adaptadores?: Adaptadores } = {}) =>
+  render(<ProvedorKit temaForcado={tema} {...extra}>{ui}</ProvedorKit>);
+
+const estilo = (el: { props: { style?: unknown } }) => StyleSheet.flatten(el.props.style as never) as Record<string, unknown>;
+
+describe('Botao', () => {
+  it('o nome dito é o escrito, e "ocupado" só existe enquanto carrega (AC1)', async () => {
+    const { rerender } = await com(<Botao rotulo="Entrar" rotuloCarregando="Entrando" carregando onPress={jest.fn()} />);
+    const carregando = screen.getByRole('button', { name: 'Entrando' });
+    expect(carregando.props.accessibilityState).toEqual({ disabled: true, busy: true });
+    await rerender(<ProvedorKit temaForcado="light"><Botao rotulo="Entrar" rotuloCarregando="Entrando" onPress={jest.fn()} /></ProvedorKit>);
+    const pronto = screen.getByRole('button', { name: 'Entrar' });
+    expect(pronto.props.accessibilityLabel).toBe('Entrar');
+    expect(pronto.props.accessibilityState).toEqual({ disabled: false });
+  });
+
+  it('vibra pelo adaptador ao tocar e chama a ação', async () => {
+    const vibrar = jest.fn();
+    const onPress = jest.fn();
+    await com(<Botao rotulo="Confirmar" onPress={onPress} />, 'light', { adaptadores: { vibrar } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(onPress).toHaveBeenCalled();
+    expect(vibrar).toHaveBeenCalledWith('leve');
+  });
+
+  it('no alto contraste, botão sem preenchimento ganha borda de 2 pt (AC3)', async () => {
+    await com(<Botao variante="secundario" rotulo="Mais tarde" onPress={jest.fn()} />, 'alto-contraste');
+    expect(estilo(screen.getByRole('button', { name: 'Mais tarde' }))).toMatchObject({ borderWidth: 2, borderColor: '#000000' });
+  });
+
+  it('a cor segue a chave do evento', async () => {
+    await com(<Botao rotulo="Ok" onPress={jest.fn()} />, 'light', { chave: 'roxo' });
+    expect(estilo(screen.getByRole('button', { name: 'Ok' })).backgroundColor).toBe(gerarCartela('roxo', 'claro').marca);
+  });
+});
+
+describe('ProvedorKit', () => {
+  it('chave fora da paleta cai na padrão', async () => {
+    const Mostra = () => <Texto>{useTema().chave}</Texto>;
+    await com(<Mostra />, 'light', { chave: '#FF00FF' });
+    expect(screen.getByText('petroleo')).toBeTruthy();
+  });
+});
+
+describe('Tela', () => {
+  it('Voltar fica na barra do topo, com o nome pedido, e o título é cabeçalho', async () => {
+    const voltar = jest.fn();
+    await com(<Tela titulo="Detalhe" voltar={voltar} rotuloVoltar="Voltar para a agenda"><Texto>Corpo</Texto></Tela>);
+    expect(screen.getByRole('header', { name: 'Detalhe' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar para a agenda' }));
+    expect(voltar).toHaveBeenCalled();
+  });
+
+  it('tela raiz não mostra Voltar', async () => {
+    await com(<Tela titulo="Agenda"><Texto>Corpo</Texto></Tela>);
+    expect(screen.queryByTestId('tela-voltar')).toBeNull();
+  });
+});
+
+describe('Avatar', () => {
+  it('iniciais ignoram preposições e a tinta é estável', () => {
+    expect(iniciais('Maria das Dores Silva')).toBe('MS');
+    expect(iniciais('  ana ')).toBe('A');
+    expect(iniciais('')).toBe('?');
+    expect(tintaDoNome('João Souza')).toBe(tintaDoNome('joão souza'));
+  });
+
+  it('foto só com aprovação; sem ela, avatar gerado', async () => {
+    const { rerender } = await com(<Avatar nome="Rita Lee" foto="https://exemplo.org/r.jpg" />);
+    expect(screen.getByTestId('avatar-gerado', { includeHiddenElements: true })).toBeTruthy();
+    await rerender(<ProvedorKit temaForcado="light"><Avatar nome="Rita Lee" foto="https://exemplo.org/r.jpg" fotoAprovada /></ProvedorKit>);
+    expect(screen.getByTestId('avatar-foto', { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
+describe('ConfirmacaoDestrutiva', () => {
+  it('cancelar vem antes e cada botão faz o seu', async () => {
+    const onConfirmar = jest.fn();
+    const onCancelar = jest.fn();
+    await com(<ConfirmacaoDestrutiva visivel titulo="Sair?" mensagem="3 entradas ainda não foram enviadas." rotuloConfirmar="Sair e apagar" onConfirmar={onConfirmar} onCancelar={onCancelar} />);
+    const botoes = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    expect(botoes).toEqual(['Cancelar', 'Sair e apagar']);
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onCancelar).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sair e apagar' }));
+    expect(onConfirmar).toHaveBeenCalled();
+  });
+});
+
+describe('peças de escolha e estado', () => {
+  it('caixa e opção expõem papel e estado', async () => {
+    const onMudar = jest.fn();
+    await com(
+      <>
+        <CaixaMarcar rotulo="Li e aceito" marcado={false} onMudar={onMudar} />
+        <OpcaoRadio rotulo="Meia-entrada" valor="R$ 50" marcado={false} desabilitado motivo="Esgotado" onPress={jest.fn()} />
+      </>,
+    );
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Li e aceito' }));
+    expect(onMudar).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('radio', { name: 'Meia-entrada, R$ 50, Esgotado' }).props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('estado de tela oferece a saída', async () => {
+    const onAcao = jest.fn();
+    await com(<EstadoTela tipo="semInternet" titulo="Sem internet" texto="Mostramos o que ficou salvo." rotuloAcao="Tentar de novo" onAcao={onAcao} />, 'dark');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(onAcao).toHaveBeenCalled();
+  });
+
+  it('selo de tinta usa a cor própria da tinta', async () => {
+    await com(<Selo rotulo="Trilha 2" tom={2} />);
+    expect(estilo(screen.getByText('Trilha 2')).color).toBe(gerarCartela('petroleo', 'claro').tintas[1].texto);
+  });
+});

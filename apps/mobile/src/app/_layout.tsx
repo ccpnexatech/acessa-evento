@@ -1,9 +1,11 @@
-/** Raiz: tema, sessão e guardas de rota. Agenda, ingresso e inscrição só para quem entrou. */
+/** Raiz: kit (tema, fontes, vibração), sessão e guardas de rota. Agenda, ingresso e inscrição só para quem entrou. */
 import { useEffect, useMemo } from 'react';
 import Constants from 'expo-constants';
 import { Stack, useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
 import { TemaProvider } from '../shared/tema/TemaProvider';
+import { adaptadoresDoApp } from '../shared/tema/adaptadores';
+import { useFontesDoKit } from '../shared/tema/fontes';
 import { ProvedorSessao, useSessao } from '../shared/sessao/ProvedorSessao';
 import { ProvedorAgenda } from '../features/agenda/ProvedorAgenda';
 import { ProvedorIngressos } from '../features/inscricao/ProvedorIngressos';
@@ -71,8 +73,9 @@ function Rotas() {
 }
 
 export default function Layout() {
+  const fontes = useFontesDoKit();
   return (
-    <TemaProvider cofre={cofreArquivos}>
+    <TemaProvider cofre={cofreArquivos} adaptadores={adaptadoresDoApp} fontes={fontes}>
       <ProvedorSessao>
         <Rotas />
       </ProvedorSessao>

@@ -1,6 +1,6 @@
 # 0011. Design system com tema de 5 chaves e 3 temas fixos de acessibilidade
 
-- Status: Aceita
+- Status: Substituída em parte pela [0039](0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md) (cores geradas por uma chave fechada)
 - Data: 2026-11-02
 
 ## Contexto

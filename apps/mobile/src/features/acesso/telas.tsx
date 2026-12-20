@@ -98,8 +98,7 @@ export function TelaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodig
   };
 
   return (
-    <Tela titulo="Digite o código" rodape={<Botao rotulo="Entrar" rotuloCarregando="Entrando…" carregando={enviando} onPress={entrar} />}>
-      <Botao variante="texto" rotulo="Voltar e trocar o e-mail" onPress={onVoltar} />
+    <Tela titulo="Digite o código" voltar={onVoltar} rotuloVoltar="Voltar e trocar o e-mail" rodape={<Botao rotulo="Entrar" rotuloCarregando="Entrando…" carregando={enviando} onPress={entrar} />}>
       <Paragrafo secundario>{`Enviamos 6 números para ${email}. O código vale por 10 minutos.`}</Paragrafo>
       <CampoTexto
         rotulo="Código de 6 números"

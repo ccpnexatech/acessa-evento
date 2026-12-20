@@ -3,10 +3,10 @@
  * transparência, o que o app pede e o que não pede. Nenhuma permissão é
  * solicitada aqui; cada uma é pedida na hora em que faz sentido.
  */
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
 import type { NomeXilo } from '../../shared/xilo/Xilo';
 
@@ -41,13 +41,13 @@ export function TelaAbertura({ onComecar, onExplorar }: Props) {
     >
       <View style={estilos.cena}><Xilo nome="boasVindas" largura={largura} /></View>
       <Paragrafo>Seu ingresso, a agenda e a ajuda do evento num lugar só, com ou sem internet. Feito para todo mundo chegar.</Paragrafo>
-      <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>O que o app pede, e por quê</Text>
+      <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>O que o app pede, e por quê</Texto>
       {PEDIDOS.map((p) => (
         <View key={p.titulo} accessible style={[estilos.item, { backgroundColor: cores.surface100 }]}>
           <Xilo nome={p.simbolo} largura={28} cor={cores.primary700} decorativa />
           <View style={estilos.itemTexto}>
-            <Text style={[estilos.itemTitulo, { color: cores.ink900 }]}>{p.titulo}</Text>
-            <Text style={[estilos.itemLinha, { color: cores.ink900 }]}>{p.texto}</Text>
+            <Texto variante="subtitulo" style={[estilos.itemTitulo, { color: cores.ink900 }]}>{p.titulo}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.itemLinha, { color: cores.ink900 }]}>{p.texto}</Texto>
           </View>
         </View>
       ))}
@@ -57,9 +57,9 @@ export function TelaAbertura({ onComecar, onExplorar }: Props) {
 
 const estilos = StyleSheet.create({
   cena: { alignItems: 'center' },
-  secao: { fontSize: 22, lineHeight: 30, fontWeight: '700' },
+  secao: {},
   item: { flexDirection: 'row', gap: espaco['3'], padding: espaco['4'], borderRadius: raio.lg, alignItems: 'flex-start' },
   itemTexto: { flex: 1, gap: 2 },
-  itemTitulo: { fontSize: 18, lineHeight: 26, fontWeight: '700' },
-  itemLinha: { fontSize: 18, lineHeight: 26 },
+  itemTitulo: {},
+  itemLinha: {},
 });

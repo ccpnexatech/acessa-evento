@@ -5,12 +5,12 @@
  */
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
-import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import { Tocavel } from '../../shared/ui/Tocavel';
 import { Xilo } from '../../shared/xilo/Xilo';
-import { Botao, CaixaMarcar, MensagemErro, OpcaoRadio, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import type { PropsLeitor } from '../credenciamento/FluxoCredenciamento';
 import { ORIENTACAO_RECURSO, quando } from '../credenciamento/modelo';
 import type { Resultado } from '../credenciamento/modelo';
@@ -41,8 +41,8 @@ export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props)
 
   if (!l.pacote) {
     return (
-      <Tela titulo="Leitor">
-        {l.carregando ? <ActivityIndicator accessibilityLabel="Baixando a lista do evento" /> : null}
+      <Tela titulo="Leitor" voltar={onSair}>
+        {l.carregando ? <Carregando rotulo="Baixando a lista do evento" /> : null}
         <MensagemErro texto={l.erro} />
         {!l.carregando ? (
           <>
@@ -51,7 +51,6 @@ export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props)
             <Botao rotulo="Baixar a lista" onPress={() => void l.atualizar()} />
           </>
         ) : null}
-        <Botao variante="texto" rotulo="Voltar" onPress={onSair} />
       </Tela>
     );
   }
@@ -73,7 +72,7 @@ function StatusFila() {
   const pendente = naFila > 0 || conexao === 'offline';
   return (
     <View accessibilityLiveRegion="polite" style={[estilos.status, { backgroundColor: pendente ? cores.warning100 : cores.success100 }]}>
-      <Text style={[estilos.forte, { color: pendente ? cores.warning700 : cores.success700 }]}>{texto}</Text>
+      <Texto variante="subtitulo" style={[estilos.forte, { color: pendente ? cores.warning700 : cores.success700 }]}>{texto}</Texto>
     </View>
   );
 }
@@ -86,11 +85,11 @@ function TelaInicio({ onLer, onBuscar, onSair }: { onLer: () => void; onBuscar: 
   const zona = (id: string | null) => (id === null ? 'Entrada do evento' : pacote.zonas.find((z) => z.id === id)?.nome ?? 'Área');
   const baixada = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(pacote.geradoEm));
   return (
-    <Tela titulo="Leitor" rodape={<Botao rotulo="Ler QR" desabilitado={!l.ponto} onPress={onLer} />}>
+    <Tela titulo="Leitor" rodape={<Botao rotulo="Ler QR" desabilitado={!l.ponto} onPress={onLer} />} voltar={onSair}>
       <Paragrafo>{pacote.evento.nome}</Paragrafo>
       <StatusFila />
       <MensagemErro texto={l.erro} />
-      <Text accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>Em que ponto este celular está?</Text>
+      <Texto variante="titulo" accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>Em que ponto este celular está?</Texto>
       {pacote.pontos.length === 0 ? <Paragrafo>Nenhum ponto de leitura foi criado. Peça à organização para criar um em "Pontos de leitura".</Paragrafo> : null}
       <View accessibilityRole="radiogroup" style={estilos.grupo}>
         {pacote.pontos.map((p) => (
@@ -108,7 +107,6 @@ function TelaInicio({ onLer, onBuscar, onSair }: { onLer: () => void; onBuscar: 
       <Paragrafo secundario>{`Lista com ${pacote.credenciais.length === 1 ? '1 credencial' : `${pacote.credenciais.length} credenciais`}, baixada às ${baixada}.`}</Paragrafo>
       <Botao variante="texto" rotulo="Atualizar a lista" onPress={() => void l.atualizar()} />
       <Paragrafo secundario>Não saia da conta com leituras na fila: elas só existem neste aparelho até serem enviadas.</Paragrafo>
-      <Botao variante="texto" rotulo="Voltar" onPress={onSair} />
     </Tela>
   );
 }
@@ -120,8 +118,8 @@ function TelaCamera({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLe
   return (
     <View style={[estilos.camera, { backgroundColor: cores.surface000 }]}>
       <View style={estilos.cameraTopo}>
-        <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Aponte para o QR</Text>
-        <Text style={[estilos.linha, { color: cores.ink600 }]}>{ponto?.nome}</Text>
+        <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Aponte para o QR</Texto>
+        <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink600 }]}>{ponto?.nome}</Texto>
         <StatusFila />
       </View>
       <View style={estilos.visor}>
@@ -161,18 +159,18 @@ function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado
   return (
     <Tela titulo={titulo} rodape={<Botao rotulo={r.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo'} onPress={onProximo} />}>
       <View style={[estilos.resultado, { backgroundColor: fundo, borderColor: cor }]}>
-        <Text accessibilityElementsHidden importantForAccessibility="no" style={[estilos.simbolo, { color: cor }]}>{bom ? '✓' : r.tipo === 'repetido' ? '!' : '✕'}</Text>
-        {credencial ? <Text style={[estilos.nome, { color: cores.ink900 }]}>{credencial.nome}</Text> : null}
-        {categoria ? <Text style={[estilos.linha, { color: cores.ink900 }]}>{categoria}</Text> : null}
-        {linhas.map((t) => <Text key={t} style={[estilos.linha, { color: cores.ink900 }]}>{t}</Text>)}
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={bom ? 'sucesso' : r.tipo === 'repetido' ? 'aviso' : 'erro'} tamanho={72} cor={cor} /></View>
+        {credencial ? <Texto variante="tituloGrande" style={[estilos.nome, { color: cores.ink900 }]}>{credencial.nome}</Texto> : null}
+        {categoria ? <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink900 }]}>{categoria}</Texto> : null}
+        {linhas.map((t) => <Texto variante="corpoGrande" key={t} style={[estilos.linha, { color: cores.ink900 }]}>{t}</Texto>)}
       </View>
       {r.tipo === 'liberado' && r.meia ? <ConferenciaDeMeia meia={r.meia} /> : null}
       {bom ? credencial?.recursos.map((rec) => {
         const o = ORIENTACAO_RECURSO[rec];
         return o ? (
           <View key={rec} accessible style={[estilos.cartao, { backgroundColor: cores.primary050, borderColor: cores.primary600 }]}>
-            <Text style={[estilos.forte, { color: cores.primary700 }]}>{o.precisa}</Text>
-            <Text style={[estilos.linhaEsquerda, { color: cores.ink900 }]}>{o.onde}</Text>
+            <Texto variante="subtitulo" style={[estilos.forte, { color: cores.primary700 }]}>{o.precisa}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.linhaEsquerda, { color: cores.ink900 }]}>{o.onde}</Texto>
           </View>
         ) : null;
       }) : null}
@@ -194,11 +192,11 @@ function ConferenciaDeMeia({ meia }: { meia: Meia }) {
   };
   return (
     <View style={[estilos.cartao, { backgroundColor: cores.warning100, borderColor: cores.warning700 }]}>
-      <Text accessibilityRole="header" style={[estilos.forte, { color: cores.warning700 }]}>{`Meia-entrada: conferir ${meia.documento}`}</Text>
+      <Texto variante="subtitulo" accessibilityRole="header" style={[estilos.forte, { color: cores.warning700 }]}>{`Meia-entrada: conferir ${meia.documento}`}</Texto>
       {feito ? (
-        <Text accessibilityLiveRegion="polite" style={[estilos.linhaEsquerda, { color: cores.ink900 }]}>
+        <Texto variante="corpoGrande" accessibilityLiveRegion="polite" style={[estilos.linhaEsquerda, { color: cores.ink900 }]}>
           {feito === 'confirmada' ? 'Conferido. Ficou registrado com o seu nome.' : 'Registrado como não apresentado. Encaminhe à organização.'}
-        </Text>
+        </Texto>
       ) : (
         <>
           <Botao variante="secundario" rotulo="Conferido" onPress={() => void marcar('confirmada')} />
@@ -216,21 +214,12 @@ function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (c: Credencial) => vo
   const [termo, setTermo] = useState('');
   const achados = pacote ? buscarCredencial(pacote, termo) : [];
   return (
-    <Tela titulo="Buscar pelo nome">
-      <Botao variante="texto" rotulo="Voltar" onPress={onVoltar} />
-      <TextInput
-        accessibilityLabel="Nome da pessoa"
-        placeholder="Digite pelo menos 2 letras"
-        placeholderTextColor={cores.ink600}
-        value={termo}
-        onChangeText={setTermo}
-        autoCorrect={false}
-        style={[estilos.busca, { backgroundColor: cores.surface100, color: cores.ink900, borderBottomColor: cores.borderControl }]}
-      />
+    <Tela titulo="Buscar pelo nome" voltar={onVoltar}>
+      <CampoTexto rotulo="Nome da pessoa" placeholder="Digite pelo menos 2 letras" value={termo} onChangeText={setTermo} autoCorrect={false} />
       {termo.trim().length >= 2 ? (
-        <Text accessibilityLiveRegion="polite" style={[estilos.linhaEsquerda, { color: cores.ink600 }]}>
+        <Texto variante="corpoGrande" accessibilityLiveRegion="polite" style={[estilos.linhaEsquerda, { color: cores.ink600 }]}>
           {achados.length === 0 ? 'Ninguém com esse nome na lista.' : achados.length === 1 ? '1 pessoa encontrada.' : `${achados.length} pessoas encontradas.`}
-        </Text>
+        </Texto>
       ) : null}
       {achados.map((c) => {
         const categoria = NOME_DA_CATEGORIA[c.categoria] ?? c.categoria;
@@ -242,8 +231,8 @@ function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (c: Credencial) => vo
             onPress={() => onEscolher(c)}
             style={({ pressed }) => [estilos.pessoa, { backgroundColor: cores.surface100, opacity: pressed ? 0.85 : 1 }]}
           >
-            <Text style={[estilos.forte, { color: cores.ink900 }]}>{c.nome}</Text>
-            <Text style={[estilos.linhaEsquerda, { color: cores.ink600 }]}>{categoria}</Text>
+            <Texto variante="subtitulo" style={[estilos.forte, { color: cores.ink900 }]}>{c.nome}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.linhaEsquerda, { color: cores.ink600 }]}>{categoria}</Texto>
           </Tocavel>
         );
       })}
@@ -264,8 +253,7 @@ function TelaManual({ credencial: c, onConfirmar, onVoltar }: { credencial: Cred
     await onConfirmar();
   };
   return (
-    <Tela titulo={c.nome} rodape={<Botao rotulo="Liberar à mão" rotuloCarregando="Registrando…" carregando={enviando} onPress={() => void confirmar()} />}>
-      <Botao variante="texto" rotulo="Voltar para a busca" onPress={onVoltar} />
+    <Tela titulo={c.nome} rodape={<Botao rotulo="Liberar à mão" rotuloCarregando="Registrando…" carregando={enviando} onPress={() => void confirmar()} />} voltar={onVoltar} rotuloVoltar="Voltar para a busca">
       <Paragrafo>{NOME_DA_CATEGORIA[c.categoria] ?? c.categoria}</Paragrafo>
       <Paragrafo secundario>A liberação à mão fica registrada com o seu nome. A regra do ponto continua valendo.</Paragrafo>
       <CaixaMarcar rotulo="Conferi um documento com foto" marcado={conferido} onMudar={(v) => { setConferido(v); setErro(null); }} erro={erro} />
@@ -276,20 +264,20 @@ function TelaManual({ credencial: c, onConfirmar, onVoltar }: { credencial: Cred
 const estilos = StyleSheet.create({
   status: { padding: espaco['3'], borderRadius: raio.md },
   cena: { alignItems: 'center' },
-  forte: { fontSize: 18, lineHeight: 26, fontWeight: '700' },
-  secao: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  forte: {},
+  secao: {},
   grupo: { gap: espaco['2'] },
   camera: { flex: 1 },
   cameraTopo: { padding: espaco['4'], paddingTop: espaco['12'], gap: espaco['2'] },
   visor: { flex: 1, marginHorizontal: espaco['4'], borderRadius: raio.lg, overflow: 'hidden' },
   cameraRodape: { padding: espaco['4'] },
-  titulo: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
+  titulo: {},
   resultado: { padding: espaco['6'], borderRadius: raio.lg, borderWidth: 3, gap: espaco['2'], alignItems: 'center' },
-  simbolo: { fontSize: 64, lineHeight: 72, fontWeight: '700' },
-  nome: { fontSize: 26, lineHeight: 34, fontWeight: '700', textAlign: 'center' },
-  linha: { fontSize: 18, lineHeight: 26, textAlign: 'center' },
-  linhaEsquerda: { fontSize: 18, lineHeight: 26 },
+  simbolo: {},
+  nome: { textAlign: 'center' },
+  linha: { textAlign: 'center' },
+  linhaEsquerda: {},
   cartao: { padding: espaco['4'], borderRadius: raio.lg, borderWidth: 2, gap: espaco['2'] },
-  busca: { minHeight: tamanho.touchLg, paddingHorizontal: espaco['3'], fontSize: 18, borderBottomWidth: 2, borderTopLeftRadius: raio.sm, borderTopRightRadius: raio.sm },
+  busca: { minHeight: tamanho.touchLg, paddingHorizontal: espaco['3'], borderBottomWidth: 2, borderTopLeftRadius: raio.sm, borderTopRightRadius: raio.sm },
   pessoa: { padding: espaco['4'], borderRadius: raio.lg, gap: 2 },
 });

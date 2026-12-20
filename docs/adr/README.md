@@ -40,3 +40,4 @@
 | 0036 | [Banco de produção no Neon, API no Render por Blueprint](0036-banco-de-producao-no-neon.md) | Aceita |
 | 0037 | [E-mail pela API da Brevo, sem domínio próprio](0037-email-pela-brevo-sem-dominio.md) | Aceita |
 | 0038 | [TypeScript 7 no typecheck, TypeScript 6 como API para as ferramentas](0038-typescript-7-no-typecheck-e-6-como-api.md) | Aceita |
+| 0039 | [Kit de interface em pacote próprio, com a cartela gerada por uma chave fechada](0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md) | Aceita |
