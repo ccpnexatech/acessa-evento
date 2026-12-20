@@ -22,17 +22,19 @@ interface Props {
 export function AbasEmPilula({ rotulo, opcoes, escolhida, aoEscolher }: Props) {
   return (
     <View accessibilityRole="tablist" accessibilityLabel={rotulo} className="-mx-4">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4 py-1">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row gap-2 px-4 py-1">
         {opcoes.map((opcao) => {
           const ativa = opcao.valor === escolhida;
           return (
             <Tocavel key={opcao.valor} accessibilityRole="tab" accessibilityLabel={opcao.rotulo} accessibilityState={{ selected: ativa }} vibracao="selecao" onPress={() => aoEscolher(opcao.valor)}>
-              <View className={`h-12 justify-center rounded-pilula px-5 ${ativa ? 'bg-marca' : 'bg-superficie shadow-suave'}`}>
+              <View className={`h-12 justify-center rounded-pilula px-5 shadow-suave ${ativa ? 'bg-marca' : 'bg-superficie'}`}>
                 <Texto variante="rotulo" tom={ativa ? 'sobreMarca' : 'texto'}>{opcao.rotulo}</Texto>
               </View>
             </Tocavel>
           );
         })}
+        </View>
       </ScrollView>
     </View>
   );
