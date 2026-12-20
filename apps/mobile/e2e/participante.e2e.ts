@@ -4,7 +4,7 @@
  * Os testes rodam em ordem e dependem um do outro: é uma pessoa usando o app.
  */
 import { by, device, element, expect, waitFor } from 'detox';
-import { abrirAppNovo, aba, controle, emailNovo, entrarComoNovo, rede, rotulo, soAndroid, tocar, verRotulo, verTexto } from './apoio';
+import { abrirAppNovo, aba, campo, controle, emailNovo, entrarComoNovo, rede, rotulo, soAndroid, tocar, verRotulo, verTexto } from './apoio';
 
 const EVENTO = 'Simulação Acessa Evento';
 const email = emailNovo('p');
@@ -30,6 +30,10 @@ describe('Participante', () => {
     await tocar('Ver eventos');
 
     await verTexto('Eventos');
+    // A vitrine tem vários eventos: a busca (sem acento) traz o da simulação para o topo.
+    await campo('Buscar eventos').replaceText('simulacao');
+    // No iPhone o teclado cobre o cartão logo abaixo dos filtros; no Android a tela encolhe sozinha.
+    if (device.getPlatform() === 'ios') await campo('Buscar eventos').tapReturnKey();
     await waitFor(rotulo(new RegExp(`^${EVENTO}\\..*`))).toBeVisible().withTimeout(20_000);
     await rotulo(new RegExp(`^${EVENTO}\\..*`)).tap();
     await tocar('Inscrever-se');

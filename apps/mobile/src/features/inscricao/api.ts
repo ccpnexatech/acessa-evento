@@ -1,6 +1,7 @@
 /** Chamadas da inscrição sobre o Requisitor compartilhado. */
 import type { Requisitor } from '../../shared/api/cliente';
-import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoEvento, RecursoPedido, ResumoEvento } from './modelo';
+import { buscaValida } from './modelo';
+import type { DetalheEvento, FiltrosEventos, Ingresso, Metodo, MotivoMeia, RecursoPedido, ResumoEvento } from './modelo';
 
 export interface PedidoInscricao {
   readonly tipoIngressoId: string;
@@ -12,7 +13,7 @@ export interface PedidoInscricao {
 }
 
 export interface ApiInscricao {
-  eventos(recurso?: RecursoEvento): Promise<ResumoEvento[]>;
+  eventos(filtros?: FiltrosEventos): Promise<ResumoEvento[]>;
   evento(slug: string): Promise<DetalheEvento>;
   /** A mesma chave em toda nova tentativa do mesmo pagamento: o servidor não cobra duas vezes. */
   inscrever(slug: string, chave: string, pedido: PedidoInscricao): Promise<Ingresso>;
@@ -26,8 +27,14 @@ const exigir = <T>(dados: T | undefined): T => {
 
 export function apiInscricao(requisitar: Requisitor): ApiInscricao {
   return {
-    async eventos(recurso) {
-      const r = await requisitar<{ eventos: ResumoEvento[] }>('GET', `/eventos${recurso ? `?recurso=${recurso}` : ''}`);
+    async eventos(filtros = {}) {
+      const q = new URLSearchParams();
+      if (filtros.recurso) q.set('recurso', filtros.recurso);
+      if (filtros.tipo) q.set('tipo', filtros.tipo);
+      const busca = buscaValida(filtros.busca);
+      if (busca) q.set('q', busca);
+      const consulta = q.toString();
+      const r = await requisitar<{ eventos: ResumoEvento[] }>('GET', `/eventos${consulta ? `?${consulta}` : ''}`);
       return exigir(r.dados).eventos;
     },
     async evento(slug) {

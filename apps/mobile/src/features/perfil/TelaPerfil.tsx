@@ -1,20 +1,20 @@
-/** Ajuda: conta, atalhos da conta, preferências de acessibilidade, seus dados (LGPD) e sair. */
+/** Perfil (D+ do design): quem você é, organizar evento, ajuda, preferências, seus dados (LGPD) e sair. */
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
-import type { PreferenciaContraste } from '@acessa-evento/ui';
+import { Avatar, Botao, CaixaMarcar, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
+import { OPCOES_CONTRASTE } from '../../shared/preferencias/opcoes';
 import { avisoDeSaida } from './modelo';
-
-const OPCOES: readonly { valor: PreferenciaContraste; rotulo: string; dica: string }[] = [
-  { valor: 'sistema', rotulo: 'Como o sistema', dica: 'Segue o ajuste de contraste do aparelho.' },
-  { valor: 'ligado', rotulo: 'Sempre ligado', dica: 'Preto e branco, bordas fortes.' },
-  { valor: 'desligado', rotulo: 'Desligado', dica: 'Cores do evento.' },
-];
 
 interface Props {
   readonly nome: string;
+  /** E-mail da conta, embaixo do nome. */
+  readonly email?: string;
   readonly onSair: () => void;
+  /** "Montar meu evento" (G1). */
+  readonly onOrganizar?: () => void;
+  /** Abre as boas-vindas de novo, para mudar contraste, vibração e interesses. */
+  readonly onBoasVindas?: () => void;
   readonly onVerEventos?: () => void;
   /** Só aparece para quem é da equipe de credenciamento. */
   readonly onCredenciamento?: () => void;
@@ -33,8 +33,8 @@ interface Props {
 
 const falha = (e: unknown, padrao: string) => (e instanceof Error && e.message ? e.message : padrao);
 
-export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes, onBaixarDados, onExcluirConta, onTermos, onPrivacidade }: Props) {
-  const { contraste, definirContraste } = useTema();
+export function TelaPerfil({ nome, email, onSair, onOrganizar, onBoasVindas, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes, onBaixarDados, onExcluirConta, onTermos, onPrivacidade }: Props) {
+  const { contraste, definirContraste, vibracaoLigada, definirVibracao } = useTema();
   const [baixando, setBaixando] = useState(false);
   const [erroDados, setErroDados] = useState<string | null>(null);
   const [excluir, setExcluir] = useState(false);
@@ -69,27 +69,40 @@ export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssi
   const pedirSaida = async () => setSaida(await (contarPendentes?.() ?? Promise.resolve(0)).catch(() => 0));
   const aviso = avisoDeSaida(saida ?? 0);
   return (
-    <Tela titulo="Ajuda">
+    <Tela titulo="Perfil">
       <Cartao>
-        <View style={estilos.conta}>
-          <Avatar nome={nome || 'Você'} tamanho={48} />
-          <Texto variante="corpoGrande" style={estilos.flex}>{nome ? `Você entrou como ${nome}.` : 'Você entrou.'}</Texto>
+        <View style={estilos.conta} accessible accessibilityLabel={nome ? `Você entrou como ${nome}${email && email !== nome ? `, ${email}` : ''}.` : 'Você entrou.'}>
+          <Avatar nome={nome || 'Você'} tamanho={64} />
+          <View style={estilos.flex}>
+            <Texto variante="titulo">{nome || 'Você'}</Texto>
+            {email && email !== nome ? <Texto tom="suave">{email}</Texto> : null}
+          </View>
         </View>
       </Cartao>
+      {onOrganizar ? (
+        <Cartao destaque>
+          <Texto variante="subtitulo">Vai organizar um evento?</Texto>
+          <Texto tom="suave">Crie em 3 passos, com inscrição, ingresso sem internet e acessibilidade desde o começo.</Texto>
+          <Botao variante="secundario" icone="organizar" rotulo="Montar meu evento" onPress={onOrganizar} />
+        </Cartao>
+      ) : null}
       {onAssistente || onAreas || onCredenciamento || onVerEventos ? (
-        <Secao titulo="Atalhos">
+        <Secao titulo="Ajuda e atalhos">
           {onAssistente ? <Linha icone="ajuda" titulo="Assistente do evento" descricao="Tire dúvidas de acessibilidade sem fila" onPress={onAssistente} /> : null}
           {onAreas ? <Linha icone="equipe" titulo="Minhas áreas" descricao="Equipe, expositor e credenciais" onPress={onAreas} /> : null}
           {onCredenciamento ? <Linha icone="leitor" titulo="Credenciamento" descricao="Ler QR e liberar a entrada" onPress={onCredenciamento} /> : null}
           {onVerEventos ? <Linha icone="agenda" titulo="Ver eventos e inscrições" onPress={onVerEventos} /> : null}
         </Secao>
       ) : null}
-      <Secao titulo="Alto contraste">
+      <Secao titulo="Preferências">
+        <Texto variante="subtitulo" accessibilityRole="header">Alto contraste</Texto>
         <View accessibilityRole="radiogroup" accessibilityLabel="Alto contraste" style={estilos.grupo}>
-          {OPCOES.map((o) => (
+          {OPCOES_CONTRASTE.map((o) => (
             <OpcaoRadio key={o.valor} rotulo={o.rotulo} dica={o.dica} marcado={o.valor === contraste} onPress={() => definirContraste(o.valor)} />
           ))}
         </View>
+        <CaixaMarcar rotulo="Vibrar de leve ao tocar" dica="A vibração sempre vem junto de um aviso na tela." marcado={vibracaoLigada} onMudar={definirVibracao} />
+        {onBoasVindas ? <Linha icone="ajustes" titulo="Rever as boas-vindas" descricao="Contraste, vibração e o que te interessa" onPress={onBoasVindas} /> : null}
       </Secao>
       {onBaixarDados || onExcluirConta || onTermos || onPrivacidade ? (
         <Secao titulo="Seus dados">

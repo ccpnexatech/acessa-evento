@@ -7,6 +7,7 @@ import { criarServidor } from '../../../../shared/http/servidor.ts';
 import { ErroHttp } from '../../../../shared/http/tipos.ts';
 import { loggerSilencioso } from '../../../../shared/logger.ts';
 import { InscricaoServico } from '../../application/casos-de-uso.ts';
+import type { FiltrosEventos } from '../../domain/inscricao.ts';
 import { pagamentoSimulado } from '../pagamento-simulado.ts';
 import { registrarRotasInscricao } from './rotas-inscricao.ts';
 import type { Ingresso, IngressoSalvo } from '../../domain/inscricao.ts';
@@ -16,12 +17,13 @@ const TIPO = '01900000-0000-7000-8000-000000000001';
 const ING: IngressoSalvo = { id: 'i1', eventoId: 'e1', tipo: 'Congressista', nome: 'Ana', checkin: null, emitidoEm: 'x', evento: { slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'F' } };
 let servidor: Server;
 let base: string;
-let recebido: string | null = null;
+let recebido: FiltrosEventos | null = null;
 
 before(async () => {
   const evento = {
     id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'F', fuso: 'America/Fortaleza',
     descricao: null, recursosOferecidos: ['libras' as const], inscricoesAbertas: true, destaques: [],
+    tipo: 'congresso' as const, termos: ['saúde'], organizacao: 'COCAL', mesa: [],
     tipos: [{ id: TIPO, nome: 'Congressista', descricao: null, precoCentavos: 100, esgotado: false }],
   };
   let aprovado = false;
@@ -72,8 +74,13 @@ test('lista pública com filtro e cache curto; detalhe sem cache; 404 para event
   const l = await fetch(`${base}/eventos?recurso=libras`);
   assert.equal(l.status, 200);
   assert.equal(l.headers.get('cache-control'), 'public, max-age=60');
-  assert.equal(recebido, 'libras');
+  assert.deepEqual(recebido, { recurso: 'libras', tipo: null, busca: null });
   assert.equal((await fetch(`${base}/eventos?recurso=xyz`)).status, 422);
+  await fetch(`${base}/eventos?tipo=show&q=${encodeURIComponent('  forró   pé ')}`);
+  assert.deepEqual(recebido, { recurso: null, tipo: 'show', busca: 'forró pé' });
+  assert.equal((await fetch(`${base}/eventos?tipo=rave`)).status, 422);
+  await fetch(`${base}/eventos?q=a`);
+  assert.equal((recebido as FiltrosEventos | null)?.busca, null, 'uma letra só não filtra');
   const d = await fetch(`${base}/eventos/cocal-2026`);
   assert.equal(d.headers.get('cache-control'), 'no-store');
   assert.equal(((await d.json()) as { tipos: unknown[] }).tipos.length, 1);

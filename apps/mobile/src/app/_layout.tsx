@@ -55,6 +55,8 @@ function Rotas() {
         <Stack.Screen name="leitor/[slug]" />
         <Stack.Screen name="credenciais" />
         <Stack.Screen name="portal/[id]" />
+        <Stack.Screen name="organizar" />
+        <Stack.Screen name="boas-vindas" />
       </Stack.Protected>
       <Stack.Protected guard={!logado}>
         <Stack.Screen name="entrar" />

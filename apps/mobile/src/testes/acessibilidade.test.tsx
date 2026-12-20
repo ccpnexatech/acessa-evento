@@ -27,7 +27,7 @@ import { FluxoInscricao } from '../features/inscricao/FluxoInscricao';
 import { ProvedorIngressos } from '../features/inscricao/ProvedorIngressos';
 import { TelaIngressos } from '../features/inscricao/TelaIngressos';
 import { EVENTO, INGRESSO, apiFalsa } from '../features/inscricao/fixtures';
-import { TelaAjuda } from '../features/ajuda/TelaAjuda';
+import { TelaPerfil } from '../features/perfil/TelaPerfil';
 import { TelaAssistente } from '../features/assistente/TelaAssistente';
 import { ASSISTENTE } from '../features/assistente/fixtures';
 import { ProvedorCredenciamento } from '../features/credenciamento/ProvedorCredenciamento';
@@ -42,10 +42,19 @@ import { TelaCredenciais } from '../features/areas/TelaCredenciais';
 import { TelaHoje } from '../features/areas/TelaHoje';
 import { TelaPortal } from '../features/areas/TelaPortal';
 import { apiFalsaAreas } from '../features/areas/fixtures';
-import { TelaAbertura } from '../features/abertura/TelaAbertura';
+import { FluxoBoasVindas } from '../features/abertura/FluxoBoasVindas';
+import { FluxoOrganizar } from '../features/organizar/FluxoOrganizar';
+import type { ApiOrganizar } from '../features/organizar/api';
 import { TelaErro } from '../shared/erros/TelaErro';
 import { auditar, descrever } from './auditoria';
 import type { No } from './auditoria';
+
+const apiOrganizarFalsa: ApiOrganizar = {
+  organizacoes: async () => [],
+  criarOrganizacao: async () => 'o1',
+  criarEvento: async (_o, e) => e.slug,
+  completar: async () => undefined,
+};
 
 const AGENDA: Agenda = {
   versao: 'v1',
@@ -126,7 +135,12 @@ const CASOS: readonly Caso[] = [
     montar: () => <ProvedorAgenda slug="cocal-2026" requisitar={redeAgenda} cofre={cofreEmMemoria()}><TelaDetalhe atividadeId="a1" onVoltar={jest.fn()} /></ProvedorAgenda>,
     preparar: () => screen.findByRole('header', { name: 'Abertura' }),
   },
-  { tela: 'Eventos', montar: () => <TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} />, preparar: () => screen.findByRole('button', { name: /^COCAL 2026/ }) },
+  { tela: 'Eventos', montar: () => <TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} onOrganizar={jest.fn()} interesses={{ recursos: [], tipos: ['show'] }} hoje="2026-06-20" />, preparar: () => screen.findByRole('button', { name: /^COCAL 2026/ }) },
+  {
+    tela: 'Eventos sem resultado',
+    montar: () => <TelaEventos api={apiFalsa(undefined, { eventos: jest.fn(async () => []) }).api} onAbrir={jest.fn()} hoje="2026-06-20" />,
+    preparar: () => screen.findByText('Nenhum evento publicado por enquanto.'),
+  },
   { tela: 'Página do evento', montar: () => <TelaEvento slug="cocal-2026" api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} onVerIngresso={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Inscrever-se' }) },
   {
     tela: 'Escolha do ingresso',
@@ -149,7 +163,7 @@ const CASOS: readonly Caso[] = [
     montar: () => <ProvedorIngressos api={apiFalsa(undefined, { ingressos: jest.fn(async () => [{ ...INGRESSO, checkin: { em: '2026-07-01T11:12:00.000Z', portao: 'Portão 1' } }]) }).api} cofre={cofreEmMemoria()}><TelaIngressos onVerEventos={jest.fn()} /></ProvedorIngressos>,
     preparar: () => screen.findByRole('image', { name: /QR do ingresso/ }),
   },
-  { tela: 'Ajuda', montar: () => <TelaAjuda nome="Ana" onSair={jest.fn()} onVerEventos={jest.fn()} onAssistente={jest.fn()} onCredenciamento={jest.fn()} />, preparar: () => screen.findByRole('radio', { name: 'Como o sistema' }) },
+  { tela: 'Perfil', montar: () => <TelaPerfil nome="Ana" email="ana@exemplo.org" onSair={jest.fn()} onOrganizar={jest.fn()} onBoasVindas={jest.fn()} onAssistente={jest.fn()} onCredenciamento={jest.fn()} />, preparar: () => screen.findByRole('radio', { name: 'Como o sistema' }) },
   {
     tela: 'Assistente do evento',
     montar: () => <TelaAssistente servico={servicoAssistente} abrirLink={jest.fn()} onFechar={jest.fn()} />,
@@ -180,7 +194,39 @@ const CASOS: readonly Caso[] = [
       await screen.findByRole('header', { name: 'Pode entrar' });
     },
   },
-  { tela: 'Abertura do app', montar: () => <TelaAbertura onComecar={jest.fn()} onExplorar={jest.fn()} />, preparar: () => screen.findByRole('header', { name: 'O que o app pede, e por quê' }) },
+  { tela: 'Boas-vindas: abertura', montar: () => <FluxoBoasVindas cofre={cofreEmMemoria()} onEntrar={jest.fn()} onExplorar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Começar' }) },
+  {
+    tela: 'Boas-vindas: como ver',
+    montar: () => <FluxoBoasVindas cofre={cofreEmMemoria()} onEntrar={jest.fn()} onExplorar={jest.fn()} rever />,
+    preparar: () => screen.findByRole('radio', { name: 'Como o sistema' }),
+  },
+  {
+    tela: 'Boas-vindas: interesses',
+    montar: () => <FluxoBoasVindas cofre={cofreEmMemoria()} onEntrar={jest.fn()} onExplorar={jest.fn()} rever />,
+    preparar: async () => {
+      await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+      await fireEvent.press(screen.getByRole('togglebutton', { name: 'Shows' }));
+    },
+  },
+  {
+    tela: 'Boas-vindas: o que o app pede',
+    montar: () => <FluxoBoasVindas cofre={cofreEmMemoria()} onEntrar={jest.fn()} onExplorar={jest.fn()} rever />,
+    preparar: async () => {
+      for (let i = 0; i < 3; i++) await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
+      await screen.findByRole('header', { name: 'O que o app pede, e por quê' });
+    },
+  },
+  {
+    tela: 'Montar meu evento',
+    montar: () => <FluxoOrganizar api={apiOrganizarFalsa} onPainel={jest.fn()} onSair={jest.fn()} hoje="2026-12-20" />,
+    preparar: async () => {
+      await fireEvent.changeText(await screen.findByLabelText('Nome da organização'), 'Coletivo');
+      await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+      await screen.findByText('Escolha uma categoria.');
+    },
+  },
   {
     tela: 'Minhas áreas',
     montar: () => <TelaAreas api={apiFalsaAreas().api} onHoje={jest.fn()} onLeitor={jest.fn()} onPortal={jest.fn()} onCredenciais={jest.fn()} onVoltar={jest.fn()} />,

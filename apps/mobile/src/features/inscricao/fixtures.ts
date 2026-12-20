@@ -6,12 +6,19 @@ import type { DetalheEvento, Ingresso } from './modelo';
 export const EVENTO: DetalheEvento = {
   id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'Centro de Eventos do Ceará',
   fuso: 'America/Fortaleza', descricao: 'Congresso de turismo.', inscricoesAbertas: true,
-  recursosOferecidos: ['libras', 'legenda'],
+  recursosOferecidos: ['libras', 'legenda'], tipo: 'congresso', termos: ['turismo', 'negócios'],
+  organizacao: 'Associação de Turismo', mesa: [{ nome: 'Rita Lima', cargo: 'Coordenação geral' }, { nome: 'João Sá', cargo: null }],
   destaques: [{ titulo: 'Abertura', inicio: '2026-07-01T12:00:00Z' }],
   tipos: [
     { id: 't1', nome: 'Congressista', descricao: 'Os três dias.', precoCentavos: 45000, esgotado: false },
     { id: 't3', nome: 'Um dia', descricao: null, precoCentavos: 12000, esgotado: true },
   ],
+};
+
+/** Show sem acessibilidade informada e com inscrições fechadas. */
+export const OUTRO: DetalheEvento = {
+  ...EVENTO, id: 'e2', slug: 'outro', nome: 'Outro evento', local: 'Juazeiro do Norte', recursosOferecidos: [], tipo: 'show', termos: ['forró'],
+  inicio: '2026-08-10', fim: '2026-08-10', inscricoesAbertas: false,
 };
 
 export const INGRESSO: Ingresso = {
@@ -24,7 +31,13 @@ export type Chamada = { slug: string; chave: string; pedido: PedidoInscricao };
 export function apiFalsa(responder: (c: Chamada) => Ingresso | Error = () => INGRESSO, parcial: Partial<ApiInscricao> = {}) {
   const chamadas: Chamada[] = [];
   const api: ApiInscricao = {
-    eventos: jest.fn(async (recurso) => (recurso === 'libras' ? [EVENTO] : [EVENTO, { ...EVENTO, id: 'e2', slug: 'outro', nome: 'Outro evento', recursosOferecidos: [] }])),
+    eventos: jest.fn(async (filtros) => {
+      const todos = [EVENTO, OUTRO];
+      return todos.filter((e) =>
+        (!filtros?.recurso || e.recursosOferecidos.includes(filtros.recurso))
+        && (!filtros?.tipo || e.tipo === filtros.tipo)
+        && (!filtros?.busca || `${e.nome} ${e.local} ${(e.termos ?? []).join(' ')}`.toLowerCase().includes(filtros.busca.toLowerCase())));
+    }),
     evento: jest.fn(async () => EVENTO),
     inscrever: jest.fn(async (slug, chave, pedido) => {
       chamadas.push({ slug, chave, pedido });

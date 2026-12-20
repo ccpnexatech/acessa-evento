@@ -4,12 +4,12 @@
  */
 import { StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { Aviso, Botao, Carregando, Cartao, EstadoTela, Paragrafo, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
+import { Avatar, Aviso, Botao, Carregando, Cartao, EstadoTela, Paragrafo, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { useCarga } from '../../shared/hooks/useCarga';
 import type { ApiInscricao } from './api';
 import type { DetalheEvento } from './modelo';
 import { periodo, reais } from '../../shared/formato';
-import { SelosRecursos, Dado } from './componentes';
+import { SelosRecursos, Dado, SeloTipo, TermosDoEvento } from './componentes';
 
 interface PropsEvento {
   readonly slug: string;
@@ -47,6 +47,7 @@ function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVol
   return (
     <Tela titulo={e.nome} voltar={onVoltar} rodape={acao}>
       <Cartao>
+        {e.tipo ? <SeloTipo tipo={e.tipo} /> : null}
         <Dado icone="agenda">{periodo(e.inicio, e.fim)}</Dado>
         <Dado icone="local">{e.local}</Dado>
         {!jaInscrito && aPartirDe !== null && e.inscricoesAbertas ? <Dado icone="ingresso">{`Ingressos a partir de ${reais(aPartirDe)}`}</Dado> : null}
@@ -55,6 +56,7 @@ function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVol
       {!jaInscrito && !e.inscricoesAbertas ? <Aviso titulo="As inscrições estão fechadas." /> : null}
       {!jaInscrito && e.inscricoesAbertas && !disponiveis.length ? <Aviso tom="aviso" titulo="Os ingressos esgotaram." /> : null}
       {e.descricao ? <Paragrafo secundario>{e.descricao}</Paragrafo> : null}
+      <TermosDoEvento termos={e.termos ?? []} />
 
       <Secao titulo="Acessibilidade oferecida">
         {e.recursosOferecidos.length
@@ -72,10 +74,27 @@ function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVol
           ))}
         </Secao>
       ) : null}
+
+      {e.organizacao || e.mesa?.length ? (
+        <Secao titulo="Quem organiza">
+          {e.organizacao ? <Dado icone="verificado">{e.organizacao}</Dado> : null}
+          {e.mesa?.map((p) => (
+            <View key={p.nome} accessible accessibilityLabel={p.cargo ? `${p.nome}, ${p.cargo}` : p.nome} style={estilos.pessoa}>
+              <Avatar nome={p.nome} tamanho={40} />
+              <View style={estilos.flex}>
+                <Texto variante="corpoForte">{p.nome}</Texto>
+                {p.cargo ? <Texto tom="suave">{p.cargo}</Texto> : null}
+              </View>
+            </View>
+          ))}
+        </Secao>
+      ) : null}
     </Tela>
   );
 }
 
 const estilos = StyleSheet.create({
+  flex: { flex: 1 },
+  pessoa: { flexDirection: 'row', alignItems: 'center', gap: espaco['3'] },
   destaque: { borderLeftWidth: 4, paddingLeft: espaco['3'], paddingVertical: espaco['1'], gap: 2, borderRadius: raio.sm },
 });

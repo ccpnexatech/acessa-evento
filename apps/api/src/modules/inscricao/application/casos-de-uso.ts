@@ -7,8 +7,8 @@
  * mesma chave consulta o provedor com essa chave e conclui (feature 02,
  * "Não cobrar duas vezes").
  */
-import { ErroInscricao, dataExpurgo, filtroRecurso, validarChave, validarInscricao, validarSlug } from '../domain/inscricao.ts';
-import type { DetalheEvento, Ingresso, IngressoSalvo, Metodo, Pedido, RecursoPedido, ResumoEvento, StatusPedido } from '../domain/inscricao.ts';
+import { ErroInscricao, dataExpurgo, filtrosEventos, validarChave, validarInscricao, validarSlug } from '../domain/inscricao.ts';
+import type { DetalheEvento, FiltrosEventos, Ingresso, IngressoSalvo, Metodo, Pedido, RecursoPedido, ResumoEvento, StatusPedido } from '../domain/inscricao.ts';
 import { emitirToken, validadeDoEvento } from '../../../shared/qr/token.ts';
 import type { Assinador } from '../../../shared/qr/token.ts';
 
@@ -26,7 +26,7 @@ export interface NovaReserva {
 }
 
 export interface RepositorioInscricao {
-  eventos(recurso: string | null): Promise<ResumoEvento[]>;
+  eventos(filtros: FiltrosEventos): Promise<ResumoEvento[]>;
   evento(slug: string, pessoaId: string | null): Promise<DetalheEvento | null>;
   pedidoPorChave(pessoaId: string, chave: string): Promise<Pedido | null>;
   temIngresso(pessoaId: string, eventoId: string): Promise<boolean>;
@@ -93,8 +93,8 @@ export class InscricaoServico {
     this.#d = d;
   }
 
-  eventos(recurso: string | null): Promise<ResumoEvento[]> {
-    return this.#d.repositorio.eventos(filtroRecurso(recurso));
+  eventos(consulta: { recurso: string | null; tipo?: string | null; busca?: string | null }): Promise<ResumoEvento[]> {
+    return this.#d.repositorio.eventos(filtrosEventos({ recurso: consulta.recurso, tipo: consulta.tipo ?? null, busca: consulta.busca ?? null }));
   }
 
   async evento(slug: string, pessoaId: string | null): Promise<DetalheEvento> {

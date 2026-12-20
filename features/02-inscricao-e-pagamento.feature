@@ -20,6 +20,33 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando ligo o filtro "Com Libras"
     Então só vejo eventos que oferecem intérprete de Libras
 
+  Cenário: Buscar por nome, cidade ou termo-chave
+    Dado que estou em "Explorar"
+    Quando busco "forro"
+    Então vejo os eventos com "forró" no nome, no local ou nos termos-chave, com ou sem acento
+    E a contagem diz quantos eventos achou
+
+  Cenário: Filtrar pela categoria do evento
+    Dado que estou em "Explorar"
+    Quando escolho a categoria "Shows"
+    Então só vejo shows
+    E cada cartão diz a categoria com nome e ícone, nunca só com cor
+
+  Cenário: Nenhum evento com os filtros
+    Dado que estou em "Explorar" com a categoria "Congressos" e a busca "forró"
+    Quando nenhum evento combina
+    Então vejo "Nenhum evento com esses filtros."
+    E o botão "Limpar filtros" volta para todos os eventos
+
+  Cenário: Para você, pelo que contei nas boas-vindas
+    Dado que escolhi "Com Libras" e "Shows" nas boas-vindas
+    Quando abro "Explorar" sem filtros
+    Então os eventos que combinam aparecem primeiro, em "Para você"
+
+  Cenário: Página do evento diz quem organiza
+    Quando abro "COCAL 2026"
+    Então vejo a categoria, os termos-chave, o nome da organização e a mesa organizadora
+
   Cenário: Inscrição cria a conta quando a pessoa não tem
     Dado que não estou logado
     Quando toco em "Inscrever-se"

@@ -19,7 +19,7 @@ apps/api/                 Node 22 sem framework (ADR 0014)
   src/modules/<m>/adapters      HTTP e Postgres
 apps/mobile/src/
   app/                    rotas do Expo Router: finas, só parâmetros, provedores e navegação
-  features/<x>/           um fluxo do produto (agenda, inscricao, credenciamento...)
+  features/<x>/           um fluxo do produto (agenda, inscricao, abertura, organizar, perfil...)
   shared/<assunto>/       o que mais de uma feature usa, por assunto
 packages/ui/              kit Acessa UI: única fonte de cor, tipo, ícone e peça visual (ADR 0039)
 packages/tokens/          espaço, raio e tamanho; as cores são escritas pelo kit
@@ -49,7 +49,9 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/erros` | relator de erros (Sentry sem SDK) e `TelaErro` |
 | `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
 | `shared/aparelho` | brilho da tela |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga` |
+| `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho |
+| `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
+| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado` |
 
 ## Um papel por arquivo, e o nome diz o papel
 

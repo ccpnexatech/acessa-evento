@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { TelaAbertura } from '../features/abertura/TelaAbertura';
+import { FluxoBoasVindas } from '../features/abertura/FluxoBoasVindas';
 import { FluxoAcesso } from '../features/acesso/FluxoAcesso';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 
-/** A abertura aparece uma vez por aparelho; depois, vai direto para o acesso. */
+/** As boas-vindas aparecem uma vez por aparelho; depois, vai direto para o acesso. */
 const CHAVE = 'abertura-vista';
 
 export default function Entrar() {
@@ -28,8 +28,9 @@ export default function Entrar() {
   if (vista === null) return null;
   if (!vista) {
     return (
-      <TelaAbertura
-        onComecar={marcar}
+      <FluxoBoasVindas
+        cofre={cofre}
+        onEntrar={marcar}
         onExplorar={() => {
           marcar();
           router.push('/eventos');

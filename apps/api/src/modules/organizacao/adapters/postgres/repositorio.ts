@@ -18,6 +18,7 @@ const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
   nome: 'nome', inicio: 'inicio', fim: 'fim', local: 'local', localId: 'local_id', descricao: 'descricao',
   inscricoesAbertas: 'inscricoes_abertas', recursosOferecidos: 'recursos_oferecidos', publicado: 'publicado',
   feiraM2PorCredencial: 'feira_m2_por_credencial', slug: 'slug', demonstracao: 'demonstracao',
+  tipo: 'tipo', termos: 'termos',
 };
 
 export function repositorioOrganizacao(banco: Banco): RepositorioOrganizacao {
@@ -51,7 +52,7 @@ export function repositorioOrganizacao(banco: Banco): RepositorioOrganizacao {
     async evento(pessoaId, slug) {
       const [l] = await ler<EventoDetalhe & Record<string, unknown>>(pessoaId,
         `select ${RESUMO}, e.local, e.local_id as "localId", e.descricao, e.fuso, e.inscricoes_abertas as "inscricoesAbertas",
-                e.recursos_oferecidos as "recursosOferecidos", e.tema, e.feira_m2_por_credencial as "feiraM2PorCredencial",
+                e.recursos_oferecidos as "recursosOferecidos", e.tema, e.feira_m2_por_credencial as "feiraM2PorCredencial", e.tipo, e.termos,
                 o.nome as organizacao
          from evento e join organizacao o on o.id = e.organizacao_id where e.slug = $1`, [slug]);
       return l ?? null;

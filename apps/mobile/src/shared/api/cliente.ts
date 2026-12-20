@@ -30,7 +30,7 @@ export interface OpcoesCliente {
   readonly tempoLimiteMs?: number;
 }
 
-type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface RespostaHttp<T> {
   readonly status: number;

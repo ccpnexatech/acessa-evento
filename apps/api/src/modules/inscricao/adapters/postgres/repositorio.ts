@@ -4,7 +4,7 @@ import type { RepositorioInscricao } from '../../application/casos-de-uso.ts';
 import type { DetalheEvento, IngressoSalvo, Pedido, ResumoEvento } from '../../domain/inscricao.ts';
 
 const CAMPOS_EVENTO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-DD') as inicio, to_char(e.fim, 'YYYY-MM-DD') as fim,
-  e.local, e.recursos_oferecidos as "recursosOferecidos", e.inscricoes_abertas as "inscricoesAbertas"`;
+  e.local, e.recursos_oferecidos as "recursosOferecidos", e.inscricoes_abertas as "inscricoesAbertas", e.tipo, e.termos`;
 
 const CAMPOS_PEDIDO = `id, status, metodo, valor_centavos as "valorCentavos", tipo_ingresso_id as "tipoIngressoId", evento_id as "eventoId"`;
 
@@ -21,16 +21,21 @@ const ingressoDoPedido = async (tx: Executor, pedidoId: string): Promise<Ingress
 
 export function repositorioInscricao(banco: Banco): RepositorioInscricao {
   return {
-    eventos(recurso) {
+    eventos(f) {
+      // A busca procura no nome, no local e nos termos, sem acento e sem caixa (ADR 0042).
       return banco.transacao({}, (tx) =>
         tx.consultar<ResumoEvento>(
           `select ${CAMPOS_EVENTO} from evento e
-           where e.publicado and ($1::text is null or $1 = any (e.recursos_oferecidos))
-           order by e.inicio, e.nome`, [recurso]));
+           where e.publicado and not e.demonstracao
+             and ($1::text is null or $1 = any (e.recursos_oferecidos))
+             and ($2::text is null or e.tipo = $2)
+             and ($3::text is null or sem_acento(e.nome || ' ' || e.local || ' ' || array_to_string(e.termos, ' '))
+                                      like '%' || sem_acento($3) || '%')
+           order by e.fim < current_date, e.inicio, e.nome`, [f.recurso, f.tipo, f.busca?.replace(/[%_\\]/g, '') ?? null]));
     },
     async evento(slug, pessoaId) {
       return banco.transacao(pessoaId ? { pessoaId } : {}, async (tx) => {
-        const [e] = await tx.consultar<Omit<DetalheEvento, 'tipos' | 'destaques'>>(
+        const [e] = await tx.consultar<Omit<DetalheEvento, 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
           `select ${CAMPOS_EVENTO}, e.descricao, e.fuso from evento e where e.slug = $1`, [slug]);
         if (!e) return null;
         const tipos = await tx.consultar<DetalheEvento['tipos'][number]>(
@@ -39,7 +44,9 @@ export function repositorioInscricao(banco: Banco): RepositorioInscricao {
            from tipo_ingresso where evento_id = $1 order by ordem, nome`, [e.id]);
         const destaques = await tx.consultar<DetalheEvento['destaques'][number]>(
           'select titulo, inicio from atividade where evento_id = $1 and publicada order by inicio, titulo limit 4', [e.id]);
-        return { ...e, tipos, destaques };
+        const [org] = await tx.consultar<{ nome: string | null }>('select organizacao_do_evento($1) as nome', [e.id]);
+        const mesa = await tx.consultar<DetalheEvento['mesa'][number]>('select nome, cargo from mesa_organizadora($1)', [e.id]);
+        return { ...e, tipos, destaques, organizacao: org?.nome ?? null, mesa };
       });
     },
     async pedidoPorChave(pessoaId, chave) {

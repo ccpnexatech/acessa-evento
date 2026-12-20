@@ -1,0 +1,25 @@
+/** Passos e textos das boas-vindas (B+ do design), sem tela. */
+import type { NomeXilo } from '../../shared/xilo/Xilo';
+
+export type Passo = 'oi' | 'ver' | 'sentir' | 'interesses' | 'pedidos' | 'pronto';
+
+/** Os passos que contam no "Passo N de 4"; a abertura e o fim não contam. */
+export const PASSOS_CONTADOS: readonly Passo[] = ['ver', 'sentir', 'interesses', 'pedidos'];
+const ORDEM: readonly Passo[] = ['oi', ...PASSOS_CONTADOS, 'pronto'];
+
+export const proximo = (p: Passo): Passo => ORDEM[ORDEM.indexOf(p) + 1] ?? 'pronto';
+export const anterior = (p: Passo): Passo => ORDEM[ORDEM.indexOf(p) - 1] ?? 'oi';
+export const contagem = (p: Passo): string | null => {
+  const i = PASSOS_CONTADOS.indexOf(p);
+  return i < 0 ? null : `Passo ${i + 1} de ${PASSOS_CONTADOS.length}`;
+};
+
+/** O que o app usa do aparelho e da pessoa. Símbolo sempre com texto ao lado. */
+export const PEDIDOS: readonly { readonly simbolo: NomeXilo; readonly titulo: string; readonly texto: string }[] = [
+  { simbolo: 'simboloIngresso', titulo: 'Seu e-mail', texto: 'Para entrar sem senha: enviamos um código. Não vendemos nem compartilhamos.' },
+  { simbolo: 'simboloCamera', titulo: 'Câmera', texto: 'Só para ler QR, e só se você for da equipe de um evento. Pedimos na hora de ler, nunca antes.' },
+  { simbolo: 'simboloAviso', titulo: 'Notificações', texto: 'Não enviamos. Os avisos do evento aparecem dentro do app, quando você abre.' },
+  { simbolo: 'simboloMapa', titulo: 'Localização, contatos e microfone', texto: 'Não pedimos.' },
+  { simbolo: 'simboloLibras', titulo: 'Pedido de acessibilidade', texto: 'Você conta só se quiser, ao se inscrever. Só a equipe do evento vê, e apagamos 30 dias depois.' },
+  { simbolo: 'simboloPrivacidade', titulo: 'Seus dados', texto: 'Você pode baixar tudo ou apagar a conta quando quiser, no Perfil.' },
+];

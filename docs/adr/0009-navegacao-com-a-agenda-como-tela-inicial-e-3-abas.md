@@ -1,6 +1,6 @@
 # 0009. Navegação com a Agenda como tela inicial e 3 abas
 
-- Status: Aceita
+- Status: Substituída pela [0043](0043-quatro-abas-com-explorar-e-perfil.md)
 - Data: 2026-11-02
 
 ## Contexto

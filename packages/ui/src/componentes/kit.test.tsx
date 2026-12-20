@@ -14,6 +14,7 @@ import { Selo } from './feedback/Selo.tsx';
 import { CaixaMarcar } from './formulario/CaixaMarcar.tsx';
 import { OpcaoRadio } from './formulario/OpcaoRadio.tsx';
 import { Texto } from './base/Texto.tsx';
+import { icones } from './base/Icone.tsx';
 
 const com = (ui: ReactNode, tema: Tema = 'light', extra: { chave?: string; adaptadores?: Adaptadores } = {}) =>
   render(<ProvedorKit temaForcado={tema} {...extra}>{ui}</ProvedorKit>);
@@ -38,6 +39,28 @@ describe('Botao', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Confirmar' }));
     expect(onPress).toHaveBeenCalled();
     expect(vibrar).toHaveBeenCalledWith('leve');
+  });
+
+  it('quem desliga a vibração não vibra mais, e a escolha fica guardada', async () => {
+    const vibrar = jest.fn();
+    const guardado = new Map<string, string>();
+    const cofre = { ler: async (k: string) => guardado.get(k) ?? null, gravar: async (k: string, v: string) => void guardado.set(k, v) };
+    const Desliga = () => {
+      const { definirVibracao, vibracaoLigada } = useTema();
+      return <Botao rotulo={vibracaoLigada ? 'Desligar' : 'Desligada'} onPress={() => definirVibracao(false)} />;
+    };
+    await render(<ProvedorKit adaptadores={{ vibrar }} cofre={cofre}><Desliga /></ProvedorKit>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Desligar' }));
+    expect(vibrar).toHaveBeenCalledTimes(1);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Desligada' }));
+    expect(vibrar).toHaveBeenCalledTimes(1);
+    expect(guardado.get('preferencia-vibracao')).toBe('desligada');
+  });
+
+  it('todo ícone do kit existe na fonte de ícones', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- o mapa de glifos é JSON do pacote de ícones.
+    const glifos = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json') as Record<string, number>;
+    for (const nome of Object.values(icones)) expect(glifos[nome]).toBeDefined();
   });
 
   it('no alto contraste, botão sem preenchimento ganha borda de 2 pt (AC3)', async () => {

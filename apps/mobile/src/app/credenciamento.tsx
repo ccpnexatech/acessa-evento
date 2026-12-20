@@ -12,7 +12,7 @@ export default function Credenciamento() {
   const router = useRouter();
   return (
     <ProvedorCredenciamento slug={EVENTO_SLUG} requisitar={requisitar} cofre={cofre} gerarId={randomUUID}>
-      <FluxoCredenciamento Leitor={LeitorCamera} vibrar={vibrarLeitura} onSair={() => (router.canGoBack() ? router.back() : router.replace('/ajuda'))} />
+      <FluxoCredenciamento Leitor={LeitorCamera} vibrar={vibrarLeitura} onSair={() => (router.canGoBack() ? router.back() : router.replace('/perfil'))} />
     </ProvedorCredenciamento>
   );
 }

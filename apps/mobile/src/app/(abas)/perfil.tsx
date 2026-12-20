@@ -1,19 +1,23 @@
 import { Share } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TelaAjuda } from '../../features/ajuda/TelaAjuda';
+import { TelaPerfil } from '../../features/perfil/TelaPerfil';
 import { eventosDaEquipe } from '../../features/credenciamento/equipe';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
 import { pendentesDaEquipe } from '../../shared/sessao/dadosDaEquipe';
 
-export default function Ajuda() {
+export default function Perfil() {
   const { estado, sair, excluirConta, api, requisitar, cofre } = useSessao();
   const router = useRouter();
   const equipe = useCarga(() => eventosDaEquipe(requisitar, cofre), [requisitar, cofre]);
   const nome = estado.tipo === 'logado' ? (estado.conta.nomeCracha ?? estado.conta.email) : '';
+  const email = estado.tipo === 'logado' ? estado.conta.email : '';
   return (
-    <TelaAjuda
+    <TelaPerfil
       nome={nome}
+      email={email}
+      onOrganizar={() => router.push('/organizar')}
+      onBoasVindas={() => router.push('/boas-vindas')}
       onSair={() => void sair()}
       contarPendentes={() => pendentesDaEquipe(cofre)}
       onBaixarDados={async () => {
@@ -24,7 +28,6 @@ export default function Ajuda() {
       onExcluirConta={excluirConta}
       onTermos={() => router.push('/termos')}
       onPrivacidade={() => router.push('/privacidade')}
-      onVerEventos={() => router.push('/eventos')}
       onAssistente={() => router.push('/assistente')}
       onAreas={() => router.push('/areas')}
       {...(equipe.dados?.length ? { onCredenciamento: () => router.push('/credenciamento') } : {})}

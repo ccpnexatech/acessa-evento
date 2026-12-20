@@ -14,6 +14,24 @@ Funcionalidade: Organização, equipe e convites
     Então a organização é criada e eu sou a dona
     E vejo o começo de "Montar meu evento"
 
+  Cenário: Montar meu evento em 3 passos pelo app
+    Dado que entrei no app
+    Quando toco em "Montar meu evento" no Perfil ou em "Explorar"
+    E informo quem organiza, o nome, a categoria, as datas, o local, a acessibilidade e os termos-chave
+    Então o evento é criado em rascunho, só a equipe vê
+    E posso abrir o painel do evento
+
+  Cenário: Montar meu evento sem ter entrado
+    Dado que não estou logado
+    Quando toco em "Montar meu evento" em "Explorar"
+    Então entro com o código por e-mail
+    E volto direto para "Montar meu evento"
+
+  Cenário: Datas erradas não passam
+    Quando informo o último dia antes do primeiro
+    Então vejo "O último dia vem depois do primeiro." embaixo do campo
+    E não consigo seguir
+
   Cenário: Convidar para a equipe de um evento
     Quando convido "bia@exemplo.com.br" para o evento com os papéis "Credenciamento" e "Acessibilidade"
     Então o convite fica "Aguardando" por 14 dias
