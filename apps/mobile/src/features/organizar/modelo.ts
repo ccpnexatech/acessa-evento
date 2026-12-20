@@ -86,7 +86,13 @@ export function errosDoEvento(r: RascunhoEvento, hoje: string): Erros {
 const HTTPS = /^https:\/\/[^\s/]+\.[^\s]+$/;
 
 /** Mesmas regras da API (ADR 0045): endereço https de até 300 letras e descrição de 5 a 200, os dois ou nenhum. */
-export function errosDaCapa(r: RascunhoEvento): Erros {
+/** Os dois campos da foto, no rascunho de "Montar meu evento" e na tela da capa (ADR 0048). */
+export interface CamposCapa {
+  readonly capaUrl: string;
+  readonly capaDescricao: string;
+}
+
+export function errosDaCapa(r: CamposCapa): Erros {
   const url = r.capaUrl.trim();
   const descricao = r.capaDescricao.trim();
   if (!url && !descricao) return {};
@@ -99,7 +105,16 @@ export function errosDaCapa(r: RascunhoEvento): Erros {
 }
 
 /** A capa pronta para a API, ou nada quando a pessoa não quis foto. */
-export function capaDoRascunho(r: RascunhoEvento): { capaUrl: string; capaDescricao: string } | null {
+export function capaDoRascunho(r: CamposCapa): { capaUrl: string; capaDescricao: string } | null {
   const capaUrl = r.capaUrl.trim();
   return capaUrl ? { capaUrl, capaDescricao: r.capaDescricao.trim() } : null;
+}
+
+/** O que a tela da capa precisa de um evento já criado (ADR 0048). */
+export interface CapaDoEvento {
+  readonly nome: string;
+  readonly capaUrl: string | null;
+  readonly capaDescricao: string | null;
+  /** Só a administração do evento troca a foto. */
+  readonly podeTrocar: boolean;
 }

@@ -101,3 +101,12 @@ Funcionalidade: Organização, equipe e convites
     Quando escrevo "Poeta lendo cordel no palco" em "O que a foto mostra"
     Então vejo a prévia da foto
     E ao criar o evento, a foto e a descrição vão juntas
+
+  Cenário: Trocar a foto da capa de um evento já criado
+    Dado que administro um evento
+    Quando abro "Minhas áreas" e toco em "Foto da capa" do evento
+    Então vejo a foto atual e o que ela mostra
+    Quando colo o endereço de outra foto, digo o que ela mostra e toco em "Salvar a foto"
+    Então vejo "Foto salva. Ela já aparece no cartão e na página do evento."
+    E "Tirar a foto" volta o evento para a gravura de bandeirolas
+    E quem não administra o evento não vê o botão "Foto da capa"

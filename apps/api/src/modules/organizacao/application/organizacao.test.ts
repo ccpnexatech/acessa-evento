@@ -8,7 +8,7 @@ const ORG = ID(1);
 const EVENTO: EventoDetalhe = {
   id: ID(2), slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', publicado: false, demonstracao: false,
   organizacaoId: ORG, papeis: ['admin'], local: 'Fortaleza', localId: null, descricao: null, fuso: 'America/Fortaleza',
-  inscricoesAbertas: false, recursosOferecidos: [], tema: {}, feiraM2PorCredencial: 3, organizacao: 'Sociedade A',
+  inscricoesAbertas: false, recursosOferecidos: [], tema: {}, feiraM2PorCredencial: 3, organizacao: 'Sociedade A', capaUrl: null, capaDescricao: null,
 };
 const codigo = (c: string) => (e: { codigo?: string }) => e.codigo === c;
 const utf8 = new TextEncoder();

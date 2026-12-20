@@ -40,7 +40,7 @@ Todas exigem sessão e respondem com `cache-control: private, no-store`. Quem po
 | `POST /organizador/organizacoes` | Cria a organização; quem cria vira dono |
 | `POST /organizador/organizacoes/:organizacaoId/eventos` | Cria um evento em rascunho (ou de demonstração) |
 | `POST /organizador/organizacoes/:organizacaoId/convites` | Convida para dono ou admin da organização (só o dono) |
-| `GET /organizador/eventos/:slug` | Início do evento: dados, papéis de quem pergunta, checklist de prontidão e números |
+| `GET /organizador/eventos/:slug` | Início do evento: dados (com `capaUrl` e `capaDescricao`), papéis de quem pergunta, checklist de prontidão e números |
 | `PATCH /organizador/eventos/:slug` | Altera dados, publica e define a aparência (cores só da paleta). A capa vai com `capaUrl` (https) e `capaDescricao` (5 a 200 letras) juntas; as duas `null` tiram a foto |
 | `GET /organizador/eventos/:slug/equipe` | Equipe com nome e papéis, convites e a frase que explica cada papel |
 | `PUT /organizador/eventos/:slug/equipe/:pessoaId` | Define os papéis, o cargo e se aparece na página do evento |

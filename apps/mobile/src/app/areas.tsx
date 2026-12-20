@@ -15,6 +15,7 @@ export default function Areas() {
       onLeitor={(slug) => router.push(`/leitor/${slug}`)}
       onPortal={(id) => router.push(`/portal/${id}`)}
       onCredenciais={() => router.push('/credenciais')}
+      onCapa={(slug) => router.push({ pathname: '/capa/[slug]', params: { slug } })}
       onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/perfil'))}
     />
   );

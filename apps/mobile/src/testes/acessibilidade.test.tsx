@@ -44,12 +44,13 @@ import { TelaPortal } from '../features/areas/TelaPortal';
 import { apiFalsaAreas } from '../features/areas/fixtures';
 import { FluxoBoasVindas } from '../features/abertura/FluxoBoasVindas';
 import { FluxoOrganizar } from '../features/organizar/FluxoOrganizar';
-import type { ApiOrganizar } from '../features/organizar/api';
+import { TelaCapa } from '../features/organizar/TelaCapa';
+import type { ApiMontar } from '../features/organizar/api';
 import { TelaErro } from '../shared/erros/TelaErro';
 import { auditar, descrever } from './auditoria';
 import type { No } from './auditoria';
 
-const apiOrganizarFalsa: ApiOrganizar = {
+const apiOrganizarFalsa: ApiMontar = {
   organizacoes: async () => [],
   criarOrganizacao: async () => 'o1',
   criarEvento: async (_o, e) => e.slug,
@@ -226,6 +227,17 @@ const CASOS: readonly Caso[] = [
       await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
       await screen.findByText('Escolha uma categoria.');
     },
+  },
+  {
+    tela: 'Foto da capa',
+    montar: () => (
+      <TelaCapa
+        slug="forro-2027"
+        api={{ capa: async () => ({ nome: 'Forró', capaUrl: 'https://exemplo.org/a.jpg', capaDescricao: 'Palco com bandeirolas', podeTrocar: true }), trocarCapa: async () => undefined }}
+        onVoltar={jest.fn()}
+      />
+    ),
+    preparar: () => screen.findByRole('image', { name: 'Palco com bandeirolas' }),
   },
   {
     tela: 'Minhas áreas',

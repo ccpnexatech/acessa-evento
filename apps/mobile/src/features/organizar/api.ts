@@ -2,7 +2,7 @@
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
-import type { OrganizacaoMinha } from './modelo';
+import type { CapaDoEvento, OrganizacaoMinha } from './modelo';
 
 export interface NovoEvento {
   readonly nome: string;
@@ -20,7 +20,14 @@ export interface ApiOrganizar {
   /** Cria em rascunho. Se o endereço já existir, tenta uma vez com um final diferente. */
   criarEvento(organizacaoId: string, evento: NovoEvento): Promise<string>;
   completar(slug: string, dados: { recursosOferecidos: readonly RecursoEvento[]; descricao?: string; capaUrl?: string; capaDescricao?: string }): Promise<void>;
+  /** Foto atual de um evento já criado (ADR 0048). */
+  capa(slug: string): Promise<CapaDoEvento>;
+  /** Troca a foto; `null` tira a foto. */
+  trocarCapa(slug: string, capa: { capaUrl: string; capaDescricao: string } | null): Promise<void>;
 }
+
+/** O que "Montar meu evento" usa; a tela da capa usa `capa` e `trocarCapa`. */
+export type ApiMontar = Pick<ApiOrganizar, 'organizacoes' | 'criarOrganizacao' | 'criarEvento' | 'completar'>;
 
 export function apiOrganizar(requisitar: Requisitor, sufixo: () => string = () => Math.random().toString(36).slice(2, 6)): ApiOrganizar {
   return {
@@ -45,6 +52,18 @@ export function apiOrganizar(requisitar: Requisitor, sufixo: () => string = () =
     },
     async completar(slug, dados) {
       await requisitar('PATCH', `/organizador/eventos/${encodeURIComponent(slug)}`, { corpo: dados });
+    },
+    async capa(slug) {
+      type Resposta = { evento: { nome: string; papeis: string[]; capaUrl?: string | null; capaDescricao?: string | null } };
+      const r = await requisitar<Resposta>('GET', `/organizador/eventos/${encodeURIComponent(slug)}`);
+      if (!r.dados) throw new Error('Resposta vazia do servidor.');
+      const e = r.dados.evento;
+      // Quem é da organização (dono, admin) conta como admin do evento (política evento_alterar).
+      const podeTrocar = e.papeis.some((p) => p === 'admin' || p === 'dono');
+      return { nome: e.nome, capaUrl: e.capaUrl ?? null, capaDescricao: e.capaDescricao ?? null, podeTrocar };
+    },
+    async trocarCapa(slug, capa) {
+      await requisitar('PATCH', `/organizador/eventos/${encodeURIComponent(slug)}`, { corpo: capa ?? { capaUrl: null, capaDescricao: null } });
     },
   };
 }

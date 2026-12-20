@@ -34,6 +34,16 @@ describe('apiOrganizar', () => {
     expect(await r.api.criarEvento('o1', EVENTO)).toBe('forro-2027-x1y2');
   });
 
+  it('lê a foto de um evento criado e troca ou tira (ADR 0048)', async () => {
+    const r = rede((m) => (m === 'GET' ? { evento: { nome: 'Forró', papeis: ['conteudo', 'admin'], capaUrl: 'https://x.org/a.jpg', capaDescricao: 'Palco' } } : undefined));
+    expect(await r.api.capa('forro-2027')).toEqual({ nome: 'Forró', capaUrl: 'https://x.org/a.jpg', capaDescricao: 'Palco', podeTrocar: true });
+    await r.api.trocarCapa('forro-2027', { capaUrl: 'https://x.org/b.jpg', capaDescricao: 'Público dançando' });
+    await r.api.trocarCapa('forro-2027', null);
+    expect(r.chamadas.slice(1).map((c) => c.corpo)).toEqual([{ capaUrl: 'https://x.org/b.jpg', capaDescricao: 'Público dançando' }, { capaUrl: null, capaDescricao: null }]);
+    const semCampos = rede(() => ({ evento: { nome: 'Forró', papeis: ['conteudo'] } }));
+    expect(await semCampos.api.capa('forro-2027')).toEqual({ nome: 'Forró', capaUrl: null, capaDescricao: null, podeTrocar: false });
+  });
+
   it('outros erros sobem como vieram', async () => {
     const r = rede(() => new ErroApi(422, 'invalido', 'Nome curto.'));
     await expect(r.api.criarEvento('o1', EVENTO)).rejects.toThrow('Nome curto.');
