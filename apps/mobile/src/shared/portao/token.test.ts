@@ -28,8 +28,8 @@ describe('token do QR no aparelho da equipe', () => {
   });
 
   it('recusa assinatura alterada, outra chave, outro evento e vencido', () => {
-    const [p, c, s = ''] = VETOR.token.split('.');
-    const trocada = `${p}.${c}.${s.startsWith('A') ? `B${s.slice(1)}` : `A${s.slice(1)}`}`;
+    const [cabecalho, corpo, assinatura = ''] = VETOR.token.split('.');
+    const trocada = `${cabecalho}.${corpo}.${assinatura.startsWith('A') ? `B${assinatura.slice(1)}` : `A${assinatura.slice(1)}`}`;
     expect(lerToken(trocada, verificador, VETOR.evento, AGORA)).toEqual({ ok: false, motivo: 'assinatura' });
     expect(lerToken(VETOR.token, verificadorNoble([{ kid: 'outra', publica: VETOR.publica }]), VETOR.evento, AGORA)).toEqual({ ok: false, motivo: 'assinatura' });
     expect(lerToken(VETOR.token, verificadorNoble([{ kid: VETOR.kid, publica: 'curta' }]), VETOR.evento, AGORA)).toEqual({ ok: false, motivo: 'assinatura' });
@@ -38,13 +38,13 @@ describe('token do QR no aparelho da equipe', () => {
   });
 
   it('lixo, QR de outra coisa e texto não ASCII não passam', () => {
-    for (const lixo of ['', 'https://exemplo.com', 'AE1.a.b', `AE1.${paraBase64url(Uint8Array.of(200, 201))}.${'A'.repeat(86)}`, `AE1.${paraBase64url(Uint8Array.from('{"k":1}', (x) => x.charCodeAt(0)))}.${'A'.repeat(86)}`]) {
+    for (const lixo of ['', 'https://exemplo.com', 'AE1.a.b', `AE1.${paraBase64url(Uint8Array.of(200, 201))}.${'A'.repeat(86)}`, `AE1.${paraBase64url(Uint8Array.from('{"k":1}', (letra) => letra.charCodeAt(0)))}.${'A'.repeat(86)}`]) {
       expect(lerToken(lixo, verificador, VETOR.evento, AGORA).ok).toBe(false);
     }
   });
 
   it('base64url ida e volta', () => {
-    const bytes = Uint8Array.from({ length: 33 }, (_, i) => i * 7);
+    const bytes = Uint8Array.from({ length: 33 }, (_, indice) => indice * 7);
     expect(deBase64url(paraBase64url(bytes))).toEqual(bytes);
     expect(deBase64url('a+b')).toBeNull();
   });

@@ -36,10 +36,10 @@ export interface Responsavel {
 
 export const VERSAO_TERMOS = '2026-12-20';
 
-const operadoPor = (r: Responsavel) => (r.controlador ? `por ${r.controlador}` : 'pela empresa que publica o app na loja');
-const canal = (r: Responsavel) => (r.contato ? `pelo e-mail ${r.contato}` : 'pelo e-mail de contato da página do app na loja');
+const operadoPor = (empresa: Responsavel) => (empresa.controlador ? `por ${empresa.controlador}` : 'pela empresa que publica o app na loja');
+const canal = (empresa: Responsavel) => (empresa.contato ? `pelo e-mail ${empresa.contato}` : 'pelo e-mail de contato da página do app na loja');
 
-export function termos(r: Responsavel = {}): Documento {
+export function termos(empresa: Responsavel = {}): Documento {
   return {
     titulo: 'Termos de uso',
     versao: VERSAO_TERMOS,
@@ -47,7 +47,7 @@ export function termos(r: Responsavel = {}): Documento {
       {
         titulo: 'Quem somos',
         paragrafos: [
-          `O Acessa Evento é operado ${operadoPor(r)}. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.`,
+          `O Acessa Evento é operado ${operadoPor(empresa)}. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.`,
           'Cada evento tem uma organização própria. Ela é quem vende o ingresso e responde pela programação, pelos preços e pelos recursos oferecidos.',
         ],
       },
@@ -64,7 +64,7 @@ export function termos(r: Responsavel = {}): Documento {
         paragrafos: [
           'Antes de pagar você vê o preço final, que é o valor cobrado.',
           'Comprou pelo app, pode desistir em até 7 dias depois da compra e recebe todo o valor de volta, pela mesma forma de pagamento (Código de Defesa do Consumidor, art. 49).',
-          `Depois desse prazo, vale a política de cancelamento do evento. Para desistir ou pedir reembolso, escreva ${canal(r)}.`,
+          `Depois desse prazo, vale a política de cancelamento do evento. Para desistir ou pedir reembolso, escreva ${canal(empresa)}.`,
         ],
       },
       {
@@ -90,7 +90,7 @@ export function termos(r: Responsavel = {}): Documento {
   };
 }
 
-export function privacidade(r: Responsavel = {}): Documento {
+export function privacidade(empresa: Responsavel = {}): Documento {
   return {
     titulo: 'Política de privacidade',
     versao: VERSAO_TERMOS,
@@ -98,9 +98,9 @@ export function privacidade(r: Responsavel = {}): Documento {
       {
         titulo: 'Quem cuida dos seus dados',
         paragrafos: [
-          `${r.controlador ?? 'A empresa que publica o app na loja'} decide como os dados da sua conta são tratados (controladora, pela LGPD).`,
+          `${empresa.controlador ?? 'A empresa que publica o app na loja'} decide como os dados da sua conta são tratados (controladora, pela LGPD).`,
           'A organização de cada evento é controladora dos dados da inscrição nesse evento. Nós tratamos esses dados em nome dela.',
-          `O encarregado de dados atende ${canal(r)}. Respondemos em até 15 dias.`,
+          `O encarregado de dados atende ${canal(empresa)}. Respondemos em até 15 dias.`,
         ],
       },
       {
@@ -143,7 +143,7 @@ export function privacidade(r: Responsavel = {}): Documento {
         titulo: 'Seus direitos',
         paragrafos: [
           'Em Ajuda, a qualquer momento: baixar todos os seus dados e excluir a sua conta.',
-          `Também ${canal(r)}: confirmar o que guardamos, corrigir um dado, saber com quem compartilhamos, retirar o consentimento de um pedido de acessibilidade e pedir que ele seja apagado antes do prazo.`,
+          `Também ${canal(empresa)}: confirmar o que guardamos, corrigir um dado, saber com quem compartilhamos, retirar o consentimento de um pedido de acessibilidade e pedir que ele seja apagado antes do prazo.`,
           'Se não ficar satisfeito com a resposta, você pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), em gov.br/anpd.',
         ],
       },

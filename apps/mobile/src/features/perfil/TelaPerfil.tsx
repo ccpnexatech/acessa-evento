@@ -31,7 +31,7 @@ interface Props {
   readonly onPrivacidade?: () => void;
 }
 
-const falha = (e: unknown, padrao: string) => (e instanceof Error && e.message ? e.message : padrao);
+const mensagemDoErro = (erro: unknown, padrao: string) => (erro instanceof Error && erro.message ? erro.message : padrao);
 
 export function TelaPerfil({ nome, email, onSair, onOrganizar, onBoasVindas, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes, onBaixarDados, onExcluirConta, onTermos, onPrivacidade }: Props) {
   const { contraste, definirContraste, vibracaoLigada, definirVibracao } = useTema();
@@ -46,8 +46,8 @@ export function TelaPerfil({ nome, email, onSair, onOrganizar, onBoasVindas, onV
     setBaixando(true);
     try {
       await onBaixarDados();
-    } catch (e) {
-      setErroDados(falha(e, 'Não deu para baixar agora. Confira a internet e tente de novo.'));
+    } catch (erro) {
+      setErroDados(mensagemDoErro(erro, 'Não deu para baixar agora. Confira a internet e tente de novo.'));
     } finally {
       setBaixando(false);
     }
@@ -59,8 +59,8 @@ export function TelaPerfil({ nome, email, onSair, onOrganizar, onBoasVindas, onV
     try {
       await onExcluirConta();
       setExcluir(false);
-    } catch (e) {
-      setErroExcluir(falha(e, 'Não deu para excluir agora. Confira a internet e tente de novo.'));
+    } catch (erro) {
+      setErroExcluir(mensagemDoErro(erro, 'Não deu para excluir agora. Confira a internet e tente de novo.'));
     } finally {
       setExcluindo(false);
     }
@@ -97,8 +97,8 @@ export function TelaPerfil({ nome, email, onSair, onOrganizar, onBoasVindas, onV
       <Secao titulo="Preferências">
         <Texto variante="subtitulo" accessibilityRole="header">Alto contraste</Texto>
         <View accessibilityRole="radiogroup" accessibilityLabel="Alto contraste" style={estilos.grupo}>
-          {OPCOES_CONTRASTE.map((o) => (
-            <OpcaoRadio key={o.valor} rotulo={o.rotulo} dica={o.dica} marcado={o.valor === contraste} onPress={() => definirContraste(o.valor)} />
+          {OPCOES_CONTRASTE.map((opcao) => (
+            <OpcaoRadio key={opcao.valor} rotulo={opcao.rotulo} dica={opcao.dica} marcado={opcao.valor === contraste} onPress={() => definirContraste(opcao.valor)} />
           ))}
         </View>
         <CaixaMarcar rotulo="Vibrar de leve ao tocar" dica="A vibração sempre vem junto de um aviso na tela." marcado={vibracaoLigada} onMudar={definirVibracao} />

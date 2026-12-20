@@ -40,9 +40,9 @@ export class FilaCheckins {
   }
 
   /** Grava antes de responder: se o app fechar, o check-in não se perde. */
-  async adicionar(c: CheckinLocal): Promise<void> {
-    this.#pendentes = [...this.#pendentes, c];
-    this.#feitos = [...this.#feitos, c];
+  async adicionar(checkinLocal: CheckinLocal): Promise<void> {
+    this.#pendentes = [...this.#pendentes, checkinLocal];
+    this.#feitos = [...this.#feitos, checkinLocal];
     await this.#salvar();
   }
 
@@ -55,8 +55,8 @@ export class FilaCheckins {
     while (this.#pendentes.length) {
       const lote = this.#pendentes.slice(0, LOTE);
       await requisitar('POST', `/credenciamento/${encodeURIComponent(slug)}/checkins`, { corpo: { checkins: lote } });
-      const ids = new Set(lote.map((c) => c.id));
-      this.#pendentes = this.#pendentes.filter((c) => !ids.has(c.id));
+      const ids = new Set(lote.map((enviado) => enviado.id));
+      this.#pendentes = this.#pendentes.filter((checkinLocal) => !ids.has(checkinLocal.id));
       enviados += lote.length;
       await this.#salvar();
     }

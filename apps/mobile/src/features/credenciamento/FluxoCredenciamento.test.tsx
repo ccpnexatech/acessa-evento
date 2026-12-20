@@ -22,27 +22,27 @@ function LeitorFalso({ onLer }: PropsLeitor) {
 
 function rede() {
   const estado = { online: true, enviados: [] as CheckinLocal[] };
-  const requisitar = (async (metodo: string, caminho: string, o?: { corpo?: { checkins: CheckinLocal[] } }) => {
+  const requisitar = (async (metodo: string, caminho: string, opcoes?: { corpo?: { checkins: CheckinLocal[] } }) => {
     if (!estado.online) throw new ErroApi(0, 'sem_conexao', 'Sem internet.');
     if (caminho.endsWith('/pacote')) return { status: 200, dados: PACOTE, etag: null };
-    if (metodo === 'POST') estado.enviados.push(...(o?.corpo?.checkins ?? []));
+    if (metodo === 'POST') estado.enviados.push(...(opcoes?.corpo?.checkins ?? []));
     return { status: 200, dados: { resultado: [] }, etag: null };
   }) as Requisitor;
   return { estado, requisitar };
 }
 
-let n = 0;
-async function montar(r = rede(), cofre = cofreEmMemoria()) {
+let numero = 0;
+async function montar(servidor = rede(), cofre = cofreEmMemoria()) {
   const vibrar = jest.fn();
   await render(
     <ProvedorKit>
-      <ProvedorCredenciamento slug="cocal-2026" requisitar={r.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`} agora={() => AGORA}>
+      <ProvedorCredenciamento slug="cocal-2026" requisitar={servidor.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++numero).padStart(12, '0')}`} agora={() => AGORA}>
         <FluxoCredenciamento Leitor={LeitorFalso} vibrar={vibrar} onSair={jest.fn()} agora={() => AGORA} />
       </ProvedorCredenciamento>
     </ProvedorKit>,
   );
   await screen.findByRole('button', { name: 'Ler QR' });
-  return { ...r, vibrar };
+  return { ...servidor, vibrar };
 }
 
 async function ler(texto: string) {
@@ -101,19 +101,19 @@ describe('FluxoCredenciamento', () => {
   });
 
   it('sem internet: 12 leituras aceitas, "12 na fila", e a fila zera quando a internet volta', async () => {
-    const r = rede();
-    await montar(r);
-    r.estado.online = false;
-    for (let i = 0; i < 12; i++) {
-      await ler(token(`01900000-0000-7000-8000-0000000001${String(i).padStart(2, '0')}`));
+    const servidor = rede();
+    await montar(servidor);
+    servidor.estado.online = false;
+    for (let indice = 0; indice < 12; indice++) {
+      await ler(token(`01900000-0000-7000-8000-0000000001${String(indice).padStart(2, '0')}`));
       await screen.findByRole('header', { name: 'Pode entrar' });
     }
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
     expect(await screen.findByText('12 na fila. Enviamos quando a internet voltar.')).toBeTruthy();
-    r.estado.online = true;
+    servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Atualizar a lista' }));
     expect(await screen.findByText('Tudo enviado.')).toBeTruthy();
-    expect(r.estado.enviados).toHaveLength(12);
+    expect(servidor.estado.enviados).toHaveLength(12);
   });
 
   it('check-in manual: busca pelo nome, exige documento e vai para a fila como manual', async () => {
@@ -140,17 +140,17 @@ describe('FluxoCredenciamento', () => {
 
 describe('sem lista no aparelho', () => {
   it('sem internet na primeira vez, explica e oferece baixar', async () => {
-    const r = rede();
-    r.estado.online = false;
+    const servidor = rede();
+    servidor.estado.online = false;
     await render(
       <ProvedorKit>
-        <ProvedorCredenciamento slug="cocal-2026" requisitar={r.requisitar} cofre={cofreEmMemoria()} gerarId={() => 'x'}>
+        <ProvedorCredenciamento slug="cocal-2026" requisitar={servidor.requisitar} cofre={cofreEmMemoria()} gerarId={() => 'x'}>
           <FluxoCredenciamento Leitor={LeitorFalso} vibrar={jest.fn()} onSair={jest.fn()} />
         </ProvedorCredenciamento>
       </ProvedorKit>,
     );
     expect(await screen.findByRole('button', { name: 'Baixar a lista' })).toBeTruthy();
-    r.estado.online = true;
+    servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Baixar a lista' }));
     expect(await screen.findByRole('button', { name: 'Ler QR' })).toBeTruthy();
   });

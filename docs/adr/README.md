@@ -54,3 +54,4 @@
 | 0050 | [Listas pensadas para quem tem vários eventos](0050-listas-com-varios-eventos.md) | Aceita |
 | 0051 | [Agenda no desenho do design, uma peça por arquivo e Tailwind nos testes](0051-agenda-do-design-e-pecas-em-arquivos-proprios.md) | Aceita |
 | 0052 | [Sessão, ingresso e portão da equipe no desenho do design](0052-sessao-ingresso-e-portao-no-desenho-do-design.md) | Aceita |
+| 0053 | [Nomes por extenso no app e no kit](0053-nomes-por-extenso.md) | Aceita |

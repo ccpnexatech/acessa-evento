@@ -105,6 +105,13 @@ export default tseslint.config(
       'acessibilidade/imagem-com-descricao': 'error',
     },
   },
+  {
+    // Nomes por extenso (ADR 0053): quem lê não precisa adivinhar o que é "e", "r" ou "c".
+    // A matemática de cor segue a notação das fórmulas (L, a, b), por isso fica de fora.
+    files: ['apps/mobile/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['packages/ui/src/cor/**'],
+    rules: { 'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }] },
+  },
   // App móvel: kit como única fonte de interface (ADR 0039) e fronteiras
   // entre pastas (ADR 0041). Cada bloco repete as regras que valem para os
   // seus arquivos, porque no flat config a última ocorrência de uma regra vence.

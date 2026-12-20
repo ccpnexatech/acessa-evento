@@ -19,17 +19,17 @@ const arquivo = (chave: string): File => {
 /** Um arquivo JSON por chave, na pasta de documentos do app (fica fora de backups de outros apps). */
 export const cofreArquivos: Cofre = {
   async ler(chave) {
-    const f = arquivo(chave);
-    return f.exists ? f.text() : null;
+    const guardado = arquivo(chave);
+    return guardado.exists ? guardado.text() : null;
   },
   async gravar(chave, valor) {
-    const f = arquivo(chave);
-    if (!f.exists) f.create();
-    await f.write(valor);
+    const guardado = arquivo(chave);
+    if (!guardado.exists) guardado.create();
+    await guardado.write(valor);
   },
   async apagar(chave) {
-    const f = arquivo(chave);
-    if (f.exists) f.delete();
+    const guardado = arquivo(chave);
+    if (guardado.exists) guardado.delete();
   },
 };
 
@@ -37,12 +37,12 @@ export function cofreEmMemoria(): Cofre & { readonly conteudo: Map<string, strin
   const conteudo = new Map<string, string>();
   return {
     conteudo,
-    ler: async (c) => conteudo.get(c) ?? null,
-    gravar: async (c, v) => {
-      conteudo.set(c, v);
+    ler: async (chave) => conteudo.get(chave) ?? null,
+    gravar: async (chave, valor) => {
+      conteudo.set(chave, valor);
     },
-    apagar: async (c) => {
-      conteudo.delete(c);
+    apagar: async (chave) => {
+      conteudo.delete(chave);
     },
   };
 }

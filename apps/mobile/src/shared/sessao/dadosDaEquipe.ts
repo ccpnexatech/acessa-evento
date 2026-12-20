@@ -16,7 +16,7 @@ const chavesDoCredenciamento = (slug: string): string[] => [`credenciamento-${sl
 
 async function leitores(cofre: Cofre): Promise<string[]> {
   const lista = await lerJson<unknown>(cofre, CHAVE_LEITORES);
-  return Array.isArray(lista) ? lista.filter((s): s is string => typeof s === 'string' && /^[a-z0-9-]{1,60}$/.test(s)) : [];
+  return Array.isArray(lista) ? lista.filter((slug): slug is string => typeof slug === 'string' && /^[a-z0-9-]{1,60}$/.test(slug)) : [];
 }
 
 export async function registrarLeitor(cofre: Cofre, slug: string): Promise<void> {
@@ -31,9 +31,9 @@ async function pendentesEm(cofre: Cofre, chave: string): Promise<number> {
 
 /** Check-ins e leituras feitos neste aparelho que ainda não chegaram ao servidor. */
 export async function pendentesDaEquipe(cofre: Cofre): Promise<number> {
-  const filas = [`credenciamento-${EVENTO_SLUG}-fila`, ...(await leitores(cofre)).map((s) => `acessos-${s}-fila`)];
-  const contagens = await Promise.all(filas.map((f) => pendentesEm(cofre, f)));
-  return contagens.reduce((a, b) => a + b, 0);
+  const filas = [`credenciamento-${EVENTO_SLUG}-fila`, ...(await leitores(cofre)).map((slug) => `acessos-${slug}-fila`)];
+  const contagens = await Promise.all(filas.map((fila) => pendentesEm(cofre, fila)));
+  return contagens.reduce((total, quantidade) => total + quantidade, 0);
 }
 
 export async function apagarDadosDaEquipe(cofre: Cofre): Promise<void> {

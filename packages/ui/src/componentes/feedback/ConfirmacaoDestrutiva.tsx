@@ -24,16 +24,16 @@ export interface PropsConfirmacao {
 }
 
 export function ConfirmacaoDestrutiva({ visivel, titulo, mensagem, rotuloConfirmar, rotuloCancelar = 'Cancelar', onConfirmar, onCancelar, carregando = false, children }: PropsConfirmacao) {
-  const { cartela: c, modo, reduzirMovimento } = useTema();
+  const { cartela, modo, reduzirMovimento } = useTema();
   const margens = useMargensSeguras();
   return (
     <Modal visible={visivel} transparent animationType={reduzirMovimento ? 'none' : 'slide'} onRequestClose={onCancelar} statusBarTranslucent>
       <View style={[estilos.fundo, { backgroundColor: modo === 'escuro' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.4)' }]}>
         <View
           accessibilityViewIsModal
-          style={[estilos.folha, { backgroundColor: c.superficie, paddingBottom: margens.bottom + espaco['4'] }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: c.texto }]}
+          style={[estilos.folha, { backgroundColor: cartela.superficie, paddingBottom: margens.bottom + espaco['4'] }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}
         >
-          <View style={[estilos.alca, { backgroundColor: c.bordaControle }]} />
+          <View style={[estilos.alca, { backgroundColor: cartela.bordaControle }]} />
           <Titulo nivel="secao">{titulo}</Titulo>
           <Texto variante="corpoGrande">{mensagem}</Texto>
           {children}

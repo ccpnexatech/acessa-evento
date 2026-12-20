@@ -7,10 +7,10 @@ import { useTema } from '../../tema/ProvedorKit.tsx';
 import { Texto } from '../base/Texto.tsx';
 
 export function Carregando({ rotulo = 'Carregando' }: { readonly rotulo?: string }) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={rotulo} style={estilos.carregando}>
-      <ActivityIndicator color={c.marca} size="large" accessibilityElementsHidden importantForAccessibility="no" />
+      <ActivityIndicator color={cartela.marca} size="large" accessibilityElementsHidden importantForAccessibility="no" />
       <Texto tom="suave" centro>{rotulo}</Texto>
     </View>
   );

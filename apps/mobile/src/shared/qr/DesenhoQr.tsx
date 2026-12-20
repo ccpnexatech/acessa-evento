@@ -9,26 +9,26 @@ import { QR } from '@acessa-evento/ui';
 import qrcode from 'qrcode-generator';
 
 export function matrizQr(texto: string): boolean[][] {
-  const q = qrcode(0, 'M');
-  q.addData(texto, 'Byte');
-  q.make();
-  const n = q.getModuleCount();
-  return Array.from({ length: n }, (_, l) => Array.from({ length: n }, (_, c) => q.isDark(l, c)));
+  const codigo = qrcode(0, 'M');
+  codigo.addData(texto, 'Byte');
+  codigo.make();
+  const lado = codigo.getModuleCount();
+  return Array.from({ length: lado }, (_, linha) => Array.from({ length: lado }, (_, coluna) => codigo.isDark(linha, coluna)));
 }
 
 /** Junta módulos escuros vizinhos da mesma linha num só retângulo. */
 export function faixas(linha: readonly boolean[]): { inicio: number; tamanho: number }[] {
-  const r: { inicio: number; tamanho: number }[] = [];
+  const faixasDaLinha: { inicio: number; tamanho: number }[] = [];
   let inicio = -1;
-  linha.forEach((escuro, i) => {
-    if (escuro && inicio < 0) inicio = i;
-    if ((!escuro || i === linha.length - 1) && inicio >= 0) {
-      const fim = escuro ? i + 1 : i;
-      r.push({ inicio, tamanho: fim - inicio });
+  linha.forEach((escuro, indice) => {
+    if (escuro && inicio < 0) inicio = indice;
+    if ((!escuro || indice === linha.length - 1) && inicio >= 0) {
+      const fim = escuro ? indice + 1 : indice;
+      faixasDaLinha.push({ inicio, tamanho: fim - inicio });
       inicio = -1;
     }
   });
-  return r;
+  return faixasDaLinha;
 }
 
 interface Props {
@@ -49,10 +49,10 @@ export function DesenhoQr({ valor, tamanho, rotulo }: Props) {
       accessibilityLabel={rotulo}
       style={{ width: tamanho, height: tamanho, backgroundColor: QR.fundo, padding: modulo * MARGEM }}
     >
-      {matriz.map((linha, l) => (
-        <View key={l} style={{ height: modulo, flexDirection: 'row' }}>
-          {faixas(linha).map((f) => (
-            <View key={f.inicio} style={{ position: 'absolute', left: f.inicio * modulo, width: f.tamanho * modulo, height: modulo, backgroundColor: QR.modulo }} />
+      {matriz.map((linha, indice) => (
+        <View key={indice} style={{ height: modulo, flexDirection: 'row' }}>
+          {faixas(linha).map((faixa) => (
+            <View key={faixa.inicio} style={{ position: 'absolute', left: faixa.inicio * modulo, width: faixa.tamanho * modulo, height: modulo, backgroundColor: QR.modulo }} />
           ))}
         </View>
       ))}

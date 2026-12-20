@@ -14,12 +14,12 @@ export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
   readonly rotulo: string;
   readonly dica?: string;
   readonly marcado: boolean;
-  readonly onMudar: (v: boolean) => void;
+  readonly onMudar: (marcado: boolean) => void;
   readonly erro?: string | null;
   /** Conteúdo fora da área de toque da caixa (links dos termos, relatório U1). */
   readonly extra?: ReactNode;
 }) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   return (
     <View style={estilos.campo}>
       <Tocavel
@@ -31,8 +31,8 @@ export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
         onPress={() => onMudar(!marcado)}
         style={estilos.marcar}
       >
-        <View style={[estilos.caixa, { borderColor: erro ? c.erro : marcado ? c.marca : c.bordaControle, backgroundColor: marcado ? c.marca : c.superficie }]}>
-          {marcado ? <Icone nome="certo" tamanho={20} cor={c.sobreMarca} /> : null}
+        <View style={[estilos.caixa, { borderColor: erro ? cartela.erro : marcado ? cartela.marca : cartela.bordaControle, backgroundColor: marcado ? cartela.marca : cartela.superficie }]}>
+          {marcado ? <Icone nome="certo" tamanho={20} cor={cartela.sobreMarca} /> : null}
         </View>
         <View style={estilos.flex}>
           <Texto variante="corpoGrande">{rotulo}</Texto>

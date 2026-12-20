@@ -8,13 +8,13 @@ import { EVENTO, INGRESSO, apiFalsa, recusado, semRede } from './fixtures';
 import type { Chamada } from './fixtures';
 import type { Ingresso } from './modelo';
 
-let n = 0;
-const gerarChave = () => `chave-${++n}`;
+let numero = 0;
+const gerarChave = () => `chave-${++numero}`;
 
 const MEIA = { id: 't4', nome: 'Meia-entrada', descricao: 'Os três dias, metade do preço.', precoCentavos: 22500, esgotado: false, modalidade: 'meia' as const };
 const EVENTO_COM_MEIA = { ...EVENTO, tipos: [...EVENTO.tipos, MEIA] };
 
-async function montar(responder?: (c: Chamada) => Ingresso | Error, evento = EVENTO_COM_MEIA) {
+async function montar(responder?: (chamada: Chamada) => Ingresso | Error, evento = EVENTO_COM_MEIA) {
   const { api, chamadas } = apiFalsa(responder);
   const onConcluido = jest.fn();
   await render(
@@ -28,7 +28,7 @@ async function montar(responder?: (c: Chamada) => Ingresso | Error, evento = EVE
 async function irAtePagamento(recursos: string[] = []) {
   await fireEvent.press(screen.getByRole('radio', { name: /^Congressista/ }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-  for (const r of recursos) await fireEvent.press(screen.getByRole('checkbox', { name: r }));
+  for (const texto of recursos) await fireEvent.press(screen.getByRole('checkbox', { name: texto }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
 }
 
@@ -93,7 +93,7 @@ describe('FluxoInscricao', () => {
     expect(await screen.findByText(/Não cobramos duas vezes/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
     await screen.findByRole('header', { name: 'Inscrição confirmada: COCAL 2026' });
-    expect(chamadas.map((c) => c.chave)).toEqual([chamadas[0]?.chave, chamadas[0]?.chave]);
+    expect(chamadas.map((chamada) => chamada.chave)).toEqual([chamadas[0]?.chave, chamadas[0]?.chave]);
   });
 
   it('esgotou durante o pagamento: avisa e pede outro ingresso', async () => {

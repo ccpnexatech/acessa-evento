@@ -17,7 +17,7 @@ export default function Agenda() {
   const router = useRouter();
   const faixa = useFaixa();
   const { ingressos } = useIngressos();
-  const ingresso = ingressos.find((i) => i.evento.slug === EVENTO_SLUG);
+  const ingresso = ingressos.find((candidato) => candidato.evento.slug === EVENTO_SLUG);
   const [aberta, setAberta] = useState<string | undefined>();
 
   useEffect(() => {

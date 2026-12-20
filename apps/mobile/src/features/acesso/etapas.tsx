@@ -9,7 +9,7 @@ import { PRIVACIDADE, TERMOS } from '../../shared/termos/textos';
 import type { Documento } from '../../shared/termos/textos';
 import { ErroApi } from '../../shared/api/cliente';
 
-const mensagem = (e: unknown): string => (e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.');
+const mensagem = (erro: unknown): string => (erro instanceof ErroApi ? erro.message : 'Algo deu errado. Tente de novo.');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 
 export function EtapaEntrar({ onPedirCodigo, onExplorar }: { onPedirCodigo: (email: string) => Promise<void>; onExplorar?: () => void }) {
@@ -27,8 +27,8 @@ export function EtapaEntrar({ onPedirCodigo, onExplorar }: { onPedirCodigo: (ema
     setEnviando(true);
     try {
       await onPedirCodigo(limpo);
-    } catch (e) {
-      setErro(mensagem(e));
+    } catch (falha) {
+      setErro(mensagem(falha));
     } finally {
       setEnviando(false);
     }
@@ -83,8 +83,8 @@ export function EtapaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodi
     setEnviando(true);
     try {
       await onEntrar(codigo);
-    } catch (e) {
-      setErro(mensagem(e));
+    } catch (falha) {
+      setErro(mensagem(falha));
       setCodigo('');
     } finally {
       setEnviando(false);
@@ -96,8 +96,8 @@ export function EtapaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodi
     try {
       await onReenviar();
       setAviso('Enviamos um novo código.');
-    } catch (e) {
-      setErro(mensagem(e));
+    } catch (falha) {
+      setErro(mensagem(falha));
     }
   };
 
@@ -110,7 +110,7 @@ export function EtapaCodigo({ email, onEntrar, onReenviar, onVoltar }: PropsCodi
         erro={erro}
         grande
         value={codigo}
-        onChangeText={(t) => setCodigo(t.replace(/\D/g, '').slice(0, 6))}
+        onChangeText={(texto) => setCodigo(texto.replace(/\D/g, '').slice(0, 6))}
         keyboardType="number-pad"
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
@@ -148,8 +148,8 @@ export function EtapaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAc
     setEnviando(true);
     try {
       await onConcluir({ nomeCracha: limpo, aceitaTermos: true });
-    } catch (e) {
-      setErroGeral(mensagem(e));
+    } catch (erro) {
+      setErroGeral(mensagem(erro));
     } finally {
       setEnviando(false);
     }

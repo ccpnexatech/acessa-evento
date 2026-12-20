@@ -33,8 +33,8 @@ describe('contrasteAtivo', () => {
     ['sistema', false, false],
     ['ligado', false, true],
     ['desligado', true, false],
-  ] as const)('preferência %s, sistema %s → %s', (p, sistema, esperado) => {
-    expect(contrasteAtivo(p, sistema)).toBe(esperado);
+  ] as const)('preferência %s, sistema %s → %s', (escolha, sistema, esperado) => {
+    expect(contrasteAtivo(escolha, sistema)).toBe(esperado);
   });
 });
 

@@ -4,7 +4,7 @@ import { paraBase64url } from '../../shared/portao/token';
 import type { Pacote } from './modelo';
 
 const PRIVADA = new Uint8Array(32).fill(7);
-const ascii = (t: string) => Uint8Array.from(t, (c) => c.charCodeAt(0));
+const ascii = (texto: string) => Uint8Array.from(texto, (caractere) => caractere.charCodeAt(0));
 
 export const CHAVE = { kid: 'k1', publica: paraBase64url(ed25519.getPublicKey(PRIVADA)) };
 export const EVENTO_ID = '01900000-0000-7000-8000-0000000000e1';

@@ -43,13 +43,13 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
         if (!vivo) return;
         // Versão nova enquanto a pessoa não começou: troca. No meio do caminho, mantém a que ela está usando.
         setAssistente((atual) => (atual && atual.versao === novo.versao ? atual : novo));
-        setCaminho((c) => (c.length > 1 ? c : [{ id: novo.grafo.inicio }]));
+        setCaminho((lista) => (lista.length > 1 ? lista : [{ id: novo.grafo.inicio }]));
         void servico.enviarPendentes();
-      } catch (e) {
+      } catch (falha) {
         if (vivo && !salvo) {
-          setErro(e instanceof ErroApi && e.status === 0
+          setErro(falha instanceof ErroApi && falha.status === 0
             ? 'Precisamos de internet uma vez para baixar o assistente. Depois ele funciona sem conexão.'
-            : e instanceof Error ? e.message : 'Não foi possível abrir o assistente.');
+            : falha instanceof Error ? falha.message : 'Não foi possível abrir o assistente.');
         }
       } finally {
         if (vivo) setCarregando(false);
@@ -66,8 +66,8 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
   // O leitor de tela ouve a posição e a pergunta antes das opções (feature 05).
   const anuncio = no?.tipo === 'pergunta' && assistente && atual
     ? (() => {
-        const p = progresso(assistente.grafo, atual.id, caminho.length - 1);
-        return `Pergunta ${p.atual} de ${p.total}. ${no.texto}`;
+        const posicao = progresso(assistente.grafo, atual.id, caminho.length - 1);
+        return `Pergunta ${posicao.atual} de ${posicao.total}. ${no.texto}`;
       })()
     : no?.tipo === 'resposta' && !fim ? `${no.titulo}. ${no.texto}` : null;
   useEffect(() => {
@@ -85,11 +85,11 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
 
   const escolher = (indice: number, destino: string) => {
     setFim(null);
-    setCaminho((c) => [...c.slice(0, -1), { id: atual.id, escolha: indice }, { id: destino }]);
+    setCaminho((lista) => [...lista.slice(0, -1), { id: atual.id, escolha: indice }, { id: destino }]);
   };
   const voltar = () => {
     setFim(null);
-    setCaminho((c) => (c.length > 1 ? c.slice(0, -1) : c));
+    setCaminho((lista) => (lista.length > 1 ? lista.slice(0, -1) : lista));
   };
   const recomecar = () => {
     setFim(null);
@@ -105,12 +105,12 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
   }
 
   if (no.tipo === 'pergunta') {
-    const p = progresso(assistente.grafo, atual.id, caminho.length - 1);
+    const posicao = progresso(assistente.grafo, atual.id, caminho.length - 1);
     return (
       <Tela titulo="Assistente do evento">
-        <PerguntaAtual rotulo={`Pergunta ${p.atual} de ${p.total}`} texto={no.texto} />
+        <PerguntaAtual rotulo={`Pergunta ${posicao.atual} de ${posicao.total}`} texto={no.texto} />
         <View style={estilos.opcoes}>
-          {no.opcoes.map((o, i) => <BotaoOpcao key={`${atual.id}-${i}`} rotulo={o.rotulo} selecionada={atual.escolha === i} onPress={() => escolher(i, o.destino)} />)}
+          {no.opcoes.map((opcao, indice) => <BotaoOpcao key={`${atual.id}-${indice}`} rotulo={opcao.rotulo} selecionada={atual.escolha === indice} onPress={() => escolher(indice, opcao.destino)} />)}
         </View>
         {caminho.length > 1 ? <Botao variante="secundario" rotulo="Voltar" onPress={voltar} /> : null}
         <Botao variante="texto" rotulo="Não encontrei. Falar com a organização" onPress={() => setFim('canais')} />
@@ -178,21 +178,21 @@ const ACAO_CANAL: Readonly<Record<Canal['tipo'], string>> = { email: 'Enviar e-m
 const NOME_CANAL: Readonly<Record<Canal['tipo'], string>> = { email: 'e-mail', telefone: 'telefone', whatsapp: 'whatsapp', balcao: 'balcão' };
 
 /** "Abrir o WhatsApp", sem repetir o nome quando o rótulo já diz o canal (relatório U6). */
-export function nomeDoBotaoDoCanal(c: Pick<Canal, 'tipo' | 'rotulo'>): string {
-  return c.rotulo.toLocaleLowerCase('pt-BR').includes(NOME_CANAL[c.tipo]) ? ACAO_CANAL[c.tipo] : `${ACAO_CANAL[c.tipo]}: ${c.rotulo}`;
+export function nomeDoBotaoDoCanal(canal: Pick<Canal, 'tipo' | 'rotulo'>): string {
+  return canal.rotulo.toLocaleLowerCase('pt-BR').includes(NOME_CANAL[canal.tipo]) ? ACAO_CANAL[canal.tipo] : `${ACAO_CANAL[canal.tipo]}: ${canal.rotulo}`;
 }
 
 function TelaCanais({ canais, abrirLink, onVoltar }: { canais: readonly Canal[]; abrirLink: (url: string) => void; onVoltar: () => void }) {
   const { cartela } = useTema();
   return (
     <Tela titulo="Falar com a organização" voltar={onVoltar} rotuloVoltar="Voltar ao assistente">
-      {canais.map((c) => {
-        const link = linkCanal(c);
+      {canais.map((canal) => {
+        const link = linkCanal(canal);
         return (
-          <View key={`${c.tipo}-${c.valor}`} style={[estilos.canal, { backgroundColor: cartela.superficie }]}>
-            <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cartela.texto }]}>{c.rotulo}</Texto>
-            <Texto variante="corpoGrande" style={[estilos.valorCanal, { color: cartela.textoSuave }]}>{c.valor}</Texto>
-            {link ? <Botao variante="secundario" icone="abrirFora" rotulo={nomeDoBotaoDoCanal(c)} onPress={() => abrirLink(link)} /> : null}
+          <View key={`${canal.tipo}-${canal.valor}`} style={[estilos.canal, { backgroundColor: cartela.superficie }]}>
+            <Texto variante="subtitulo" style={[estilos.rotuloOpcao, { color: cartela.texto }]}>{canal.rotulo}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.valorCanal, { color: cartela.textoSuave }]}>{canal.valor}</Texto>
+            {link ? <Botao variante="secundario" icone="abrirFora" rotulo={nomeDoBotaoDoCanal(canal)} onPress={() => abrirLink(link)} /> : null}
           </View>
         );
       })}

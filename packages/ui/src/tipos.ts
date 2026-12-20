@@ -36,12 +36,12 @@ export type Variante = keyof typeof tipos;
 
 /** Estilo de texto da variante. Sem a fonte carregada, usa a do sistema com o mesmo peso. */
 export function estiloDeTipo(variante: Variante, fontes: boolean, peso?: Peso): TextStyle {
-  const t: Estilo = tipos[variante];
-  const p = peso ?? t.peso;
+  const estilo: Estilo = tipos[variante];
+  const pesoFinal = peso ?? estilo.peso;
   return {
-    fontSize: t.tamanho,
-    lineHeight: t.linha,
-    ...(t.espacamento ? { letterSpacing: t.espacamento } : {}),
-    ...(fontes ? { fontFamily: familias[p] } : { fontWeight: p }),
+    fontSize: estilo.tamanho,
+    lineHeight: estilo.linha,
+    ...(estilo.espacamento ? { letterSpacing: estilo.espacamento } : {}),
+    ...(fontes ? { fontFamily: familias[pesoFinal] } : { fontWeight: pesoFinal }),
   };
 }

@@ -3,20 +3,20 @@ import { usePuxar } from './usePuxar';
 
 test('com recarga do useCarga, o giro dura até a carga terminar', async () => {
   const recarregar = jest.fn();
-  const { result, rerender } = await renderHook(({ c }: { c: boolean }) => usePuxar(recarregar, c), { initialProps: { c: false } });
+  const { result, rerender } = await renderHook(({ ativo }: { ativo: boolean }) => usePuxar(recarregar, ativo), { initialProps: { ativo: false } });
   expect(result.current.atualizando).toBe(false);
   await act(() => result.current.aoAtualizar());
   expect(recarregar).toHaveBeenCalledTimes(1);
   expect(result.current.atualizando).toBe(true);
-  await rerender({ c: true });
+  await rerender({ ativo: true });
   expect(result.current.atualizando).toBe(true);
-  await rerender({ c: false });
+  await rerender({ ativo: false });
   expect(result.current.atualizando).toBe(false);
 });
 
 test('carregar sem ter puxado não mostra o giro', async () => {
-  const { result, rerender } = await renderHook(({ c }: { c: boolean }) => usePuxar(jest.fn(), c), { initialProps: { c: false } });
-  await rerender({ c: true });
+  const { result, rerender } = await renderHook(({ ativo }: { ativo: boolean }) => usePuxar(jest.fn(), ativo), { initialProps: { ativo: false } });
+  await rerender({ ativo: true });
   expect(result.current.atualizando).toBe(false);
 });
 

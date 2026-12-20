@@ -3,7 +3,7 @@ import type { Documento } from './textos';
 
 export function paraMarkdown(doc: Documento): string {
   const [ano, mes, dia] = doc.versao.split('-');
-  const corpo = doc.secoes.map((s) => [`### ${s.titulo}`, '', ...s.paragrafos.flatMap((p) => [p, ''])].join('\n')).join('\n');
+  const corpo = doc.secoes.map((secao) => [`### ${secao.titulo}`, '', ...secao.paragrafos.flatMap((paragrafo) => [paragrafo, ''])].join('\n')).join('\n');
   return `## ${doc.titulo}\n\nVersão de ${dia}/${mes}/${ano}.\n\n${corpo}`;
 }
 

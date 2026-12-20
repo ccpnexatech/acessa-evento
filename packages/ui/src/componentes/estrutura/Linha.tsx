@@ -18,7 +18,7 @@ export function Linha({ titulo, descricao, icone, onPress, direita, testID }: {
   readonly direita?: ReactNode;
   readonly testID?: string;
 }) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   return (
     <Tocavel
       accessibilityRole="button"
@@ -26,14 +26,14 @@ export function Linha({ titulo, descricao, icone, onPress, direita, testID }: {
       {...(descricao ? { accessibilityHint: descricao } : {})}
       onPress={onPress}
       {...(testID ? { testID } : {})}
-      style={({ pressed }) => [estilos.linha, { backgroundColor: pressed ? c.superficieSuave : 'transparent' }]}
+      style={({ pressed }) => [estilos.linha, { backgroundColor: pressed ? cartela.superficieSuave : 'transparent' }]}
     >
-      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: c.marcaSuave }]}><Icone nome={icone} cor={c.sobreMarcaSuave} /></View> : null}
+      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: cartela.marcaSuave }]}><Icone nome={icone} cor={cartela.sobreMarcaSuave} /></View> : null}
       <View style={estilos.flex}>
         <Texto variante="corpoForte">{titulo}</Texto>
         {descricao ? <Texto variante="legenda" tom="suave">{descricao}</Texto> : null}
       </View>
-      {direita ?? <Icone nome="seguir" cor={c.textoSuave} />}
+      {direita ?? <Icone nome="seguir" cor={cartela.textoSuave} />}
     </Tocavel>
   );
 }

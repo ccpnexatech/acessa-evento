@@ -41,8 +41,8 @@ export function FluxoAcesso({ api, sessao, onPronto, onExplorar }: Props) {
           onVoltar={() => setPasso({ tipo: 'entrar' })}
           onReenviar={() => api.pedirCodigo(passo.email)}
           onEntrar={async (codigo) => {
-            const r = await api.entrar(passo.email, codigo);
-            await sessao.guardar(r.token);
+            const entrada = await api.entrar(passo.email, codigo);
+            await sessao.guardar(entrada.token);
             const conta = await api.obterConta();
             if (conta.primeiroAcessoPendente) setPasso({ tipo: 'primeiro-acesso', conta });
             else onPronto(conta);

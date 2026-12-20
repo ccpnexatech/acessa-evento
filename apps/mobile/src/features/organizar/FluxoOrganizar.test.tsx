@@ -9,7 +9,7 @@ function apiFalsa(parcial: Partial<ApiMontar> = {}): ApiMontar {
   return {
     organizacoes: jest.fn(async () => []),
     criarOrganizacao: jest.fn(async () => 'o9'),
-    criarEvento: jest.fn(async (_o, e) => e.slug),
+    criarEvento: jest.fn(async (_organizacaoId, novoEvento) => novoEvento.slug),
     completar: jest.fn(async () => undefined),
     ...parcial,
   };

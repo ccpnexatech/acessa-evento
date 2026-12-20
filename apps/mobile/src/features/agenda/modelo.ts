@@ -1,3 +1,4 @@
+import { semAcento } from '../../shared/texto';
 /**
  * Modelo e regras puras da agenda: tipos, dias, seções e filtros.
  * Sem React e sem rede, para testar sem esforço.
@@ -42,8 +43,8 @@ const formatador = (fuso: string, opcoes: Intl.DateTimeFormatOptions) => new Int
 /** Data local do evento (AAAA-MM-DD) de um instante, no fuso do evento. */
 export function diaLocal(instante: string, fuso: string): string {
   const partes = formatador(fuso, { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(instante));
-  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
-  return `${v('year')}-${v('month')}-${v('day')}`;
+  const valorDe = (tipo: string) => partes.find((parte) => parte.type === tipo)?.value ?? '';
+  return `${valorDe('year')}-${valorDe('month')}-${valorDe('day')}`;
 }
 
 export function hora(instante: string, fuso: string): string {
@@ -61,7 +62,7 @@ export interface Dia {
 }
 
 export function dias(atividades: readonly Atividade[], fuso: string): Dia[] {
-  const ids = [...new Set(atividades.map((a) => diaLocal(a.inicio, fuso)))].sort();
+  const ids = [...new Set(atividades.map((atividade) => diaLocal(atividade.inicio, fuso)))].sort();
   return ids.map((id) => {
     const meioDia = new Date(`${id}T12:00:00Z`);
     const semana = formatador('UTC', { weekday: 'short' }).format(meioDia).replace('.', '');
@@ -81,14 +82,13 @@ export interface Filtro {
   readonly soFavoritas: boolean;
 }
 
-const semAcento = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export function filtrar(atividades: readonly Atividade[], f: Filtro, favoritas: ReadonlySet<string>): Atividade[] {
-  const termo = semAcento(f.busca.trim());
-  return atividades.filter((a) =>
-    (!f.soFavoritas || favoritas.has(a.id))
-    && f.recursos.every((r) => a.recursos.includes(r))
-    && (!termo || semAcento([a.titulo, a.resumo ?? '', ...a.palestrantes.map((p) => p.nome)].join(' ')).includes(termo)));
+export function filtrar(atividades: readonly Atividade[], filtro: Filtro, favoritas: ReadonlySet<string>): Atividade[] {
+  const termo = semAcento(filtro.busca.trim());
+  return atividades.filter((atividade) =>
+    (!filtro.soFavoritas || favoritas.has(atividade.id))
+    && filtro.recursos.every((recurso) => atividade.recursos.includes(recurso))
+    && (!termo || semAcento([atividade.titulo, atividade.resumo ?? '', ...atividade.palestrantes.map((palestrante) => palestrante.nome)].join(' ')).includes(termo)));
 }
 
 export interface Secao {
@@ -98,20 +98,20 @@ export interface Secao {
 
 /** Agora (em andamento), A seguir e Já passou, nessa ordem; seções vazias somem. */
 export function secoes(atividades: readonly Atividade[], agora: Date): Secao[] {
-  const t = agora.getTime();
+  const agoraMs = agora.getTime();
   const grupos: Record<Secao['titulo'], Atividade[]> = { Agora: [], 'A seguir': [], 'Já passou': [] };
-  for (const a of atividades) {
-    const ini = new Date(a.inicio).getTime();
-    const fim = new Date(a.fim).getTime();
-    grupos[t >= fim ? 'Já passou' : t >= ini ? 'Agora' : 'A seguir'].push(a);
+  for (const atividade of atividades) {
+    const inicio = new Date(atividade.inicio).getTime();
+    const fim = new Date(atividade.fim).getTime();
+    grupos[agoraMs >= fim ? 'Já passou' : agoraMs >= inicio ? 'Agora' : 'A seguir'].push(atividade);
   }
-  return (['Agora', 'A seguir', 'Já passou'] as const).filter((k) => grupos[k].length).map((titulo) => ({ titulo, atividades: grupos[titulo] }));
+  return (['Agora', 'A seguir', 'Já passou'] as const).filter((chave) => grupos[chave].length).map((titulo) => ({ titulo, atividades: grupos[titulo] }));
 }
 
 /** Dia que a agenda abre: hoje, se for dia de evento; senão, o primeiro dia. */
 export function diaInicial(lista: readonly Dia[], agora: Date, fuso: string): string | null {
   const hoje = diaLocal(agora.toISOString(), fuso);
-  return lista.find((d) => d.id === hoje)?.id ?? lista[0]?.id ?? null;
+  return lista.find((dia) => dia.id === hoje)?.id ?? lista[0]?.id ?? null;
 }
 
 /** Estado da cópia local da agenda frente ao servidor. */

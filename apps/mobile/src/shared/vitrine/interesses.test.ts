@@ -12,10 +12,10 @@ describe('interesses', () => {
   });
 
   it('combina por recurso oferecido ou por categoria', () => {
-    const i = { recursos: ['libras'] as const, tipos: ['curso'] as const };
-    expect(combina({ recursosOferecidos: ['libras'], tipo: 'show' }, i)).toBe(true);
-    expect(combina({ recursosOferecidos: [], tipo: 'curso' }, i)).toBe(true);
-    expect(combina({ recursosOferecidos: ['legenda'], tipo: 'show' }, i)).toBe(false);
+    const interesses = { recursos: ['libras'] as const, tipos: ['curso'] as const };
+    expect(combina({ recursosOferecidos: ['libras'], tipo: 'show' }, interesses)).toBe(true);
+    expect(combina({ recursosOferecidos: [], tipo: 'curso' }, interesses)).toBe(true);
+    expect(combina({ recursosOferecidos: ['legenda'], tipo: 'show' }, interesses)).toBe(false);
     expect(combina({ recursosOferecidos: [] }, { recursos: [], tipos: [] })).toBe(false);
   });
 });

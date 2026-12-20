@@ -37,17 +37,17 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
       const minhas = lista.filter(podeCriarEm);
       setOrganizacoes(minhas);
       const primeira = minhas[0];
-      if (primeira) setRascunho((r) => ({ ...r, organizacaoId: primeira.id }));
+      if (primeira) setRascunho((atual) => ({ ...atual, organizacaoId: primeira.id }));
     }).catch(() => undefined);
     return () => {
       vivo = false;
     };
   }, [api]);
 
-  const mudar = (parte: Partial<RascunhoEvento>) => setRascunho((r) => ({ ...r, ...parte }));
-  const seguir = (e: Erros, para: Passo) => {
-    setErros(e);
-    if (!Object.keys(e).length) setPasso(para);
+  const mudar = (parte: Partial<RascunhoEvento>) => setRascunho((atual) => ({ ...atual, ...parte }));
+  const seguir = (encontrados: Erros, para: Passo) => {
+    setErros(encontrados);
+    if (!Object.keys(encontrados).length) setPasso(para);
   };
 
   const criar = async () => {
@@ -62,7 +62,7 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
       const organizacaoId = rascunho.organizacaoId ?? await api.criarOrganizacao(rascunho.nomeOrganizacao.trim());
       // Se o evento falhar depois, a organização nova já existe: na próxima tentativa, ela aparece na lista.
       if (!rascunho.organizacaoId) {
-        setOrganizacoes((l) => [...l, { id: organizacaoId, nome: rascunho.nomeOrganizacao.trim(), papeis: ['dono'] }]);
+        setOrganizacoes((lista) => [...lista, { id: organizacaoId, nome: rascunho.nomeOrganizacao.trim(), papeis: ['dono'] }]);
         mudar({ organizacaoId });
       }
       const slug = await api.criarEvento(organizacaoId, {
@@ -81,8 +81,8 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
       }
       setCriado(slug);
       setPasso('criado');
-    } catch (e) {
-      setErroEnvio(e instanceof Error && e.message ? e.message : 'Não deu para criar agora. Confira a internet e tente de novo.');
+    } catch (erro) {
+      setErroEnvio(erro instanceof Error && erro.message ? erro.message : 'Não deu para criar agora. Confira a internet e tente de novo.');
     } finally {
       setEnviando(false);
     }
@@ -97,9 +97,9 @@ export function FluxoOrganizar({ api, onPainel, onSair, hoje = hojeEm() }: Props
     case 'acessibilidade':
       return <EtapaAcessibilidade {...comum} enviando={enviando} erroEnvio={erroEnvio} onVoltar={() => setPasso('evento')} onContinuar={() => {
         // A capa é conferida antes de criar: nada vai para a API com foto sem descrição.
-        const e = errosDaCapa(rascunho);
-        setErros(e);
-        if (!Object.keys(e).length) void criar();
+        const encontrados = errosDaCapa(rascunho);
+        setErros(encontrados);
+        if (!Object.keys(encontrados).length) void criar();
       }} />;
     case 'criado':
       return <EtapaCriado nome={rascunho.nome.trim()} onAbrirPainel={() => criado && onPainel(criado)} onConcluir={onSair} />;

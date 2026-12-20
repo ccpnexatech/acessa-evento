@@ -30,8 +30,8 @@ describe('Minhas áreas', () => {
   });
 
   it('mostra só as visões que a pessoa tem, com o que fazer em cada uma', async () => {
-    const a = acoes();
-    await montar(<TelaAreas api={apiFalsaAreas().api} {...a} />);
+    const navegacao = acoes();
+    await montar(<TelaAreas api={apiFalsaAreas().api} {...navegacao} />);
     await screen.findByRole('header', { name: 'Eventos em que você trabalha' });
     expect(screen.getByText('Seus papéis: Dono.')).toBeOnTheScreen();
     expect(screen.getByText('Evento de demonstração.')).toBeOnTheScreen();
@@ -42,7 +42,7 @@ describe('Minhas áreas', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Usar este celular como leitor: Jornada 2027' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir o espaço de Xis Med' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ver credenciais e QR' }));
-    expect([a.onHoje.mock.calls, a.onLeitor.mock.calls, a.onPortal.mock.calls, a.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027', true]], [['jornada-2027']], [['pe1']], 1]);
+    expect([navegacao.onHoje.mock.calls, navegacao.onLeitor.mock.calls, navegacao.onPortal.mock.calls, navegacao.onCredenciais.mock.calls.length]).toEqual([[['jornada-2027', true]], [['jornada-2027']], [['pe1']], 1]);
   });
 
   it('convite: diz para onde é e com quais papéis; aceitar recarrega', async () => {
@@ -68,9 +68,9 @@ describe('Minhas áreas', () => {
 
   it('quem não tem nada vê a explicação; falha de rede oferece tentar de novo', async () => {
     const vazia = apiFalsaAreas({ inicio: async () => ({ eventos: [], convites: [] }), participacoes: async () => [], credenciais: async () => [] });
-    const t = await montar(<TelaAreas api={vazia.api} {...acoes()} />);
+    const tela = await montar(<TelaAreas api={vazia.api} {...acoes()} />);
     await screen.findByText(/ainda não faz parte da equipe de nenhum evento/);
-    await t.unmount();
+    await tela.unmount();
     let falhar = true;
     const instavel = apiFalsaAreas({ inicio: async () => { if (falhar) throw new ErroApi(0, 'sem_conexao', 'Não foi possível falar com o servidor.'); return INICIO; } });
     await montar(<TelaAreas api={instavel.api} {...acoes()} />);
@@ -130,10 +130,10 @@ describe('Minhas credenciais', () => {
   });
 
   it('aviso que falha não esconde o QR; sem credencial, explica', async () => {
-    const t = await montar(<TelaCredenciais api={apiFalsaAreas({ avisos: async () => { throw new Error('caiu'); } }).api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
+    const tela = await montar(<TelaCredenciais api={apiFalsaAreas({ avisos: async () => { throw new Error('caiu'); } }).api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
     await screen.findByRole('image');
     expect(screen.queryByRole('header', { name: 'Avisos' })).toBeNull();
-    await t.unmount();
+    await tela.unmount();
     await montar(<TelaCredenciais api={apiFalsaAreas({ credenciais: async () => [] }).api} cofre={cofreEmMemoria()} onVoltar={jest.fn()} />);
     await screen.findByText('Você ainda não tem credencial em nenhum evento.');
   });
@@ -142,9 +142,9 @@ describe('Minhas credenciais', () => {
 describe('Minhas credenciais sem internet (F4)', () => {
   it('abre a cópia salva no aparelho e avisa', async () => {
     const cofre = cofreEmMemoria();
-    const t = await montar(<TelaCredenciais api={apiFalsaAreas().api} cofre={cofre} onVoltar={jest.fn()} />);
+    const tela = await montar(<TelaCredenciais api={apiFalsaAreas().api} cofre={cofre} onVoltar={jest.fn()} />);
     await screen.findByRole('image');
-    await t.unmount();
+    await tela.unmount();
     await montar(<TelaCredenciais api={apiFalsaAreas({ credenciais: async () => { throw new Error('Sem conexão'); } }).api} cofre={cofre} onVoltar={jest.fn()} />);
     expect(await screen.findByText('Sem internet')).toBeOnTheScreen();
     expect(screen.getByRole('image', { name: 'QR da credencial de Palestrante no Jornada 2027. Mostre na entrada.' })).toBeOnTheScreen();
@@ -196,7 +196,7 @@ describe('Espaço do expositor', () => {
 
   it('tudo pronto: nível, credenciais usadas e contrato assinado; a equipe só enxerga', async () => {
     const equipe = { ...PORTAL_PRONTO, participacao: { ...PORTAL_PRONTO.participacao, papel: 'equipe' }, contratos: [] };
-    const t = await montar(<TelaPortal api={apiFalsaAreas({ portal: async () => PORTAL_PRONTO, mapa: async () => { throw new Error('caiu'); } }).api} id="pe1" onVoltar={jest.fn()} />);
+    const tela = await montar(<TelaPortal api={apiFalsaAreas({ portal: async () => PORTAL_PRONTO, mapa: async () => { throw new Error('caiu'); } }).api} id="pe1" onVoltar={jest.fn()} />);
     await screen.findByRole('header', { name: 'Tudo pronto' });
     expect(screen.getByText('Nível Ouro')).toBeOnTheScreen();
     expect(screen.getByText('15 credenciais, 1 usada.')).toBeOnTheScreen();
@@ -204,7 +204,7 @@ describe('Espaço do expositor', () => {
     expect(screen.getByText('Montagem básica da feira: aprovada.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Escolher estande' }));
     expect(screen.getByText('Nenhum estande livre no momento.')).toBeOnTheScreen();
-    await t.unmount();
+    await tela.unmount();
     await montar(<TelaPortal api={apiFalsaAreas({ portal: async () => equipe }).api} id="pe1" onVoltar={jest.fn()} />);
     await screen.findByText('A organização ainda não enviou o contrato.');
     expect(screen.queryByRole('button', { name: 'Escolher estande' })).toBeNull();
@@ -220,8 +220,8 @@ describe('Espaço do expositor', () => {
 describe('cliente da API das áreas', () => {
   it('cada chamada vai para a rota documentada', async () => {
     const chamadas: string[] = [];
-    const requisitar = (async (metodo: string, caminho: string, o?: { corpo?: unknown }) => {
-      chamadas.push(`${metodo} ${caminho}${o?.corpo ? ` ${JSON.stringify(o.corpo)}` : ''}`);
+    const requisitar = (async (metodo: string, caminho: string, opcoes?: { corpo?: unknown }) => {
+      chamadas.push(`${metodo} ${caminho}${opcoes?.corpo ? ` ${JSON.stringify(opcoes.corpo)}` : ''}`);
       return { status: 200, dados: { participacoes: [], credenciais: [], avisos: [], estandes: [] }, etag: null };
     }) as Requisitor;
     const api = apiAreas(requisitar);

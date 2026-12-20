@@ -11,10 +11,10 @@ import { useTema } from '../../tema/ProvedorKit.tsx';
 import { useFaixa } from '../../tema/faixa.ts';
 
 export function Duas({ lista, detalhe }: { readonly lista: ReactNode; readonly detalhe: ReactNode }) {
-  const { cartela: c, modo } = useTema();
+  const { cartela, modo } = useTema();
   const faixa = useFaixa();
   if (faixa === 'compacta') return <View style={estilos.coluna} testID="duas-lista">{lista}</View>;
-  const divisoria = modo === 'alto-contraste' ? { width: 2, backgroundColor: c.texto } : { width: StyleSheet.hairlineWidth, backgroundColor: c.borda };
+  const divisoria = modo === 'alto-contraste' ? { width: 2, backgroundColor: cartela.texto } : { width: StyleSheet.hairlineWidth, backgroundColor: cartela.borda };
   return (
     <View style={estilos.linha}>
       <View style={estilos.coluna} testID="duas-lista">{lista}</View>

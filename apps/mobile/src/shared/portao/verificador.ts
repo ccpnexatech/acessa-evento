@@ -9,9 +9,9 @@ import type { Verificador } from './token';
 
 export function verificadorNoble(chaves: readonly { kid: string; publica: string }[]): Verificador {
   const publicas = new Map<string, Uint8Array>();
-  for (const c of chaves) {
-    const bytes = deBase64url(c.publica);
-    if (bytes?.length === 32) publicas.set(c.kid, bytes);
+  for (const chave of chaves) {
+    const bytes = deBase64url(chave.publica);
+    if (bytes?.length === 32) publicas.set(chave.kid, bytes);
   }
   return {
     verificar(kid, mensagem, assinatura) {

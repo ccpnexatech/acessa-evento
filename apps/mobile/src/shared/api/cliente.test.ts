@@ -26,7 +26,7 @@ describe('criarClienteApi', () => {
 
   it('sem rede, diz que está sem internet', async () => {
     const chamar = criarClienteApi({ baseUrl: '', fetch: (async () => { throw new TypeError('Network request failed'); }) as unknown as typeof fetch });
-    const erro = await chamar('GET', '/x').catch((e: unknown) => e);
+    const erro = await chamar('GET', '/x').catch((erro: unknown) => erro);
     expect(erro).toBeInstanceOf(ErroApi);
     expect(erro).toMatchObject({ status: 0, codigo: 'sem_conexao' });
   });

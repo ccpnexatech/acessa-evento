@@ -16,7 +16,7 @@ export function CamposDaCapa({ valor, erros, onMudar }: { valor: CamposCapa; err
         rotulo="Endereço da foto"
         dica="Comece com https://. Use uma foto que você pode publicar."
         value={valor.capaUrl}
-        onChangeText={(v) => onMudar({ capaUrl: v })}
+        onChangeText={(texto) => onMudar({ capaUrl: texto })}
         erro={erros.capaUrl ?? null}
         keyboardType="url"
         autoCapitalize="none"
@@ -27,7 +27,7 @@ export function CamposDaCapa({ valor, erros, onMudar }: { valor: CamposCapa; err
         rotulo="O que a foto mostra"
         dica="Quem não enxerga ouve este texto. Ex.: banda de forró no palco, com o público dançando"
         value={valor.capaDescricao}
-        onChangeText={(v) => onMudar({ capaDescricao: v })}
+        onChangeText={(texto) => onMudar({ capaDescricao: texto })}
         erro={erros.capaDescricao ?? null}
         maxLength={200}
       />

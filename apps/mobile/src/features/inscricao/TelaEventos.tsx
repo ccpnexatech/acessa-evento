@@ -46,11 +46,11 @@ interface Props {
   readonly seusEventos?: readonly Ingresso['evento'][];
 }
 
-const contagem = (n: number) => (n === 1 ? '1 evento' : `${n} eventos`);
+const contagem = (numero: number) => (numero === 1 ? '1 evento' : `${numero} eventos`);
 
 /** O primeiro que está acontecendo ou o próximo com inscrição aberta ganha o cartão grande. */
 function escolherDestaque(lista: readonly ResumoEvento[], hoje: string): ResumoEvento | undefined {
-  return lista.find((e) => situacao(e, hoje) === 'agora') ?? lista.find((e) => situacao(e, hoje) === 'futuro' && e.inscricoesAbertas);
+  return lista.find((resumoEvento) => situacao(resumoEvento, hoje) === 'agora') ?? lista.find((resumoEvento) => situacao(resumoEvento, hoje) === 'futuro' && resumoEvento.inscricoesAbertas);
 }
 
 export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre, seusEventos = [] }: Props) {
@@ -80,9 +80,9 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
     setRecurso(undefined);
   };
   const destaque = !filtrando && dados ? escolherDestaque(dados, hoje) : undefined;
-  const semDestaque = dados?.filter((e) => e !== destaque) ?? [];
-  const paraVoce = !filtrando && interesses ? semDestaque.filter((e) => combina(e, interesses)) : [];
-  const resto = semDestaque.filter((e) => !paraVoce.includes(e));
+  const semDestaque = dados?.filter((evento) => evento !== destaque) ?? [];
+  const paraVoce = !filtrando && interesses ? semDestaque.filter((evento) => combina(evento, interesses)) : [];
+  const resto = semDestaque.filter((evento) => !paraVoce.includes(evento));
 
   return (
     <Tela titulo="Eventos" sobretitulo="Explorar" {...(dados ? puxar : {})}>
@@ -98,14 +98,14 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
 
       <View accessibilityLabel="Categorias" style={estilos.faixa}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.linhaChips}>
-          {TIPOS_EVENTO.map((t) => (
-            <Chip key={t.valor} rotulo={t.rotulo} icone={t.icone} ligado={tipo === t.valor} onMudar={(l) => setTipo(l ? t.valor : undefined)} />
+          {TIPOS_EVENTO.map((opcao) => (
+            <Chip key={opcao.valor} rotulo={opcao.rotulo} icone={opcao.icone} ligado={tipo === opcao.valor} onMudar={(ligado) => setTipo(ligado ? opcao.valor : undefined)} />
           ))}
         </ScrollView>
       </View>
       <View accessibilityLabel="Acessibilidade" style={estilos.chips}>
-        {FILTROS_RECURSO.map((r) => (
-          <Chip key={r.valor} rotulo={r.rotulo} icone={r.icone} ligado={recurso === r.valor} onMudar={(l) => setRecurso(l ? r.valor : undefined)} />
+        {FILTROS_RECURSO.map((filtro) => (
+          <Chip key={filtro.valor} rotulo={filtro.rotulo} icone={filtro.icone} ligado={recurso === filtro.valor} onMudar={(ligado) => setRecurso(ligado ? filtro.valor : undefined)} />
         ))}
       </View>
 
@@ -150,7 +150,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
         <View style={estilos.bloco}>
           <Titulo nivel="secao">Para você</Titulo>
           <Texto tom="suave">Pelo que você contou nas boas-vindas.</Texto>
-          {paraVoce.map((e) => <CartaoEvento key={e.id} evento={e} hoje={hoje} selecionado={selecionado === e.slug} onAbrir={() => onAbrir(e.slug)} />)}
+          {paraVoce.map((sugerido) => <CartaoEvento key={sugerido.id} evento={sugerido} hoje={hoje} selecionado={selecionado === sugerido.slug} onAbrir={() => onAbrir(sugerido.slug)} />)}
         </View>
       ) : null}
       {!erro && resto.length ? (

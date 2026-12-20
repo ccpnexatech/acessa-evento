@@ -16,7 +16,7 @@ export interface ValorIngressos {
   readonly ingressos: readonly Ingresso[];
   readonly carregando: boolean;
   readonly offline: boolean;
-  readonly adicionar: (i: Ingresso) => void;
+  readonly adicionar: (ingresso: Ingresso) => void;
   readonly atualizar: () => Promise<void>;
 }
 
@@ -53,8 +53,8 @@ export function ProvedorIngressos({ api, cofre, children }: { api: ApiInscricao;
       }
       if (vivo) await atualizar();
     })();
-    const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') void atualizar();
+    const app = AppState.addEventListener('change', (estadoDoApp) => {
+      if (estadoDoApp === 'active') void atualizar();
     });
     return () => {
       vivo = false;
@@ -62,9 +62,9 @@ export function ProvedorIngressos({ api, cofre, children }: { api: ApiInscricao;
     };
   }, [cofre, atualizar]);
 
-  const adicionar = useCallback((i: Ingresso) => {
+  const adicionar = useCallback((ingresso: Ingresso) => {
     setIngressos((atual) => {
-      const lista = [...atual.filter((x) => x.id !== i.id), i];
+      const lista = [...atual.filter((guardado) => guardado.id !== ingresso.id), ingresso];
       void cofre.gravar(CHAVE_INGRESSOS, JSON.stringify(lista)).catch(() => undefined);
       return lista;
     });
@@ -75,9 +75,9 @@ export function ProvedorIngressos({ api, cofre, children }: { api: ApiInscricao;
 }
 
 export function useIngressos(): ValorIngressos {
-  const v = useContext(Contexto);
-  if (!v) throw new Error('useIngressos precisa estar dentro de <ProvedorIngressos>.');
-  return v;
+  const ingressos = useContext(Contexto);
+  if (!ingressos) throw new Error('useIngressos precisa estar dentro de <ProvedorIngressos>.');
+  return ingressos;
 }
 
 /** Para telas abertas também sem login: null quando ninguém entrou. */

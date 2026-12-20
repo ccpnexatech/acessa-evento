@@ -7,7 +7,7 @@ import type { RelatorErros } from './relator';
 
 interface ErrorUtilsGlobal {
   getGlobalHandler(): (erro: unknown, fatal?: boolean) => void;
-  setGlobalHandler(f: (erro: unknown, fatal?: boolean) => void): void;
+  setGlobalHandler(tratador: (erro: unknown, fatal?: boolean) => void): void;
 }
 
 let relatorAtual: RelatorErros = relatorNulo;

@@ -4,8 +4,8 @@ import { paraBase64url } from '../../shared/portao/token';
 import type { PacoteAcessos } from './modelo';
 
 const PRIVADA = new Uint8Array(32).fill(9);
-const ascii = (t: string) => Uint8Array.from(t, (c) => c.charCodeAt(0));
-const ID = (n: number) => `01900000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+const ascii = (texto: string) => Uint8Array.from(texto, (caractere) => caractere.charCodeAt(0));
+const ID = (numero: number) => `01900000-0000-7000-8000-${String(numero).padStart(12, '0')}`;
 
 export const EVENTO_ID = ID(1);
 export const AGORA = Date.parse('2027-03-01T12:00:00Z');

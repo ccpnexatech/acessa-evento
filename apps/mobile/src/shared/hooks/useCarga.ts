@@ -14,16 +14,16 @@ export function useCarga<T>(carregar: () => Promise<T>, deps: DependencyList): C
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [rodada, setRodada] = useState(0);
-  const funcao = useRef(carregar);
-  funcao.current = carregar;
+  const carregarAtual = useRef(carregar);
+  carregarAtual.current = carregar;
 
   useEffect(() => {
     let vivo = true;
     setCarregando(true);
     setErro(null);
-    funcao.current()
-      .then((d) => vivo && setDados(d))
-      .catch((e: unknown) => vivo && setErro(e instanceof Error ? e.message : 'Não foi possível carregar.'))
+    carregarAtual.current()
+      .then((carregados) => vivo && setDados(carregados))
+      .catch((erro: unknown) => vivo && setErro(erro instanceof Error ? erro.message : 'Não foi possível carregar.'))
       .finally(() => vivo && setCarregando(false));
     return () => {
       vivo = false;
@@ -31,6 +31,6 @@ export function useCarga<T>(carregar: () => Promise<T>, deps: DependencyList): C
     // As dependências vêm de quem chama; a função atual fica no ref.
   }, [...deps, rodada]);
 
-  const recarregar = useCallback(() => setRodada((r) => r + 1), []);
+  const recarregar = useCallback(() => setRodada((anterior) => anterior + 1), []);
   return { dados, carregando, erro, recarregar };
 }

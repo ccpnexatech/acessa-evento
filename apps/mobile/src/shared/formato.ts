@@ -9,15 +9,15 @@ export const reais = (centavos: number): string =>
 
 /** "1 a 3 de julho de 2026" — datas de calendário, sem fuso. Anos diferentes aparecem os dois (relatório U6). */
 export function periodo(inicio: string, fim: string): string {
-  const f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
-  if (inicio === fim) return f(inicio, { day: 'numeric', month: 'long', year: 'numeric' });
+  const formatar = (data: string, formato: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...formato }).format(new Date(`${data}T12:00:00Z`));
+  if (inicio === fim) return formatar(inicio, { day: 'numeric', month: 'long', year: 'numeric' });
   if (inicio.slice(0, 4) !== fim.slice(0, 4)) {
-    return `${f(inicio, { day: 'numeric', month: 'long', year: 'numeric' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+    return `${formatar(inicio, { day: 'numeric', month: 'long', year: 'numeric' })} a ${formatar(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
   }
   const mesmoMes = inicio.slice(0, 7) === fim.slice(0, 7);
   return mesmoMes
-    ? `${f(inicio, { day: 'numeric' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`
-    : `${f(inicio, { day: 'numeric', month: 'long' })} a ${f(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+    ? `${formatar(inicio, { day: 'numeric' })} a ${formatar(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`
+    : `${formatar(inicio, { day: 'numeric', month: 'long' })} a ${formatar(fim, { day: 'numeric', month: 'long', year: 'numeric' })}`;
 }
 
 export function horaCurta(iso: string, fuso = 'America/Fortaleza'): string {
@@ -26,7 +26,7 @@ export function horaCurta(iso: string, fuso = 'America/Fortaleza'): string {
 
 /** "hoje às 08:12" ou "em 1 jul às 08:12". */
 export function quando(iso: string, agoraMs: number, fuso = 'America/Fortaleza'): string {
-  const dia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(d);
+  const dia = (instante: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(instante);
   const data = new Date(iso);
   if (dia(data) === dia(new Date(agoraMs))) return `hoje às ${horaCurta(iso, fuso)}`;
   const curto = new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, day: 'numeric', month: 'short' }).format(data).replace('.', '');
@@ -35,6 +35,6 @@ export function quando(iso: string, agoraMs: number, fuso = 'America/Fortaleza')
 
 /** "1 de jul a 3 de jul": período curto, para cartões e listas. */
 export function periodoCurto(inicio: string, fim: string): string {
-  const f = (d: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace('.', '');
-  return inicio === fim ? f(inicio) : `${f(inicio)} a ${f(fim)}`;
+  const formatar = (data: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${data}T12:00:00Z`)).replace('.', '');
+  return inicio === fim ? formatar(inicio) : `${formatar(inicio)} a ${formatar(fim)}`;
 }

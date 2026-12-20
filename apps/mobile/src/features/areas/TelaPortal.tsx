@@ -23,7 +23,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
   const carga = useCarga(async () => {
     const portal = await api.portal(id);
     // O mapa é cortesia para escolher estande; sem ele, o resto do espaço abre igual.
-    const livres = (await api.mapa(portal.participacao.evento.slug).catch(() => [])).filter((e) => e.situacao === 'livre');
+    const livres = (await api.mapa(portal.participacao.evento.slug).catch(() => [])).filter((estande) => estande.situacao === 'livre');
     return { portal, livres };
   }, [api, id]);
   const [erro, setErro] = useState<string | null>(null);
@@ -41,16 +41,16 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
       await acao();
       setAviso(feito);
       carga.recarregar();
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível concluir.');
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível concluir.');
       carga.recarregar();
     } finally {
       setOcupado(null);
     }
   };
 
-  const p: Portal | undefined = carga.dados?.portal;
-  if (!p) {
+  const portal: Portal | undefined = carga.dados?.portal;
+  if (!portal) {
     return (
       <Tela titulo="Meu espaço" voltar={onVoltar}>
         {carga.carregando ? <Carregando rotulo="Carregando o seu espaço" /> : null}
@@ -58,33 +58,33 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
       </Tela>
     );
   }
-  const responsavel = p.participacao.papel === 'responsavel';
-  const contrato = p.contratos.find((c) => c.situacao === 'enviado') ?? p.contratos.find((c) => c.situacao === 'assinado') ?? null;
-  const emitidas = p.equipe.filter((m) => m.credencialId && !m.credencialRevogada).length;
+  const responsavel = portal.participacao.papel === 'responsavel';
+  const contrato = portal.contratos.find((candidato) => candidato.situacao === 'enviado') ?? portal.contratos.find((candidato) => candidato.situacao === 'assinado') ?? null;
+  const emitidas = portal.equipe.filter((membro) => membro.credencialId && !membro.credencialRevogada).length;
   const livres = carga.dados?.livres ?? [];
 
   return (
-    <Tela titulo={p.participacao.parceiro} sobretitulo={`${p.participacao.evento.nome} · você é ${papeisPorExtenso([p.participacao.papel ?? 'equipe']).toLowerCase()}`} voltar={onVoltar}>
+    <Tela titulo={portal.participacao.parceiro} sobretitulo={`${portal.participacao.evento.nome} · você é ${papeisPorExtenso([portal.participacao.papel ?? 'equipe']).toLowerCase()}`} voltar={onVoltar}>
       <MensagemErro texto={erro} />
       <MensagemErro texto={aviso} tom="info" />
 
-      <Secao titulo={p.pendencias.length ? 'O que fazer agora' : 'Tudo pronto'}>
-        {p.pendencias.length === 0 ? <Paragrafo>Estande, marca, montagem e contrato estão em ordem.</Paragrafo> : null}
-        {p.pendencias.map((t, i) => <Texto variante="corpoGrande" key={t}>{`${i + 1}. ${t}`}</Texto>)}
+      <Secao titulo={portal.pendencias.length ? 'O que fazer agora' : 'Tudo pronto'}>
+        {portal.pendencias.length === 0 ? <Paragrafo>Estande, marca, montagem e contrato estão em ordem.</Paragrafo> : null}
+        {portal.pendencias.map((pendencia, indice) => <Texto variante="corpoGrande" key={pendencia}>{`${indice + 1}. ${pendencia}`}</Texto>)}
       </Secao>
 
       <Secao titulo="Estandes e nível">
         <CartaoDeArea
-          titulo={p.resumo.nivel ? `Nível ${p.resumo.nivel}` : 'Ainda sem nível'}
+          titulo={portal.resumo.nivel ? `Nível ${portal.resumo.nivel}` : 'Ainda sem nível'}
           linhas={[
-            p.resumo.estandes ? `${p.resumo.estandes} ${p.resumo.estandes === 1 ? 'estande vendido' : 'estandes vendidos'}, ${p.resumo.areaM2} m², ${reais(p.resumo.investimentoCentavos)}.` : 'O nível é calculado pelos estandes vendidos, depois do contrato assinado.',
-            p.resumo.proximoNivel ? `Faltam ${reais(p.resumo.proximoNivel.faltamCentavos)} em estandes para o nível ${p.resumo.proximoNivel.nome}.` : null,
+            portal.resumo.estandes ? `${portal.resumo.estandes} ${portal.resumo.estandes === 1 ? 'estande vendido' : 'estandes vendidos'}, ${portal.resumo.areaM2} m², ${reais(portal.resumo.investimentoCentavos)}.` : 'O nível é calculado pelos estandes vendidos, depois do contrato assinado.',
+            portal.resumo.proximoNivel ? `Faltam ${reais(portal.resumo.proximoNivel.faltamCentavos)} em estandes para o nível ${portal.resumo.proximoNivel.nome}.` : null,
           ]}
         />
-        {p.estandes.map((e) => (
-          <CartaoDeArea key={e.id} titulo={`Estande ${e.codigo}`} linhas={[e.tipo, SITUACAO_ESTANDE[e.situacao] ?? e.situacao, e.situacao === 'reservado' && e.reservadoAte ? `Reserva vale até ${ate(e.reservadoAte)}. Sem contrato assinado, o estande volta a ficar livre.` : null, e.valorCentavos !== null ? reais(e.valorCentavos) : null]}>
-            {responsavel && e.situacao === 'reservado' ? (
-              <Botao variante="texto" rotulo={`Desistir do estande ${e.codigo}`} carregando={ocupado === e.id} onPress={() => void fazer(e.id, () => api.liberar(id, e.id), `Você desistiu do estande ${e.codigo}.`)} />
+        {portal.estandes.map((estande) => (
+          <CartaoDeArea key={estande.id} titulo={`Estande ${estande.codigo}`} linhas={[estande.tipo, SITUACAO_ESTANDE[estande.situacao] ?? estande.situacao, estande.situacao === 'reservado' && estande.reservadoAte ? `Reserva vale até ${ate(estande.reservadoAte)}. Sem contrato assinado, o estande volta a ficar livre.` : null, estande.valorCentavos !== null ? reais(estande.valorCentavos) : null]}>
+            {responsavel && estande.situacao === 'reservado' ? (
+              <Botao variante="texto" rotulo={`Desistir do estande ${estande.codigo}`} carregando={ocupado === estande.id} onPress={() => void fazer(estande.id, () => api.liberar(id, estande.id), `Você desistiu do estande ${estande.codigo}.`)} />
             ) : null}
           </CartaoDeArea>
         ))}
@@ -92,9 +92,9 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
         {escolhendo ? (
           <>
             <Paragrafo secundario>{livres.length ? 'Estandes livres agora. A reserva vale 48 horas.' : 'Nenhum estande livre no momento.'}</Paragrafo>
-            {livres.map((e) => (
-              <CartaoDeArea key={e.id} titulo={`Estande ${e.codigo}`} linhas={[`${e.tipo} · ${e.larguraM} × ${e.profundidadeM} m`, reais(e.precoCentavos)]}>
-                <Botao rotulo={`Reservar o estande ${e.codigo}`} rotuloCarregando="Reservando…" carregando={ocupado === e.id} onPress={() => void fazer(e.id, () => api.reservar(id, e.id), `Estande ${e.codigo} reservado para você por 48 horas.`)} />
+            {livres.map((livre) => (
+              <CartaoDeArea key={livre.id} titulo={`Estande ${livre.codigo}`} linhas={[`${livre.tipo} · ${livre.larguraM} × ${livre.profundidadeM} m`, reais(livre.precoCentavos)]}>
+                <Botao rotulo={`Reservar o estande ${livre.codigo}`} rotuloCarregando="Reservando…" carregando={ocupado === livre.id} onPress={() => void fazer(livre.id, () => api.reservar(id, livre.id), `Estande ${livre.codigo} reservado para você por 48 horas.`)} />
               </CartaoDeArea>
             ))}
             <Botao variante="texto" rotulo="Fechar a lista de estandes" onPress={() => setEscolhendo(false)} />
@@ -106,7 +106,7 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
         {!contrato ? <Paragrafo>A organização ainda não enviou o contrato.</Paragrafo> : null}
         {contrato ? (
           <CartaoDeArea titulo={contrato.situacao === 'assinado' ? 'Contrato assinado' : 'Contrato aguardando assinatura'} linhas={[reais(contrato.valorCentavos), contrato.via === 'aceite_no_app' ? null : 'A assinatura deste contrato é feita fora do app; a organização registra aqui.']}>
-            <Botao variante="texto" rotulo={abrirTexto ? 'Esconder o texto do contrato' : 'Ler o contrato'} onPress={() => setAbrirTexto((v) => !v)} />
+            <Botao variante="texto" rotulo={abrirTexto ? 'Esconder o texto do contrato' : 'Ler o contrato'} onPress={() => setAbrirTexto((aberto) => !aberto)} />
             {abrirTexto ? <Texto variante="corpo">{contrato.corpo}</Texto> : null}
             {responsavel && contrato.situacao === 'enviado' && contrato.via === 'aceite_no_app' ? (
               <>
@@ -119,20 +119,20 @@ export function TelaPortal({ api, id, onVoltar }: { api: ApiAreas; id: string; o
       </Secao>
 
       <Secao titulo="Equipe e credenciais">
-        <Paragrafo>{p.resumo.credenciaisDireito ? `${p.resumo.credenciaisDireito} ${p.resumo.credenciaisDireito === 1 ? 'credencial' : 'credenciais'}, ${emitidas} ${emitidas === 1 ? 'usada' : 'usadas'}.` : 'As credenciais são liberadas quando o contrato for assinado.'}</Paragrafo>
-        {p.equipe.map((m) => (
-          <CartaoDeArea key={m.pessoaId} titulo={m.nome} linhas={[papeisPorExtenso([m.papel]), m.credencialId && !m.credencialRevogada ? 'Credencial emitida.' : 'Sem credencial.']}>
-            {responsavel && !(m.credencialId && !m.credencialRevogada) ? (
-              <Botao variante="secundario" rotulo={`Emitir credencial de ${m.nome}`} carregando={ocupado === m.pessoaId} onPress={() => void fazer(m.pessoaId, () => api.emitirCredencial(id, m.pessoaId), `Credencial de ${m.nome} emitida. O QR aparece no app dela.`)} />
+        <Paragrafo>{portal.resumo.credenciaisDireito ? `${portal.resumo.credenciaisDireito} ${portal.resumo.credenciaisDireito === 1 ? 'credencial' : 'credenciais'}, ${emitidas} ${emitidas === 1 ? 'usada' : 'usadas'}.` : 'As credenciais são liberadas quando o contrato for assinado.'}</Paragrafo>
+        {portal.equipe.map((membro) => (
+          <CartaoDeArea key={membro.pessoaId} titulo={membro.nome} linhas={[papeisPorExtenso([membro.papel]), membro.credencialId && !membro.credencialRevogada ? 'Credencial emitida.' : 'Sem credencial.']}>
+            {responsavel && !(membro.credencialId && !membro.credencialRevogada) ? (
+              <Botao variante="secundario" rotulo={`Emitir credencial de ${membro.nome}`} carregando={ocupado === membro.pessoaId} onPress={() => void fazer(membro.pessoaId, () => api.emitirCredencial(id, membro.pessoaId), `Credencial de ${membro.nome} emitida. O QR aparece no app dela.`)} />
             ) : null}
           </CartaoDeArea>
         ))}
       </Secao>
 
       <Secao titulo="Marca, serviços e montagem">
-        <CartaoDeArea titulo="Marca no app" linhas={[p.perfil ? `${p.perfil.nomeExibicao} · ${p.perfil.publicado ? 'publicada' : 'ainda não publicada'}` : 'Ainda não montada.']} />
-        <CartaoDeArea titulo="Montagem" linhas={[p.montagem ? `${TIPO_MONTAGEM[p.montagem.tipo] ?? p.montagem.tipo}: ${SITUACAO_MONTAGEM[p.montagem.situacao] ?? p.montagem.situacao}.` : 'Ainda não informada.', p.montagem?.observacao ? `Observação da organização: ${p.montagem.observacao}` : null]} />
-        {p.pedidos.map((s) => <CartaoDeArea key={s.id} titulo={s.servico} linhas={[`${s.quantidade} ${s.unidade} · ${reais(s.valorCentavos)} · ${s.situacao}`]} />)}
+        <CartaoDeArea titulo="Marca no app" linhas={[portal.perfil ? `${portal.perfil.nomeExibicao} · ${portal.perfil.publicado ? 'publicada' : 'ainda não publicada'}` : 'Ainda não montada.']} />
+        <CartaoDeArea titulo="Montagem" linhas={[portal.montagem ? `${TIPO_MONTAGEM[portal.montagem.tipo] ?? portal.montagem.tipo}: ${SITUACAO_MONTAGEM[portal.montagem.situacao] ?? portal.montagem.situacao}.` : 'Ainda não informada.', portal.montagem?.observacao ? `Observação da organização: ${portal.montagem.observacao}` : null]} />
+        {portal.pedidos.map((pedido) => <CartaoDeArea key={pedido.id} titulo={pedido.servico} linhas={[`${pedido.quantidade} ${pedido.unidade} · ${reais(pedido.valorCentavos)} · ${pedido.situacao}`]} />)}
         <Paragrafo secundario>Para editar a marca, pedir serviços e enviar o projeto de montagem, use a área web.</Paragrafo>
       </Secao>
     </Tela>

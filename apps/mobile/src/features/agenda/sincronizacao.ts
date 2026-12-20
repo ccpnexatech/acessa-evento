@@ -36,11 +36,11 @@ export class AgendaOffline {
   /** Busca na rede; devolve a agenda nova ou a salva (quando 304). Lança ErroApi sem conexão. */
   async sincronizar(slug: string): Promise<AgendaSalva> {
     const salva = await this.salva(slug);
-    const r = await this.#requisitar<Agenda>('GET', `/eventos/${slug}/agenda`, {
+    const respostaHttp = await this.#requisitar<Agenda>('GET', `/eventos/${slug}/agenda`, {
       cabecalhos: salva ? { 'if-none-match': `"${salva.agenda.versao}"` } : {},
     });
-    const agenda = r.status === 304 && salva ? salva.agenda : r.dados;
-    if (!agenda) throw new ErroApi(r.status, 'resposta_vazia', 'A agenda veio vazia. Tente de novo.');
+    const agenda = respostaHttp.status === 304 && salva ? salva.agenda : respostaHttp.dados;
+    if (!agenda) throw new ErroApi(respostaHttp.status, 'resposta_vazia', 'A agenda veio vazia. Tente de novo.');
     const nova: AgendaSalva = { agenda, salvaEm: this.#relogio().toISOString() };
     await this.#cofre.gravar(this.#chave(slug), JSON.stringify(nova));
     return nova;
@@ -93,8 +93,8 @@ export class FavoritosOffline {
     await this.carregar();
     const marcar = !this.#estado.ids.includes(atividadeId);
     this.#estado = {
-      ids: marcar ? [...this.#estado.ids, atividadeId] : this.#estado.ids.filter((i) => i !== atividadeId),
-      fila: [...this.#estado.fila.filter((p) => p.atividadeId !== atividadeId), { atividadeId, marcar }],
+      ids: marcar ? [...this.#estado.ids, atividadeId] : this.#estado.ids.filter((id) => id !== atividadeId),
+      fila: [...this.#estado.fila.filter((pedido) => pedido.atividadeId !== atividadeId), { atividadeId, marcar }],
     };
     await this.#salvar();
     return new Set(this.#estado.ids);
@@ -107,19 +107,19 @@ export class FavoritosOffline {
   async sincronizar(): Promise<ReadonlySet<string>> {
     await this.carregar();
     while (this.#estado.fila.length) {
-      const [p, ...resto] = this.#estado.fila;
-      if (!p) break;
+      const [pendencia, ...resto] = this.#estado.fila;
+      if (!pendencia) break;
       try {
-        await this.#requisitar(p.marcar ? 'PUT' : 'DELETE', `/favoritos/${p.atividadeId}`);
-      } catch (e) {
-        if (falhaTemporaria(e)) throw e;
+        await this.#requisitar(pendencia.marcar ? 'PUT' : 'DELETE', `/favoritos/${pendencia.atividadeId}`);
+      } catch (erro) {
+        if (falhaTemporaria(erro)) throw erro;
         // 404: a atividade saiu da agenda; 401: a sessão acabou. Nos dois, descartar o pedido.
       }
       this.#estado = { ...this.#estado, fila: resto };
       await this.#salvar();
     }
-    const r = await this.#requisitar<{ atividades: string[] }>('GET', `/eventos/${this.#slug}/favoritos`);
-    this.#estado = { ids: r.dados?.atividades ?? [], fila: [] };
+    const respostaHttp = await this.#requisitar<{ atividades: string[] }>('GET', `/eventos/${this.#slug}/favoritos`);
+    this.#estado = { ids: respostaHttp.dados?.atividades ?? [], fila: [] };
     await this.#salvar();
     return new Set(this.#estado.ids);
   }

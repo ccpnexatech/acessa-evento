@@ -22,29 +22,29 @@ function LeitorFalso({ onLer }: PropsLeitor) {
 
 function rede() {
   const estado = { online: true, enviadas: [] as LeituraLocal[], conferencias: [] as unknown[] };
-  const requisitar = (async (metodo: string, caminho: string, o?: { corpo?: { leituras?: LeituraLocal[] } }) => {
+  const requisitar = (async (metodo: string, caminho: string, opcoes?: { corpo?: { leituras?: LeituraLocal[] } }) => {
     if (!estado.online) throw new ErroApi(0, 'sem_conexao', 'Sem internet.');
     if (caminho.endsWith('/pacote')) return { status: 200, dados: PACOTE, etag: null };
-    if (caminho.endsWith('/conferir')) estado.conferencias.push(o?.corpo);
-    else if (metodo === 'POST') estado.enviadas.push(...(o?.corpo?.leituras ?? []));
+    if (caminho.endsWith('/conferir')) estado.conferencias.push(opcoes?.corpo);
+    else if (metodo === 'POST') estado.enviadas.push(...(opcoes?.corpo?.leituras ?? []));
     return { status: 200, dados: { resultado: [] }, etag: null };
   }) as Requisitor;
   return { estado, requisitar };
 }
 
-let n = 0;
-async function montar(r = rede(), cofre = cofreEmMemoria(), ponto: string | null = 'Portão 1') {
+let numero = 0;
+async function montar(servidor = rede(), cofre = cofreEmMemoria(), ponto: string | null = 'Portão 1') {
   const vibrar = jest.fn();
   await render(
     <ProvedorKit>
-      <ProvedorLeitor slug="jornada-2027" requisitar={r.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`} agora={() => AGORA}>
+      <ProvedorLeitor slug="jornada-2027" requisitar={servidor.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++numero).padStart(12, '0')}`} agora={() => AGORA}>
         <FluxoLeitor Leitor={LeitorFalso} vibrar={vibrar} onSair={jest.fn()} agora={() => AGORA} />
       </ProvedorLeitor>
     </ProvedorKit>,
   );
   await screen.findByRole('header', { name: 'Em que ponto este celular está?' });
   if (ponto) await fireEvent.press(screen.getByRole('radio', { name: ponto }));
-  return { ...r, vibrar, cofre };
+  return { ...servidor, vibrar, cofre };
 }
 
 async function ler(texto: string) {
@@ -115,30 +115,30 @@ describe('FluxoLeitor', () => {
   });
 
   it('sem internet: decide do mesmo jeito, guarda na fila e envia quando a conexão volta', async () => {
-    const r = rede();
+    const servidor = rede();
     const cofre = cofreEmMemoria();
-    await montar(r, cofre);
-    r.estado.online = false;
+    await montar(servidor, cofre);
+    servidor.estado.online = false;
     await ler(qr({ c: CRED.eva }));
     await screen.findByRole('header', { name: 'Pode entrar' });
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
     await screen.findByText('1 na fila. Enviamos quando a internet voltar.');
-    expect(r.estado.enviadas).toHaveLength(0);
-    r.estado.online = true;
+    expect(servidor.estado.enviadas).toHaveLength(0);
+    servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Atualizar a lista' }));
     await screen.findByText('Tudo enviado.');
-    expect(r.estado.enviadas).toHaveLength(1);
+    expect(servidor.estado.enviadas).toHaveLength(1);
   });
 
   it('meia-entrada sem internet: avisa que a conferência não foi registrada', async () => {
-    const r = rede();
-    await montar(r);
+    const servidor = rede();
+    await montar(servidor);
     await ler(qr({ i: INGRESSO_CAIO }));
     await screen.findByRole('header', { name: 'Pode entrar' });
-    r.estado.online = false;
+    servidor.estado.online = false;
     await fireEvent.press(screen.getByRole('button', { name: 'Não apresentou' }));
     await screen.findByText(/a conferência não foi registrada/);
-    r.estado.online = true;
+    servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Não apresentou' }));
     await screen.findByText('Registrado como não apresentado. Encaminhe à organização.');
   });
@@ -161,23 +161,23 @@ describe('FluxoLeitor', () => {
   });
 
   it('sem internet e sem lista: explica que precisa baixar uma vez; depois abre pelo que ficou guardado', async () => {
-    const r = rede();
-    r.estado.online = false;
+    const servidor = rede();
+    servidor.estado.online = false;
     const cofre = cofreEmMemoria();
     await render(
       <ProvedorKit>
-        <ProvedorLeitor slug="jornada-2027" requisitar={r.requisitar} cofre={cofre} gerarId={() => 'x'} agora={() => AGORA}>
+        <ProvedorLeitor slug="jornada-2027" requisitar={servidor.requisitar} cofre={cofre} gerarId={() => 'x'} agora={() => AGORA}>
           <FluxoLeitor Leitor={LeitorFalso} vibrar={jest.fn()} onSair={jest.fn()} agora={() => AGORA} />
         </ProvedorLeitor>
       </ProvedorKit>,
     );
     await screen.findByText(/Precisamos de internet uma vez/);
-    r.estado.online = true;
+    servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Baixar a lista' }));
     await fireEvent.press(await screen.findByRole('radio', { name: 'Portão 2' }));
     await screen.unmount();
-    r.estado.online = false;
-    await montar(r, cofre, null);
+    servidor.estado.online = false;
+    await montar(servidor, cofre, null);
     expect(screen.getByRole('radio', { name: 'Portão 2' }).props['accessibilityState']).toMatchObject({ checked: true });
   });
 });

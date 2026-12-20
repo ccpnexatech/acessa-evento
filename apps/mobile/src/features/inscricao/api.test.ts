@@ -13,19 +13,19 @@ function rede(dados: unknown) {
 
 describe('apiInscricao', () => {
   it('lista eventos com e sem filtro', async () => {
-    const r = rede({ eventos: [EVENTO] });
-    expect(await r.api.eventos()).toEqual([EVENTO]);
-    await r.api.eventos({ recurso: 'libras' });
-    await r.api.eventos({ tipo: 'show', busca: '  forró   pé ' });
-    await r.api.eventos({ busca: 'a' });
-    expect(r.chamadas.map((c) => c.caminho)).toEqual(['/eventos', '/eventos?recurso=libras', '/eventos?tipo=show&q=forr%C3%B3+p%C3%A9', '/eventos']);
+    const servidor = rede({ eventos: [EVENTO] });
+    expect(await servidor.api.eventos()).toEqual([EVENTO]);
+    await servidor.api.eventos({ recurso: 'libras' });
+    await servidor.api.eventos({ tipo: 'show', busca: '  forró   pé ' });
+    await servidor.api.eventos({ busca: 'a' });
+    expect(servidor.chamadas.map((chamada) => chamada.caminho)).toEqual(['/eventos', '/eventos?recurso=libras', '/eventos?tipo=show&q=forr%C3%B3+p%C3%A9', '/eventos']);
   });
 
   it('manda a chave de idempotência no cabeçalho', async () => {
-    const r = rede({ ingresso: INGRESSO });
+    const servidor = rede({ ingresso: INGRESSO });
     const pedido = { tipoIngressoId: 't1', recursos: [], metodo: 'pix' as const };
-    expect(await r.api.inscrever('cocal-2026', 'chave-1', pedido)).toEqual(INGRESSO);
-    expect(r.chamadas[0]).toEqual({ metodo: 'POST', caminho: '/eventos/cocal-2026/inscricoes', opcoes: { corpo: pedido, cabecalhos: { 'idempotency-key': 'chave-1' } } });
+    expect(await servidor.api.inscrever('cocal-2026', 'chave-1', pedido)).toEqual(INGRESSO);
+    expect(servidor.chamadas[0]).toEqual({ metodo: 'POST', caminho: '/eventos/cocal-2026/inscricoes', opcoes: { corpo: pedido, cabecalhos: { 'idempotency-key': 'chave-1' } } });
   });
 
   it('evento, ingressos e resposta vazia', async () => {

@@ -31,33 +31,33 @@ type Modo = { readonly tela: 'inicio' } | { readonly tela: 'leitor' } | { readon
 const VIBRACAO: Readonly<Record<ResultadoLeitura['tipo'], SinalDeLeitura>> = { liberado: 'valido', repetido: 'repetido', negado: 'invalido', invalido: 'invalido' };
 
 export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props) {
-  const l = useLeitor();
+  const leitor = useLeitor();
   const [modo, setModo] = useState<Modo>({ tela: 'inicio' });
   const mostrar = (resultado: ResultadoLeitura, voltarPara: 'leitor' | 'busca') => {
     vibrar(VIBRACAO[resultado.tipo]);
     setModo({ tela: 'resultado', resultado, voltarPara });
   };
 
-  if (!l.pacote) {
+  if (!leitor.pacote) {
     return (
       <Tela titulo="Leitor" voltar={onSair}>
-        {l.carregando ? <Carregando rotulo="Baixando a lista do evento" /> : null}
-        <MensagemErro texto={l.erro} />
-        {!l.carregando ? (
+        {leitor.carregando ? <Carregando rotulo="Baixando a lista do evento" /> : null}
+        <MensagemErro texto={leitor.erro} />
+        {!leitor.carregando ? (
           <>
             <View style={estilos.cena}><Xilo nome="semInternet" largura={200} decorativa /></View>
             <Paragrafo>Precisamos de internet uma vez para baixar a lista do evento. Depois, o leitor funciona sem conexão.</Paragrafo>
-            <Botao rotulo="Baixar a lista" onPress={() => void l.atualizar()} />
+            <Botao rotulo="Baixar a lista" onPress={() => void leitor.atualizar()} />
           </>
         ) : null}
       </Tela>
     );
   }
-  if (modo.tela === 'leitor') return <TelaCamera Leitor={Leitor} onLer={async (t) => mostrar(await l.ler(t), 'leitor')} onVoltar={() => setModo({ tela: 'inicio' })} />;
+  if (modo.tela === 'leitor') return <TelaCamera Leitor={Leitor} onLer={async (texto) => mostrar(await leitor.ler(texto), 'leitor')} onVoltar={() => setModo({ tela: 'inicio' })} />;
   if (modo.tela === 'resultado') return <TelaResultado resultado={modo.resultado} agora={agora()} onProximo={() => setModo({ tela: modo.voltarPara })} onInicio={() => setModo({ tela: 'inicio' })} />;
-  if (modo.tela === 'busca') return <TelaBusca onEscolher={(c) => setModo({ tela: 'manual', credencial: c })} onVoltar={() => setModo({ tela: 'inicio' })} />;
+  if (modo.tela === 'busca') return <TelaBusca onEscolher={(credencial) => setModo({ tela: 'manual', credencial })} onVoltar={() => setModo({ tela: 'inicio' })} />;
   if (modo.tela === 'manual') {
-    return <TelaManual credencial={modo.credencial} onConfirmar={async () => mostrar(await l.liberarManual(modo.credencial), 'busca')} onVoltar={() => setModo({ tela: 'busca' })} />;
+    return <TelaManual credencial={modo.credencial} onConfirmar={async () => mostrar(await leitor.liberarManual(modo.credencial), 'busca')} onVoltar={() => setModo({ tela: 'busca' })} />;
   }
   return <TelaInicio onLer={() => setModo({ tela: 'leitor' })} onBuscar={() => setModo({ tela: 'busca' })} onSair={onSair} />;
 }
@@ -78,39 +78,39 @@ function StatusFila() {
 
 function TelaInicio({ onLer, onBuscar, onSair }: { onLer: () => void; onBuscar: () => void; onSair: () => void }) {
   const { cartela } = useTema();
-  const l = useLeitor();
-  const pacote = l.pacote;
+  const leitor = useLeitor();
+  const pacote = leitor.pacote;
   if (!pacote) return null;
-  const zona = (id: string | null) => (id === null ? 'Entrada do evento' : pacote.zonas.find((z) => z.id === id)?.nome ?? 'Área');
+  const zona = (id: string | null) => (id === null ? 'Entrada do evento' : pacote.zonas.find((candidata) => candidata.id === id)?.nome ?? 'Área');
   const baixada = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(pacote.geradoEm));
   return (
-    <Tela titulo="Leitor" rodape={<Botao rotulo="Ler QR" desabilitado={!l.ponto} onPress={onLer} />} voltar={onSair}>
+    <Tela titulo="Leitor" rodape={<Botao rotulo="Ler QR" desabilitado={!leitor.ponto} onPress={onLer} />} voltar={onSair}>
       <Paragrafo>{pacote.evento.nome}</Paragrafo>
       <StatusFila />
-      <MensagemErro texto={l.erro} />
+      <MensagemErro texto={leitor.erro} />
       <Texto variante="titulo" accessibilityRole="header" style={[estilos.secao, { color: cartela.texto }]}>Em que ponto este celular está?</Texto>
       {pacote.pontos.length === 0 ? <Paragrafo>Nenhum ponto de leitura foi criado. Peça à organização para criar um em "Pontos de leitura".</Paragrafo> : null}
       <View accessibilityRole="radiogroup" style={estilos.grupo}>
-        {pacote.pontos.map((p) => (
+        {pacote.pontos.map((ponto) => (
           <OpcaoRadio
-            key={p.id}
-            rotulo={p.nome}
-            dica={`${zona(p.zonaId)} · ${p.modo === 'entrada_unica' ? 'vale a primeira entrada' : 'conta toda passagem'}`}
-            marcado={l.ponto?.id === p.id}
-            onPress={() => l.escolherPonto(p.id)}
+            key={ponto.id}
+            rotulo={ponto.nome}
+            dica={`${zona(ponto.zonaId)} · ${ponto.modo === 'entrada_unica' ? 'vale a primeira entrada' : 'conta toda passagem'}`}
+            marcado={leitor.ponto?.id === ponto.id}
+            onPress={() => leitor.escolherPonto(ponto.id)}
           />
         ))}
       </View>
-      {!l.ponto && pacote.pontos.length > 0 ? <Paragrafo secundario>Escolha o ponto para começar a ler.</Paragrafo> : null}
-      <Botao variante="secundario" rotulo="Buscar pelo nome" desabilitado={!l.ponto} onPress={onBuscar} />
+      {!leitor.ponto && pacote.pontos.length > 0 ? <Paragrafo secundario>Escolha o ponto para começar a ler.</Paragrafo> : null}
+      <Botao variante="secundario" rotulo="Buscar pelo nome" desabilitado={!leitor.ponto} onPress={onBuscar} />
       <Paragrafo secundario>{`Lista com ${pacote.credenciais.length === 1 ? '1 credencial' : `${pacote.credenciais.length} credenciais`}, baixada às ${baixada}.`}</Paragrafo>
-      <Botao variante="texto" rotulo="Atualizar a lista" onPress={() => void l.atualizar()} />
+      <Botao variante="texto" rotulo="Atualizar a lista" onPress={() => void leitor.atualizar()} />
       <Paragrafo secundario>Não saia da conta com leituras na fila: elas só existem neste aparelho até serem enviadas.</Paragrafo>
     </Tela>
   );
 }
 
-function TelaCamera({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLeitor>; onLer: (t: string) => void; onVoltar: () => void }) {
+function TelaCamera({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLeitor>; onLer: (texto: string) => void; onVoltar: () => void }) {
   const { cartela } = useTema();
   const { ponto } = useLeitor();
   const [lido, setLido] = useState(false);
@@ -123,11 +123,11 @@ function TelaCamera({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLe
       </View>
       <View style={estilos.visor}>
         <Leitor
-          onLer={(t) => {
+          onLer={(texto) => {
             // A câmera dispara várias vezes por segundo: só a primeira leitura conta.
             if (lido) return;
             setLido(true);
-            onLer(t);
+            onLer(texto);
           }}
         />
       </View>
@@ -138,15 +138,15 @@ function TelaCamera({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLe
   );
 }
 
-function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado: ResultadoLeitura; agora: number; onProximo: () => void; onInicio: () => void }) {
+function TelaResultado({ resultado, agora, onProximo, onInicio }: { resultado: ResultadoLeitura; agora: number; onProximo: () => void; onInicio: () => void }) {
   const { cartela } = useTema();
-  const bom = r.tipo === 'liberado';
-  const fundo = bom ? cartela.sucessoSuave : r.tipo === 'repetido' ? cartela.avisoSuave : cartela.erroSuave;
-  const cor = bom ? cartela.sucesso : r.tipo === 'repetido' ? cartela.aviso : cartela.erro;
-  const explicacao = r.tipo === 'negado' || r.tipo === 'invalido' ? explicar(r) : null;
-  const titulo = bom ? 'Pode entrar' : r.tipo === 'repetido' ? (quando(r.anterior.em, agora).startsWith('hoje') ? 'Já entrou hoje' : 'Já entrou') : explicacao?.titulo ?? '';
-  const credencial = r.tipo === 'invalido' ? null : r.credencial;
-  const linhas = r.tipo === 'repetido' ? [`Primeira entrada ${quando(r.anterior.em, agora)}, em ${r.anterior.onde}.`] : explicacao ? [explicacao.oQueFazer] : [];
+  const bom = resultado.tipo === 'liberado';
+  const fundo = bom ? cartela.sucessoSuave : resultado.tipo === 'repetido' ? cartela.avisoSuave : cartela.erroSuave;
+  const cor = bom ? cartela.sucesso : resultado.tipo === 'repetido' ? cartela.aviso : cartela.erro;
+  const explicacao = resultado.tipo === 'negado' || resultado.tipo === 'invalido' ? explicar(resultado) : null;
+  const titulo = bom ? 'Pode entrar' : resultado.tipo === 'repetido' ? (quando(resultado.anterior.em, agora).startsWith('hoje') ? 'Já entrou hoje' : 'Já entrou') : explicacao?.titulo ?? '';
+  const credencial = resultado.tipo === 'invalido' ? null : resultado.credencial;
+  const linhas = resultado.tipo === 'repetido' ? [`Primeira entrada ${quando(resultado.anterior.em, agora)}, em ${resultado.anterior.onde}.`] : explicacao ? [explicacao.oQueFazer] : [];
   const categoria = credencial ? [NOME_DA_CATEGORIA[credencial.categoria] ?? credencial.categoria, credencial.tipo].filter(Boolean).join(' · ') : null;
   const anuncio = [titulo, credencial?.nome, categoria, ...linhas].filter(Boolean).join('. ');
 
@@ -156,20 +156,20 @@ function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado
   }, [anuncio]);
 
   return (
-    <Tela titulo={titulo} rodape={<Botao rotulo={r.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo'} onPress={onProximo} />}>
+    <Tela titulo={titulo} rodape={<Botao rotulo={resultado.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo'} onPress={onProximo} />}>
       <View style={[estilos.resultado, { backgroundColor: fundo, borderColor: cor }]}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={bom ? 'sucesso' : r.tipo === 'repetido' ? 'aviso' : 'erro'} tamanho={72} cor={cor} /></View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={bom ? 'sucesso' : resultado.tipo === 'repetido' ? 'aviso' : 'erro'} tamanho={72} cor={cor} /></View>
         {credencial ? <Texto variante="tituloGrande" style={[estilos.nome, { color: cartela.texto }]}>{credencial.nome}</Texto> : null}
         {categoria ? <Texto variante="corpoGrande" style={[estilos.linha, { color: cartela.texto }]}>{categoria}</Texto> : null}
-        {linhas.map((t) => <Texto variante="corpoGrande" key={t} style={[estilos.linha, { color: cartela.texto }]}>{t}</Texto>)}
+        {linhas.map((linha) => <Texto variante="corpoGrande" key={linha} style={[estilos.linha, { color: cartela.texto }]}>{linha}</Texto>)}
       </View>
-      {r.tipo === 'liberado' && r.meia ? <ConferenciaDeMeia meia={r.meia} /> : null}
+      {resultado.tipo === 'liberado' && resultado.meia ? <ConferenciaDeMeia meia={resultado.meia} /> : null}
       {bom ? credencial?.recursos.map((rec) => {
-        const o = ORIENTACAO_RECURSO[rec];
-        return o ? (
+        const item = ORIENTACAO_RECURSO[rec];
+        return item ? (
           <View key={rec} accessible style={[estilos.cartao, { backgroundColor: cartela.marcaClara, borderColor: cartela.marca }]}>
-            <Texto variante="subtitulo" style={[estilos.forte, { color: cartela.marcaForte }]}>{o.precisa}</Texto>
-            <Texto variante="corpoGrande" style={[estilos.linhaEsquerda, { color: cartela.texto }]}>{o.onde}</Texto>
+            <Texto variante="subtitulo" style={[estilos.forte, { color: cartela.marcaForte }]}>{item.precisa}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.linhaEsquerda, { color: cartela.texto }]}>{item.onde}</Texto>
           </View>
         ) : null;
       }) : null}
@@ -207,7 +207,7 @@ function ConferenciaDeMeia({ meia }: { meia: Meia }) {
   );
 }
 
-function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (c: Credencial) => void; onVoltar: () => void }) {
+function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (credencial: Credencial) => void; onVoltar: () => void }) {
   const { cartela } = useTema();
   const { pacote } = useLeitor();
   const [termo, setTermo] = useState('');
@@ -220,17 +220,17 @@ function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (c: Credencial) => vo
           {achados.length === 0 ? 'Ninguém com esse nome na lista.' : achados.length === 1 ? '1 pessoa encontrada.' : `${achados.length} pessoas encontradas.`}
         </Texto>
       ) : null}
-      {achados.map((c) => {
-        const categoria = NOME_DA_CATEGORIA[c.categoria] ?? c.categoria;
+      {achados.map((achado) => {
+        const categoria = NOME_DA_CATEGORIA[achado.categoria] ?? achado.categoria;
         return (
           <Tocavel
-            key={c.id}
+            key={achado.id}
             accessibilityRole="button"
-            accessibilityLabel={`${c.nome}, ${categoria}`}
-            onPress={() => onEscolher(c)}
+            accessibilityLabel={`${achado.nome}, ${categoria}`}
+            onPress={() => onEscolher(achado)}
             style={({ pressed }) => [estilos.pessoa, { backgroundColor: cartela.superficie, opacity: pressed ? 0.85 : 1 }]}
           >
-            <Texto variante="subtitulo" style={[estilos.forte, { color: cartela.texto }]}>{c.nome}</Texto>
+            <Texto variante="subtitulo" style={[estilos.forte, { color: cartela.texto }]}>{achado.nome}</Texto>
             <Texto variante="corpoGrande" style={[estilos.linhaEsquerda, { color: cartela.textoSuave }]}>{categoria}</Texto>
           </Tocavel>
         );
@@ -239,7 +239,7 @@ function TelaBusca({ onEscolher, onVoltar }: { onEscolher: (c: Credencial) => vo
   );
 }
 
-function TelaManual({ credencial: c, onConfirmar, onVoltar }: { credencial: Credencial; onConfirmar: () => Promise<void>; onVoltar: () => void }) {
+function TelaManual({ credencial, onConfirmar, onVoltar }: { credencial: Credencial; onConfirmar: () => Promise<void>; onVoltar: () => void }) {
   const [conferido, setConferido] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -252,10 +252,10 @@ function TelaManual({ credencial: c, onConfirmar, onVoltar }: { credencial: Cred
     await onConfirmar();
   };
   return (
-    <Tela titulo={c.nome} rodape={<Botao rotulo="Liberar à mão" rotuloCarregando="Registrando…" carregando={enviando} onPress={() => void confirmar()} />} voltar={onVoltar} rotuloVoltar="Voltar para a busca">
-      <Paragrafo>{NOME_DA_CATEGORIA[c.categoria] ?? c.categoria}</Paragrafo>
+    <Tela titulo={credencial.nome} rodape={<Botao rotulo="Liberar à mão" rotuloCarregando="Registrando…" carregando={enviando} onPress={() => void confirmar()} />} voltar={onVoltar} rotuloVoltar="Voltar para a busca">
+      <Paragrafo>{NOME_DA_CATEGORIA[credencial.categoria] ?? credencial.categoria}</Paragrafo>
       <Paragrafo secundario>A liberação à mão fica registrada com o seu nome. A regra do ponto continua valendo.</Paragrafo>
-      <CaixaMarcar rotulo="Conferi um documento com foto" marcado={conferido} onMudar={(v) => { setConferido(v); setErro(null); }} erro={erro} />
+      <CaixaMarcar rotulo="Conferi um documento com foto" marcado={conferido} onMudar={(valor) => { setConferido(valor); setErro(null); }} erro={erro} />
     </Tela>
   );
 }

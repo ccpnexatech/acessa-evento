@@ -13,10 +13,10 @@ export function perguntasRestantes(grafo: Grafo, id: string, memo = new Map<stri
   const no = grafo.nos[id];
   if (!no || no.tipo === 'resposta' || visitando.has(id)) return 0;
   visitando.add(id);
-  const r = 1 + Math.max(0, ...no.opcoes.map((o) => perguntasRestantes(grafo, o.destino, memo, visitando)));
+  const numero = 1 + Math.max(0, ...no.opcoes.map((opcao) => perguntasRestantes(grafo, opcao.destino, memo, visitando)));
   visitando.delete(id);
-  memo.set(id, r);
-  return r;
+  memo.set(id, numero);
+  return numero;
 }
 
 /** "Pergunta 2 de 2": a posição e o total do caminho mais longo a partir daqui. */
@@ -30,10 +30,10 @@ export function dataRevisao(iso: string): string {
 }
 
 /** Link de cada canal; o balcão não tem link. */
-export function linkCanal(c: Canal): string | null {
-  const digitos = c.valor.replace(/\D/g, '');
-  if (c.tipo === 'email') return `mailto:${c.valor}`;
-  if (c.tipo === 'telefone') return `tel:+${digitos}`;
-  if (c.tipo === 'whatsapp') return `https://wa.me/${digitos}`;
+export function linkCanal(canal: Canal): string | null {
+  const digitos = canal.valor.replace(/\D/g, '');
+  if (canal.tipo === 'email') return `mailto:${canal.valor}`;
+  if (canal.tipo === 'telefone') return `tel:+${digitos}`;
+  if (canal.tipo === 'whatsapp') return `https://wa.me/${digitos}`;
   return null;
 }

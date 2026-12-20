@@ -24,7 +24,7 @@ export function sessaoEmMemoria(inicial: string | null = null): ArmazenamentoSes
   return {
     atual: () => token,
     ler: async () => token,
-    guardar: async (t) => { token = t; },
+    guardar: async (texto) => { token = texto; },
     apagar: async () => { token = null; },
   };
 }

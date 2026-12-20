@@ -34,7 +34,7 @@ test('sem cópia, ou com outro erro, o erro segue', async () => {
 test('filtro local busca sem acento em nome, local e assunto', () => {
   const lista = [EVENTO, OUTRO];
   expect(filtrarLocal(lista, {})).toHaveLength(2);
-  expect(filtrarLocal(lista, { tipo: OUTRO.tipo ?? 'show' }).map((e) => e.slug)).toContain(OUTRO.slug);
-  expect(filtrarLocal(lista, { busca: 'JUAZEIRO' }).map((e) => e.slug)).toEqual([OUTRO.slug]);
+  expect(filtrarLocal(lista, { tipo: OUTRO.tipo ?? 'show' }).map((resumoEvento) => resumoEvento.slug)).toContain(OUTRO.slug);
+  expect(filtrarLocal(lista, { busca: 'JUAZEIRO' }).map((resumoEvento) => resumoEvento.slug)).toEqual([OUTRO.slug]);
   expect(filtrarLocal(lista, { busca: 'nada parecido' })).toEqual([]);
 });

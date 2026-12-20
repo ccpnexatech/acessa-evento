@@ -36,7 +36,7 @@ export interface ValorTema {
    */
   readonly cores: CoresLegadas;
   readonly contraste: PreferenciaContraste;
-  readonly definirContraste: (p: PreferenciaContraste) => void;
+  readonly definirContraste: (preferencia: PreferenciaContraste) => void;
   /** A fonte do kit já carregou; antes disso o texto usa a do sistema. */
   readonly fontes: boolean;
   /** A pessoa pediu menos movimento no aparelho. */
@@ -65,11 +65,11 @@ function useContrasteDoSistema(): boolean {
     const ios = Platform.OS === 'ios';
     let vivo = true;
     const ler = ios ? AccessibilityInfo.isDarkerSystemColorsEnabled : AccessibilityInfo.isHighTextContrastEnabled;
-    void ler?.call(AccessibilityInfo).then((v) => vivo && setLigado(Boolean(v))).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener(ios ? 'darkerSystemColorsChanged' : 'highTextContrastChanged', (v: boolean) => setLigado(v));
+    void ler?.call(AccessibilityInfo).then((ativo) => vivo && setLigado(Boolean(ativo))).catch(() => undefined);
+    const assinatura = AccessibilityInfo.addEventListener(ios ? 'darkerSystemColorsChanged' : 'highTextContrastChanged', (ativo: boolean) => setLigado(ativo));
     return () => {
       vivo = false;
-      sub?.remove();
+      assinatura?.remove();
     };
   }, []);
   return ligado;
@@ -79,11 +79,11 @@ function useMenosMovimento(): boolean {
   const [ligado, setLigado] = useState(false);
   useEffect(() => {
     let vivo = true;
-    void AccessibilityInfo.isReduceMotionEnabled?.().then((v) => vivo && setLigado(Boolean(v))).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (v: boolean) => setLigado(v));
+    void AccessibilityInfo.isReduceMotionEnabled?.().then((ativo) => vivo && setLigado(Boolean(ativo))).catch(() => undefined);
+    const assinatura = AccessibilityInfo.addEventListener('reduceMotionChanged', (ativo: boolean) => setLigado(ativo));
     return () => {
       vivo = false;
-      sub?.remove();
+      assinatura?.remove();
     };
   }, []);
   return ligado;
@@ -113,20 +113,20 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
   useEffect(() => {
     if (!cofre) return;
     let vivo = true;
-    void cofre.ler(CHAVE_PREFERENCIA).then((v) => {
-      if (vivo && v && (PREFERENCIAS as readonly string[]).includes(v)) setContraste(v as PreferenciaContraste);
+    void cofre.ler(CHAVE_PREFERENCIA).then((texto) => {
+      if (vivo && texto && (PREFERENCIAS as readonly string[]).includes(texto)) setContraste(texto as PreferenciaContraste);
     }).catch(() => undefined);
-    void cofre.ler(CHAVE_VIBRACAO).then((v) => {
-      if (vivo && v === 'desligada') setVibracaoLigada(false);
+    void cofre.ler(CHAVE_VIBRACAO).then((texto) => {
+      if (vivo && texto === 'desligada') setVibracaoLigada(false);
     }).catch(() => undefined);
     return () => {
       vivo = false;
     };
   }, [cofre]);
 
-  const definirContraste = useCallback((p: PreferenciaContraste) => {
-    setContraste(p);
-    void cofre?.gravar(CHAVE_PREFERENCIA, p).catch(() => undefined);
+  const definirContraste = useCallback((preferencia: PreferenciaContraste) => {
+    setContraste(preferencia);
+    void cofre?.gravar(CHAVE_PREFERENCIA, preferencia).catch(() => undefined);
   }, [cofre]);
 
   const definirVibracao = useCallback((ligada: boolean) => {
@@ -170,8 +170,8 @@ export function useTema(): ValorTema {
  * Contorno de cartão: quando o cartão e o fundo da tela têm a mesma cor
  * (alto contraste), o cartão ganha borda para não sumir.
  */
-export function contornoCartao(c: CoresLegadas): { borderWidth: number; borderColor: string } | null {
-  return c.surface100 === c.surface000 ? { borderWidth: 2, borderColor: c.borderHairline } : null;
+export function contornoCartao(cores: CoresLegadas): { borderWidth: number; borderColor: string } | null {
+  return cores.surface100 === cores.surface000 ? { borderWidth: 2, borderColor: cores.borderHairline } : null;
 }
 
 const estilos = StyleSheet.create({ raiz: { flex: 1 } });

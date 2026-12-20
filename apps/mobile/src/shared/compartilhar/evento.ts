@@ -18,14 +18,14 @@ export function linkDoEvento(slug: string, base: string = API_URL): string {
   return `${base}/e/${encodeURIComponent(slug)}`;
 }
 
-export function mensagemDoEvento(e: EventoParaCompartilhar, base: string = API_URL): string {
-  return `${e.nome}\n${periodo(e.inicio, e.fim)}, ${e.local}\n${linkDoEvento(e.slug, base)}`;
+export function mensagemDoEvento(evento: EventoParaCompartilhar, base: string = API_URL): string {
+  return `${evento.nome}\n${periodo(evento.inicio, evento.fim)}, ${evento.local}\n${linkDoEvento(evento.slug, base)}`;
 }
 
 /** Abre o menu de compartilhar. Fechar o menu sem escolher não é erro. */
-export async function compartilharEvento(e: EventoParaCompartilhar): Promise<void> {
+export async function compartilharEvento(evento: EventoParaCompartilhar): Promise<void> {
   try {
-    await Share.share({ title: e.nome, message: mensagemDoEvento(e) });
+    await Share.share({ title: evento.nome, message: mensagemDoEvento(evento) });
   } catch {
     // O sistema recusou abrir o menu (raro); a página continua como estava.
   }

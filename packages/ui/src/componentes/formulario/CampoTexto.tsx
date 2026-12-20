@@ -18,7 +18,7 @@ export interface PropsCampo extends Omit<TextInputProps, 'style'> {
 }
 
 export function CampoTexto({ rotulo, dica, erro, grande = false, ...resto }: PropsCampo) {
-  const { cartela: c, fontes, modo } = useTema();
+  const { cartela, fontes, modo } = useTema();
   const descricao = [dica, erro].filter(Boolean).join('. ');
   return (
     <View style={estilos.campo}>
@@ -27,16 +27,16 @@ export function CampoTexto({ rotulo, dica, erro, grande = false, ...resto }: Pro
       <TextInput
         accessibilityLabel={rotulo}
         accessibilityHint={descricao || undefined}
-        placeholderTextColor={c.textoSuave}
-        selectionColor={c.marca}
+        placeholderTextColor={cartela.textoSuave}
+        selectionColor={cartela.marca}
         style={[
           estiloDeTipo(grande ? 'tituloGrande' : 'corpoGrande', fontes),
           estilos.entrada,
           grande && estilos.entradaGrande,
           {
-            color: c.texto,
-            backgroundColor: c.superficie,
-            borderColor: erro ? c.erro : c.bordaControle,
+            color: cartela.texto,
+            backgroundColor: cartela.superficie,
+            borderColor: erro ? cartela.erro : cartela.bordaControle,
             borderWidth: erro || modo === 'alto-contraste' ? 2 : 1,
           },
         ]}

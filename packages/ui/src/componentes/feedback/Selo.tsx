@@ -11,14 +11,14 @@ import { Texto } from '../base/Texto.tsx';
 export type TomSelo = 'marca' | 'sucesso' | 'aviso' | 'erro' | 'vivo' | 'neutro' | 1 | 2 | 3 | 4 | 5;
 
 export function Selo({ rotulo, tom = 'marca', icone }: { readonly rotulo: string; readonly tom?: TomSelo; readonly icone?: NomeIcone }) {
-  const { cartela: c, modo } = useTema();
+  const { cartela, modo } = useTema();
   const [fundo, texto] = typeof tom === 'number'
-    ? [c.tintas[tom - 1]?.fundo ?? c.marcaSuave, c.tintas[tom - 1]?.texto ?? c.sobreMarcaSuave]
-    : tom === 'marca' ? [c.marcaSuave, c.sobreMarcaSuave]
-      : tom === 'neutro' ? [c.superficieSuave, c.texto]
-        : [c[`${tom}Suave`], c[tom]];
+    ? [cartela.tintas[tom - 1]?.fundo ?? cartela.marcaSuave, cartela.tintas[tom - 1]?.texto ?? cartela.sobreMarcaSuave]
+    : tom === 'marca' ? [cartela.marcaSuave, cartela.sobreMarcaSuave]
+      : tom === 'neutro' ? [cartela.superficieSuave, cartela.texto]
+        : [cartela[`${tom}Suave`], cartela[tom]];
   return (
-    <View style={[estilos.selo, { backgroundColor: fundo }, modo === 'alto-contraste' && { borderWidth: 1, borderColor: c.texto }]}>
+    <View style={[estilos.selo, { backgroundColor: fundo }, modo === 'alto-contraste' && { borderWidth: 1, borderColor: cartela.texto }]}>
       {icone ? <Icone nome={icone} tamanho={16} cor={texto} /> : null}
       <Texto variante="rotulo" style={{ color: texto }}>{rotulo}</Texto>
     </View>

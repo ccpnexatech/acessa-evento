@@ -16,9 +16,9 @@ export async function credenciaisComCopia(api: Pick<ApiAreas, 'credenciais'>, co
     const credenciais = await api.credenciais();
     await cofre.gravar(CHAVE_CREDENCIAIS, JSON.stringify(credenciais)).catch(() => undefined);
     return { credenciais, salvas: false };
-  } catch (e) {
+  } catch (erro) {
     const copia = await lerJson<MinhaCredencial[]>(cofre, CHAVE_CREDENCIAIS);
     if (Array.isArray(copia)) return { credenciais: copia, salvas: true };
-    throw e;
+    throw erro;
   }
 }

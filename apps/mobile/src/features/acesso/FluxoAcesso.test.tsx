@@ -13,7 +13,7 @@ function apiFalsa(parcial: Partial<ApiAcesso> = {}): jest.Mocked<ApiAcesso> {
     pedirCodigo: jest.fn(async () => undefined),
     entrar: jest.fn(async () => ({ token: 't'.repeat(43), expiraEm: '2026-08-01T00:00:00Z', primeiroAcesso: true })),
     obterConta: jest.fn(async () => contaNova),
-    concluirPrimeiroAcesso: jest.fn(async (d) => ({ ...contaNova, nomeCracha: d.nomeCracha, primeiroAcessoPendente: false })),
+    concluirPrimeiroAcesso: jest.fn(async (dados) => ({ ...contaNova, nomeCracha: dados.nomeCracha, primeiroAcessoPendente: false })),
     sair: jest.fn(async () => undefined),
     ...parcial,
   } as jest.Mocked<ApiAcesso>;

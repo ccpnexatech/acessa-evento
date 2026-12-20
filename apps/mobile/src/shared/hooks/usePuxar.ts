@@ -22,8 +22,8 @@ export function usePuxar(recarregar: () => void | Promise<void>, carregando = fa
   const aoAtualizar = useCallback(() => {
     viuCarregar.current = false;
     setPuxou(true);
-    const r = recarregar();
-    if (r instanceof Promise) void r.catch(() => undefined).finally(() => setPuxou(false));
+    const resultado = recarregar();
+    if (resultado instanceof Promise) void resultado.catch(() => undefined).finally(() => setPuxou(false));
   }, [recarregar]);
 
   return { aoAtualizar, atualizando: puxou };

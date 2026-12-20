@@ -12,7 +12,7 @@ import { Texto } from '../base/Texto.tsx';
 
 /** Iniciais: primeira letra do primeiro e do último nome, ignorando "de", "da", "dos"... */
 export function iniciais(nome: string): string {
-  const partes = nome.trim().split(/\s+/).filter((p) => p && !/^(d[aeo]s?|e)$/i.test(p));
+  const partes = nome.trim().split(/\s+/).filter((parte) => parte && !/^(d[aeo]s?|e)$/i.test(parte));
   if (!partes.length) return '?';
   const primeira = partes[0]?.[0] ?? '';
   const ultima = partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? '') : '';
@@ -21,12 +21,12 @@ export function iniciais(nome: string): string {
 
 /** Índice de 0 a 4 da tinta, estável para o mesmo nome (FNV-1a). */
 export function tintaDoNome(nome: string): 0 | 1 | 2 | 3 | 4 {
-  let h = 0x811c9dc5;
-  for (const ch of nome.trim().toLocaleLowerCase('pt-BR')) {
-    h ^= ch.codePointAt(0) ?? 0;
-    h = Math.imul(h, 0x01000193) >>> 0;
+  let hash = 0x811c9dc5;
+  for (const letra of nome.trim().toLocaleLowerCase('pt-BR')) {
+    hash ^= letra.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return (h % 5) as 0 | 1 | 2 | 3 | 4;
+  return (hash % 5) as 0 | 1 | 2 | 3 | 4;
 }
 
 export function Avatar({ nome, tamanho = 40, foto, fotoAprovada = false }: {
@@ -36,22 +36,22 @@ export function Avatar({ nome, tamanho = 40, foto, fotoAprovada = false }: {
   readonly foto?: string | null;
   readonly fotoAprovada?: boolean;
 }) {
-  const { cartela: c } = useTema();
-  const tinta = c.tintas[tintaDoNome(nome)];
+  const { cartela } = useTema();
+  const tinta = cartela.tintas[tintaDoNome(nome)];
   const circulo = { width: tamanho, height: tamanho, borderRadius: tamanho / 2 };
   const mostrarFoto = Boolean(foto && fotoAprovada);
   return (
     <View style={circulo} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID={mostrarFoto ? 'avatar-foto' : 'avatar-gerado'}>
       {mostrarFoto ? (
-        <Image source={{ uri: foto ?? '' }} style={[circulo, { backgroundColor: c.superficieSuave }]} resizeMode="cover" />
+        <Image source={{ uri: foto ?? '' }} style={[circulo, { backgroundColor: cartela.superficieSuave }]} resizeMode="cover" />
       ) : (
         <View style={[circulo, estilos.gerado, { backgroundColor: tinta?.fundo }]}>
           <Texto variante={tamanho >= 56 ? 'titulo' : 'rotulo'} style={{ color: tinta?.texto }}>{iniciais(nome)}</Texto>
         </View>
       )}
       {mostrarFoto ? (
-        <View style={[estilos.selo, { backgroundColor: c.marca, borderColor: c.superficie }]}>
-          <Icone nome="verificado" tamanho={12} cor={c.sobreMarca} />
+        <View style={[estilos.selo, { backgroundColor: cartela.marca, borderColor: cartela.superficie }]}>
+          <Icone nome="verificado" tamanho={12} cor={cartela.sobreMarca} />
         </View>
       ) : null}
     </View>

@@ -56,7 +56,7 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
   const [pontoId, setPontoId] = useState<string | null>(null);
   const ocupado = useRef(false);
   const verificador = useMemo(() => verificadorNoble(pacote?.chaves ?? []), [pacote]);
-  const ponto = useMemo(() => pacote?.pontos.find((p) => p.id === pontoId) ?? null, [pacote, pontoId]);
+  const ponto = useMemo(() => pacote?.pontos.find((candidato) => candidato.id === pontoId) ?? null, [pacote, pontoId]);
 
   const enviar = useCallback(async () => {
     if (ocupado.current) return;
@@ -66,9 +66,9 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
       await fila.sincronizar(requisitar, slug);
       setConexao('online');
       setErro(null);
-    } catch (e) {
+    } catch (falha) {
       setConexao('offline');
-      if (!falhaTemporaria(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar as leituras.');
+      if (!falhaTemporaria(falha)) setErro(falha instanceof ErroApi ? falha.message : 'Não foi possível enviar as leituras.');
     } finally {
       setNaFila(fila.pendentes.length);
       ocupado.current = false;
@@ -77,15 +77,15 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
 
   const baixar = useCallback(async () => {
     try {
-      const r = await requisitar<PacoteAcessos>('GET', `/acessos/${encodeURIComponent(slug)}/pacote`);
-      if (!r.dados) throw new Error('Resposta vazia do servidor.');
-      setPacote(r.dados);
+      const respostaHttp = await requisitar<PacoteAcessos>('GET', `/acessos/${encodeURIComponent(slug)}/pacote`);
+      if (!respostaHttp.dados) throw new Error('Resposta vazia do servidor.');
+      setPacote(respostaHttp.dados);
       setErro(null);
       setConexao('online');
-      await cofre.gravar(chavePacote, JSON.stringify(r.dados));
-    } catch (e) {
-      if (falhaTemporaria(e)) setConexao('offline');
-      else setErro(e instanceof Error ? e.message : 'Não foi possível baixar a lista.');
+      await cofre.gravar(chavePacote, JSON.stringify(respostaHttp.dados));
+    } catch (falha) {
+      if (falhaTemporaria(falha)) setConexao('offline');
+      else setErro(falha instanceof Error ? falha.message : 'Não foi possível baixar a lista.');
     } finally {
       setCarregando(false);
     }
@@ -112,8 +112,8 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
       setNaFila(fila.pendentes.length);
       await atualizar();
     })();
-    const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') void enviar();
+    const app = AppState.addEventListener('change', (estadoDoApp) => {
+      if (estadoDoApp === 'active') void enviar();
     });
     return () => {
       vivo = false;
@@ -123,8 +123,8 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
 
   useEffect(() => {
     if (!naFila || conexao !== 'offline') return undefined;
-    const t = setInterval(() => void enviar(), NOVA_TENTATIVA_MS);
-    return () => clearInterval(t);
+    const intervalo = setInterval(() => void enviar(), NOVA_TENTATIVA_MS);
+    return () => clearInterval(intervalo);
   }, [naFila, conexao, enviar]);
 
   const escolherPonto = useCallback((id: string) => {
@@ -132,17 +132,17 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
     void cofre.gravar(chavePonto, id).catch(() => undefined);
   }, [cofre, chavePonto]);
 
-  const registrar = useCallback(async (r: ResultadoLeitura, metodo: 'qr' | 'manual') => {
+  const registrar = useCallback(async (resultadoLeitura: ResultadoLeitura, metodo: 'qr' | 'manual') => {
     // "Já entrou" e QR inválido não viram leitura; liberada e barrada, sim: a organização vê onde a regra atrapalha.
-    if (!ponto || (r.tipo !== 'liberado' && r.tipo !== 'negado')) return r;
+    if (!ponto || (resultadoLeitura.tipo !== 'liberado' && resultadoLeitura.tipo !== 'negado')) return resultadoLeitura;
     await fila.adicionar({
-      id: gerarId(), credencialId: r.credencial.id, pontoId: ponto.id, sentido: 'entrada',
-      resultado: r.tipo === 'liberado' ? 'liberado' : 'negado', metodo, feitoEm: new Date(agora()).toISOString(),
-      ...(metodo === 'manual' && r.tipo === 'liberado' ? { documentoConferido: true as const } : {}),
+      id: gerarId(), credencialId: resultadoLeitura.credencial.id, pontoId: ponto.id, sentido: 'entrada',
+      resultado: resultadoLeitura.tipo === 'liberado' ? 'liberado' : 'negado', metodo, feitoEm: new Date(agora()).toISOString(),
+      ...(metodo === 'manual' && resultadoLeitura.tipo === 'liberado' ? { documentoConferido: true as const } : {}),
     });
     setNaFila(fila.pendentes.length);
     void enviar();
-    return r;
+    return resultadoLeitura;
   }, [ponto, fila, gerarId, agora, enviar]);
 
   const ler = useCallback(async (texto: string): Promise<ResultadoLeitura> => {
@@ -158,10 +158,10 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
   const conferirMeia = useCallback(async (meiaId: string, resultado: 'confirmada' | 'recusada'): Promise<string | null> => {
     try {
       await requisitar('POST', `/acessos/${encodeURIComponent(slug)}/meias/${meiaId}/conferir`, { corpo: { resultado } });
-      setPacote((p) => (p ? { ...p, meias: p.meias.map((m) => (m.id === meiaId ? { ...m, resultado } : m)) } : p));
+      setPacote((anterior) => (anterior ? { ...anterior, meias: anterior.meias.map((meia) => (meia.id === meiaId ? { ...meia, resultado } : meia)) } : anterior));
       return null;
-    } catch (e) {
-      return falhaTemporaria(e) ? 'Sem internet: a conferência não foi registrada. Anote e registre quando a conexão voltar.' : e instanceof Error ? e.message : 'Não foi possível registrar.';
+    } catch (falha) {
+      return falhaTemporaria(falha) ? 'Sem internet: a conferência não foi registrada. Anote e registre quando a conexão voltar.' : falha instanceof Error ? falha.message : 'Não foi possível registrar.';
     }
   }, [requisitar, slug]);
 
@@ -173,7 +173,7 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
 }
 
 export function useLeitor(): ValorLeitor {
-  const v = useContext(Contexto);
-  if (!v) throw new Error('useLeitor precisa estar dentro de <ProvedorLeitor>.');
-  return v;
+  const leitor = useContext(Contexto);
+  if (!leitor) throw new Error('useLeitor precisa estar dentro de <ProvedorLeitor>.');
+  return leitor;
 }

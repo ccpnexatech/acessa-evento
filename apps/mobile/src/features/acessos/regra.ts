@@ -29,10 +29,10 @@ export function decidir(
   if (credencial.revogada) return { entra: false, motivo: 'credencial_revogada' };
   if (zona === null) return { entra: true };
   if (zona === undefined) return { entra: false, motivo: 'zona_desconhecida' };
-  const excecao = excecoes.find((x) => x.credencialId === credencial.id && x.zonaId === zona.id);
+  const excecao = excecoes.find((candidata) => candidata.credencialId === credencial.id && candidata.zonaId === zona.id);
   if (excecao) return excecao.efeito === 'permite' ? { entra: true } : { entra: false, motivo: 'excecao' };
   if (zona.aberta) return { entra: true };
-  const vale = regras.some((r) => r.zonaId === zona.id && r.categoria === credencial.categoria
-    && (r.de === null || Date.parse(r.de) <= quandoMs) && (r.ate === null || Date.parse(r.ate) > quandoMs));
+  const vale = regras.some((regra) => regra.zonaId === zona.id && regra.categoria === credencial.categoria
+    && (regra.de === null || Date.parse(regra.de) <= quandoMs) && (regra.ate === null || Date.parse(regra.ate) > quandoMs));
   return vale ? { entra: true } : { entra: false, motivo: 'sem_regra' };
 }

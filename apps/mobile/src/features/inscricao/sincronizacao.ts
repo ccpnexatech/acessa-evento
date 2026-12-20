@@ -31,10 +31,10 @@ export async function eventosComCopia(api: Pick<ApiInscricao, 'eventos'>, cofre:
       await cofre.gravar(CHAVE_VITRINE, JSON.stringify(copia)).catch(() => undefined);
     }
     return { eventos, salvaEm: null };
-  } catch (e) {
-    if (!semRede(e)) throw e;
+  } catch (erro) {
+    if (!semRede(erro)) throw erro;
     const copia = await lerJson<Copia>(cofre, CHAVE_VITRINE);
-    if (!copia || !Array.isArray(copia.eventos)) throw e;
+    if (!copia || !Array.isArray(copia.eventos)) throw erro;
     return { eventos: filtrarLocal(copia.eventos, filtros), salvaEm: copia.salvaEm };
   }
 }

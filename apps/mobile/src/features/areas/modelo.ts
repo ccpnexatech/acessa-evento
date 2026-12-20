@@ -36,10 +36,10 @@ export const NOME_DO_PAPEL: Readonly<Record<string, string>> = {
   comunicacao: 'Comunicação', operacao: 'Operação', acessibilidade: 'Acessibilidade', responsavel: 'Responsável', equipe: 'Equipe',
 };
 
-export const papeisPorExtenso = (papeis: readonly string[]): string => papeis.map((p) => NOME_DO_PAPEL[p] ?? p).join(', ');
+export const papeisPorExtenso = (papeis: readonly string[]): string => papeis.map((papel) => NOME_DO_PAPEL[papel] ?? papel).join(', ');
 
 /** Papéis que abrem o leitor neste celular (os mesmos que a API aceita em /acessos). */
 /** Só a administração altera o evento (política evento_alterar); quem é da organização conta como admin. */
-export const podeAdministrar = (papeis: readonly string[]): boolean => papeis.some((p) => p === 'dono' || p === 'admin');
+export const podeAdministrar = (papeis: readonly string[]): boolean => papeis.some((papel) => papel === 'dono' || papel === 'admin');
 
-export const podeLer = (papeis: readonly string[]): boolean => papeis.some((p) => ['dono', 'admin', 'credenciamento', 'operacao'].includes(p));
+export const podeLer = (papeis: readonly string[]): boolean => papeis.some((papel) => ['dono', 'admin', 'credenciamento', 'operacao'].includes(papel));

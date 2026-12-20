@@ -36,18 +36,18 @@ export class AssistenteOffline {
 
   async sincronizar(): Promise<Assistente> {
     const salvo = await this.salvo();
-    const r = await this.#requisitar<Assistente>('GET', `/eventos/${encodeURIComponent(this.#slug)}/assistente`, {
+    const respostaHttp = await this.#requisitar<Assistente>('GET', `/eventos/${encodeURIComponent(this.#slug)}/assistente`, {
       cabecalhos: salvo ? { 'if-none-match': `"v${salvo.versao}"` } : {},
     });
-    if (r.status === 304 && salvo) return salvo;
-    if (!r.dados) throw new Error('Resposta vazia do servidor.');
-    await this.#cofre.gravar(this.#chave, JSON.stringify(r.dados));
-    return r.dados;
+    if (respostaHttp.status === 304 && salvo) return salvo;
+    if (!respostaHttp.dados) throw new Error('Resposta vazia do servidor.');
+    await this.#cofre.gravar(this.#chave, JSON.stringify(respostaHttp.dados));
+    return respostaHttp.dados;
   }
 
   /** Tenta enviar; sem internet, guarda para depois. Nunca falha para quem avaliou. */
-  async avaliar(a: Avaliacao): Promise<void> {
-    const fila = [...((await lerJson<Avaliacao[]>(this.#cofre, this.#chaveFila)) ?? []), a];
+  async avaliar(avaliacao: Avaliacao): Promise<void> {
+    const fila = [...((await lerJson<Avaliacao[]>(this.#cofre, this.#chaveFila)) ?? []), avaliacao];
     await this.#cofre.gravar(this.#chaveFila, JSON.stringify(fila));
     await this.enviarPendentes();
   }
@@ -55,12 +55,12 @@ export class AssistenteOffline {
   async enviarPendentes(): Promise<number> {
     const fila = (await lerJson<Avaliacao[]>(this.#cofre, this.#chaveFila)) ?? [];
     let enviadas = 0;
-    for (const a of fila) {
+    for (const avaliacao of fila) {
       try {
-        await this.#requisitar('POST', `/eventos/${encodeURIComponent(this.#slug)}/assistente/avaliacoes`, { corpo: a });
-      } catch (e) {
+        await this.#requisitar('POST', `/eventos/${encodeURIComponent(this.#slug)}/assistente/avaliacoes`, { corpo: avaliacao });
+      } catch (erro) {
         // Sem conexão ou servidor fora: para e tenta depois. 4xx: descarta (versão ou resposta que não existe mais).
-        if (e instanceof ErroApi && (e.status === 0 || e.status >= 500)) break;
+        if (erro instanceof ErroApi && (erro.status === 0 || erro.status >= 500)) break;
       }
       enviadas++;
     }

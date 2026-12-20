@@ -27,16 +27,16 @@ export interface PropsBotao {
 }
 
 export function Botao({ rotulo, onPress, variante = 'primario', carregando = false, rotuloCarregando, desabilitado = false, icone, dica, testID }: PropsBotao) {
-  const { cartela: c, modo } = useTema();
+  const { cartela, modo } = useTema();
   const inativo = desabilitado || carregando;
   const cheio = variante === 'primario' || variante === 'perigo';
-  const fundo = variante === 'primario' ? c.marca : variante === 'perigo' ? c.erro : variante === 'secundario' ? c.marcaSuave : 'transparent';
-  const corTexto = inativo && variante !== 'texto' ? c.textoSuave
-    : variante === 'primario' ? c.sobreMarca
-      : variante === 'perigo' ? (modo === 'escuro' ? c.fundo : c.superficie)
-        : variante === 'secundario' ? c.sobreMarcaSuave : c.marcaForte;
+  const fundo = variante === 'primario' ? cartela.marca : variante === 'perigo' ? cartela.erro : variante === 'secundario' ? cartela.marcaSuave : 'transparent';
+  const corTexto = inativo && variante !== 'texto' ? cartela.textoSuave
+    : variante === 'primario' ? cartela.sobreMarca
+      : variante === 'perigo' ? (modo === 'escuro' ? cartela.fundo : cartela.superficie)
+        : variante === 'secundario' ? cartela.sobreMarcaSuave : cartela.marcaForte;
   const texto = carregando ? (rotuloCarregando ?? rotulo) : rotulo;
-  const borda = modo === 'alto-contraste' && !cheio ? { borderWidth: 2, borderColor: c.texto } : null;
+  const borda = modo === 'alto-contraste' && !cheio ? { borderWidth: 2, borderColor: cartela.texto } : null;
   return (
     <Tocavel
       accessibilityRole="button"
@@ -50,7 +50,7 @@ export function Botao({ rotulo, onPress, variante = 'primario', carregando = fal
       style={({ pressed }) => [
         estilos.botao,
         variante !== 'texto' && estilos.cheio,
-        { backgroundColor: inativo && variante !== 'texto' ? c.superficieSuave : fundo, opacity: pressed ? 0.88 : 1 },
+        { backgroundColor: inativo && variante !== 'texto' ? cartela.superficieSuave : fundo, opacity: pressed ? 0.88 : 1 },
         borda,
       ]}
     >

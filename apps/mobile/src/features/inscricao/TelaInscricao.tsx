@@ -9,7 +9,7 @@ interface Props {
   readonly slug: string;
   readonly api: ApiInscricao;
   readonly gerarChave: () => string;
-  readonly onConcluido: (i: Ingresso) => void;
+  readonly onConcluido: (ingresso: Ingresso) => void;
   readonly onVerIngresso: () => void;
   readonly onCancelar: () => void;
 }

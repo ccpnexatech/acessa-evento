@@ -31,33 +31,33 @@ export interface Verificador {
 const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 export function paraBase64url(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 3) {
-    const n = ((bytes[i] ?? 0) << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
-    const resto = Math.min(3, bytes.length - i);
-    for (let j = 0; j < resto + 1; j++) s += ALFABETO[(n >> (18 - 6 * j)) & 63];
+  let texto = '';
+  for (let indice = 0; indice < bytes.length; indice += 3) {
+    const grupo = ((bytes[indice] ?? 0) << 16) | ((bytes[indice + 1] ?? 0) << 8) | (bytes[indice + 2] ?? 0);
+    const resto = Math.min(3, bytes.length - indice);
+    for (let sexteto = 0; sexteto < resto + 1; sexteto++) texto += ALFABETO[(grupo >> (18 - 6 * sexteto)) & 63];
   }
-  return s;
+  return texto;
 }
 
 export function deBase64url(texto: string): Uint8Array | null {
   if (!/^[A-Za-z0-9_-]*$/.test(texto) || texto.length % 4 === 1) return null;
   const saida: number[] = [];
-  for (let i = 0; i < texto.length; i += 4) {
-    const bloco = texto.slice(i, i + 4);
-    let n = 0;
-    for (let j = 0; j < 4; j++) n = (n << 6) | (j < bloco.length ? ALFABETO.indexOf(bloco[j] ?? '') : 0);
-    saida.push((n >> 16) & 255);
-    if (bloco.length > 2) saida.push((n >> 8) & 255);
-    if (bloco.length > 3) saida.push(n & 255);
+  for (let indice = 0; indice < texto.length; indice += 4) {
+    const bloco = texto.slice(indice, indice + 4);
+    let grupo = 0;
+    for (let sexteto = 0; sexteto < 4; sexteto++) grupo = (grupo << 6) | (sexteto < bloco.length ? ALFABETO.indexOf(bloco[sexteto] ?? '') : 0);
+    saida.push((grupo >> 16) & 255);
+    if (bloco.length > 2) saida.push((grupo >> 8) & 255);
+    if (bloco.length > 3) saida.push(grupo & 255);
   }
   return Uint8Array.from(saida);
 }
 
 // O token é todo ASCII; assim não dependemos de TextEncoder/TextDecoder no Hermes.
-const ascii = (texto: string): Uint8Array => Uint8Array.from(texto, (c) => c.charCodeAt(0) & 0x7f);
+const ascii = (texto: string): Uint8Array => Uint8Array.from(texto, (caractere) => caractere.charCodeAt(0) & 0x7f);
 function deAscii(bytes: Uint8Array): string {
-  if (bytes.some((b) => b > 0x7f)) throw new Error('não ASCII');
+  if (bytes.some((byte) => byte > 0x7f)) throw new Error('não ASCII');
   return String.fromCharCode(...bytes);
 }
 
@@ -75,11 +75,11 @@ export function lerToken(texto: string, verificador: Verificador, eventoId: stri
   if (!bytes || !assinatura || assinatura.length !== 64) return { ok: false, motivo: 'formato' };
   let conteudo: ConteudoQr;
   try {
-    const c = JSON.parse(deAscii(bytes)) as Partial<ConteudoQr>;
-    if (typeof c.k !== 'string' || typeof c.e !== 'string' || typeof c.x !== 'number') return { ok: false, motivo: 'formato' };
-    const [temIngresso, temCredencial] = [typeof c.i === 'string', typeof c.c === 'string'];
+    const bruto = JSON.parse(deAscii(bytes)) as Partial<ConteudoQr>;
+    if (typeof bruto.k !== 'string' || typeof bruto.e !== 'string' || typeof bruto.x !== 'number') return { ok: false, motivo: 'formato' };
+    const [temIngresso, temCredencial] = [typeof bruto.i === 'string', typeof bruto.c === 'string'];
     if (temIngresso === temCredencial) return { ok: false, motivo: 'formato' };
-    conteudo = temIngresso ? { k: c.k, i: c.i as string, e: c.e, x: c.x } : { k: c.k, c: c.c as string, e: c.e, x: c.x };
+    conteudo = temIngresso ? { k: bruto.k, i: bruto.i as string, e: bruto.e, x: bruto.x } : { k: bruto.k, c: bruto.c as string, e: bruto.e, x: bruto.x };
   } catch {
     return { ok: false, motivo: 'formato' };
   }
