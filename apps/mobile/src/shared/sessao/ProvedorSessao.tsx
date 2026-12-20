@@ -26,6 +26,8 @@ export interface ValorSessao {
   readonly cofre: Cofre;
   readonly entrou: (conta: Conta) => void;
   readonly sair: () => Promise<void>;
+  /** Exclui a conta no servidor e apaga tudo deste aparelho. Falha sem apagar nada local se o servidor recusar. */
+  readonly excluirConta: () => Promise<void>;
   /** Para onde voltar depois de entrar (ex.: a inscrição que pediu login). */
   readonly lembrarDestino: (rota: string | null) => void;
   readonly consumirDestino: () => string | null;
@@ -94,8 +96,7 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     setEstado({ tipo: 'logado', conta });
     void cofre.gravar(CHAVE_CONTA, JSON.stringify(conta));
   }, [cofre]);
-  const sair = useCallback(async () => {
-    await api.sair().catch(() => undefined);
+  const limparAparelho = useCallback(async () => {
     await sessao.apagar();
     await cofre.apagar(CHAVE_CONTA);
     await cofre.apagar(`favoritos-${EVENTO_SLUG}`);
@@ -105,11 +106,19 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     // nem as do leitor por ponto (relatório F1). Quem chama avisa antes se houver fila pendente (U4).
     await apagarDadosDaEquipe(cofre);
     setEstado({ tipo: 'anonimo' });
-  }, [api, sessao, cofre]);
+  }, [sessao, cofre]);
+  const sair = useCallback(async () => {
+    await api.sair().catch(() => undefined);
+    await limparAparelho();
+  }, [api, limparAparelho]);
+  const excluirConta = useCallback(async () => {
+    await api.excluirConta();
+    await limparAparelho();
+  }, [api, limparAparelho]);
 
   const valor = useMemo(
-    () => ({ estado, api, requisitar, sessao, cofre, entrou, sair, lembrarDestino, consumirDestino }),
-    [estado, api, requisitar, sessao, cofre, entrou, sair, lembrarDestino, consumirDestino],
+    () => ({ estado, api, requisitar, sessao, cofre, entrou, sair, excluirConta, lembrarDestino, consumirDestino }),
+    [estado, api, requisitar, sessao, cofre, entrou, sair, excluirConta, lembrarDestino, consumirDestino],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

@@ -1,10 +1,10 @@
-/** Ajuda: conta, atalhos da conta, preferências de acessibilidade e sair. */
+/** Ajuda: conta, atalhos da conta, preferências de acessibilidade, seus dados (LGPD) e sair. */
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import type { PreferenciaContraste } from '../../shared/tema/TemaProvider';
-import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, OpcaoRadio, Secao, Tela, Texto } from '../../shared/ui/componentes';
+import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto } from '../../shared/ui/componentes';
 
 const OPCOES: readonly { valor: PreferenciaContraste; rotulo: string; dica: string }[] = [
   { valor: 'sistema', rotulo: 'Como o sistema', dica: 'Segue o ajuste de contraste do aparelho.' },
@@ -23,7 +23,15 @@ interface Props {
   readonly onAreas?: () => void;
   /** Quantos check-ins e leituras deste aparelho ainda não foram enviados (somem ao sair). */
   readonly contarPendentes?: () => Promise<number>;
+  /** Baixa tudo o que a API guarda sobre a pessoa e abre o menu de compartilhar (relatório F3). */
+  readonly onBaixarDados?: () => Promise<void>;
+  /** Exclui a conta no servidor; a tela só some se der certo. */
+  readonly onExcluirConta?: () => Promise<void>;
+  readonly onTermos?: () => void;
+  readonly onPrivacidade?: () => void;
 }
+
+const falha = (e: unknown, padrao: string) => (e instanceof Error && e.message ? e.message : padrao);
 
 /** Texto da confirmação de saída. Com fila pendente, diz quantas entradas se perdem (relatório U4). */
 export function avisoDeSaida(pendentes: number): { titulo: string; mensagem: string; confirmar: string } {
@@ -38,8 +46,38 @@ export function avisoDeSaida(pendentes: number): { titulo: string; mensagem: str
   return { titulo: 'Sair da conta?', mensagem: 'Seu ingresso e as listas da equipe saem deste celular. Para voltar, basta entrar de novo com o seu e-mail.', confirmar: 'Sair' };
 }
 
-export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes }: Props) {
+export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes, onBaixarDados, onExcluirConta, onTermos, onPrivacidade }: Props) {
   const { contraste, definirContraste } = useTema();
+  const [baixando, setBaixando] = useState(false);
+  const [erroDados, setErroDados] = useState<string | null>(null);
+  const [excluir, setExcluir] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExcluir, setErroExcluir] = useState<string | null>(null);
+  const baixar = async () => {
+    if (!onBaixarDados || baixando) return;
+    setErroDados(null);
+    setBaixando(true);
+    try {
+      await onBaixarDados();
+    } catch (e) {
+      setErroDados(falha(e, 'Não deu para baixar agora. Confira a internet e tente de novo.'));
+    } finally {
+      setBaixando(false);
+    }
+  };
+  const confirmarExclusao = async () => {
+    if (!onExcluirConta) return;
+    setErroExcluir(null);
+    setExcluindo(true);
+    try {
+      await onExcluirConta();
+      setExcluir(false);
+    } catch (e) {
+      setErroExcluir(falha(e, 'Não deu para excluir agora. Confira a internet e tente de novo.'));
+    } finally {
+      setExcluindo(false);
+    }
+  };
   const [saida, setSaida] = useState<number | null>(null);
   const pedirSaida = async () => setSaida(await (contarPendentes?.() ?? Promise.resolve(0)).catch(() => 0));
   const aviso = avisoDeSaida(saida ?? 0);
@@ -66,7 +104,32 @@ export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssi
           ))}
         </View>
       </Secao>
+      {onBaixarDados || onExcluirConta || onTermos || onPrivacidade ? (
+        <Secao titulo="Seus dados">
+          {onBaixarDados ? (
+            <Linha icone="baixar" titulo={baixando ? 'Preparando seus dados…' : 'Baixar meus dados'} descricao="Um arquivo com tudo o que guardamos sobre você" onPress={() => void baixar()} />
+          ) : null}
+          {onTermos ? <Linha icone="documento" titulo="Termos de uso" onPress={onTermos} /> : null}
+          {onPrivacidade ? <Linha icone="cadeado" titulo="Política de privacidade" onPress={onPrivacidade} /> : null}
+          {onExcluirConta ? <Linha icone="excluir" titulo="Excluir minha conta" descricao="Apaga sua conta e seus ingressos" onPress={() => setExcluir(true)} /> : null}
+          <MensagemErro texto={erroDados} />
+        </Secao>
+      ) : null}
       <Botao variante="secundario" icone="sair" rotulo="Sair" onPress={() => void pedirSaida()} />
+      <ConfirmacaoDestrutiva
+        visivel={excluir}
+        titulo="Excluir sua conta?"
+        mensagem="Seus ingressos, inscrições e pedidos de acessibilidade são apagados e não dá para desfazer. Os registros de compra ficam 5 anos sem o seu nome, porque a lei fiscal exige."
+        rotuloConfirmar="Excluir conta"
+        carregando={excluindo}
+        onCancelar={() => {
+          setExcluir(false);
+          setErroExcluir(null);
+        }}
+        onConfirmar={() => void confirmarExclusao()}
+      >
+        <MensagemErro texto={erroExcluir} />
+      </ConfirmacaoDestrutiva>
       <ConfirmacaoDestrutiva
         visivel={saida !== null}
         titulo={aviso.titulo}

@@ -1,3 +1,4 @@
+import { Share } from 'react-native';
 import { useRouter } from 'expo-router';
 import { TelaAjuda } from '../../features/ajuda/TelaAjuda';
 import { eventosDaEquipe } from '../../features/credenciamento/equipe';
@@ -6,7 +7,7 @@ import { useSessao } from '../../shared/sessao/ProvedorSessao';
 import { pendentesDaEquipe } from '../../shared/sessao/dadosDaEquipe';
 
 export default function Ajuda() {
-  const { estado, sair, requisitar, cofre } = useSessao();
+  const { estado, sair, excluirConta, api, requisitar, cofre } = useSessao();
   const router = useRouter();
   const equipe = useCarga(() => eventosDaEquipe(requisitar, cofre), [requisitar, cofre]);
   const nome = estado.tipo === 'logado' ? (estado.conta.nomeCracha ?? estado.conta.email) : '';
@@ -15,6 +16,14 @@ export default function Ajuda() {
       nome={nome}
       onSair={() => void sair()}
       contarPendentes={() => pendentesDaEquipe(cofre)}
+      onBaixarDados={async () => {
+        // O menu do sistema deixa salvar em Arquivos, mandar por e-mail ou para outro app; nada fica no aparelho.
+        const dados = await api.exportarDados();
+        await Share.share({ title: 'meus-dados-acessa-evento.json', message: JSON.stringify(dados, null, 2) });
+      }}
+      onExcluirConta={excluirConta}
+      onTermos={() => router.push('/termos')}
+      onPrivacidade={() => router.push('/privacidade')}
       onVerEventos={() => router.push('/eventos')}
       onAssistente={() => router.push('/assistente')}
       onAreas={() => router.push('/areas')}

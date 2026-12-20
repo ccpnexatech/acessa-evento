@@ -12,12 +12,17 @@ const conta: Conta = { id: 'p1', email: 'ana@exemplo.com.br', nomeCracha: 'Ana',
 const requisitar = (async () => ({ status: 200, dados: undefined, etag: null })) as Requisitor;
 
 function api(obterConta: () => Promise<Conta>): ApiAcesso {
-  return { pedirCodigo: jest.fn(), entrar: jest.fn(), obterConta: jest.fn(obterConta), concluirPrimeiroAcesso: jest.fn(), sair: jest.fn(async () => undefined) } as unknown as ApiAcesso;
+  return { pedirCodigo: jest.fn(), entrar: jest.fn(), obterConta: jest.fn(obterConta), concluirPrimeiroAcesso: jest.fn(), sair: jest.fn(async () => undefined), excluirConta: jest.fn(async () => undefined) } as unknown as ApiAcesso;
 }
 
 function Espiao() {
-  const { estado, sair } = useSessao();
-  return <Text onPress={() => void sair()}>{estado.tipo === 'logado' ? `logado ${estado.conta.nomeCracha}` : estado.tipo}</Text>;
+  const { estado, sair, excluirConta } = useSessao();
+  return (
+    <>
+      <Text onPress={() => void sair()}>{estado.tipo === 'logado' ? `logado ${estado.conta.nomeCracha}` : estado.tipo}</Text>
+      <Text onPress={() => void excluirConta().catch(() => undefined)}>excluir</Text>
+    </>
+  );
 }
 
 async function montar(a: ApiAcesso, token: string | null, cofre = cofreEmMemoria()) {
@@ -80,6 +85,32 @@ describe('ProvedorSessao', () => {
     expect(await screen.findByText('anonimo')).toBeTruthy();
     expect([...cofre.conteudo.keys()]).toEqual([]);
     expect(await pendentesDaEquipe(cofre)).toBe(0);
+  });
+});
+
+describe('excluir a conta (F3)', () => {
+  it('exclui no servidor e apaga tudo do aparelho', async () => {
+    const cofre = cofreEmMemoria();
+    await cofre.gravar('ingressos', '[]');
+    const a = api(async () => conta);
+    const { sessao } = await montar(a, 'tok', cofre);
+    await screen.findByText('logado Ana');
+    await fireEvent.press(screen.getByText('excluir'));
+    expect(await screen.findByText('anonimo')).toBeTruthy();
+    expect(a.excluirConta).toHaveBeenCalled();
+    expect(a.sair).not.toHaveBeenCalled();
+    expect(sessao.atual()).toBeNull();
+    expect(cofre.conteudo.size).toBe(0);
+  });
+
+  it('se o servidor recusar, nada sai do aparelho', async () => {
+    const cofre = cofreEmMemoria();
+    const a = { ...api(async () => conta), excluirConta: jest.fn(async () => { throw new ErroApi(0, 'sem_rede', 'Sem internet.'); }) };
+    const { sessao } = await montar(a, 'tok', cofre);
+    await screen.findByText('logado Ana');
+    await fireEvent.press(screen.getByText('excluir'));
+    expect(await screen.findByText('logado Ana')).toBeTruthy();
+    expect(sessao.atual()).toBe('tok');
   });
 });
 

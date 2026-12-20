@@ -18,8 +18,8 @@ describe('TelaAjuda', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
     expect(onSair).not.toHaveBeenCalled();
     expect(await screen.findByText('Sair da conta?')).toBeTruthy();
-    const botoes = screen.getAllByRole('button', { name: 'Sair' });
-    await fireEvent.press(botoes[botoes.length - 1]!);
+    const confirmar = screen.getAllByRole('button', { name: 'Sair' }).at(-1);
+    if (confirmar) await fireEvent.press(confirmar);
     expect(onSair).toHaveBeenCalled();
   });
 
@@ -47,5 +47,38 @@ describe('TelaAjuda', () => {
     await render(<TemaProvider><TelaAjuda nome="Ana" onSair={jest.fn()} onAssistente={onAssistente} /></TemaProvider>);
     await fireEvent.press(screen.getByRole('button', { name: 'Assistente do evento' }));
     expect(onAssistente).toHaveBeenCalled();
+  });
+
+  it('baixa os dados e mostra o erro em texto se falhar (F3)', async () => {
+    const onBaixarDados = jest.fn(async () => { throw new Error('Sem internet.'); });
+    await render(<TemaProvider><TelaAjuda nome="Ana" onSair={jest.fn()} onBaixarDados={onBaixarDados} /></TemaProvider>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Baixar meus dados' }));
+    expect(onBaixarDados).toHaveBeenCalled();
+    expect(await screen.findByText('Sem internet.')).toBeTruthy();
+  });
+
+  it('excluir a conta pede confirmação, diz o que fica e só fecha se der certo (F3)', async () => {
+    let falhar = true;
+    const onExcluirConta = jest.fn(async () => { if (falhar) throw new Error('Sem internet.'); });
+    await render(<TemaProvider><TelaAjuda nome="Ana" onSair={jest.fn()} onExcluirConta={onExcluirConta} /></TemaProvider>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir minha conta' }));
+    expect(onExcluirConta).not.toHaveBeenCalled();
+    expect(await screen.findByText(/não dá para desfazer/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir conta' }));
+    expect(await screen.findByText('Sem internet.')).toBeTruthy();
+    expect(screen.getByText('Excluir sua conta?')).toBeTruthy();
+    falhar = false;
+    await fireEvent.press(screen.getByRole('button', { name: 'Excluir conta' }));
+    await waitFor(() => expect(onExcluirConta).toHaveBeenCalledTimes(2));
+  });
+
+  it('abre termos e privacidade', async () => {
+    const onTermos = jest.fn();
+    const onPrivacidade = jest.fn();
+    await render(<TemaProvider><TelaAjuda nome="Ana" onSair={jest.fn()} onTermos={onTermos} onPrivacidade={onPrivacidade} /></TemaProvider>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Termos de uso' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Política de privacidade' }));
+    expect(onTermos).toHaveBeenCalled();
+    expect(onPrivacidade).toHaveBeenCalled();
   });
 });
