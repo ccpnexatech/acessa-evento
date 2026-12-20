@@ -10,7 +10,7 @@ export type Ambiente = 'desenvolvimento' | 'teste' | 'producao';
 
 export type ConfigEmail =
   | { readonly provedor: 'dev' }
-  | { readonly provedor: 'resend'; readonly chave: string; readonly remetente: string };
+  | { readonly provedor: 'resend' | 'brevo'; readonly chave: string; readonly remetente: string };
 
 export interface ConfigBanco {
   /** Usuário da API (papel app_api). */
@@ -130,15 +130,16 @@ function lerEmail(env: Readonly<Record<string, string | undefined>>, ambiente: A
     if (ambiente === 'producao') erros.push('EMAIL_PROVEDOR=dev não é permitido em produção');
     return { provedor: 'dev' };
   }
-  if (provedor === 'resend') {
-    const chave = env['RESEND_API_KEY'];
+  if (provedor === 'resend' || provedor === 'brevo') {
+    const variavel = provedor === 'resend' ? 'RESEND_API_KEY' : 'BREVO_API_KEY';
+    const chave = env[variavel];
     const remetente = env['EMAIL_REMETENTE'];
     if (!chave || !remetente) {
-      erros.push('EMAIL_PROVEDOR=resend exige RESEND_API_KEY e EMAIL_REMETENTE');
+      erros.push(`EMAIL_PROVEDOR=${provedor} exige ${variavel} e EMAIL_REMETENTE`);
       return undefined;
     }
-    return { provedor: 'resend', chave, remetente };
+    return { provedor, chave, remetente };
   }
-  erros.push(`EMAIL_PROVEDOR inválido: "${provedor}" (use dev ou resend)`);
+  erros.push(`EMAIL_PROVEDOR inválido: "${provedor}" (use dev, resend ou brevo)`);
   return undefined;
 }
