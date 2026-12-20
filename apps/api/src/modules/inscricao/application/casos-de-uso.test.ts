@@ -15,6 +15,7 @@ function evento(parcial: Partial<DetalheEvento> = {}): DetalheEvento {
   return {
     id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'Fortaleza', fuso: 'America/Fortaleza',
     descricao: null, recursosOferecidos: ['libras'], inscricoesAbertas: true, destaques: [],
+    tipo: 'congresso', termos: [], organizacao: 'COCAL', mesa: [],
     tipos: [
       { id: CONGRESSISTA, nome: 'Congressista', descricao: null, precoCentavos: 45000, esgotado: false },
       { id: UM_DIA, nome: 'Um dia', descricao: null, precoCentavos: 12000, esgotado: true },
@@ -169,7 +170,7 @@ test('aprovação sem ingresso é erro de integridade', async () => {
 
 test('lista eventos e ingressos', async () => {
   const { s } = servico();
-  assert.equal((await s.eventos('libras')).length, 1);
+  assert.equal((await s.eventos({ recurso: 'libras' })).length, 1);
   await s.inscrever(P, 'cocal-2026', CHAVE, pix);
   assert.equal((await s.ingressos(P)).length, 1);
   assert.equal((await s.evento('cocal-2026', null)).nome, 'COCAL 2026');

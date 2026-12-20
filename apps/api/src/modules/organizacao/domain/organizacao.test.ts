@@ -27,6 +27,12 @@ test('alterar evento: parte dos campos, só o tema ou os dois', () => {
   assert.deepEqual(validarAlteracaoDeEvento({ tema: TEMA }), { valores: {}, tema: TEMA });
   assert.deepEqual(validarAlteracaoDeEvento({ nome: 'Novo nome', tema: TEMA }), { valores: { nome: 'Novo nome' }, tema: TEMA });
   invalido(() => validarAlteracaoDeEvento({}), /Nada para alterar/);
+  assert.deepEqual(validarAlteracaoDeEvento({ termos: [' Forró ', 'forró', 'música'] }), { valores: { termos: ['forró', 'música'] } });
+  assert.deepEqual(validarAlteracaoDeEvento({ tipo: 'show', termos: [] }), { valores: { tipo: 'show', termos: [] } });
+  invalido(() => validarAlteracaoDeEvento({ tipo: 'rave' }), /Categoria/);
+  invalido(() => validarAlteracaoDeEvento({ termos: 'forró' }), /Termos-chave/);
+  invalido(() => validarAlteracaoDeEvento({ termos: Array.from({ length: 9 }, (_, i) => `termo ${i}`) }), /até 8/);
+  invalido(() => validarAlteracaoDeEvento({ termos: ['x'] }), /2 a 30/);
   invalido(() => validarAlteracaoDeEvento(null), /Envie os dados em JSON/);
   invalido(() => validarAlteracaoDeEvento({ slug: 'outro' }), /Campo desconhecido: slug/);
   invalido(() => validarAlteracaoDeEvento({ inicio: '2027-03-05', fim: '2027-03-01' }), /Último dia/);

@@ -7,6 +7,17 @@ export type StatusPedido = 'pendente' | 'aprovado' | 'recusado';
 export const RECURSOS_EVENTO: readonly RecursoEvento[] = ['libras', 'legenda', 'audiodescricao', 'acesso_sem_degraus'];
 export const RECURSOS_PEDIDO: readonly RecursoPedido[] = [...RECURSOS_EVENTO, 'acompanhante'];
 
+/** Tipos de evento da vitrine (ADR 0042); no app, "categoria". */
+export const TIPOS_EVENTO = ['congresso', 'feira', 'festival', 'show', 'curso', 'esporte', 'cultura', 'encontro'] as const;
+export type TipoEvento = (typeof TIPOS_EVENTO)[number];
+
+export interface FiltrosEventos {
+  readonly recurso: RecursoEvento | null;
+  readonly tipo: TipoEvento | null;
+  /** Texto livre, sem acento e caixa; procura no nome, no local e nos termos. */
+  readonly busca: string | null;
+}
+
 export interface ResumoEvento {
   readonly id: string;
   readonly slug: string;
@@ -16,6 +27,8 @@ export interface ResumoEvento {
   readonly local: string;
   readonly recursosOferecidos: readonly RecursoEvento[];
   readonly inscricoesAbertas: boolean;
+  readonly tipo: TipoEvento;
+  readonly termos: readonly string[];
 }
 
 export interface TipoIngresso {
@@ -35,6 +48,10 @@ export const MOTIVOS_MEIA = ['estudante', 'idoso', 'pcd', 'acompanhante_pcd', 'j
 export type MotivoMeia = (typeof MOTIVOS_MEIA)[number];
 
 export interface DetalheEvento extends ResumoEvento {
+  /** Quem organiza; nulo só se o evento não é visível. */
+  readonly organizacao: string | null;
+  /** Mesa organizadora: só quem a equipe marcou para aparecer, com o nome do crachá. */
+  readonly mesa: readonly { readonly nome: string; readonly cargo: string | null }[];
   readonly descricao: string | null;
   readonly fuso: string;
   readonly tipos: readonly TipoIngresso[];
@@ -113,6 +130,14 @@ export function filtroRecurso(valor: string | null): RecursoEvento | null {
   if (valor === null || valor === '') return null;
   if (!(RECURSOS_EVENTO as readonly string[]).includes(valor)) throw new ErroInscricao('dados_invalidos', 'Recurso desconhecido.', 'recurso');
   return valor as RecursoEvento;
+}
+
+/** Filtros da vitrine, vindos da URL. Valor desconhecido é erro, para o app não mostrar "nada" por engano. */
+export function filtrosEventos(c: { recurso: string | null; tipo: string | null; busca: string | null }): FiltrosEventos {
+  const tipo = c.tipo === null || c.tipo === '' ? null : c.tipo;
+  if (tipo !== null && !(TIPOS_EVENTO as readonly string[]).includes(tipo)) throw new ErroInscricao('dados_invalidos', 'Categoria desconhecida.', 'tipo');
+  const busca = (c.busca ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  return { recurso: filtroRecurso(c.recurso), tipo: tipo as TipoEvento | null, busca: busca.length >= 2 ? busca : null };
 }
 
 /** Algoritmo de Luhn: pega erro de digitação antes de ir ao provedor. */

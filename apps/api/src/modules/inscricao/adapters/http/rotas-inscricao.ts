@@ -38,7 +38,7 @@ export function registrarRotasInscricao(roteador: Roteador, servico: InscricaoSe
     .registrar('GET', '/eventos', traduzir(async (req) => ({
       status: 200,
       cabecalhos: { 'cache-control': 'public, max-age=60' },
-      corpo: { eventos: await servico.eventos(req.consulta.get('recurso')) },
+      corpo: { eventos: await servico.eventos({ recurso: req.consulta.get('recurso'), tipo: req.consulta.get('tipo'), busca: req.consulta.get('q') }) },
     })))
     .registrar('GET', '/eventos/:slug', traduzir(async (req) => {
       const pessoa = await id.opcional(req);

@@ -43,6 +43,9 @@ export function validarTema(corpo: unknown): Tema {
   return Object.fromEntries(Object.entries(v).filter(([, valor]) => valor !== null)) as unknown as Tema;
 }
 
+/** Mesma lista da migração 0017 e da vitrine (ADR 0042). */
+export const TIPOS_DE_EVENTO = ['congresso', 'feira', 'festival', 'show', 'curso', 'esporte', 'cultura', 'encontro'] as const;
+
 const CAMPOS_ORGANIZACAO: Campos = {
   nome: { tipo: 'texto', rotulo: 'Nome da organização', min: 2, max: 120, obrigatorio: true },
   cnpj: { tipo: 'cnpj', rotulo: 'CNPJ' },
@@ -55,6 +58,7 @@ const CAMPOS_EVENTO: Campos = {
   fim: { tipo: 'data', rotulo: 'Último dia', obrigatorio: true },
   local: { tipo: 'texto', rotulo: 'Cidade ou local', max: 200, obrigatorio: true },
   demonstracao: { tipo: 'booleano', rotulo: 'Evento de demonstração' },
+  tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO },
 };
 
 const CAMPOS_ALTERAR_EVENTO: Campos = {
@@ -68,6 +72,7 @@ const CAMPOS_ALTERAR_EVENTO: Campos = {
   recursosOferecidos: { tipo: 'opcoes', rotulo: 'Recursos de acessibilidade', opcoes: ['libras', 'legenda', 'audiodescricao', 'acesso_sem_degraus'], obrigatorio: true },
   publicado: { tipo: 'booleano', rotulo: 'Publicado', obrigatorio: true },
   feiraM2PorCredencial: { tipo: 'inteiro', rotulo: 'Metros quadrados por credencial', min: 1, max: 100, obrigatorio: true },
+  tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO, obrigatorio: true },
 };
 
 const ordemDasDatas = (inicio: unknown, fim: unknown): void => {
@@ -78,8 +83,27 @@ const ordemDasDatas = (inicio: unknown, fim: unknown): void => {
 
 export const validarOrganizacao = (corpo: unknown): Valores => validarCampos(CAMPOS_ORGANIZACAO, corpo, 'criar');
 
+/** Termos-chave da vitrine (ADR 0042): até 8, de 2 a 30 letras, sem repetir. */
+export function validarTermos(valor: unknown): string[] {
+  if (!Array.isArray(valor) || valor.some((t) => typeof t !== 'string')) throw new ErroDominio('dados_invalidos', 'Termos-chave: envie uma lista de palavras.');
+  const termos = [...new Set((valor as string[]).map((t) => t.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).filter(Boolean))];
+  if (termos.length > 8) throw new ErroDominio('dados_invalidos', 'Termos-chave: use até 8.');
+  if (termos.some((t) => t.length < 2 || t.length > 30)) throw new ErroDominio('dados_invalidos', 'Termos-chave: cada um com 2 a 30 letras.');
+  return termos;
+}
+
+const comTermos = (corpo: unknown, v: Valores): Valores => {
+  const termos = corpo !== null && typeof corpo === 'object' ? (corpo as Record<string, unknown>)['termos'] : undefined;
+  return termos === undefined ? v : { ...v, termos: validarTermos(termos) };
+};
+
+const semTermos = (corpo: unknown): unknown => {
+  if (corpo === null || typeof corpo !== 'object' || Array.isArray(corpo)) return corpo;
+  return Object.fromEntries(Object.entries(corpo).filter(([chave]) => chave !== 'termos'));
+};
+
 export function validarNovoEvento(corpo: unknown): Valores {
-  const v = validarCampos(CAMPOS_EVENTO, corpo, 'criar');
+  const v = comTermos(corpo, validarCampos(CAMPOS_EVENTO, semTermos(corpo), 'criar'));
   ordemDasDatas(v['inicio'], v['fim']);
   return v;
 }
@@ -88,7 +112,11 @@ export function validarNovoEvento(corpo: unknown): Valores {
 export function validarAlteracaoDeEvento(corpo: unknown): { valores: Valores; tema?: Tema } {
   const { tema, ...resto } = (corpo !== null && typeof corpo === 'object' && !Array.isArray(corpo) ? corpo : {}) as Record<string, unknown>;
   const temTema = tema !== undefined;
-  const valores = temTema && Object.keys(resto).length === 0 ? {} : validarCampos(CAMPOS_ALTERAR_EVENTO, temTema ? resto : corpo, 'alterar');
+  const base = temTema ? resto : corpo;
+  const soTermos = semTermos(base);
+  const vazio = soTermos !== base && soTermos !== null && typeof soTermos === 'object' && Object.keys(soTermos).length === 0
+    && Object.hasOwn(base as object, 'termos');
+  const valores = comTermos(base, (temTema && Object.keys(resto).length === 0) || vazio ? {} : validarCampos(CAMPOS_ALTERAR_EVENTO, soTermos, 'alterar'));
   ordemDasDatas(valores['inicio'], valores['fim']);
   return temTema ? { valores, tema: validarTema(tema) } : { valores };
 }
