@@ -2,7 +2,7 @@ import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 /** Troca de visão por papel, "Chegou o dia", credenciais e o espaço do expositor (features 07, 08 e 10). */
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { apiAreas, papeisPorExtenso, periodo, podeLer, reais } from './api';
@@ -10,7 +10,7 @@ import { TelaAreas, TelaCredenciais, TelaHoje } from './telas';
 import { TelaPortal } from './TelaPortal';
 import { HOJE, INICIO, PORTAL_PRONTO, apiFalsaAreas } from './fixtures';
 
-const montar = (tela: React.ReactElement) => render(<TemaProvider>{tela}</TemaProvider>);
+const montar = (tela: React.ReactElement) => render(<ProvedorKit>{tela}</ProvedorKit>);
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));
 afterEach(() => jest.restoreAllMocks());
 

@@ -2,9 +2,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import type { PreferenciaContraste } from '../../shared/tema/TemaProvider';
-import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto } from '../../shared/ui/componentes';
+import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
+import type { PreferenciaContraste } from '@acessa-evento/ui';
 
 const OPCOES: readonly { valor: PreferenciaContraste; rotulo: string; dica: string }[] = [
   { valor: 'sistema', rotulo: 'Como o sistema', dica: 'Segue o ajuste de contraste do aparelho.' },

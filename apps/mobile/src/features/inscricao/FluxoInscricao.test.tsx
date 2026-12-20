@@ -1,7 +1,7 @@
 /** Cenários de 02-inscricao-e-pagamento.feature na interface. */
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import { FluxoInscricao } from './FluxoInscricao';
 import { EVENTO, INGRESSO, apiFalsa, recusado, semRede } from './fixtures';
@@ -18,9 +18,9 @@ async function montar(responder?: (c: Chamada) => Ingresso | Error, evento = EVE
   const { api, chamadas } = apiFalsa(responder);
   const onConcluido = jest.fn();
   await render(
-    <TemaProvider>
+    <ProvedorKit>
       <FluxoInscricao evento={evento} api={api} gerarChave={gerarChave} onConcluido={onConcluido} onVerIngresso={jest.fn()} onCancelar={jest.fn()} />
-    </TemaProvider>,
+    </ProvedorKit>,
   );
   return { chamadas, onConcluido };
 }

@@ -12,10 +12,10 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import { Icone } from './Icone.tsx';
-import { Texto, Titulo } from './Texto.tsx';
-import { Tocavel } from './Tocavel.tsx';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { Icone } from '../base/Icone.tsx';
+import { Texto, Titulo } from '../base/Texto.tsx';
+import { Tocavel } from '../base/Tocavel.tsx';
 
 const SEM_MARGEM = { top: 0, bottom: 0, left: 0, right: 0 };
 

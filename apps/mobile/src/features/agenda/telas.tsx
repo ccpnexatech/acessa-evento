@@ -6,11 +6,10 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Avatar, Botao, CampoBusca, Carregando, Cartao, EstadoTela, Icone, MensagemErro, Secao, Tela, Texto } from '../../shared/ui/componentes';
+import { Avatar, Botao, CampoBusca, Carregando, Cartao, Chip, EstadoTela, Icone, MensagemErro, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
 import { useAgenda } from './ProvedorAgenda';
-import { AbasDias, AvisoConexao, BotaoFavorito, CartaoAtividade, Chip, Selos } from './componentes';
+import { AbasDias, AvisoConexao, BotaoFavorito, CartaoAtividade, Selos } from './componentes';
 import { NOME_RECURSO, diaInicial, diaLocal, dias as calcularDias, filtrar, hora, secoes } from './modelo';
 import type { Recurso } from './modelo';
 

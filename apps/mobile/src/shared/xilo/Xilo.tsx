@@ -6,7 +6,7 @@
 import { Image } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import { xilos } from '@acessa-evento/xilos';
-import { useTema } from '../tema/TemaProvider';
+import { useTema } from '@acessa-evento/ui';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- imagem estática: o empacotador só resolve com require literal. */
 const MASCARAS = {

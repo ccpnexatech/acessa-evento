@@ -1,0 +1,53 @@
+/**
+ * Caixa de marcar (role checkbox), com rótulo, dica e erro em texto.
+ */
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { espaco, raio, tamanho } from '@acessa-evento/tokens';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { Icone } from '../base/Icone.tsx';
+import { Texto } from '../base/Texto.tsx';
+import { Tocavel } from '../base/Tocavel.tsx';
+import { MensagemErro } from './MensagemErro.tsx';
+
+export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
+  readonly rotulo: string;
+  readonly dica?: string;
+  readonly marcado: boolean;
+  readonly onMudar: (v: boolean) => void;
+  readonly erro?: string | null;
+  /** Conteúdo fora da área de toque da caixa (links dos termos, relatório U1). */
+  readonly extra?: ReactNode;
+}) {
+  const { cartela: c } = useTema();
+  return (
+    <View style={estilos.campo}>
+      <Tocavel
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: marcado }}
+        accessibilityLabel={rotulo}
+        {...(dica ? { accessibilityHint: dica } : {})}
+        vibracao="selecao"
+        onPress={() => onMudar(!marcado)}
+        style={estilos.marcar}
+      >
+        <View style={[estilos.caixa, { borderColor: erro ? c.erro : marcado ? c.marca : c.bordaControle, backgroundColor: marcado ? c.marca : c.superficie }]}>
+          {marcado ? <Icone nome="certo" tamanho={20} cor={c.sobreMarca} /> : null}
+        </View>
+        <View style={estilos.flex}>
+          <Texto variante="corpoGrande">{rotulo}</Texto>
+          {dica ? <Texto tom="suave">{dica}</Texto> : null}
+        </View>
+      </Tocavel>
+      {extra}
+      <MensagemErro texto={erro ?? null} />
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  flex: { flex: 1 },
+  campo: { gap: espaco['1'] },
+  marcar: { flexDirection: 'row', alignItems: 'flex-start', gap: espaco['3'], minHeight: tamanho.touchMin, paddingVertical: espaco['2'] },
+  caixa: { width: 28, height: 28, borderWidth: 2, borderRadius: raio.sm, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+});

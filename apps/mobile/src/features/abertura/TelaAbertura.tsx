@@ -5,8 +5,7 @@
  */
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
+import { Botao, Paragrafo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { Xilo } from '../../shared/xilo/Xilo';
 import type { NomeXilo } from '../../shared/xilo/Xilo';
 

@@ -5,11 +5,9 @@
  */
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { QR } from '@acessa-evento/ui';
+import { Botao, Carregando, EstadoTela, Icone, MensagemErro, QR, Selo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
-import { Botao, Carregando, EstadoTela, Icone, MensagemErro, Selo, Tela, Texto } from '../../shared/ui/componentes';
 import { useIngressos } from './ProvedorIngressos';
 import { periodo } from './modelo';
 import type { Ingresso } from './modelo';

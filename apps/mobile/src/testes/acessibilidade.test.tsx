@@ -10,7 +10,7 @@ import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { cores, temas } from '@acessa-evento/tokens';
 import type { Tema } from '@acessa-evento/tokens';
-import { TemaProvider } from '../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../shared/api/cliente';
 import type { Requisitor } from '../shared/api/cliente';
 import { cofreEmMemoria } from '../shared/armazenamento/cofre';
@@ -212,7 +212,7 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('auditoria de acessibilidade', () => {
   it.each(MATRIZ)('%s no tema %s: sem violações', async (_tela, tema: Tema, caso) => {
-    await render(<TemaProvider temaForcado={tema}>{caso.montar()}</TemaProvider>);
+    await render(<ProvedorKit temaForcado={tema}>{caso.montar()}</ProvedorKit>);
     await caso.preparar();
     const violacoes = auditar(screen.toJSON() as No | No[] | null, cores[tema].surface000);
     expect(descrever(violacoes)).toBe('');
@@ -259,7 +259,7 @@ describe('fonte em 200% e movimento', () => {
 it('sem violações também nos estados de erro e sem internet', async () => {
   const offline = (async () => { throw new ErroApi(0, 'sem_conexao', 'Sem internet.'); }) as Requisitor;
   for (const tema of temas) {
-    await render(<TemaProvider temaForcado={tema}><ProvedorAgenda slug="cocal-2026" requisitar={offline} cofre={cofreEmMemoria()}><TelaAgenda onAbrir={jest.fn()} /></ProvedorAgenda></TemaProvider>);
+    await render(<ProvedorKit temaForcado={tema}><ProvedorAgenda slug="cocal-2026" requisitar={offline} cofre={cofreEmMemoria()}><TelaAgenda onAbrir={jest.fn()} /></ProvedorAgenda></ProvedorKit>);
     await screen.findByRole('header', { name: 'Agenda indisponível' });
     expect(descrever(auditar(screen.toJSON() as No | No[] | null, cores[tema].surface000))).toBe('');
   }

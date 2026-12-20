@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { xilos } from '@acessa-evento/xilos';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { PEDIDOS, TelaAbertura } from './TelaAbertura';
 
 describe('TelaAbertura', () => {
   it('apresenta o app com a gravura descrita e diz o que pede e o que não pede', async () => {
-    await render(<TemaProvider><TelaAbertura onComecar={jest.fn()} onExplorar={jest.fn()} /></TemaProvider>);
+    await render(<ProvedorKit><TelaAbertura onComecar={jest.fn()} onExplorar={jest.fn()} /></ProvedorKit>);
     expect(screen.getByRole('header', { name: 'Acessa Evento' })).toBeOnTheScreen();
     expect(screen.getByRole('image', { name: xilos.boasVindas.alt })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'O que o app pede, e por quê' })).toBeOnTheScreen();
@@ -19,7 +19,7 @@ describe('TelaAbertura', () => {
 
   it('não pede permissão nenhuma: só leva para entrar ou para os eventos', async () => {
     const [onComecar, onExplorar] = [jest.fn(), jest.fn()];
-    await render(<TemaProvider><TelaAbertura onComecar={onComecar} onExplorar={onExplorar} /></TemaProvider>);
+    await render(<ProvedorKit><TelaAbertura onComecar={onComecar} onExplorar={onExplorar} /></ProvedorKit>);
     await fireEvent.press(screen.getByRole('button', { name: 'Entrar ou criar conta' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ver eventos sem entrar' }));
     expect([onComecar.mock.calls.length, onExplorar.mock.calls.length]).toEqual([1, 1]);

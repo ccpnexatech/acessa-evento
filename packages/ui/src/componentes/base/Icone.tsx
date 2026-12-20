@@ -4,7 +4,7 @@
  * fica escrito ao lado, e o ícone sai do leitor de tela.
  */
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useTema } from '../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/ProvedorKit.tsx';
 
 export const icones = {
   agenda: 'calendar-blank-outline',

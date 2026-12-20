@@ -7,8 +7,8 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import type { GestureResponderEvent, PressableProps, PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import type { Vibracao } from '../adaptadores.ts';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import type { Vibracao } from '../../adaptadores.ts';
 
 export interface PropsTocavel extends PressableProps {
   /** Vibração curta ao tocar. O padrão é nenhuma: só ações que mudam algo pedem. */

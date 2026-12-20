@@ -6,9 +6,9 @@
  * nunca vê a foto de outro participante: quem chama não passa a foto.
  */
 import { Image, StyleSheet, View } from 'react-native';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import { Icone } from './Icone.tsx';
-import { Texto } from './Texto.tsx';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { Icone } from '../base/Icone.tsx';
+import { Texto } from '../base/Texto.tsx';
 
 /** Iniciais: primeira letra do primeiro e do último nome, ignorando "de", "da", "dos"... */
 export function iniciais(nome: string): string {
@@ -55,21 +55,6 @@ export function Avatar({ nome, tamanho = 40, foto, fotoAprovada = false }: {
         </View>
       ) : null}
     </View>
-  );
-}
-
-/** Foto curada: proporção fixa, cantos do kit, descrição obrigatória e nada escrito por cima. */
-export function Foto({ uri, descricao, proporcao = 16 / 9 }: { readonly uri: string; readonly descricao: string; readonly proporcao?: number }) {
-  const { cartela: c } = useTema();
-  return (
-    <Image
-      source={{ uri }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={descricao}
-      resizeMode="cover"
-      style={{ width: '100%', aspectRatio: proporcao, borderRadius: 20, backgroundColor: c.superficieSuave }}
-    />
   );
 }
 

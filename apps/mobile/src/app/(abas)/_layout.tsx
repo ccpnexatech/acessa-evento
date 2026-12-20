@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
-import { Icone, estiloDeTipo } from '@acessa-evento/ui';
+import { estiloDeTipo, Icone, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
-import { useTema } from '../../shared/tema/TemaProvider';
 
 /** Barra de navegação de 3 abas (ADR 0009): ícone de traço fino sempre com o nome escrito. */
 export default function Abas() {

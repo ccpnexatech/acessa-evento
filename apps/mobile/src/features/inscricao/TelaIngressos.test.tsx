@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorIngressos } from './ProvedorIngressos';
 import { TelaIngressos } from './TelaIngressos';
@@ -8,9 +8,9 @@ import { screen as tela } from '@testing-library/react-native';
 
 async function montar(api = apiFalsa().api, cofre = cofreEmMemoria(), onVerEventos = jest.fn(), aumentarBrilho?: () => () => void) {
   await render(
-    <TemaProvider>
+    <ProvedorKit>
       <ProvedorIngressos api={api} cofre={cofre}><TelaIngressos onVerEventos={onVerEventos} {...(aumentarBrilho ? { aumentarBrilho } : {})} /></ProvedorIngressos>
-    </TemaProvider>,
+    </ProvedorKit>,
   );
   return { cofre, onVerEventos };
 }

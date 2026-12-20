@@ -3,7 +3,7 @@
  * Cada tela recebe callbacks; quem decide o próximo passo é o FluxoAcesso.
  */
 import { useState } from 'react';
-import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
 import { TelaTexto } from '../termos/TelaTexto';
 import { PRIVACIDADE, TERMOS } from '../termos/textos';
 import type { Documento } from '../termos/textos';

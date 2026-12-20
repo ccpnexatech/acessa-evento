@@ -5,11 +5,9 @@
  */
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import { Tocavel } from '../../shared/ui/Tocavel';
+import { Botao, Carregando, MensagemErro, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { Botao, Carregando, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { dataRevisao, linkCanal, progresso } from './modelo';
 import type { Assistente, Canal } from './modelo';
 import type { AssistenteOffline } from './sincronizacao';

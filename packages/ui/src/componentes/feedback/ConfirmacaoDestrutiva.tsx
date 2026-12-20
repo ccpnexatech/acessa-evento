@@ -6,10 +6,10 @@
 import type { ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import { Botao } from './Botao.tsx';
-import { Texto, Titulo } from './Texto.tsx';
-import { useMargensSeguras } from './Tela.tsx';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { Botao } from '../acoes/Botao.tsx';
+import { Texto, Titulo } from '../base/Texto.tsx';
+import { useMargensSeguras } from '../estrutura/Tela.tsx';
 
 export interface PropsConfirmacao {
   readonly visivel: boolean;

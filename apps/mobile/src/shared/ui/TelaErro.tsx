@@ -1,5 +1,5 @@
 /** Tela mostrada quando algo quebra: diz o que fazer, sem detalhes técnicos. */
-import { Botao, Paragrafo, Tela } from './componentes';
+import { Botao, Paragrafo, Tela } from '@acessa-evento/ui';
 
 export function TelaErro({ onTentarDeNovo }: { onTentarDeNovo: () => void }) {
   return (

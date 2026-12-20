@@ -5,12 +5,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
+import { Aviso, Botao, Carregando, Cartao, Chip, EstadoTela, Icone, Paragrafo, Secao, Selo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import type { NomeIcone } from '@acessa-evento/ui';
-import { useTema } from '../../shared/tema/TemaProvider';
 import { useCarga } from '../../shared/hooks/useCarga';
-import { Tocavel } from '../../shared/ui/Tocavel';
-import { Aviso, Botao, Carregando, Cartao, EstadoTela, Icone, Paragrafo, Secao, Selo, Tela, Texto } from '../../shared/ui/componentes';
-import { Chip } from '../agenda/componentes';
 import type { ApiInscricao } from './api';
 import { NOME_RECURSO_EVENTO, periodo, reais } from './modelo';
 import type { DetalheEvento, RecursoEvento, ResumoEvento } from './modelo';

@@ -2,7 +2,7 @@ import { cores } from '@acessa-evento/tokens';
 import { AccessibilityInfo, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { cofreEmMemoria } from '../armazenamento/cofre';
-import { contornoCartao, contrasteAtivo, resolverTema, TemaProvider, useTema } from './TemaProvider';
+import { contornoCartao, contrasteAtivo, ProvedorKit, resolverTema, useTema } from '@acessa-evento/ui';
 
 describe('resolverTema', () => {
   it.each([
@@ -23,7 +23,7 @@ describe('useTema', () => {
       return null;
     };
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(render(<SemProvider />)).rejects.toThrow('dentro de <TemaProvider>');
+    await expect(render(<SemProvider />)).rejects.toThrow('dentro de <ProvedorKit>');
   });
 });
 
@@ -43,20 +43,20 @@ function Espiao() {
   return <Text onPress={() => definirContraste('ligado')}>{tema}</Text>;
 }
 
-describe('TemaProvider', () => {
+describe('ProvedorKit', () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled').mockResolvedValue(false);
   });
 
   it('segue o "Aumentar contraste" do aparelho', async () => {
     jest.spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled').mockResolvedValue(true);
-    await render(<TemaProvider><Espiao /></TemaProvider>);
+    await render(<ProvedorKit><Espiao /></ProvedorKit>);
     expect(await screen.findByText('alto-contraste')).toBeTruthy();
   });
 
   it('lembra a escolha da pessoa no cofre', async () => {
     const cofre = cofreEmMemoria();
-    await render(<TemaProvider cofre={cofre}><Espiao /></TemaProvider>);
+    await render(<ProvedorKit cofre={cofre}><Espiao /></ProvedorKit>);
     await fireEvent.press(await screen.findByText('light'));
     expect(screen.getByText('alto-contraste')).toBeTruthy();
     expect(await cofre.ler('preferencia-contraste')).toBe('ligado');
@@ -65,7 +65,7 @@ describe('TemaProvider', () => {
   it('abre com a escolha salva', async () => {
     const cofre = cofreEmMemoria();
     await cofre.gravar('preferencia-contraste', 'ligado');
-    await render(<TemaProvider cofre={cofre}><Espiao /></TemaProvider>);
+    await render(<ProvedorKit cofre={cofre}><Espiao /></ProvedorKit>);
     expect(await screen.findByText('alto-contraste')).toBeTruthy();
   });
 });

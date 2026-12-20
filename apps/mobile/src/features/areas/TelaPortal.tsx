@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { useCarga } from '../../shared/hooks/useCarga';
-import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
+import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela, Texto } from '@acessa-evento/ui';
 import { papeisPorExtenso, reais } from './api';
 import type { ApiAreas, Portal } from './api';
 import { Carregando, Cartao, Secao } from './telas';

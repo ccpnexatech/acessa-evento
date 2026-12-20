@@ -4,8 +4,7 @@
  */
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, Icone, Texto } from '../../shared/ui/componentes';
+import { Botao, Icone, Texto, useTema } from '@acessa-evento/ui';
 import type { Ingresso } from './modelo';
 
 export function AtalhoIngresso({ ingresso, onMostrar }: { ingresso: Ingresso; onMostrar: () => void }) {

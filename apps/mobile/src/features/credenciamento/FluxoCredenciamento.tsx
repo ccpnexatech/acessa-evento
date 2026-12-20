@@ -6,10 +6,8 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import { Tocavel } from '../../shared/ui/Tocavel';
+import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, Paragrafo, Tela, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, CaixaMarcar, CampoTexto, Carregando, Icone, MensagemErro, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import { useCredenciamento } from './ProvedorCredenciamento';
 import { ORIENTACAO_RECURSO, buscarPorNome, quando } from './modelo';
 import type { Participante, Resultado } from './modelo';

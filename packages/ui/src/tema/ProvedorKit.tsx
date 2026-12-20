@@ -136,7 +136,7 @@ export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptado
 
 export function useTema(): ValorTema {
   const valor = useContext(ContextoTema);
-  if (!valor) throw new Error('useTema precisa estar dentro de <TemaProvider>.');
+  if (!valor) throw new Error('useTema precisa estar dentro de <ProvedorKit>.');
   return valor;
 }
 

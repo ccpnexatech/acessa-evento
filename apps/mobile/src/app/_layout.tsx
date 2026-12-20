@@ -3,9 +3,9 @@ import { useEffect, useMemo } from 'react';
 import Constants from 'expo-constants';
 import { Stack, useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
-import { TemaProvider } from '../shared/tema/TemaProvider';
-import { adaptadoresDoApp } from '../shared/tema/adaptadores';
-import { useFontesDoKit } from '../shared/tema/fontes';
+import { ProvedorKit } from '@acessa-evento/ui';
+import { adaptadoresDoApp } from '../shared/kit/adaptadores';
+import { useFontesDoKit } from '../shared/kit/fontes';
 import { ProvedorSessao, useSessao } from '../shared/sessao/ProvedorSessao';
 import { ProvedorAgenda } from '../features/agenda/ProvedorAgenda';
 import { ProvedorIngressos } from '../features/inscricao/ProvedorIngressos';
@@ -23,9 +23,9 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
     relator().capturar(error, { etiquetas: { origem: 'tela' } });
   }, [error]);
   return (
-    <TemaProvider>
+    <ProvedorKit>
       <TelaErro onTentarDeNovo={() => void retry()} />
-    </TemaProvider>
+    </ProvedorKit>
   );
 }
 
@@ -77,10 +77,10 @@ function Rotas() {
 export default function Layout() {
   const fontes = useFontesDoKit();
   return (
-    <TemaProvider cofre={cofreArquivos} adaptadores={adaptadoresDoApp} fontes={fontes}>
+    <ProvedorKit cofre={cofreArquivos} adaptadores={adaptadoresDoApp} fontes={fontes}>
       <ProvedorSessao>
         <Rotas />
       </ProvedorSessao>
-    </TemaProvider>
+    </ProvedorKit>
   );
 }

@@ -4,10 +4,10 @@
  */
 import { Text } from 'react-native';
 import type { TextProps } from 'react-native';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import { estiloDeTipo } from '../tipos.ts';
-import type { Peso, Variante } from '../tipos.ts';
-import type { Cartela } from '../cor/gerar.ts';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { estiloDeTipo } from '../../tipos.ts';
+import type { Peso, Variante } from '../../tipos.ts';
+import type { Cartela } from '../../cor/gerar.ts';
 
 export type Tom = 'texto' | 'suave' | 'marca' | 'forte' | 'sobreMarca' | 'sobreMarcaSuave' | 'sobreDestaque' | 'sucesso' | 'aviso' | 'erro' | 'vivo';
 

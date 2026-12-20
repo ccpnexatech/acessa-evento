@@ -7,11 +7,11 @@
  */
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../tema/ProvedorKit.tsx';
-import { Icone } from './Icone.tsx';
-import type { NomeIcone } from './Icone.tsx';
-import { Texto } from './Texto.tsx';
-import { Tocavel } from './Tocavel.tsx';
+import { useTema } from '../../tema/ProvedorKit.tsx';
+import { Icone } from '../base/Icone.tsx';
+import type { NomeIcone } from '../base/Icone.tsx';
+import { Texto } from '../base/Texto.tsx';
+import { Tocavel } from '../base/Tocavel.tsx';
 
 export interface PropsBotao {
   readonly rotulo: string;

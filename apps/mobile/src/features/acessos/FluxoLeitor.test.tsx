@@ -1,7 +1,7 @@
 /** Cenários de 08-local-zonas-e-acessos.feature e de 09 (meia-entrada) no celular da equipe. */
 import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { TemaProvider } from '../../shared/tema/TemaProvider';
+import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
@@ -36,11 +36,11 @@ let n = 0;
 async function montar(r = rede(), cofre = cofreEmMemoria(), ponto: string | null = 'Portão 1') {
   const vibrar = jest.fn();
   await render(
-    <TemaProvider>
+    <ProvedorKit>
       <ProvedorLeitor slug="jornada-2027" requisitar={r.requisitar} cofre={cofre} gerarId={() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`} agora={() => AGORA}>
         <FluxoLeitor Leitor={LeitorFalso} vibrar={vibrar} onSair={jest.fn()} agora={() => AGORA} />
       </ProvedorLeitor>
-    </TemaProvider>,
+    </ProvedorKit>,
   );
   await screen.findByRole('header', { name: 'Em que ponto este celular está?' });
   if (ponto) await fireEvent.press(screen.getByRole('radio', { name: ponto }));
@@ -165,11 +165,11 @@ describe('FluxoLeitor', () => {
     r.estado.online = false;
     const cofre = cofreEmMemoria();
     await render(
-      <TemaProvider>
+      <ProvedorKit>
         <ProvedorLeitor slug="jornada-2027" requisitar={r.requisitar} cofre={cofre} gerarId={() => 'x'} agora={() => AGORA}>
           <FluxoLeitor Leitor={LeitorFalso} vibrar={jest.fn()} onSair={jest.fn()} agora={() => AGORA} />
         </ProvedorLeitor>
-      </TemaProvider>,
+      </ProvedorKit>,
     );
     await screen.findByText(/Precisamos de internet uma vez/);
     r.estado.online = true;

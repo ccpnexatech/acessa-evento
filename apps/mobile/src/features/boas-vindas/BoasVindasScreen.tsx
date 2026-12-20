@@ -4,8 +4,7 @@
  */
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, Texto } from '../../shared/ui/componentes';
+import { Botao, Texto, useTema } from '@acessa-evento/ui';
 
 interface Props {
   readonly nome?: string | null;

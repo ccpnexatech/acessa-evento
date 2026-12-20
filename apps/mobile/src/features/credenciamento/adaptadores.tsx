@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { espaco } from '@acessa-evento/tokens';
-import { Botao, Paragrafo } from '../../shared/ui/componentes';
+import { Botao, Paragrafo } from '@acessa-evento/ui';
 import type { PropsLeitor } from './FluxoCredenciamento';
 import type { Resultado } from './modelo';
 

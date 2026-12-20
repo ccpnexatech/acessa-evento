@@ -9,9 +9,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../shared/tema/TemaProvider';
+import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
-import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import type { ApiInscricao } from './api';
 import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
 import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoPedido } from './modelo';
