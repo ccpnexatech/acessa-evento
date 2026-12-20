@@ -14,14 +14,13 @@ import { FilaCheckins } from './fila';
 import { avaliarIngresso, avaliarLeitura, primeiroCheckin } from './modelo';
 import type { Pacote, Resultado } from './modelo';
 import { verificadorNoble } from '../../shared/portao/verificador';
-
-export type ConexaoEquipe = 'online' | 'offline' | 'sincronizando';
+import type { ConexaoDoPortao } from '../../shared/portao/fila';
 
 export interface ValorCredenciamento {
   readonly pacote: Pacote | null;
   readonly carregando: boolean;
   readonly erro: string | null;
-  readonly conexao: ConexaoEquipe;
+  readonly conexao: ConexaoDoPortao;
   readonly naFila: number;
   /** Primeira entrada conhecida, do servidor ou deste aparelho (relatório F7). */
   readonly primeiraEntrada: (ingressoId: string) => { readonly em: string; readonly portao: string } | null;
@@ -54,7 +53,7 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
   const [pacote, setPacote] = useState<Pacote | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
-  const [conexao, setConexao] = useState<ConexaoEquipe>('sincronizando');
+  const [conexao, setConexao] = useState<ConexaoDoPortao>('sincronizando');
   const [naFila, setNaFila] = useState(0);
   const [portao, setPortao] = useState('Portão 1');
   const sincronizando = useRef(false);
