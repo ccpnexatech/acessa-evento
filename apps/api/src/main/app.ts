@@ -16,7 +16,8 @@ import { registrarRotasSaude } from '../modules/saude/adapters/http/rotas-saude.
 import type { DependenciasConta } from '../modules/conta/application/portas.ts';
 import { registrarRotasConta } from '../modules/conta/adapters/http/rotas-conta.ts';
 import { auditoriaPostgres, repositorioCodigos, repositorioPessoas, repositorioSessoes } from '../modules/conta/adapters/postgres/repositorios.ts';
-import { enviadorDesenvolvimento, enviadorResend, enviarPelaResend } from '../modules/conta/adapters/email.ts';
+import { enviadorDeCodigo, enviadorDesenvolvimento, enviarPeloBrevo, enviarPelaResend } from '../modules/conta/adapters/email.ts';
+import type { EnviarTexto } from '../modules/conta/adapters/email.ts';
 import { aleatorioSeguro } from '../modules/conta/adapters/aleatorio.ts';
 import { Autenticar, CONTEXTO } from '../modules/conta/application/acesso.ts';
 import { InscricaoServico } from '../modules/inscricao/application/casos-de-uso.ts';
@@ -177,9 +178,7 @@ export function dependenciasConta(banco: Banco, config: ConfigBanco, logger: Log
     pessoas: repositorioPessoas(banco),
     sessoes: repositorioSessoes(banco),
     auditoria: auditoriaPostgres(banco),
-    email: config.email.provedor === 'resend'
-      ? enviadorResend({ chave: config.email.chave, remetente: config.email.remetente })
-      : enviadorDesenvolvimento(logger),
+    email: config.email.provedor === 'dev' ? enviadorDesenvolvimento(logger) : enviadorDeCodigo(enviadorDeTexto(config, logger)),
     protecao: new CifradorAesGcm(config.chaves),
     aleatorio: aleatorioSeguro,
     relogio: { agora: () => new Date() },
@@ -188,7 +187,6 @@ export function dependenciasConta(banco: Banco, config: ConfigBanco, logger: Log
 
 /** Inscrição com o pagamento simulado do MVP (ADR 0007) e recibo pelo mesmo canal de e-mail da conta. */
 export function dependenciasInscricao(banco: Banco, conta: DependenciasConta, config: ConfigBanco, logger: Logger, assinador: Assinador): DependenciasInscricao {
-  const email = config.email;
   return {
     assinador,
     repositorio: repositorioInscricao(banco),
@@ -199,9 +197,7 @@ export function dependenciasInscricao(banco: Banco, conta: DependenciasConta, co
         const p = await conta.pessoas.obter(pessoaId);
         return p ? conta.protecao.decifrar(p.emailCifrado, CONTEXTO.email) : null;
       },
-      enviar: email.provedor === 'resend'
-        ? (para, assunto, texto) => enviarPelaResend({ chave: email.chave, remetente: email.remetente }, para, assunto, texto)
-        : async (_para, assunto) => logger.log('info', 'email_dev', { assunto }),
+      enviar: enviadorDeTexto(config, logger),
     }),
   };
 }
@@ -229,11 +225,12 @@ export const dependenciasCadastros = (banco: Banco, conta: DependenciasConta): D
   ({ repositorio: repositorioCadastros(banco), auditoria: conta.auditoria });
 
 /** Envio de texto simples pelo mesmo canal do código de acesso; em desenvolvimento só registra o assunto. */
-export function enviadorDeTexto(config: ConfigBanco, logger: Logger): (para: string, assunto: string, texto: string) => Promise<void> {
+export function enviadorDeTexto(config: ConfigBanco, logger: Logger): EnviarTexto {
   const email = config.email;
-  return email.provedor === 'resend'
-    ? (para, assunto, texto) => enviarPelaResend({ chave: email.chave, remetente: email.remetente }, para, assunto, texto)
-    : async (_para, assunto) => logger.log('info', 'email_dev', { assunto });
+  if (email.provedor === 'dev') return async (_para, assunto) => logger.log('info', 'email_dev', { assunto });
+  const opcoes = { chave: email.chave, remetente: email.remetente };
+  const enviar = email.provedor === 'resend' ? enviarPelaResend : enviarPeloBrevo;
+  return (para, assunto, texto) => enviar(opcoes, para, assunto, texto);
 }
 
 export const dependenciasOrganizacao = (banco: Banco, conta: DependenciasConta, config: ConfigBanco, logger: Logger): DependenciasOrganizacao =>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assuntoECorpo, enviadorDesenvolvimento, enviadorResend } from './email.ts';
+import { assuntoECorpo, enviadorBrevo, enviadorDesenvolvimento, enviadorResend, remetenteBrevo } from './email.ts';
 import { aleatorioSeguro } from './aleatorio.ts';
 
 test('o e-mail diz o código, a validade e o que fazer se não foi a pessoa', () => {
@@ -23,6 +23,29 @@ test('Resend recebe remetente, destinatário e chave; erro HTTP vira exceção',
   assert.deepEqual(corpo.to, ['caio@exemplo.com.br']);
   assert.equal((chamadas[0]?.init.headers as Record<string, string>)['authorization'], 'Bearer re_x');
   await assert.rejects(enviadorResend({ chave: 'k', remetente: 'r', fetch: falso(500) }).enviarCodigo('a@b.c', '1'), /HTTP 500/);
+});
+
+test('Brevo recebe a chave no cabeçalho api-key e o remetente separado em nome e e-mail', async () => {
+  const chamadas: { url: string; init: RequestInit }[] = [];
+  const falso = (status: number) => (async (url: string | URL | Request, init?: RequestInit) => {
+    chamadas.push({ url: String(url), init: init ?? {} });
+    return new Response('{}', { status });
+  }) as typeof fetch;
+  await enviadorBrevo({ chave: 'xkeysib-x', remetente: 'Acessa Evento <acesso@gmail.com>', fetch: falso(201) }).enviarCodigo('caio@exemplo.com.br', '123456');
+  const corpo = JSON.parse(String(chamadas[0]?.init.body)) as { sender: unknown; to: unknown; subject: string; textContent: string };
+  assert.equal(chamadas[0]?.url, 'https://api.brevo.com/v3/smtp/email');
+  assert.equal((chamadas[0]?.init.headers as Record<string, string>)['api-key'], 'xkeysib-x');
+  assert.deepEqual(corpo.sender, { name: 'Acessa Evento', email: 'acesso@gmail.com' });
+  assert.deepEqual(corpo.to, [{ email: 'caio@exemplo.com.br' }]);
+  assert.match(corpo.subject, /123456/);
+  assert.match(corpo.textContent, /10 minutos/);
+  await assert.rejects(enviadorBrevo({ chave: 'k', remetente: 'a@b.c', fetch: falso(401) }).enviarCodigo('a@b.c', '1'), /HTTP 401/);
+});
+
+test('remetente da Brevo aceita "Nome <e-mail>", "<e-mail>" e só o e-mail', () => {
+  assert.deepEqual(remetenteBrevo('Acessa Evento <a@b.co>'), { name: 'Acessa Evento', email: 'a@b.co' });
+  assert.deepEqual(remetenteBrevo('<a@b.co>'), { email: 'a@b.co' });
+  assert.deepEqual(remetenteBrevo(' a@b.co '), { email: 'a@b.co' });
 });
 
 test('em desenvolvimento, o código vai para o log com o e-mail mascarado', async () => {

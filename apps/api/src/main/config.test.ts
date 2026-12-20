@@ -22,6 +22,13 @@ test('lê porta, ambiente, origens, banco, chaves e e-mail', () => {
   assert.deepEqual(c.banco?.email, { provedor: 'resend', chave: 're_teste', remetente: 'Acessa Evento <acesso@exemplo.com.br>' });
 });
 
+test('Brevo: exige BREVO_API_KEY e EMAIL_REMETENTE', () => {
+  const base = { DATABASE_URL: 'postgres://x/y', EMAIL_PROVEDOR: 'brevo', ...chaves };
+  assert.deepEqual(lerConfig({ ...base, BREVO_API_KEY: 'xkeysib-x', EMAIL_REMETENTE: 'A <a@gmail.com>' }).banco?.email,
+    { provedor: 'brevo', chave: 'xkeysib-x', remetente: 'A <a@gmail.com>' });
+  assert.throws(() => lerConfig({ ...base, RESEND_API_KEY: 're_x', EMAIL_REMETENTE: 'a@b.co' }), /EMAIL_PROVEDOR=brevo exige BREVO_API_KEY/);
+});
+
 test('em desenvolvimento, o e-mail padrão é o de log', () => {
   assert.deepEqual(lerConfig({ DATABASE_URL: 'postgres://x/y', ...chaves }).banco?.email, { provedor: 'dev' });
 });

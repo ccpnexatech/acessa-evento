@@ -47,7 +47,9 @@ test('dependenciasConta escolhe o e-mail pelo provedor e liga as portas reais', 
   try {
     const dev = dependenciasConta(banco, { url: 'x', chaves, email: { provedor: 'dev' } }, loggerSilencioso);
     const resend = dependenciasConta(banco, { url: 'x', chaves, email: { provedor: 'resend', chave: 'k', remetente: 'r' } }, loggerSilencioso);
+    const brevo = dependenciasConta(banco, { url: 'x', chaves, email: { provedor: 'brevo', chave: 'k', remetente: 'r' } }, loggerSilencioso);
     assert.notEqual(dev.email, resend.email);
+    assert.notEqual(resend.email, brevo.email);
     assert.ok(dev.relogio.agora() instanceof Date);
     assert.equal(dev.protecao.decifrar(dev.protecao.cifrar('x', 'c'), 'c'), 'x');
   } finally {

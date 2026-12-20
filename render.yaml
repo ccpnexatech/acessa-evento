@@ -34,8 +34,10 @@ services:
       # O IP real chega no fim do X-Forwarded-For do proxy do Render (ADR 0033).
       - key: CONFIAR_PROXY
         value: '1'
+      # Brevo pela API HTTP: aceita remetente Gmail sem domínio próprio, e o
+      # plano gratuito do Render bloqueia SMTP (ADR 0037).
       - key: EMAIL_PROVEDOR
-        value: resend
+        value: brevo
       - key: QR_CHAVE_ID
         value: qr-2026
       # Usuário da API (acessa_api, membro de app_api, sem BYPASSRLS).
@@ -50,7 +52,7 @@ services:
         sync: false
       - key: QR_CHAVE_PRIVADA
         sync: false
-      - key: RESEND_API_KEY
+      - key: BREVO_API_KEY
         sync: false
       - key: EMAIL_REMETENTE
         sync: false
