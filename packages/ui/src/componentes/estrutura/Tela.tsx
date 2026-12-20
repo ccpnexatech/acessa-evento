@@ -11,10 +11,14 @@
  * Em janela larga (dobrável aberto, tablet), o conteúdo fica numa coluna
  * centralizada de até 560 pt (480 pt em formulário), e a tela raiz ganha o
  * título em `display`.
+ *
+ * Com `aoAtualizar`, puxar a tela para baixo recarrega (ADR 0047). O gesto é
+ * atalho: a tela que o usa mantém um botão "Atualizar", porque o leitor de
+ * tela não alcança o puxar.
  */
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { espaco } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/ProvedorKit.tsx';
@@ -48,12 +52,16 @@ export interface PropsTela {
   readonly acao?: ReactNode;
   /** Largura máxima do conteúdo em janela larga. Padrão: leitura (560 pt). */
   readonly largura?: 'leitura' | 'formulario' | 'cheia';
+  /** Puxar para atualizar. Mantenha também um botão visível que faça o mesmo. */
+  readonly aoAtualizar?: () => void;
+  /** Mostra o giro do puxar enquanto a recarga corre. */
+  readonly atualizando?: boolean;
   readonly children: ReactNode;
 }
 
 const MAXIMA = { leitura: { maxWidth: LARGURA_LEITURA }, formulario: { maxWidth: LARGURA_FORMULARIO }, cheia: {} } as const;
 
-export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', children }: PropsTela) {
+export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', aoAtualizar, atualizando = false, children }: PropsTela) {
   const { cartela: c } = useTema();
   const margens = useMargensSeguras();
   const lados = { paddingLeft: margens.left, paddingRight: margens.right };
@@ -70,7 +78,11 @@ export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Volt
         ) : <View />}
         {acao ?? null}
       </View>
-      <ScrollView testID="tela-rolagem" style={lados} contentContainerStyle={[estilos.conteudo, coluna, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled">
+      <ScrollView testID="tela-rolagem" style={lados} contentContainerStyle={[estilos.conteudo, coluna, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled"
+        {...(aoAtualizar
+          ? { refreshControl: <RefreshControl testID="tela-atualizar" refreshing={atualizando} onRefresh={aoAtualizar} tintColor={c.marca} colors={[c.marca]} progressBackgroundColor={c.superficie} /> }
+          : {})}
+      >
         <View style={estilos.cabecalho}>
           {sobretitulo ? <Texto variante="rotulo" tom="suave">{sobretitulo}</Texto> : null}
           {/* Tela raiz (aba) abre com o título grande; tela com Voltar, com o título de tela. */}

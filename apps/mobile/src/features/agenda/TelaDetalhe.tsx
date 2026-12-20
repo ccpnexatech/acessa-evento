@@ -10,14 +10,15 @@ import { useAgenda } from './ProvedorAgenda';
 import { BotaoFavorito, Selos } from './componentes';
 import { hora } from './modelo';
 
-export function TelaDetalhe({ atividadeId, onVoltar }: { atividadeId: string; onVoltar: () => void }) {
+/** No dobrável aberto, o detalhe fica ao lado da agenda e o botão do topo diz "Fechar a palestra" (ADR 0047). */
+export function TelaDetalhe({ atividadeId, onVoltar, rotuloVoltar = 'Voltar para a agenda' }: { atividadeId: string; onVoltar: () => void; rotuloVoltar?: string }) {
   const { agenda, favoritas, alternarFavorita } = useAgenda();
   const a = agenda?.atividades.find((x) => x.id === atividadeId);
   const fuso = agenda?.evento.fuso ?? 'America/Fortaleza';
 
   if (!a) {
     return (
-      <Tela titulo="Palestra não encontrada" voltar={onVoltar} rotuloVoltar="Voltar para a agenda">
+      <Tela titulo="Palestra não encontrada" voltar={onVoltar} rotuloVoltar={rotuloVoltar}>
         <EstadoTela tipo="vazio" titulo="Ela pode ter saído da agenda." />
       </Tela>
     );
@@ -29,7 +30,7 @@ export function TelaDetalhe({ atividadeId, onVoltar }: { atividadeId: string; on
     <Tela
       titulo={a.titulo}
       voltar={onVoltar}
-      rotuloVoltar="Voltar para a agenda"
+      rotuloVoltar={rotuloVoltar}
       acao={<BotaoFavorito titulo={a.titulo} ligado={favorita} onPress={() => void alternarFavorita(a.id)} />}
       rodape={
         <Botao

@@ -56,3 +56,16 @@ Funcionalidade: Agenda como tela inicial e detalhe da palestra
     Quando a internet volta
     Então vejo "Atualizando a agenda."
     E recebo um aviso com a sala nova
+
+  Cenário: Agenda e palestra lado a lado no dobrável aberto
+    Dado que uso um celular dobrável aberto ou um tablet
+    Quando toco numa sessão da agenda
+    Então o detalhe abre ao lado da agenda, que continua à vista
+    E a sessão aberta fica marcada na lista
+    E "Fechar a palestra" volta a mostrar "Escolha uma palestra"
+    E se eu fechar o aparelho, a palestra continua aberta, agora na tela inteira
+
+  Cenário: Puxar a agenda para atualizar
+    Quando puxo a agenda para baixo
+    Então a agenda é baixada de novo
+    E ela também se atualiza sozinha quando volto para o app

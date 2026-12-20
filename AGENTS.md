@@ -49,9 +49,10 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/erros` | relator de erros (Sentry sem SDK) e `TelaErro` |
 | `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
 | `shared/aparelho` | brilho da tela |
+| `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho |
 | `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado` |
+| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar) |
 
 ## Um papel por arquivo, e o nome diz o papel
 

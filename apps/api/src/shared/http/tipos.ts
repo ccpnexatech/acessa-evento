@@ -17,6 +17,8 @@ export interface Requisicao {
 export interface Resposta {
   readonly status: number;
   readonly corpo?: unknown;
+  /** Página HTML pronta (só a página pública do evento, ADR 0047); vale no lugar de `corpo`. */
+  readonly html?: string;
   readonly cabecalhos?: Readonly<Record<string, string>>;
 }
 

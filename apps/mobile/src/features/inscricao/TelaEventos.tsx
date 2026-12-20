@@ -9,6 +9,7 @@ import { espaco } from '@acessa-evento/tokens';
 import { Botao, Cartao, Carregando, CampoBusca, Chip, EstadoTela, Paragrafo, Tela, Texto, Titulo } from '@acessa-evento/ui';
 import { useAdiado } from '../../shared/hooks/useAdiado';
 import { useCarga } from '../../shared/hooks/useCarga';
+import { usePuxar } from '../../shared/hooks/usePuxar';
 import { combina } from '../../shared/vitrine/interesses';
 import type { Interesses } from '../../shared/vitrine/interesses';
 import { Xilo } from '../../shared/xilo/Xilo';
@@ -53,6 +54,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
   const filtrando = temFiltro(filtros);
   const chave = `${recurso ?? ''}|${tipo ?? ''}|${buscaValida(busca) ?? ''}`;
   const { dados, carregando, erro, recarregar } = useCarga(() => api.eventos(filtros), [api, chave]);
+  const puxar = usePuxar(recarregar, carregando);
   const limpar = () => {
     setTexto('');
     setTipo(undefined);
@@ -64,7 +66,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
   const resto = semDestaque.filter((e) => !paraVoce.includes(e));
 
   return (
-    <Tela titulo="Eventos" sobretitulo="Explorar">
+    <Tela titulo="Eventos" sobretitulo="Explorar" {...(dados ? puxar : {})}>
       <Paragrafo secundario>Shows, cursos, feiras e congressos com a acessibilidade dita antes de você chegar.</Paragrafo>
       <CampoBusca
         rotulo="Buscar eventos"

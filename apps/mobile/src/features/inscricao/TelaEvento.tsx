@@ -21,9 +21,11 @@ interface PropsEvento {
   readonly onVoltar: () => void;
   /** No dobrável aberto, a página fica ao lado da lista e o botão do topo diz "Fechar". */
   readonly rotuloVoltar?: string;
+  /** Abre o menu de compartilhar do celular com o link do evento (ADR 0047). */
+  readonly onCompartilhar?: (evento: DetalheEvento) => void;
 }
 
-export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar }: PropsEvento) {
+export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: PropsEvento) {
   const { dados: e, carregando, erro, recarregar } = useCarga(() => api.evento(slug), [api, slug]);
   if (!e) {
     return (
@@ -33,10 +35,20 @@ export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, 
       </Tela>
     );
   }
-  return <PaginaEvento evento={e} jaInscrito={jaInscrito} onInscrever={onInscrever} onVerIngresso={onVerIngresso} onVoltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} />;
+  return (
+    <PaginaEvento
+      evento={e}
+      jaInscrito={jaInscrito}
+      onInscrever={onInscrever}
+      onVerIngresso={onVerIngresso}
+      onVoltar={onVoltar}
+      {...(rotuloVoltar ? { rotuloVoltar } : {})}
+      {...(onCompartilhar ? { onCompartilhar } : {})}
+    />
+  );
 }
 
-function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
+function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
   const { cartela: c } = useTema();
   const disponiveis = e.tipos.filter((t) => !t.esgotado);
   const aPartirDe = disponiveis.length ? Math.min(...disponiveis.map((t) => t.precoCentavos)) : null;
@@ -57,6 +69,7 @@ function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVol
         <Dado icone="local">{e.local}</Dado>
         {!jaInscrito && aPartirDe !== null && e.inscricoesAbertas ? <Dado icone="ingresso">{`Ingressos a partir de ${reais(aPartirDe)}`}</Dado> : null}
       </Cartao>
+      {onCompartilhar ? <Botao variante="secundario" icone="compartilhar" rotulo="Compartilhar o evento" onPress={() => onCompartilhar(e)} /> : null}
       {jaInscrito ? <Aviso tom="sucesso" titulo={`Inscrição confirmada: ${e.nome}`} /> : null}
       {!jaInscrito && !e.inscricoesAbertas ? <Aviso titulo="As inscrições estão fechadas." /> : null}
       {!jaInscrito && e.inscricoesAbertas && !disponiveis.length ? <Aviso tom="aviso" titulo="Os ingressos esgotaram." /> : null}

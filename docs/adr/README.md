@@ -48,3 +48,4 @@
 | 0044 | [Layout adaptativo pela largura da janela, para dobráveis](0044-layout-adaptativo-por-largura-para-dobraveis.md) | Aceita |
 | 0045 | [Capa do evento e lista ao lado do evento no dobrável aberto](0045-capa-do-evento-e-lista-ao-lado-no-dobravel.md) | Aceita |
 | 0046 | [Trilho lateral na janela expandida e capa em "Montar meu evento"](0046-trilho-lateral-e-capa-no-montar-meu-evento.md) | Aceita |
+| 0047 | [Compartilhar o evento, puxar para atualizar e agenda ao lado no dobrável](0047-compartilhar-evento-puxar-para-atualizar-e-agenda-ao-lado.md) | Aceita |

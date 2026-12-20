@@ -1,6 +1,6 @@
 /** Cenários de 03-agenda-offline.feature na interface, buscando por papel e nome. */
 import { Text } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
@@ -8,6 +8,7 @@ import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorAgenda } from './ProvedorAgenda';
 import { TelaAgenda } from './TelaAgenda';
 import { TelaDetalhe } from './TelaDetalhe';
+import { PainelSemAtividade } from './componentes';
 import type { Agenda } from './modelo';
 
 const agenda: Agenda = {
@@ -119,5 +120,31 @@ describe('TelaDetalhe', () => {
     await montar(<TelaDetalhe atividadeId="xx" onVoltar={onVoltar} />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Voltar para a agenda' }));
     expect(onVoltar).toHaveBeenCalled();
+  });
+});
+
+describe('Agenda no dobrável aberto (ADR 0047)', () => {
+  it('marca a sessão aberta ao lado, e o detalhe diz "Fechar a palestra"', async () => {
+    await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} selecionada="a1" />);
+    expect(await screen.findByRole('button', { name: /^Abertura\./, selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Design inclusivo\./, selected: false })).toBeTruthy();
+    const onVoltar = jest.fn();
+    await montar(<TelaDetalhe atividadeId="a1" rotuloVoltar="Fechar a palestra" onVoltar={onVoltar} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Fechar a palestra' }));
+    expect(onVoltar).toHaveBeenCalled();
+  });
+
+  it('antes de escolher, a coluna da direita diz o que fazer', async () => {
+    await render(<ProvedorKit><PainelSemAtividade /></ProvedorKit>);
+    expect(screen.getByText('Escolha uma palestra')).toBeTruthy();
+  });
+
+  it('puxar a agenda para baixo busca de novo', async () => {
+    const { r } = await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} />);
+    await screen.findByRole('header', { name: 'Agora · 1 sessão' });
+    const antes = r.chamadas.filter((c) => c.endsWith('/agenda')).length;
+    const controle = screen.getByTestId('tela-rolagem').props.refreshControl as { props: { onRefresh: () => void } };
+    await act(async () => controle.props.onRefresh());
+    await waitFor(() => expect(r.chamadas.filter((c) => c.endsWith('/agenda')).length).toBe(antes + 1));
   });
 });

@@ -48,6 +48,7 @@ export const icones = {
   mais: 'plus',
   menos: 'minus',
   atualizar: 'refresh',
+  compartilhar: 'share-variant-outline',
   inicio: 'home-outline',
   explorar: 'compass-outline',
   organizar: 'calendar-plus',

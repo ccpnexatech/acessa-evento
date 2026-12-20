@@ -110,3 +110,22 @@ test('ingressos da pessoa, só com sessão', async () => {
   assert.equal(r.headers.get('cache-control'), 'private, no-store');
   assert.equal(((await r.json()) as { ingressos: unknown[] }).ingressos.length, 1);
 });
+
+test('link de compartilhar: página pública com prévia, botão para o app e 404 em HTML', async () => {
+  const r = await fetch(`${base}/e/cocal-2026`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
+  assert.equal(r.headers.get('cache-control'), 'public, max-age=300');
+  const html = await r.text();
+  assert.match(html, /<html lang="pt-BR">/);
+  assert.match(html, /<meta property="og:title" content="COCAL 2026">/);
+  assert.match(html, /og:description" content="1 a 3 de julho de 2026 · F · Com intérprete de libras"/);
+  assert.doesNotMatch(html, /og:image/);
+  assert.match(html, /href="acessaevento:\/\/evento\/cocal-2026">Abrir no app Acessa Evento</);
+  assert.doesNotMatch(html, /<script/i);
+  for (const caminho of ['/e/nao-existe', '/e/SLUG%20RUIM']) {
+    const n = await fetch(`${base}${caminho}`);
+    assert.equal(n.status, 404, caminho);
+    assert.match(await n.text(), /Evento não encontrado/);
+  }
+});

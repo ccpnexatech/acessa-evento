@@ -18,6 +18,7 @@ Todas as rotas, em ordem de fluxo. A API é Node 22 nativo (`node:http`), sem fr
 | `DELETE /favoritos/:atividadeId` | Desmarca (idempotente) |
 | `GET /eventos` | Eventos publicados, os que já acabaram por último, com `tipo` (categoria), `termos` e a capa (`capaUrl` e `capaDescricao`, as duas ou nenhuma). Filtros: `?recurso=libras`, `?tipo=show` e `?q=` (busca sem acento no nome, no local e nos termos, a partir de 2 letras) |
 | `GET /eventos/:slug` | Página do evento: tipos de ingresso (com esgotado), acessibilidade, destaques, `organizacao` e `mesa` (quem a equipe marcou para aparecer) |
+| `GET /e/:slug` | Página pública do evento em HTML, para compartilhar: Open Graph para a prévia, sem script, botão que abre o app (`acessaevento://evento/<slug>`); 404 em HTML se o evento não existe (ADR 0047) |
 | `POST /eventos/:slug/inscricoes` | Inscrição e pagamento simulado; exige `Idempotency-Key` (a mesma chave nunca cobra duas vezes). Ingresso de meia-entrada exige `motivoMeia`; o documento é conferido na entrada, nunca enviado |
 | `GET /ingressos` | Ingressos da pessoa, com o QR assinado e o primeiro check-in |
 | `GET /credenciamento/eventos` | Eventos em que a pessoa é da equipe |

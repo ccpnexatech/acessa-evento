@@ -4,6 +4,7 @@
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
+import { usePuxar } from '../../shared/hooks/usePuxar';
 import { Botao, Carregando, MensagemErro, Paragrafo, Secao, Tela } from '@acessa-evento/ui';
 import { CartaoDeArea } from './componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
@@ -14,9 +15,10 @@ import { horaCurta } from '../../shared/formato';
 export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slug: string; onLeitor?: () => void; onVoltar: () => void }) {
   const carga = useCarga(() => api.hoje(slug), [api, slug]);
   const h = carga.dados;
+  const puxar = usePuxar(carga.recarregar, carga.carregando);
   const atencao = h?.pontos.filter((p) => p.atencao) ?? [];
   return (
-    <Tela titulo="Chegou o dia" voltar={onVoltar} rodape={onLeitor ? <Botao icone="leitor" rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
+    <Tela titulo="Chegou o dia" voltar={onVoltar} {...(h ? puxar : {})} rodape={onLeitor ? <Botao icone="leitor" rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
       {carga.carregando && !h ? <Carregando rotulo="Carregando as entradas" /> : null}
       <MensagemErro texto={carga.erro} />
       {h ? (

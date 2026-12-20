@@ -18,7 +18,8 @@ before(async () => {
     .registrar('POST', '/eco', async (req) => ({ status: 201, corpo: { recebido: req.corpo } }))
     .registrar('GET', '/proibido', async () => { throw new ErroHttp(403, 'sem_permissao', 'Sem permissão.'); })
     .registrar('GET', '/quebra', async () => { throw new Error('boom'); })
-    .registrar('DELETE', '/vazio', async () => ({ status: 204 }));
+    .registrar('DELETE', '/vazio', async () => ({ status: 204 }))
+    .registrar('GET', '/pagina', async () => ({ status: 200, html: '<!doctype html><p>oi</p>' }));
   servidor = criarServidor({ roteador: r, logger: loggerSilencioso, corsOrigens: ['https://app.exemplo'], producao: true, limiteCorpoBytes: 32,
     relator: { capturar: (erro, c) => void capturados.push({ erro, etiquetas: c?.etiquetas }) } });
   await new Promise<void>((ok) => servidor.listen(0, ok));
@@ -35,6 +36,18 @@ test('responde JSON com cabeçalhos de segurança e id da requisição', async (
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(r.headers.get('strict-transport-security') ?? '', /max-age=/);
   assert.match(r.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
+});
+
+test('página HTML sai como text/html, sem script na CSP', async () => {
+  const r = await fetch(`${base}/pagina`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'text/html; charset=utf-8');
+  assert.equal(await r.text(), '<!doctype html><p>oi</p>');
+  const csp = r.headers.get('content-security-policy') ?? '';
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /img-src https:/);
+  assert.doesNotMatch(csp, /script-src/);
+  assert.equal(r.headers.get('x-frame-options'), 'DENY');
 });
 
 test('lê corpo JSON', async () => {
