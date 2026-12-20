@@ -1,0 +1,60 @@
+# Blueprint do Render para a API (ADR 0010, ADR 0033).
+# No painel: New > Blueprint > este repositório. O Render pede os valores
+# marcados com sync: false; gere-os com `node scripts/segredos-producao.ts`
+# e siga docs/publicar-api.md.
+services:
+  - type: web
+    name: acessa-evento-api
+    runtime: node
+    plan: free
+    # Mais perto do Brasil entre as regiões do Render. Crie o banco na mesma região da AWS (us-east-1).
+    region: virginia
+    branch: master
+    rootDir: .
+    # Só a API e a raiz do monorepo: o app (Expo) não entra no build.
+    # Migrações e sementes rodam no build porque o plano gratuito não tem preDeployCommand.
+    # As duas são idempotentes: rodar de novo a cada deploy não muda nada já aplicado.
+    buildCommand: npm ci --workspace apps/api --include-workspace-root && npm run migrar -w apps/api && npm run semear -w apps/api
+    startCommand: npm start -w apps/api
+    healthCheckPath: /saude
+    autoDeploy: true
+    # Só redeploya quando a API muda.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: AMBIENTE
+        value: producao
+      - key: PORTA
+        value: '10000'
+      # O IP real chega no fim do X-Forwarded-For do proxy do Render (ADR 0033).
+      - key: CONFIAR_PROXY
+        value: '1'
+      - key: EMAIL_PROVEDOR
+        value: resend
+      - key: QR_CHAVE_ID
+        value: qr-2026
+      # Usuário da API (acessa_api, membro de app_api, sem BYPASSRLS).
+      - key: DATABASE_URL
+        sync: false
+      # Usuário dono do esquema, usado só no build (migrações e sementes).
+      - key: DATABASE_URL_MIGRACAO
+        sync: false
+      - key: CHAVES_CIFRA
+        sync: false
+      - key: CHAVE_INDICE
+        sync: false
+      - key: QR_CHAVE_PRIVADA
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false
+      - key: CORS_ORIGENS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
