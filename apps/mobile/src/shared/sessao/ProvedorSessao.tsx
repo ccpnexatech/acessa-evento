@@ -12,6 +12,7 @@ import type { Cofre } from '../armazenamento/cofre';
 import { apiAcesso } from '../../features/acesso/api';
 import type { ApiAcesso, Conta } from '../../features/acesso/api';
 import { sessaoSegura } from '../../features/acesso/sessao';
+import { relator } from '../erros/monitoramento';
 import type { ArmazenamentoSessao } from '../../features/acesso/sessao';
 
 export type EstadoSessao = { readonly tipo: 'carregando' } | { readonly tipo: 'anonimo' } | { readonly tipo: 'logado'; readonly conta: Conta };
@@ -57,7 +58,12 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
   useEffect(() => {
     let vivo = true;
     void (async () => {
-      const token = await sessao.ler();
+      // Se o Keychain falhar (aparelho bloqueado no boot, app sem entitlement),
+      // a pessoa entra de novo. Sem isso, a tela ficava em branco para sempre.
+      const token = await sessao.ler().catch((e: unknown) => {
+        relator().capturar(e, { etiquetas: { origem: 'sessao' } });
+        return null;
+      });
       if (!token) {
         if (vivo) setEstado({ tipo: 'anonimo' });
         return;

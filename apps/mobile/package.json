@@ -46,7 +46,9 @@
     "test": "jest --ci",
     "medir": "jest src/testes/medicao.test.ts",
     "detox:build": "E2E=1 expo prebuild -p android --clean --no-install && detox build -c android.conectado",
-    "detox:test": "detox test -c android.conectado --cleanup"
+    "detox:test": "detox test -c android.conectado --cleanup",
+    "detox:build:ios": "E2E=1 expo prebuild -p ios --clean && detox build -c ios.simulador",
+    "detox:test:ios": "detox test -c ios.simulador --cleanup"
   },
   "private": true,
   "jest": {

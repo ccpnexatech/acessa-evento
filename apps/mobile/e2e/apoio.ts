@@ -33,7 +33,11 @@ export const campo = (texto: string) =>
   element(by.label(texto).and(by.type(android() ? 'android.widget.EditText' : 'RCTUITextField')));
 /** Caixa de marcar ou opção pelo rótulo acessível. */
 export const controle = (texto: string | RegExp) =>
-  element(by.label(texto).and(by.type(android() ? 'android.view.ViewGroup' : 'RCTView')));
+  // No iOS com a nova arquitetura (Fabric), a view acessível é RCTViewComponentView.
+  element(by.label(texto).and(by.type(android() ? 'android.view.ViewGroup' : 'RCTViewComponentView')));
+/** `it` que só roda no Android; no iOS aparece como pulado no relatório. */
+export const soAndroid = (nome: string, fn: () => Promise<void>) =>
+  (android() ? it : it.skip)(nome, fn);
 /** Aba inferior (Agenda, Ingresso, Ajuda). */
 export const aba = (nome: 'agenda' | 'ingresso' | 'ajuda') => element(by.id(`aba-${nome}`));
 
@@ -102,8 +106,13 @@ export async function entrarComoNovo(email: string, nome: string): Promise<void>
   await waitFor(aba('agenda')).toBeVisible().withTimeout(ESPERA);
 }
 
-/** Liga ou desliga a rede do aparelho (modo avião + Wi-Fi + dados). */
+/**
+ * Liga ou desliga a rede do aparelho (modo avião + Wi-Fi + dados).
+ * Só no Android: o simulador do iOS usa a rede do Mac e não tem como cortá-la
+ * por comando, então lá a jornada sem internet não roda (ver `soAndroid`).
+ */
 export function rede(ligada: boolean): void {
+  if (!android()) return;
   const adb = (...args: string[]) => execFileSync('adb', ['-s', device.id, 'shell', ...args], { stdio: 'ignore' });
   adb('cmd', 'connectivity', 'airplane-mode', ligada ? 'disable' : 'enable');
   adb('svc', 'wifi', ligada ? 'enable' : 'disable');
