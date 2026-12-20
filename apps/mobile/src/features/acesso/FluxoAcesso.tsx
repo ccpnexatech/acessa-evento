@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 import type { ArmazenamentoSessao } from '../../shared/sessao/armazenamento';
-import { TelaCodigo, TelaEntrar, TelaPrimeiroAcesso } from './telas';
+import { TelaCodigo, TelaEntrar, TelaPrimeiroAcesso } from './etapas';
 
 import { VERSAO_TERMOS } from '../../shared/termos/textos';
 

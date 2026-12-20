@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
 import { Avatar, Botao, Cartao, ConfirmacaoDestrutiva, Linha, MensagemErro, OpcaoRadio, Secao, Tela, Texto, useTema } from '@acessa-evento/ui';
 import type { PreferenciaContraste } from '@acessa-evento/ui';
+import { avisoDeSaida } from './modelo';
 
 const OPCOES: readonly { valor: PreferenciaContraste; rotulo: string; dica: string }[] = [
   { valor: 'sistema', rotulo: 'Como o sistema', dica: 'Segue o ajuste de contraste do aparelho.' },
@@ -31,19 +32,6 @@ interface Props {
 }
 
 const falha = (e: unknown, padrao: string) => (e instanceof Error && e.message ? e.message : padrao);
-
-/** Texto da confirmação de saída. Com fila pendente, diz quantas entradas se perdem (relatório U4). */
-export function avisoDeSaida(pendentes: number): { titulo: string; mensagem: string; confirmar: string } {
-  if (pendentes > 0) {
-    const n = pendentes === 1 ? '1 entrada registrada neste celular ainda não foi enviada' : `${pendentes} entradas registradas neste celular ainda não foram enviadas`;
-    return {
-      titulo: 'Há entradas na fila',
-      mensagem: `${n}. Se sair agora, elas se perdem. Conecte à internet e espere a fila zerar antes de sair.`,
-      confirmar: 'Sair e perder a fila',
-    };
-  }
-  return { titulo: 'Sair da conta?', mensagem: 'Seu ingresso e as listas da equipe saem deste celular. Para voltar, basta entrar de novo com o seu e-mail.', confirmar: 'Sair' };
-}
 
 export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssistente, onAreas, contarPendentes, onBaixarDados, onExcluirConta, onTermos, onPrivacidade }: Props) {
   const { contraste, definirContraste } = useTema();

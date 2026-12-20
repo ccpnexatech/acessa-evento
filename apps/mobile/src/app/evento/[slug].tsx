@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { TelaEvento } from '../../features/inscricao/telas-evento';
+import { TelaEvento } from '../../features/inscricao/TelaEvento';
 import { apiInscricao } from '../../features/inscricao/api';
 import { useIngressosOpcional } from '../../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';

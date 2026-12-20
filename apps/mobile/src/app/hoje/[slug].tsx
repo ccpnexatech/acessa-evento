@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { apiAreas } from '../../features/areas/api';
-import { TelaHoje } from '../../features/areas/telas';
+import { TelaHoje } from '../../features/areas/TelaHoje';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
 
 export default function Hoje() {

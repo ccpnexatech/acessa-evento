@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { TelaAgenda } from '../../features/agenda/telas';
+import { TelaAgenda } from '../../features/agenda/TelaAgenda';
 import { AtalhoIngresso } from '../../features/inscricao/AtalhoIngresso';
 import { useIngressos } from '../../features/inscricao/ProvedorIngressos';
 import { EVENTO_SLUG } from '../../shared/config';

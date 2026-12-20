@@ -6,7 +6,8 @@ import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { ProvedorAgenda } from './ProvedorAgenda';
-import { TelaAgenda, TelaDetalhe } from './telas';
+import { TelaAgenda } from './TelaAgenda';
+import { TelaDetalhe } from './TelaDetalhe';
 import type { Agenda } from './modelo';
 
 const agenda: Agenda = {

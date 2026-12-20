@@ -80,15 +80,15 @@ export function FluxoCredenciamento({ Leitor, vibrar, onSair, agora = Date.now }
 }
 
 function StatusFila() {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const { naFila, conexao } = useCredenciamento();
   const texto = naFila === 0
     ? conexao === 'offline' ? 'Sem internet. Nada na fila.' : 'Tudo enviado.'
     : `${naFila} na fila${conexao === 'offline' ? '. Enviamos quando a internet voltar.' : '. Enviando…'}`;
   const pendente = naFila > 0 || conexao === 'offline';
   return (
-    <View accessibilityLiveRegion="polite" style={[estilos.status, { backgroundColor: pendente ? cores.warning100 : cores.success100 }]}>
-      <Texto variante="subtitulo" style={[estilos.statusTexto, { color: pendente ? cores.warning700 : cores.success700 }]}>{texto}</Texto>
+    <View accessibilityLiveRegion="polite" style={[estilos.status, { backgroundColor: pendente ? cartela.avisoSuave : cartela.sucessoSuave }]}>
+      <Texto variante="subtitulo" style={[estilos.statusTexto, { color: pendente ? cartela.aviso : cartela.sucesso }]}>{texto}</Texto>
     </View>
   );
 }
@@ -113,12 +113,12 @@ function TelaInicio({ onLer, onBuscar, onSair }: { onLer: () => void; onBuscar: 
 }
 
 function TelaLeitor({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLeitor>; onLer: (t: string) => void; onVoltar: () => void }) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const [lido, setLido] = useState(false);
   return (
-    <View style={[estilos.leitor, { backgroundColor: cores.surface000 }]}>
+    <View style={[estilos.leitor, { backgroundColor: cartela.fundo }]}>
       <View style={estilos.leitorTopo}>
-        <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.titulo, { color: cores.ink900 }]}>Aponte para o QR</Texto>
+        <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.titulo, { color: cartela.texto }]}>Aponte para o QR</Texto>
         <StatusFila />
       </View>
       <View style={estilos.camera}>
@@ -139,9 +139,9 @@ function TelaLeitor({ Leitor, onLer, onVoltar }: { Leitor: ComponentType<PropsLe
 }
 
 function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado: Resultado; agora: number; onProximo: () => void; onInicio: () => void }) {
-  const { cores } = useTema();
-  const fundo = r.tipo === 'valido' ? cores.success100 : r.tipo === 'repetido' ? cores.warning100 : cores.danger100;
-  const cor = r.tipo === 'valido' ? cores.success700 : r.tipo === 'repetido' ? cores.warning700 : cores.danger700;
+  const { cartela } = useTema();
+  const fundo = r.tipo === 'valido' ? cartela.sucessoSuave : r.tipo === 'repetido' ? cartela.avisoSuave : cartela.erroSuave;
+  const cor = r.tipo === 'valido' ? cartela.sucesso : r.tipo === 'repetido' ? cartela.aviso : cartela.erro;
   const titulo = r.tipo === 'valido'
     ? 'Pode entrar'
     : r.tipo === 'repetido'
@@ -163,16 +163,16 @@ function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado
     <Tela titulo={titulo} rodape={<Botao rotulo={r.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo'} onPress={onProximo} />}>
       <View style={[estilos.resultado, { backgroundColor: fundo, borderColor: cor }]}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nome={r.tipo === 'valido' ? 'sucesso' : r.tipo === 'repetido' ? 'aviso' : 'erro'} tamanho={72} cor={cor} /></View>
-        {participante ? <Texto variante="tituloGrande" style={[estilos.nome, { color: cores.ink900 }]}>{participante.nome}</Texto> : null}
-        {participante ? <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink900 }]}>{participante.tipo}</Texto> : null}
-        {linhas.map((l) => <Texto variante="corpoGrande" key={l} style={[estilos.linha, { color: cores.ink900 }]}>{l}</Texto>)}
+        {participante ? <Texto variante="tituloGrande" style={[estilos.nome, { color: cartela.texto }]}>{participante.nome}</Texto> : null}
+        {participante ? <Texto variante="corpoGrande" style={[estilos.linha, { color: cartela.texto }]}>{participante.tipo}</Texto> : null}
+        {linhas.map((l) => <Texto variante="corpoGrande" key={l} style={[estilos.linha, { color: cartela.texto }]}>{l}</Texto>)}
       </View>
       {participante?.recursos.map((rec) => {
         const o = ORIENTACAO_RECURSO[rec];
         return o ? (
-          <View key={rec} accessible style={[estilos.recurso, { backgroundColor: cores.primary050, borderColor: cores.primary600 }]}>
-            <Texto variante="titulo" style={[estilos.recursoTitulo, { color: cores.primary700 }]}>{o.precisa}</Texto>
-            <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink900 }]}>{o.onde}</Texto>
+          <View key={rec} accessible style={[estilos.recurso, { backgroundColor: cartela.marcaClara, borderColor: cartela.marca }]}>
+            <Texto variante="titulo" style={[estilos.recursoTitulo, { color: cartela.marcaForte }]}>{o.precisa}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.linha, { color: cartela.texto }]}>{o.onde}</Texto>
           </View>
         ) : null;
       })}
@@ -182,7 +182,7 @@ function TelaResultado({ resultado: r, agora, onProximo, onInicio }: { resultado
 }
 
 function TelaBusca({ onEscolher, onVoltar, agora }: { onEscolher: (p: Participante) => void; onVoltar: () => void; agora: number }) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const { pacote, primeiraEntrada } = useCredenciamento();
   const [termo, setTermo] = useState('');
   const achados = pacote ? buscarPorNome(pacote, termo) : [];
@@ -190,7 +190,7 @@ function TelaBusca({ onEscolher, onVoltar, agora }: { onEscolher: (p: Participan
     <Tela titulo="Buscar pelo nome" voltar={onVoltar}>
       <CampoTexto rotulo="Nome do participante" placeholder="Digite pelo menos 2 letras" value={termo} onChangeText={setTermo} autoCorrect={false} />
       {termo.trim().length >= 2 ? (
-        <Texto variante="corpoGrande" accessibilityLiveRegion="polite" style={[estilos.linha, { color: cores.ink600 }]}>
+        <Texto variante="corpoGrande" accessibilityLiveRegion="polite" style={[estilos.linha, { color: cartela.textoSuave }]}>
           {achados.length === 0 ? 'Ninguém com esse nome na lista.' : achados.length === 1 ? '1 pessoa encontrada.' : `${achados.length} pessoas encontradas.`}
         </Texto>
       ) : null}
@@ -200,10 +200,10 @@ function TelaBusca({ onEscolher, onVoltar, agora }: { onEscolher: (p: Participan
           accessibilityRole="button"
           accessibilityLabel={`${p.nome}, ${p.tipo}${entrada ? `, já entrou ${quando(entrada.em, agora)}` : ''}`}
           onPress={() => onEscolher(p)}
-          style={({ pressed }) => [estilos.pessoa, { backgroundColor: cores.surface100, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [estilos.pessoa, { backgroundColor: cartela.superficie, opacity: pressed ? 0.85 : 1 }]}
         >
-          <Texto variante="titulo" style={[estilos.recursoTitulo, { color: cores.ink900 }]}>{p.nome}</Texto>
-          <Texto variante="corpoGrande" style={[estilos.linha, { color: cores.ink600 }]}>{entrada ? `${p.tipo} · já entrou ${quando(entrada.em, agora)}` : p.tipo}</Texto>
+          <Texto variante="titulo" style={[estilos.recursoTitulo, { color: cartela.texto }]}>{p.nome}</Texto>
+          <Texto variante="corpoGrande" style={[estilos.linha, { color: cartela.textoSuave }]}>{entrada ? `${p.tipo} · já entrou ${quando(entrada.em, agora)}` : p.tipo}</Texto>
         </Tocavel>
       ))}
     </Tela>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
-import { TelaEvento, TelaEventos } from './telas-evento';
+import { TelaEvento } from './TelaEvento';
+import { TelaEventos } from './TelaEventos';
 import { EVENTO, apiFalsa } from './fixtures';
 
 describe('TelaEventos', () => {

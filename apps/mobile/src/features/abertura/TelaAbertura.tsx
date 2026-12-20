@@ -25,7 +25,7 @@ interface Props {
 }
 
 export function TelaAbertura({ onComecar, onExplorar }: Props) {
-  const { cores } = useTema();
+  const { cartela } = useTema();
   const { width } = useWindowDimensions();
   const largura = Math.min(width - espaco['4'] * 2, 320);
   return (
@@ -40,13 +40,13 @@ export function TelaAbertura({ onComecar, onExplorar }: Props) {
     >
       <View style={estilos.cena}><Xilo nome="boasVindas" largura={largura} /></View>
       <Paragrafo>Seu ingresso, a agenda e a ajuda do evento num lugar só, com ou sem internet. Feito para todo mundo chegar.</Paragrafo>
-      <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.secao, { color: cores.ink900 }]}>O que o app pede, e por quê</Texto>
+      <Texto variante="tituloGrande" accessibilityRole="header" style={[estilos.secao, { color: cartela.texto }]}>O que o app pede, e por quê</Texto>
       {PEDIDOS.map((p) => (
-        <View key={p.titulo} accessible style={[estilos.item, { backgroundColor: cores.surface100 }]}>
-          <Xilo nome={p.simbolo} largura={28} cor={cores.primary700} decorativa />
+        <View key={p.titulo} accessible style={[estilos.item, { backgroundColor: cartela.superficie }]}>
+          <Xilo nome={p.simbolo} largura={28} cor={cartela.marcaForte} decorativa />
           <View style={estilos.itemTexto}>
-            <Texto variante="subtitulo" style={[estilos.itemTitulo, { color: cores.ink900 }]}>{p.titulo}</Texto>
-            <Texto variante="corpoGrande" style={[estilos.itemLinha, { color: cores.ink900 }]}>{p.texto}</Texto>
+            <Texto variante="subtitulo" style={[estilos.itemTitulo, { color: cartela.texto }]}>{p.titulo}</Texto>
+            <Texto variante="corpoGrande" style={[estilos.itemLinha, { color: cartela.texto }]}>{p.texto}</Texto>
           </View>
         </View>
       ))}

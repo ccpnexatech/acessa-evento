@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { TelaDetalhe } from '../../features/agenda/telas';
+import { TelaDetalhe } from '../../features/agenda/TelaDetalhe';
 
 export default function Atividade() {
   const { id } = useLocalSearchParams<{ id: string }>();
