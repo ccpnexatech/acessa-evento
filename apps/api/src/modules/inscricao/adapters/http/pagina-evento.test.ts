@@ -28,7 +28,7 @@ test('resumo só cita acessibilidade quando há', () => {
 
 test('texto do banco nunca vira HTML, e a capa entra com a descrição', () => {
   const html = paginaDoEvento(EVENTO);
-  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<script/i);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(html, /<h1>Festa &lt;junina&gt; &amp; &quot;forró&quot;<\/h1>/);
   assert.match(html, /<meta property="og:image" content="https:\/\/fotos.exemplo\/capa.jpg\?a=1&amp;b=&quot;2&quot;">/);
