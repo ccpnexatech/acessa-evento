@@ -21,7 +21,7 @@ describe('termos e privacidade', () => {
 
   it('cobre bases legais, dado sensível, compartilhamento, transferência, retenção, direitos e ANPD', () => {
     const p = tudo(privacidade());
-    for (const trecho of ['execução do contrato', 'consentimento', 'Render', 'Neon', 'Brevo', 'Sentry', 'art. 33', '30 dias', '5 anos', 'baixar todos os seus dados', 'excluir a sua conta', 'retirar o consentimento', 'ANPD']) {
+    for (const trecho of ['execução do contrato', 'consentimento', 'Render', 'Neon', 'Brevo', 'Sentry', 'art. 33', '30 dias', '5 anos', '6 meses', 'Marco Civil', 'baixar todos os seus dados', 'excluir a sua conta', 'retirar o consentimento', 'ANPD']) {
       expect(p).toContain(trecho);
     }
   });

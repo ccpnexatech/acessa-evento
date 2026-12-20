@@ -194,9 +194,9 @@ test('avisos chegam a quem tem credencial da categoria, na hora marcada; a expor
 
 test('manutenção: libera reserva vencida e apaga declaração de meia fora do prazo', async () => {
   const { rodarManutencao } = await import('../../src/shared/db/manutencao.ts');
-  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 0, reservas: 0 });
+  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0 });
   await app.dono('update elegibilidade_meia set apagar_apos = current_date - 1');
-  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 1, reservas: 0 });
+  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 1, reservas: 0, registrosAcesso: 0 });
 });
 
 test('auditoria do controle de acesso não guarda e-mail nem motivo de meia-entrada', async () => {

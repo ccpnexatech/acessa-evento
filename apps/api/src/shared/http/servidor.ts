@@ -4,6 +4,7 @@
  * segurança, CORS por lista, limite e validação do corpo JSON, erros no
  * formato Problem Details (RFC 9457) e log de acesso.
  */
+import { isIP } from 'node:net';
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,9 @@ import type { Roteador } from './roteador.ts';
 import type { Logger } from '../logger.ts';
 import type { RelatorErros } from '../erros/relator.ts';
 import { ipDoCliente } from './limitador.ts';
+
+/** Socket dual-stack entrega IPv4 como "::ffff:1.2.3.4"; o registro guarda o IPv4 puro. */
+export const semPrefixoV4 = (ip: string): string => (ip.startsWith('::ffff:') && isIP(ip.slice(7)) === 4 ? ip.slice(7) : ip);
 import type { Limitador } from './limitador.ts';
 
 export interface OpcoesServidor {
@@ -72,8 +76,8 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
     } else {
       const metodo = req.method as Metodo;
       if (!METODOS.has(metodo)) throw new ErroHttp(405, 'metodo_nao_permitido', 'Método não suportado.');
+      const ip = ipDoCliente(achatar(req.headers)['x-forwarded-for'], req.socket.remoteAddress, o.confiarProxy ?? false);
       if (o.limitador) {
-        const ip = ipDoCliente(achatar(req.headers)['x-forwarded-for'], req.socket.remoteAddress, o.confiarProxy ?? false);
         const d = o.limitador.decidir(ip, metodo, normalizar(url.pathname));
         if (!d.permitido) {
           cabecalhosBase['retry-after'] = String(d.tenteEmSegundos);
@@ -91,6 +95,7 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
         consulta: url.searchParams,
         cabecalhos: achatar(req.headers),
         corpo,
+        ...(isIP(ip) ? { ip: semPrefixoV4(ip) } : {}),
       };
       resposta = await rota.manipulador(requisicao);
     }

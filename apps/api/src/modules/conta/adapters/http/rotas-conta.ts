@@ -43,7 +43,7 @@ export function registrarRotasConta(roteador: Roteador, d: DependenciasConta): v
   const autenticar = new Autenticar(d);
   const sessaoDe = (req: Requisicao): Promise<Sessao> => {
     const [tipo, token] = (req.cabecalhos['authorization'] ?? '').split(' ');
-    return autenticar.executar(tipo?.toLowerCase() === 'bearer' ? token : undefined);
+    return autenticar.executar(tipo?.toLowerCase() === 'bearer' ? token : undefined, req.ip);
   };
   const pedir = new PedirCodigo(d);
   const entrar = new Entrar(d);
@@ -60,7 +60,7 @@ export function registrarRotasConta(roteador: Roteador, d: DependenciasConta): v
     }))
     .registrar('POST', '/acesso/entrar', traduzir(async (req) => {
       const c = campos(req.corpo);
-      const r = await entrar.executar({ email: c['email'], codigo: c['codigo'] });
+      const r = await entrar.executar({ email: c['email'], codigo: c['codigo'] }, req.ip);
       return { status: 200, corpo: { token: r.token, expiraEm: r.expiraEm.toISOString(), primeiroAcesso: r.primeiroAcesso } };
     }))
     .registrar('POST', '/acesso/sair', traduzir(async (req) => {

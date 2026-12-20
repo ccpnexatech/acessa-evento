@@ -16,6 +16,6 @@ Esta página repete, palavra por palavra, os textos que o app mostra. Ela é ger
 - **No app:** Ajuda → Seus dados → Excluir minha conta. A exclusão é imediata.
 - **Sem o app:** escreva para o e-mail de contato da página do app na loja, a partir do e-mail da sua conta, pedindo a exclusão. Respondemos em até 15 dias.
 
-Saem a conta, os ingressos, as inscrições e os pedidos de acessibilidade. Os registros de compra ficam 5 anos sem o seu nome, porque a lei fiscal exige.
+Saem a conta, os ingressos, as inscrições e os pedidos de acessibilidade. Os registros de compra ficam 5 anos sem o seu nome, porque a lei fiscal exige, e os registros de acesso (data, hora e IP) ficam 6 meses em sigilo, como pede o Marco Civil da Internet.
 
 `;

@@ -119,7 +119,7 @@ export function TelaAjuda({ nome, onSair, onVerEventos, onCredenciamento, onAssi
       <ConfirmacaoDestrutiva
         visivel={excluir}
         titulo="Excluir sua conta?"
-        mensagem="Seus ingressos, inscrições e pedidos de acessibilidade são apagados e não dá para desfazer. Os registros de compra ficam 5 anos sem o seu nome, porque a lei fiscal exige."
+        mensagem="Seus ingressos, inscrições e pedidos de acessibilidade são apagados e não dá para desfazer. Os registros de compra ficam 5 anos sem o seu nome, e os de acesso 6 meses em sigilo, porque a lei exige."
         rotuloConfirmar="Excluir conta"
         carregando={excluindo}
         onCancelar={() => {

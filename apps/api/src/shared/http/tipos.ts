@@ -10,6 +10,8 @@ export interface Requisicao {
   readonly consulta: URLSearchParams;
   readonly cabecalhos: Readonly<Record<string, string | undefined>>;
   readonly corpo: unknown;
+  /** IP do cliente (último salto do X-Forwarded-For atrás do proxy, ADR 0033). */
+  readonly ip?: string;
 }
 
 export interface Resposta {

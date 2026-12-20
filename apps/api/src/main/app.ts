@@ -15,7 +15,7 @@ import type { Relogio, VerificadorDependencia } from '../modules/saude/applicati
 import { registrarRotasSaude } from '../modules/saude/adapters/http/rotas-saude.ts';
 import type { DependenciasConta } from '../modules/conta/application/portas.ts';
 import { registrarRotasConta } from '../modules/conta/adapters/http/rotas-conta.ts';
-import { auditoriaPostgres, repositorioCodigos, repositorioPessoas, repositorioSessoes } from '../modules/conta/adapters/postgres/repositorios.ts';
+import { auditoriaPostgres, registrosAcessoPostgres, repositorioCodigos, repositorioPessoas, repositorioSessoes } from '../modules/conta/adapters/postgres/repositorios.ts';
 import { enviadorDeCodigo, enviadorDesenvolvimento, enviarPeloBrevo, enviarPelaResend } from '../modules/conta/adapters/email.ts';
 import type { EnviarTexto } from '../modules/conta/adapters/email.ts';
 import { aleatorioSeguro } from '../modules/conta/adapters/aleatorio.ts';
@@ -101,7 +101,7 @@ export function identificacao(conta: DependenciasConta): Identificacao {
   };
   const exigir = async (req: Requisicao) => {
     try {
-      return { pessoaId: (await autenticar.executar(token(req))).pessoaId };
+      return { pessoaId: (await autenticar.executar(token(req), req.ip)).pessoaId };
     } catch (erro) {
       if (erro instanceof ErroConta) throw new ErroHttp(401, erro.codigo, erro.message);
       throw erro;
@@ -182,6 +182,7 @@ export function dependenciasConta(banco: Banco, config: ConfigBanco, logger: Log
     protecao: new CifradorAesGcm(config.chaves),
     aleatorio: aleatorioSeguro,
     relogio: { agora: () => new Date() },
+    registros: registrosAcessoPostgres(banco),
   };
 }
 

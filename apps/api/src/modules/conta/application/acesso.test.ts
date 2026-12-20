@@ -152,3 +152,16 @@ test('nome do crachá: aparas e limites', () => {
   assert.throws(() => validarNomeCracha(42), erro('nome_invalido'));
   assert.throws(() => validarNomeCracha('x'.repeat(61)), erro('nome_invalido'));
 });
+
+test('Marco Civil: entrar e usar com IP deixam registro de acesso; sem IP, nada', async () => {
+  const registros: { pessoaId: string; ip: string; evento: string }[] = [];
+  const d = { ...contaEmMemoria(), registros: { registrar: async (r: { pessoaId: string; ip: string; evento: string }) => { registros.push(r); } } };
+  await new PedirCodigo(d).executar({ email: 'ana@exemplo.com.br' });
+  const r = await new Entrar(d).executar({ email: 'ana@exemplo.com.br', codigo: d.emailsEnviados.at(-1)?.codigo ?? '' }, '203.0.113.7');
+  const sessao = await new Autenticar(d).executar(r.token, '203.0.113.7');
+  await new Autenticar(d).executar(r.token);
+  assert.deepEqual(registros, [
+    { pessoaId: sessao.pessoaId, ip: '203.0.113.7', evento: 'entrada' },
+    { pessoaId: sessao.pessoaId, ip: '203.0.113.7', evento: 'uso' },
+  ]);
+});
