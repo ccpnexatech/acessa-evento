@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
+import { Duas, useFaixa } from '@acessa-evento/ui';
 import { TelaEventos } from '../features/inscricao/TelaEventos';
+import { PainelSemEvento } from '../features/inscricao/componentes';
 import { apiInscricao } from '../features/inscricao/api';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
 import { lerInteresses } from '../shared/vitrine/interesses';
 import type { Interesses } from '../shared/vitrine/interesses';
+import { PaginaDoEvento } from './evento/[slug]';
 
+/**
+ * Explorar. No celular, tocar num evento abre a página dele. No dobrável aberto
+ * (ADR 0045), a página abre na coluna da direita e a lista fica à vista. Se a
+ * pessoa fecha o aparelho com um evento aberto, ele vira a página inteira.
+ */
 export default function Eventos() {
   const { estado, requisitar, cofre, lembrarDestino } = useSessao();
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
   const router = useRouter();
+  const faixa = useFaixa();
   const [interesses, setInteresses] = useState<Interesses | undefined>();
+  const [aberto, setAberto] = useState<string | undefined>();
 
   useEffect(() => {
     let vivo = true;
@@ -20,11 +30,20 @@ export default function Eventos() {
     };
   }, [cofre]);
 
-  return (
+  // Fechou o dobrável com um evento ao lado: o evento continua na tela, agora inteiro.
+  useEffect(() => {
+    if (faixa === 'compacta' && aberto) {
+      setAberto(undefined);
+      router.push({ pathname: '/evento/[slug]', params: { slug: aberto } });
+    }
+  }, [faixa, aberto, router]);
+
+  const lista = (
     <TelaEventos
       api={api}
       {...(interesses ? { interesses } : {})}
-      onAbrir={(slug) => router.push({ pathname: '/evento/[slug]', params: { slug } })}
+      {...(aberto ? { selecionado: aberto } : {})}
+      onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}
       onOrganizar={() => {
         if (estado.tipo === 'logado') {
           router.push('/organizar');
@@ -36,4 +55,8 @@ export default function Eventos() {
       }}
     />
   );
+  const detalhe = aberto
+    ? <PaginaDoEvento key={aberto} slug={aberto} rotuloVoltar="Fechar o evento" onVoltar={() => setAberto(undefined)} />
+    : <PainelSemEvento />;
+  return <Duas lista={lista} detalhe={detalhe} />;
 }

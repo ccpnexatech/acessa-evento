@@ -15,7 +15,7 @@ function evento(parcial: Partial<DetalheEvento> = {}): DetalheEvento {
   return {
     id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026-07-01', fim: '2026-07-03', local: 'Fortaleza', fuso: 'America/Fortaleza',
     descricao: null, recursosOferecidos: ['libras'], inscricoesAbertas: true, destaques: [],
-    tipo: 'congresso', termos: [], organizacao: 'COCAL', mesa: [],
+    tipo: 'congresso', termos: [], capaUrl: null, capaDescricao: null, organizacao: 'COCAL', mesa: [],
     tipos: [
       { id: CONGRESSISTA, nome: 'Congressista', descricao: null, precoCentavos: 45000, esgotado: false },
       { id: UM_DIA, nome: 'Um dia', descricao: null, precoCentavos: 12000, esgotado: true },

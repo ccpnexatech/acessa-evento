@@ -18,7 +18,7 @@ const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
   nome: 'nome', inicio: 'inicio', fim: 'fim', local: 'local', localId: 'local_id', descricao: 'descricao',
   inscricoesAbertas: 'inscricoes_abertas', recursosOferecidos: 'recursos_oferecidos', publicado: 'publicado',
   feiraM2PorCredencial: 'feira_m2_por_credencial', slug: 'slug', demonstracao: 'demonstracao',
-  tipo: 'tipo', termos: 'termos',
+  tipo: 'tipo', termos: 'termos', capaUrl: 'capa_url', capaDescricao: 'capa_descricao',
 };
 
 export function repositorioOrganizacao(banco: Banco): RepositorioOrganizacao {

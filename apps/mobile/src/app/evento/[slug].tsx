@@ -5,13 +5,15 @@ import { apiInscricao } from '../../features/inscricao/api';
 import { useIngressosOpcional } from '../../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
 
-export default function Evento() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+/**
+ * Página do evento com a navegação ligada. Serve à rota e à coluna da direita
+ * do Explorar no dobrável aberto (ADR 0045), que passa o próprio "Fechar".
+ */
+export function PaginaDoEvento({ slug: s, onVoltar, rotuloVoltar }: { slug: string; onVoltar: () => void; rotuloVoltar?: string }) {
   const { estado, requisitar, lembrarDestino } = useSessao();
   const ingressos = useIngressosOpcional();
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
   const router = useRouter();
-  const s = String(slug);
   return (
     <TelaEvento
       slug={s}
@@ -27,7 +29,14 @@ export default function Evento() {
         }
       }}
       onVerIngresso={() => router.navigate('/ingresso')}
-      onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      onVoltar={onVoltar}
+      {...(rotuloVoltar ? { rotuloVoltar } : {})}
     />
   );
+}
+
+export default function Evento() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const router = useRouter();
+  return <PaginaDoEvento slug={String(slug)} onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
 }

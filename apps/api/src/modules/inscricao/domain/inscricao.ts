@@ -29,6 +29,9 @@ export interface ResumoEvento {
   readonly inscricoesAbertas: boolean;
   readonly tipo: TipoEvento;
   readonly termos: readonly string[];
+  /** Foto da capa (https) e o que ela mostra; as duas vêm juntas ou nenhuma (ADR 0045). */
+  readonly capaUrl: string | null;
+  readonly capaDescricao: string | null;
 }
 
 export interface TipoIngresso {

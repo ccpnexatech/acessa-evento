@@ -4,7 +4,8 @@ import type { RepositorioInscricao } from '../../application/casos-de-uso.ts';
 import type { DetalheEvento, IngressoSalvo, Pedido, ResumoEvento } from '../../domain/inscricao.ts';
 
 const CAMPOS_EVENTO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-DD') as inicio, to_char(e.fim, 'YYYY-MM-DD') as fim,
-  e.local, e.recursos_oferecidos as "recursosOferecidos", e.inscricoes_abertas as "inscricoesAbertas", e.tipo, e.termos`;
+  e.local, e.recursos_oferecidos as "recursosOferecidos", e.inscricoes_abertas as "inscricoesAbertas", e.tipo, e.termos,
+  e.capa_url as "capaUrl", e.capa_descricao as "capaDescricao"`;
 
 const CAMPOS_PEDIDO = `id, status, metodo, valor_centavos as "valorCentavos", tipo_ingresso_id as "tipoIngressoId", evento_id as "eventoId"`;
 

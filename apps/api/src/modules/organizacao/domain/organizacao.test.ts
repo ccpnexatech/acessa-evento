@@ -22,6 +22,19 @@ test('evento novo: endereço em minúsculas com hífen e datas em ordem', () => 
   invalido(() => validarNovoEvento({ ...base, fim: '2027-02-28' }), /Último dia: precisa ser igual ou depois/);
 });
 
+test('capa do evento: endereço https e descrição sempre juntos (ADR 0045)', () => {
+  const capa = { capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Palco com bandeirolas coloridas' };
+  assert.deepEqual(validarAlteracaoDeEvento(capa), { valores: capa });
+  assert.deepEqual(validarAlteracaoDeEvento({ capaUrl: null, capaDescricao: null }), { valores: { capaUrl: null, capaDescricao: null } });
+  invalido(() => validarAlteracaoDeEvento({ capaUrl: capa.capaUrl }), /envie o endereço e a descrição juntos/);
+  invalido(() => validarAlteracaoDeEvento({ capaUrl: capa.capaUrl, capaDescricao: null }), /juntos/);
+  invalido(() => validarAlteracaoDeEvento({ ...capa, capaUrl: 'http://exemplo.org/capa.jpg' }), /https:\/\//);
+  invalido(() => validarAlteracaoDeEvento({ ...capa, capaDescricao: 'Foto' }), /Descrição da foto da capa/);
+  const base = { nome: 'Jornada 2027', slug: 'jornada-2027', inicio: '2027-03-01', fim: '2027-03-03', local: 'Fortaleza' };
+  assert.deepEqual(validarNovoEvento({ ...base, ...capa }), { ...base, ...capa });
+  invalido(() => validarNovoEvento({ ...base, capaDescricao: capa.capaDescricao }), /juntos/);
+});
+
 test('alterar evento: parte dos campos, só o tema ou os dois', () => {
   assert.deepEqual(validarAlteracaoDeEvento({ publicado: true }), { valores: { publicado: true } });
   assert.deepEqual(validarAlteracaoDeEvento({ tema: TEMA }), { valores: {}, tema: TEMA });
