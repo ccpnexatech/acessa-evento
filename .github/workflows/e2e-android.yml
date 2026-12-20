@@ -182,8 +182,13 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: apps/mobile
-          # O artefato não basta para ler um crash: o logcat sai no próprio log do job.
-          script: npm run detox:test || (adb logcat -d -b crash; adb logcat -d | grep -iE 'AndroidRuntime|FATAL|ReactNative|Detox|acessaevento|TestRunner|Caused by|Exception|Error' | grep -v 'Unable to resolve' | tail -400; exit 1)
+          # Emulador recém-ligado às vezes abre o diálogo "System UI não responde",
+          # que rouba o foco da janela do app (RootViewWithoutFocusException nas 3
+          # jornadas). Escondemos os diálogos de erro do sistema antes dos testes.
+          # Na falha, o logcat e a janela com foco saem no próprio log do job.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            npm run detox:test || (adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; adb logcat -d -b crash; adb logcat -d | grep -iE 'ANR in|AndroidRuntime|FATAL|ReactNative|Detox|acessaevento|TestRunner|Caused by|Exception|Error' | grep -v 'Unable to resolve' | tail -400; exit 1)
 
       - name: Artefatos da falha (telas, hierarquia, logs)
         if: failure()
