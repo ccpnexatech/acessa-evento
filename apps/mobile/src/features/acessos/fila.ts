@@ -6,7 +6,7 @@
 import type { Requisitor } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
-import type { LeituraLocal } from './leitor';
+import type { LeituraLocal } from './modelo';
 
 export const LOTE = 200;
 

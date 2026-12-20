@@ -1,7 +1,7 @@
 /** Pacote e QR assinados de verdade para os testes do leitor por ponto. */
 import { ed25519 } from '@noble/curves/ed25519';
 import { paraBase64url } from '../../shared/portao/token';
-import type { PacoteAcessos } from './leitor';
+import type { PacoteAcessos } from './modelo';
 
 const PRIVADA = new Uint8Array(32).fill(9);
 const ascii = (t: string) => Uint8Array.from(t, (c) => c.charCodeAt(0));

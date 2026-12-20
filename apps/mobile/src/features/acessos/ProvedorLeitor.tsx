@@ -12,8 +12,8 @@ import type { Cofre } from '../../shared/armazenamento/cofre';
 import { registrarLeitor } from '../../shared/sessao/dadosDaEquipe';
 import { verificadorNoble } from '../../shared/portao/verificador';
 import { FilaLeituras } from './fila';
-import { avaliarCredencial, avaliarLeitura } from './leitor';
-import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './leitor';
+import { avaliarCredencial, avaliarLeitura } from './modelo';
+import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './modelo';
 
 export interface ValorLeitor {
   readonly pacote: PacoteAcessos | null;

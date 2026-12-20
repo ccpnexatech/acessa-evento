@@ -8,7 +8,7 @@ import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
 import { ProvedorLeitor } from './ProvedorLeitor';
 import { FluxoLeitor } from './FluxoLeitor';
-import type { LeituraLocal } from './leitor';
+import type { LeituraLocal } from './modelo';
 import { AGORA, CRED, INGRESSO_CAIO, PACOTE, qr } from './fixtures';
 
 let proximaLeitura = '';
