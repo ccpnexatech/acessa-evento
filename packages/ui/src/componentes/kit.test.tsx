@@ -10,6 +10,9 @@ import { Botao } from './acoes/Botao.tsx';
 import { Tela } from './estrutura/Tela.tsx';
 import { Duas } from './estrutura/Duas.tsx';
 import { NavegacaoFlutuante } from './estrutura/NavegacaoFlutuante.tsx';
+import { AbasEmPilula } from './estrutura/AbasEmPilula.tsx';
+import { EntradaNaLista } from './estrutura/EntradaNaLista.tsx';
+import { Esqueleto } from './feedback/Esqueleto.tsx';
 import * as faixa from '../tema/faixa.ts';
 import { Avatar, iniciais, tintaDoNome } from './pessoas/Avatar.tsx';
 import { ConfirmacaoDestrutiva } from './feedback/ConfirmacaoDestrutiva.tsx';
@@ -258,5 +261,22 @@ describe('NavegacaoFlutuante', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Ingresso' }));
     expect(aoTocar).toHaveBeenCalledTimes(1);
     expect(vibrar).toHaveBeenCalledWith('selecao');
+  });
+});
+
+describe('listas', () => {
+  it('abas em pílula: papel de aba, só a escolhida selecionada, tocar escolhe', async () => {
+    const aoEscolher = jest.fn();
+    const opcoes = [{ valor: 'a', rotulo: 'Cocal 2026' }, { valor: 'b', rotulo: 'Feira do Livro' }];
+    await com(<AbasEmPilula rotulo="Seus eventos" opcoes={opcoes} escolhida="a" aoEscolher={aoEscolher} />);
+    expect(screen.getByRole('tab', { name: 'Cocal 2026' }).props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByRole('tab', { name: 'Feira do Livro' }));
+    expect(aoEscolher).toHaveBeenCalledWith('b');
+  });
+
+  it('esqueleto e entrada não aparecem para o leitor de tela além do conteúdo', async () => {
+    await com(<><Esqueleto className="h-24 w-full rounded-cartao" /><EntradaNaLista indice={3}><Texto>Cocal 2026</Texto></EntradaNaLista></>);
+    expect(screen.getByTestId('esqueleto', { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true);
+    expect(screen.getByText('Cocal 2026')).toBeTruthy();
   });
 });

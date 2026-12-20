@@ -49,6 +49,16 @@ describe('TelaIngressos', () => {
     expect(screen.getByRole('header', { name: 'COCAL 2026' })).toBeTruthy();
   });
 
+  it('com vários ingressos, mostra um QR por vez e as abas trocam de evento', async () => {
+    const feira = { ...INGRESSO, id: 'i2', evento: { ...INGRESSO.evento, slug: 'feira-2026', nome: 'Feira do Livro' } };
+    await montar(apiFalsa(undefined, { ingressos: jest.fn(async () => [INGRESSO, feira]) }).api);
+    expect(await screen.findByRole('header', { name: 'COCAL 2026' })).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'Feira do Livro' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Feira do Livro' }));
+    expect(screen.getByRole('header', { name: 'Feira do Livro' })).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'COCAL 2026' })).toBeNull();
+  });
+
   it('sem ingresso, leva aos eventos', async () => {
     const { onVerEventos } = await montar(apiFalsa(undefined, { ingressos: jest.fn(async () => []) }).api);
     await fireEvent.press(await screen.findByRole('button', { name: 'Ver eventos' }));

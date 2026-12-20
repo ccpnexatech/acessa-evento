@@ -3,7 +3,7 @@ import { ProvedorKit } from '@acessa-evento/ui';
 import { TelaEvento } from './TelaEvento';
 import { TelaEventos } from './TelaEventos';
 import { PainelSemEvento } from './componentes';
-import { EVENTO, OUTRO, apiFalsa, semRede } from './fixtures';
+import { EVENTO, INGRESSO, OUTRO, apiFalsa, semRede } from './fixtures';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { CHAVE_VITRINE } from './sincronizacao';
 
@@ -18,6 +18,28 @@ describe('TelaEventos', () => {
     expect(await screen.findByText('Sem internet')).toBeTruthy();
     expect(screen.getByText(/Mostrando a lista salva em 19 (de )?jun às 12:00/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Outro evento/ })).toBeTruthy();
+  });
+
+  it('separa a lista por mês, com o nome do mês e a contagem', async () => {
+    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    expect(await screen.findByText('Mais eventos')).toBeTruthy();
+    expect(screen.getByText('Agosto de 2026')).toBeTruthy();
+    expect(screen.getByLabelText('Agosto de 2026, 1 evento').props.accessibilityRole).toBe('list');
+  });
+
+  it('mostra primeiro os eventos em que a pessoa já tem ingresso, e tocar abre o evento', async () => {
+    const onAbrir = jest.fn();
+    const seusEventos = [INGRESSO.evento, { ...INGRESSO.evento, slug: 'feira-2026', nome: 'Feira do Livro' }];
+    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={onAbrir} hoje={HOJE} seusEventos={seusEventos} /></ProvedorKit>);
+    expect(await screen.findByText('Seus eventos (2)')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Feira do Livro\./ }));
+    expect(onAbrir).toHaveBeenCalledWith('feira-2026');
+  });
+
+  it('enquanto carrega, mostra o desenho da lista e diz que está carregando', async () => {
+    const { api } = apiFalsa(undefined, { eventos: jest.fn(() => new Promise<never>(() => undefined)) });
+    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    expect(screen.getByRole('progressbar', { name: 'Carregando eventos' })).toBeTruthy();
   });
 
   it('filtra eventos com Libras', async () => {

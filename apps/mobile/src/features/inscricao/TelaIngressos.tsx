@@ -3,9 +3,9 @@
  * "Mostrar o ingresso sem internet"). Com o QR na tela, o brilho vai ao
  * máximo e volta ao sair; a porta `aumentarBrilho` vem da rota.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Botao, Carregando, EstadoTela, Icone, MensagemErro, QR, Selo, Tela, Texto, useTema } from '@acessa-evento/ui';
+import { AbasEmPilula, Botao, Carregando, EstadoTela, Icone, MensagemErro, QR, Selo, Tela, Texto, useTema } from '@acessa-evento/ui';
 import { espaco, raio } from '@acessa-evento/tokens';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { useIngressos } from './ProvedorIngressos';
@@ -52,6 +52,8 @@ interface Props {
 export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
   const { ingressos, carregando, offline } = useIngressos();
   const temQr = ingressos.length > 0;
+  // Com vários ingressos, um QR por vez: o escolhido nas abas, grande e fácil de ler no portão.
+  const [escolhido, setEscolhido] = useState<string | undefined>();
 
   useEffect(() => {
     if (!temQr || !aumentarBrilho) return undefined;
@@ -74,10 +76,19 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
       </Tela>
     );
   }
+  const mostrado = ingressos.find((ingresso) => ingresso.id === escolhido) ?? ingressos[0];
   return (
     <Tela titulo={ingressos.length === 1 ? 'Ingresso' : 'Ingressos'}>
       {offline ? <MensagemErro tom="info" texto="Sem internet. Seu ingresso continua valendo." /> : null}
-      {ingressos.map((i) => <CartaoIngresso key={i.id} ingresso={i} />)}
+      {ingressos.length > 1 ? (
+        <AbasEmPilula
+          rotulo="Seus ingressos"
+          opcoes={ingressos.map((ingresso) => ({ valor: ingresso.id, rotulo: ingresso.evento.nome }))}
+          escolhida={mostrado?.id ?? ''}
+          aoEscolher={setEscolhido}
+        />
+      ) : null}
+      {mostrado ? <CartaoIngresso key={mostrado.id} ingresso={mostrado} /> : null}
     </Tela>
   );
 }

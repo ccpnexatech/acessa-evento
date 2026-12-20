@@ -59,9 +59,13 @@ export { Duas } from './componentes/estrutura/Duas.tsx';
 export { NavegacaoFlutuante } from './componentes/estrutura/NavegacaoFlutuante.tsx';
 export { BotaoDaNavegacao } from './componentes/estrutura/BotaoDaNavegacao.tsx';
 export type { ItemDaNavegacao } from './componentes/estrutura/BotaoDaNavegacao.tsx';
+export { EntradaNaLista } from './componentes/estrutura/EntradaNaLista.tsx';
+export { AbasEmPilula } from './componentes/estrutura/AbasEmPilula.tsx';
+export type { OpcaoDaAba } from './componentes/estrutura/AbasEmPilula.tsx';
 
 // feedback/
 export { Aviso } from './componentes/feedback/Aviso.tsx';
+export { Esqueleto } from './componentes/feedback/Esqueleto.tsx';
 export { Selo } from './componentes/feedback/Selo.tsx';
 export type { TomSelo } from './componentes/feedback/Selo.tsx';
 export { Carregando } from './componentes/feedback/Carregando.tsx';
