@@ -11,10 +11,10 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../shared/tema/TemaProvider';
 import { ErroApi } from '../../shared/api/cliente';
-import { Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
+import { Aviso, Botao, CaixaMarcar, CampoTexto, MensagemErro, OpcaoRadio, Paragrafo, Tela, Texto } from '../../shared/ui/componentes';
 import type { ApiInscricao } from './api';
-import { PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
-import type { DetalheEvento, Ingresso, Metodo, RecursoPedido } from './modelo';
+import { MOTIVOS_MEIA, PEDIDOS_ACESSIBILIDADE, formatarCartao, luhnValido, reais } from './modelo';
+import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoPedido } from './modelo';
 
 type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 const PASSOS: readonly { id: Passo; nome: string }[] = [
@@ -36,6 +36,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const { cores } = useTema();
   const [passo, setPasso] = useState<Passo>('ingresso');
   const [tipoId, setTipoId] = useState<string | null>(null);
+  const [motivo, setMotivo] = useState<MotivoMeia | null>(null);
   const [recursos, setRecursos] = useState<RecursoPedido[]>([]);
   const [metodo, setMetodo] = useState<Metodo>('pix');
   const [cartao, setCartao] = useState('');
@@ -47,6 +48,8 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
 
   const indice = PASSOS.findIndex((p) => p.id === passo);
   const tipo = evento.tipos.find((t) => t.id === tipoId) ?? null;
+  const meia = tipo?.modalidade === 'meia';
+  const avisoMeia = meia ? MOTIVOS_MEIA.find((m) => m.valor === motivo)?.aviso ?? null : null;
 
   // Mudar de passo não muda de tela: o leitor de tela precisa ouvir onde a pessoa está.
   useEffect(() => {
@@ -81,6 +84,7 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
         tipoIngressoId: tipo.id,
         recursos,
         metodo,
+        ...(meia && motivo ? { motivoMeia: motivo } : {}),
         ...(metodo === 'cartao' ? { cartao: { numero: cartao.replace(/\D/g, '') } } : {}),
       });
       chave.current = null;
@@ -119,7 +123,16 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
     return (
       <Tela
         titulo="Escolha o ingresso"
-        rodape={<Botao rotulo="Continuar" onPress={() => (tipo ? ir('acessibilidade') : setErro('Escolha um tipo de ingresso.'))} />}
+        rodape={
+          <Botao
+            rotulo="Continuar"
+            onPress={() => {
+              if (!tipo) return setErro('Escolha um tipo de ingresso.');
+              if (meia && !motivo) return setErro('Diga por que você tem direito à meia-entrada.');
+              ir('acessibilidade');
+            }}
+          />
+        }
       >
         {cabecalho}
         <MensagemErro texto={erro} />
@@ -140,6 +153,25 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
             />
           ))}
         </View>
+        {meia ? (
+          <>
+            <Texto variante="subtitulo" accessibilityRole="header">Por que você tem direito à meia?</Texto>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Motivo da meia-entrada" style={estilos.grupo}>
+              {MOTIVOS_MEIA.map((m) => (
+                <OpcaoRadio
+                  key={m.valor}
+                  rotulo={m.rotulo}
+                  marcado={m.valor === motivo}
+                  onPress={() => {
+                    setMotivo(m.valor);
+                    setErro(null);
+                  }}
+                />
+              ))}
+            </View>
+            {avisoMeia ? <Aviso tom="info" titulo={avisoMeia} /> : <Paragrafo secundario>Não pedimos foto nem número de documento. Ele é conferido na entrada.</Paragrafo>}
+          </>
+        ) : null}
       </Tela>
     );
   }
