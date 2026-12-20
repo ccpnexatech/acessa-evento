@@ -152,3 +152,24 @@ test('a sessão de uma pessoa nunca mostra os dados de outra', async () => {
   assert.equal(contaBia.corpo['email'], 'bia@exemplo.com.br');
   assert.notEqual(contaAna.corpo['id'], contaBia.corpo['id']);
 });
+
+test('Marco Civil: entrar deixa data, hora e IP; a API não lê, o expurgo leva o que passou de 6 meses', async () => {
+  const email = `registro-${Date.now()}@exemplo.com.br`;
+  await fetch(`${base}/acesso/codigo`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
+  const codigo = caixa.filter((c) => c.email === email).at(-1)?.codigo ?? '';
+  const r = await fetch(`${base}/acesso/entrar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, codigo }) });
+  assert.equal(r.status, 200);
+  const dono = new Banco({ url: b.url });
+  try {
+    const linhas = await dono.transacao({}, (tx) => tx.consultar<{ ip: string; evento: string }>(
+      "select host(ip) as ip, evento from registro_acesso where em > now() - interval '1 minute' order by em desc limit 1"));
+    assert.equal(linhas[0]?.evento, 'entrada');
+    assert.equal(linhas[0]?.ip, '127.0.0.1');
+    await assert.rejects(banco.transacao({}, (tx) => tx.consultar('select * from registro_acesso')));
+    await dono.transacao({}, (tx) => tx.consultar("update registro_acesso set em = now() - interval '7 months' where evento = 'entrada'"));
+    const [ex] = await banco.transacao({}, (tx) => tx.consultar<{ n: number }>('select expurgar_registros_acesso() as n'));
+    assert.ok((ex?.n ?? 0) >= 1);
+  } finally {
+    await dono.fechar();
+  }
+});

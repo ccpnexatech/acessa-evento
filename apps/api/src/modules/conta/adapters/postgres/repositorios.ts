@@ -3,7 +3,7 @@
  * própria transação com o contexto mínimo que a RLS exige (ADR 0002).
  */
 import type { Banco } from '../../../../shared/db/banco.ts';
-import type { Auditoria, RepositorioCodigos, RepositorioPessoas, RepositorioSessoes } from '../../application/portas.ts';
+import type { Auditoria, RegistrosAcesso, RepositorioCodigos, RepositorioPessoas, RepositorioSessoes } from '../../application/portas.ts';
 
 const bytes = (b: Uint8Array): Buffer => Buffer.from(b.buffer, b.byteOffset, b.byteLength);
 
@@ -123,6 +123,30 @@ export function auditoriaPostgres(banco: Banco): Auditoria {
     async registrar(e) {
       await banco.transacao(e.atorId ? { pessoaId: e.atorId } : {}, (tx) =>
         tx.consultar('insert into auditoria (ator_id, acao, dados) values ($1, $2, $3)', [e.atorId, e.acao, e.dados ?? {}]));
+    },
+  };
+}
+
+/**
+ * Registros de acesso do Marco Civil (ADR 0040). A entrada sempre grava; o uso grava
+ * uma vez por pessoa, IP e dia (UTC), lembrado em memória para não escrever a cada requisição.
+ * Reiniciar a API só repete um registro do dia, o que não faz mal.
+ */
+export function registrosAcessoPostgres(banco: Banco, agora: () => Date = () => new Date()): RegistrosAcesso {
+  const vistos = new Set<string>();
+  let dia = '';
+  return {
+    async registrar(r) {
+      const hoje = agora().toISOString().slice(0, 10);
+      if (hoje !== dia) {
+        vistos.clear();
+        dia = hoje;
+      }
+      const chave = `${r.pessoaId}|${r.ip}`;
+      if (r.evento === 'uso' && vistos.has(chave)) return;
+      await banco.transacao({ pessoaId: r.pessoaId }, (tx) => tx.consultar('select registrar_acesso($1, $2::inet, $3)', [r.pessoaId, r.ip, r.evento]));
+      // Só depois de gravar: se o banco falhar, a próxima requisição tenta de novo.
+      vistos.add(chave);
     },
   };
 }

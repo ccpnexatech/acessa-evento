@@ -109,6 +109,7 @@ export function privacidade(r: Responsavel = {}): Documento {
           'Conta: e-mail e nome do crachá, para você entrar e ser reconhecido no evento. Base legal: execução do contrato.',
           'Ingressos, compras e entradas no evento (portão e horário), para emitir e conferir o ingresso. Base legal: execução do contrato e obrigação legal fiscal.',
           'Erros técnicos do app, sem e-mail nem token, para corrigir falhas. Base legal: legítimo interesse.',
+          'Registros de acesso: data, hora e endereço IP de quando você entra e usa o app. Base legal: obrigação legal (Marco Civil da Internet, art. 15).',
           'Não usamos seus dados para anúncios, não os vendemos e não traçamos perfil.',
         ],
       },
@@ -126,7 +127,7 @@ export function privacidade(r: Responsavel = {}): Documento {
         paragrafos: [
           'Com a organização do evento em que você se inscreveu.',
           'Com os serviços que mantêm o app no ar: Render (servidor), Neon sobre a Amazon Web Services (banco de dados), Brevo (envio do código por e-mail) e Sentry (erros técnicos).',
-          'Render, Neon, Amazon e Sentry ficam nos Estados Unidos, e a Brevo na União Europeia. Essa transferência para fora do Brasil segue o art. 33 da LGPD, com as cláusulas contratuais padrão da ANPD.',
+          'Render, Neon, Amazon e Sentry ficam nos Estados Unidos, e a Brevo na União Europeia. Essa transferência para fora do Brasil segue o art. 33 da LGPD, com as garantias contratuais de proteção de dados de cada serviço.',
         ],
       },
       {
@@ -134,6 +135,7 @@ export function privacidade(r: Responsavel = {}): Documento {
         paragrafos: [
           'Os pedidos de acessibilidade e o motivo da meia-entrada são apagados 30 dias depois que o evento termina.',
           'Os registros de compra ficam 5 anos, porque a lei fiscal exige. Se você excluir a conta, eles deixam de ter o seu nome.',
+          'Os registros de acesso ficam 6 meses, em sigilo, mesmo se você excluir a conta, porque o Marco Civil da Internet exige. Só saem do sigilo por ordem judicial.',
           'O resto sai quando você exclui a conta.',
         ],
       },

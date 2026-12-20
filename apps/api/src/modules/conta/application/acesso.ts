@@ -61,7 +61,7 @@ export class Entrar {
     this.#d = d;
   }
 
-  async executar(entrada: { email: unknown; codigo: unknown }): Promise<ResultadoEntrada> {
+  async executar(entrada: { email: unknown; codigo: unknown }, ip?: string): Promise<ResultadoEntrada> {
     const email = validarEmail(entrada.email);
     const codigo = validarCodigo(entrada.codigo);
     const d = this.#d;
@@ -95,6 +95,7 @@ export class Entrar {
     const token = d.aleatorio.token();
     const expiraEm = new Date(agora.getTime() + VALIDADE_SESSAO_MS);
     await d.sessoes.criar({ pessoaId, tokenHash: d.protecao.indice(token, CONTEXTO.token), expiraEm });
+    if (ip) await d.registros?.registrar({ pessoaId, ip, evento: 'entrada' });
 
     const pessoa = await d.pessoas.obter(pessoaId);
     const primeiroAcesso = !pessoa?.nomeCracha || !pessoa.termosAceitos.includes(VERSAO_TERMOS);
@@ -113,12 +114,14 @@ export class Autenticar {
     this.#d = d;
   }
 
-  async executar(token: string | undefined): Promise<Sessao> {
+  /** Com o IP, deixa o registro de uso do Marco Civil (o adaptador grava um por pessoa, IP e dia). */
+  async executar(token: string | undefined, ip?: string): Promise<Sessao> {
     if (!token || token.length < 32 || token.length > 128) {
       throw new ErroConta('sessao_invalida', 'Entre de novo para continuar.');
     }
     const sessao = await this.#d.sessoes.validar(this.#d.protecao.indice(token, CONTEXTO.token));
     if (!sessao) throw new ErroConta('sessao_invalida', 'Entre de novo para continuar.');
+    if (ip) await this.#d.registros?.registrar({ pessoaId: sessao.pessoaId, ip, evento: 'uso' });
     return sessao;
   }
 }

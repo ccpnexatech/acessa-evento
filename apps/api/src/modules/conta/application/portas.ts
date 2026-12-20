@@ -69,6 +69,11 @@ export interface Relogio {
   agora(): Date;
 }
 
+/** Registros de acesso do Marco Civil (art. 15): data, hora e IP, 6 meses em sigilo (ADR 0040). */
+export interface RegistrosAcesso {
+  registrar(r: { readonly pessoaId: string; readonly ip: string; readonly evento: 'entrada' | 'uso' }): Promise<void>;
+}
+
 export interface DependenciasConta {
   readonly codigos: RepositorioCodigos;
   readonly pessoas: RepositorioPessoas;
@@ -78,4 +83,6 @@ export interface DependenciasConta {
   readonly protecao: Protecao;
   readonly aleatorio: Aleatorio;
   readonly relogio: Relogio;
+  /** Ausente em testes de unidade que não tratam do Marco Civil. */
+  readonly registros?: RegistrosAcesso;
 }

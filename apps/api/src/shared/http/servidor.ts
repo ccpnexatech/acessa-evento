@@ -4,6 +4,7 @@
  * segurança, CORS por lista, limite e validação do corpo JSON, erros no
  * formato Problem Details (RFC 9457) e log de acesso.
  */
+import { isIP } from 'node:net';
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -72,8 +73,8 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
     } else {
       const metodo = req.method as Metodo;
       if (!METODOS.has(metodo)) throw new ErroHttp(405, 'metodo_nao_permitido', 'Método não suportado.');
+      const ip = ipDoCliente(achatar(req.headers)['x-forwarded-for'], req.socket.remoteAddress, o.confiarProxy ?? false);
       if (o.limitador) {
-        const ip = ipDoCliente(achatar(req.headers)['x-forwarded-for'], req.socket.remoteAddress, o.confiarProxy ?? false);
         const d = o.limitador.decidir(ip, metodo, normalizar(url.pathname));
         if (!d.permitido) {
           cabecalhosBase['retry-after'] = String(d.tenteEmSegundos);
@@ -91,6 +92,7 @@ async function atender(req: IncomingMessage, res: ServerResponse, o: OpcoesServi
         consulta: url.searchParams,
         cabecalhos: achatar(req.headers),
         corpo,
+        ...(isIP(ip) ? { ip } : {}),
       };
       resposta = await rota.manipulador(requisicao);
     }
