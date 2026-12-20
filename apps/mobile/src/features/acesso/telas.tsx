@@ -4,6 +4,9 @@
  */
 import { useState } from 'react';
 import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '../../shared/ui/componentes';
+import { TelaTexto } from '../termos/TelaTexto';
+import { PRIVACIDADE, TERMOS } from '../termos/textos';
+import type { Documento } from '../termos/textos';
 import { ErroApi } from '../../shared/api/cliente';
 
 const mensagem = (e: unknown): string => (e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.');
@@ -131,6 +134,8 @@ export function TelaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAce
   const [erroAceite, setErroAceite] = useState<string | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Ler os termos não pode apagar o que a pessoa já escreveu: abre por cima, no mesmo componente (relatório U1).
+  const [lendo, setLendo] = useState<Documento | null>(null);
 
   const concluir = async () => {
     const limpo = nome.trim();
@@ -149,6 +154,7 @@ export function TelaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAce
     }
   };
 
+  if (lendo) return <TelaTexto documento={lendo} onVoltar={() => setLendo(null)} />;
   return (
     <Tela titulo="Boas-vindas" rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={enviando} onPress={concluir} />}>
       <Paragrafo secundario>Falta só confirmar duas coisas. Você pode mudar tudo depois em Ajuda.</Paragrafo>
@@ -158,6 +164,12 @@ export function TelaPrimeiroAcesso({ nomeInicial, onConcluir }: PropsPrimeiroAce
         marcado={aceite}
         onMudar={setAceite}
         erro={erroAceite}
+        extra={
+          <>
+            <Botao variante="texto" rotulo="Ler os Termos de uso" onPress={() => setLendo(TERMOS)} />
+            <Botao variante="texto" rotulo="Ler a Política de privacidade" onPress={() => setLendo(PRIVACIDADE)} />
+          </>
+        }
       />
       <Paragrafo secundario>Você pode baixar ou apagar seus dados a qualquer momento, em Ajuda.</Paragrafo>
       <MensagemErro texto={erroGeral} />

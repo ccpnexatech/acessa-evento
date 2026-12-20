@@ -1,12 +1,14 @@
 /** Chamadas da inscrição sobre o Requisitor compartilhado. */
 import type { Requisitor } from '../../shared/api/cliente';
-import type { DetalheEvento, Ingresso, Metodo, RecursoEvento, RecursoPedido, ResumoEvento } from './modelo';
+import type { DetalheEvento, Ingresso, Metodo, MotivoMeia, RecursoEvento, RecursoPedido, ResumoEvento } from './modelo';
 
 export interface PedidoInscricao {
   readonly tipoIngressoId: string;
   readonly recursos: readonly RecursoPedido[];
   readonly metodo: Metodo;
   readonly cartao?: { readonly numero: string };
+  /** Só nos tipos de meia-entrada; a API recusa o pedido sem ele. */
+  readonly motivoMeia?: MotivoMeia;
 }
 
 export interface ApiInscricao {

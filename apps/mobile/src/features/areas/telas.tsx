@@ -10,10 +10,11 @@ import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { useTema } from '../../shared/tema/TemaProvider';
-import { Botao, Carregando as CarregandoKit, Cartao as CartaoKit, MensagemErro, Paragrafo, Secao as SecaoKit, Tela, Texto } from '../../shared/ui/componentes';
+import { Aviso as AvisoKit, Botao, Carregando as CarregandoKit, Cartao as CartaoKit, MensagemErro, Paragrafo, Secao as SecaoKit, Tela, Texto } from '../../shared/ui/componentes';
 import { Xilo } from '../../shared/xilo/Xilo';
 import { NOME_DA_CATEGORIA } from '../acessos/leitor';
-import { papeisPorExtenso, periodo, podeLer } from './api';
+import { credenciaisComCopia, papeisPorExtenso, periodo, podeLer } from './api';
+import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiAreas, Aviso, Convite } from './api';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -41,7 +42,8 @@ const tituloDoConvite = (c: Convite): string => (c.parceiro ? `${c.parceiro}, no
 
 interface PropsAreas {
   readonly api: ApiAreas;
-  readonly onHoje: (slug: string) => void;
+  /** `leitor`: o papel da pessoa permite usar o celular como leitor (relatório F5). */
+  readonly onHoje: (slug: string, leitor: boolean) => void;
   readonly onLeitor: (slug: string) => void;
   readonly onPortal: (id: string) => void;
   readonly onCredenciais: () => void;
@@ -74,6 +76,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
       {carga.carregando && !d ? <Carregando rotulo="Carregando suas áreas" /> : null}
       <MensagemErro texto={carga.erro ?? erro} />
       {carga.erro ? <Botao variante="secundario" rotulo="Tentar de novo" onPress={carga.recarregar} /> : null}
+      {carga.erro ? <Botao variante="texto" icone="credencial" rotulo="Ver credenciais salvas neste celular" onPress={onCredenciais} /> : null}
       {d?.inicio.convites.length ? (
         <Secao titulo="Convites">
           {d.inicio.convites.map((c) => (
@@ -87,7 +90,7 @@ export function TelaAreas({ api, onHoje, onLeitor, onPortal, onCredenciais, onVo
         <Secao titulo="Eventos em que você trabalha">
           {d.inicio.eventos.map((e) => (
             <Cartao key={e.slug} titulo={e.nome} linhas={[periodo(e.inicio, e.fim), `Seus papéis: ${papeisPorExtenso(e.papeis)}.`, e.demonstracao ? 'Evento de demonstração.' : e.publicado ? null : 'Ainda em rascunho.']}>
-              <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug)} />
+              <Botao rotulo={`Chegou o dia: ${e.nome}`} onPress={() => onHoje(e.slug, podeLer(e.papeis))} />
               {podeLer(e.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${e.nome}`} onPress={() => onLeitor(e.slug)} /> : null}
             </Cartao>
           ))}
@@ -165,21 +168,23 @@ export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slu
 }
 
 /** Credenciais da pessoa, cada uma com o QR que funciona sem internet, e os avisos da organização. */
-export function TelaCredenciais({ api, onVoltar }: { api: ApiAreas; onVoltar: () => void }) {
+export function TelaCredenciais({ api, cofre, onVoltar }: { api: ApiAreas; cofre: Cofre; onVoltar: () => void }) {
   const { width } = useWindowDimensions();
   const carga = useCarga(async () => {
-    const credenciais = await api.credenciais();
+    const { credenciais, salvas } = await credenciaisComCopia(api, cofre);
+    if (salvas) return { credenciais, avisos: [] as Aviso[], salvas };
     const eventos = [...new Set(credenciais.filter((c) => !c.revogada).map((c) => c.evento.slug))];
     // Aviso é cortesia: se falhar, o QR aparece do mesmo jeito.
     const avisos = (await Promise.all(eventos.map((slug) => api.avisos(slug).catch((): Aviso[] => [])))).flat();
-    return { credenciais, avisos };
-  }, [api]);
+    return { credenciais, avisos, salvas };
+  }, [api, cofre]);
   const d = carga.dados;
   const lado = Math.min(width - espaco['8'] * 2, 300);
   return (
     <Tela titulo="Minhas credenciais" voltar={onVoltar}>
       {carga.carregando && !d ? <Carregando rotulo="Carregando suas credenciais" /> : null}
       <MensagemErro texto={carga.erro} />
+      {d?.salvas ? <AvisoKit tom="aviso" titulo="Sem internet">Mostrando as credenciais salvas neste celular. O QR continua valendo.</AvisoKit> : null}
       {d?.avisos.length ? (
         <Secao titulo="Avisos">
           {d.avisos.map((a) => <Cartao key={a.id} tom={a.urgente ? 'atencao' : 'neutro'} titulo={a.urgente ? `Urgente: ${a.titulo}` : a.titulo} linhas={[a.corpo]} />)}

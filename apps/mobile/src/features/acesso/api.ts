@@ -21,6 +21,10 @@ export interface ApiAcesso {
   obterConta(): Promise<Conta>;
   concluirPrimeiroAcesso(dados: { nomeCracha: string; aceitaTermos: boolean; versaoTermos: string }): Promise<Conta>;
   sair(): Promise<void>;
+  /** Todos os dados da pessoa, como a API entrega (LGPD, art. 18). */
+  exportarDados(): Promise<unknown>;
+  /** Exclui a conta no servidor; não dá para desfazer. */
+  excluirConta(): Promise<void>;
 }
 
 export function apiAcesso(chamar: ClienteApi): ApiAcesso {
@@ -33,6 +37,10 @@ export function apiAcesso(chamar: ClienteApi): ApiAcesso {
     concluirPrimeiroAcesso: (dados) => chamar<Conta>('PUT', '/conta/primeiro-acesso', dados),
     sair: async () => {
       await chamar('POST', '/acesso/sair');
+    },
+    exportarDados: () => chamar<unknown>('GET', '/conta/exportacao'),
+    excluirConta: async () => {
+      await chamar('DELETE', '/conta');
     },
   };
 }

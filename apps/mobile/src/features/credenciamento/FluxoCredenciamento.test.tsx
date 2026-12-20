@@ -82,6 +82,16 @@ describe('FluxoCredenciamento', () => {
     expect(await screen.findByRole('header', { name: 'Já entrou hoje' })).toBeTruthy();
   });
 
+  it('a busca já mostra "já entrou" para quem entrou por este aparelho (F7)', async () => {
+    await montar();
+    await ler(token(CAIO));
+    await screen.findByRole('header', { name: 'Pode entrar' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Buscar pelo nome' }));
+    await fireEvent.changeText(screen.getByLabelText('Nome do participante'), 'caio');
+    expect(await screen.findByRole('button', { name: /^Caio Ponte, .*já entrou hoje/ })).toBeTruthy();
+  });
+
   it('QR com assinatura inválida: "Ingresso não reconhecido" e a orientação', async () => {
     const { vibrar } = await montar();
     await ler(token(CAIO, { privada: new Uint8Array(32).fill(9) }));

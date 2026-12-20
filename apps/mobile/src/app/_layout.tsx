@@ -62,6 +62,8 @@ function Rotas() {
       <Stack.Screen name="eventos" />
       <Stack.Screen name="evento/[slug]" />
       <Stack.Screen name="assistente" />
+      <Stack.Screen name="termos" />
+      <Stack.Screen name="privacidade" />
     </Stack>
   );
   if (!logado) return pilha;

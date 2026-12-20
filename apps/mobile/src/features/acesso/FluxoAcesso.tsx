@@ -7,7 +7,9 @@ import type { ApiAcesso, Conta } from './api';
 import type { ArmazenamentoSessao } from './sessao';
 import { TelaCodigo, TelaEntrar, TelaPrimeiroAcesso } from './telas';
 
-export const VERSAO_TERMOS = '2026-11-03';
+import { VERSAO_TERMOS } from '../termos/textos';
+
+export { VERSAO_TERMOS };
 
 type Passo = { tipo: 'entrar' } | { tipo: 'codigo'; email: string } | { tipo: 'primeiro-acesso'; conta: Conta };
 

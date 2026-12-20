@@ -11,12 +11,15 @@ import type { Ingresso } from './modelo';
 let n = 0;
 const gerarChave = () => `chave-${++n}`;
 
-async function montar(responder?: (c: Chamada) => Ingresso | Error) {
+const MEIA = { id: 't4', nome: 'Meia-entrada', descricao: 'Os três dias, metade do preço.', precoCentavos: 22500, esgotado: false, modalidade: 'meia' as const };
+const EVENTO_COM_MEIA = { ...EVENTO, tipos: [...EVENTO.tipos, MEIA] };
+
+async function montar(responder?: (c: Chamada) => Ingresso | Error, evento = EVENTO_COM_MEIA) {
   const { api, chamadas } = apiFalsa(responder);
   const onConcluido = jest.fn();
   await render(
     <TemaProvider>
-      <FluxoInscricao evento={EVENTO} api={api} gerarChave={gerarChave} onConcluido={onConcluido} onVerIngresso={jest.fn()} onCancelar={jest.fn()} />
+      <FluxoInscricao evento={evento} api={api} gerarChave={gerarChave} onConcluido={onConcluido} onVerIngresso={jest.fn()} onCancelar={jest.fn()} />
     </TemaProvider>,
   );
   return { chamadas, onConcluido };
@@ -98,5 +101,26 @@ describe('FluxoInscricao', () => {
     await irAtePagamento();
     await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
     expect(await screen.findByText('O ingresso "Congressista" esgotou.')).toBeTruthy();
+  });
+
+  it('meia-entrada: pede o motivo, diz o que levar e não pede documento (feature 09)', async () => {
+    const { chamadas } = await montar();
+    await fireEvent.press(screen.getByRole('radio', { name: /^Meia-entrada/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByText('Diga por que você tem direito à meia-entrada.')).toBeTruthy();
+    expect(screen.queryByLabelText(/documento|foto/i)).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Estudante' }));
+    expect(screen.getByText('Leve a carteira de estudante. Ela será conferida na entrada.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await screen.findByRole('header', { name: 'Inscrição confirmada: COCAL 2026' });
+    expect(chamadas[0]?.pedido).toEqual({ tipoIngressoId: 't4', recursos: [], metodo: 'pix', motivoMeia: 'estudante' });
+  });
+
+  it('ingresso inteiro não pergunta motivo de meia', async () => {
+    await montar();
+    await fireEvent.press(screen.getByRole('radio', { name: /^Congressista/ }));
+    expect(screen.queryByRole('radiogroup', { name: 'Motivo da meia-entrada' })).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import type { Requisitor } from '../../shared/api/cliente';
 import { ErroApi } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
+import { registrarLeitor } from '../../shared/sessao/dadosDaEquipe';
 import { semConexao } from '../credenciamento/fila';
 import { verificadorNoble } from '../credenciamento/verificador';
 import { FilaLeituras } from './fila';
@@ -100,6 +101,8 @@ export function ProvedorLeitor({ slug, requisitar, cofre, gerarId, agora = Date.
   useEffect(() => {
     let vivo = true;
     void (async () => {
+      // Registra o evento para que Sair saiba o que apagar deste aparelho.
+      await registrarLeitor(cofre, slug).catch(() => undefined);
       const [salvo, pontoSalvo] = await Promise.all([lerJson<PacoteAcessos>(cofre, chavePacote), cofre.ler(chavePonto), fila.carregar()]);
       if (!vivo) return;
       if (salvo) {
