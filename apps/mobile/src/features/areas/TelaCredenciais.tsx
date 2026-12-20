@@ -8,7 +8,7 @@ import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
 import { Aviso, Carregando, MensagemErro, Paragrafo, Secao, Tela, useFaixa } from '@acessa-evento/ui';
-import { CartaoDeArea } from './componentes';
+import { CartaoDeArea } from './CartaoDeArea';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiAreas } from './api';
 import { periodoCurto } from '../../shared/formato';

@@ -6,7 +6,7 @@ import { espaco } from '@acessa-evento/tokens';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { usePuxar } from '../../shared/hooks/usePuxar';
 import { Botao, Carregando, MensagemErro, Paragrafo, Secao, Tela } from '@acessa-evento/ui';
-import { CartaoDeArea } from './componentes';
+import { CartaoDeArea } from './CartaoDeArea';
 import { Xilo } from '../../shared/xilo/Xilo';
 import type { ApiAreas } from './api';
 import { horaCurta } from '../../shared/formato';
