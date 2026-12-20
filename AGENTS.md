@@ -42,7 +42,7 @@ O que já está em `shared` (procure aqui antes de escrever):
 | --- | --- |
 | `shared/api` | cliente HTTP, `ErroApi`, `semRede`, `falhaTemporaria` |
 | `shared/sessao` | sessão, API de acesso e armazenamento seguro do token |
-| `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura, `usePacoteDoPortao` (pacote do evento, fila e reenvio do leitor e do credenciamento), telas e peças comuns do portão |
+| `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura, `usePacoteDoPortao` (pacote do evento e fila do leitor e do credenciamento), telas e peças comuns do portão |
 | `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
 | `shared/texto.ts` | `semAcento`, para buscas que acham "Ceará" digitando "ceara" |
 | `shared/armazenamento` | cofre local (arquivos) |
@@ -54,7 +54,7 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho |
 | `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
 | `shared/navegacao` | as abas do app e o rodapé flutuante ligado às rotas (ADR 0049) |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useAnunciarAoMudar` |
+| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useAnunciarAoMudar` |
 
 ## Um papel por arquivo, e o nome diz o papel
 

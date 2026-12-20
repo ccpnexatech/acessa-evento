@@ -9,7 +9,7 @@ import { ErroApi, falhaTemporaria } from '../api/cliente';
 import { lerJson } from '../armazenamento/cofre';
 import type { Cofre } from '../armazenamento/cofre';
 import type { ConexaoDoPortao } from './fila';
-import { useReenvioDaFila } from './useReenvioDaFila';
+import { useTentarDeNovo } from '../hooks/useTentarDeNovo';
 
 export interface FilaDoPortao {
   readonly pendentes: readonly unknown[];
@@ -94,6 +94,7 @@ export function usePacoteDoPortao<Pacote>({ slug, modulo, requisitar, cofre, fil
     };
   }, [cofre, chavePacote, fila, atualizar]);
 
-  useReenvioDaFila(enviar, naFila, conexao);
+  // Volta a enviar ao abrir o app e, com leituras na fila e sem internet, a cada 30 segundos.
+  useTentarDeNovo(enviar, naFila > 0 && conexao === 'offline');
   return { pacote, setPacote, carregando, erro, conexao, naFila, contarFila, enviar, baixar, atualizar };
 }
