@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { Tema } from '@acessa-evento/tokens';
 import { gerarCartela } from '../cor/gerar.ts';
@@ -15,6 +16,7 @@ import { CaixaMarcar } from './formulario/CaixaMarcar.tsx';
 import { OpcaoRadio } from './formulario/OpcaoRadio.tsx';
 import { Texto } from './base/Texto.tsx';
 import { icones } from './base/Icone.tsx';
+import { faixaDaLargura } from '../tema/faixa.ts';
 
 const com = (ui: ReactNode, tema: Tema = 'light', extra: { chave?: string; adaptadores?: Adaptadores } = {}) =>
   render(<ProvedorKit temaForcado={tema} {...extra}>{ui}</ProvedorKit>);
@@ -94,6 +96,44 @@ describe('Tela', () => {
   it('tela raiz não mostra Voltar', async () => {
     await com(<Tela titulo="Agenda"><Texto>Corpo</Texto></Tela>);
     expect(screen.queryByTestId('tela-voltar')).toBeNull();
+  });
+
+  it('tela raiz abre com o título display; tela com Voltar, com o título de tela', async () => {
+    await com(<Tela titulo="Agenda"><Texto>Corpo</Texto></Tela>);
+    expect(estilo(screen.getByRole('header', { name: 'Agenda' })).fontSize).toBe(40);
+    await com(<Tela titulo="Detalhe" voltar={jest.fn()}><Texto>Corpo</Texto></Tela>);
+    expect(estilo(screen.getByRole('header', { name: 'Detalhe' })).fontSize).toBe(28);
+  });
+});
+
+describe('Tela em dobrável (ADR 0044)', () => {
+  /** Estilo da coluna de conteúdo dentro da rolagem. */
+  const coluna = () => StyleSheet.flatten(screen.getByTestId('tela-rolagem').props.contentContainerStyle as never) as Record<string, unknown>;
+
+  it('lê a margem lateral (barra da câmera deitada) e limita a coluna de leitura', async () => {
+    const margens = { top: 0, bottom: 0, left: 48, right: 0 };
+    await com(<SafeAreaInsetsContext.Provider value={margens}><Tela titulo="Explorar"><Texto>Corpo</Texto></Tela></SafeAreaInsetsContext.Provider>);
+    const rolagem = screen.getByTestId('tela-rolagem');
+    expect(estilo(rolagem).paddingLeft).toBe(48);
+    expect(coluna()).toMatchObject({ maxWidth: 560, alignSelf: 'center' });
+  });
+
+  it('formulário fica mais estreito, e "cheia" não limita', async () => {
+    await com(<Tela titulo="Entrar" largura="formulario"><Texto>Corpo</Texto></Tela>);
+    expect(coluna()).toMatchObject({ maxWidth: 480 });
+    await com(<Tela titulo="Mapa" largura="cheia"><Texto>Corpo</Texto></Tela>);
+    expect(coluna()).not.toHaveProperty('maxWidth');
+  });
+});
+
+describe('faixa de largura (ADR 0044)', () => {
+  it('decide pela largura da janela, nos pontos de quebra dos tokens', () => {
+    expect(faixaDaLargura(360)).toBe('compacta');
+    expect(faixaDaLargura(466)).toBe('compacta'); // iPhone Duo fechado
+    expect(faixaDaLargura(600)).toBe('media');
+    expect(faixaDaLargura(626)).toBe('media'); // iPhone Duo aberto, em pé
+    expect(faixaDaLargura(840)).toBe('expandida');
+    expect(faixaDaLargura(890)).toBe('expandida'); // iPhone Duo aberto, deitado
   });
 });
 

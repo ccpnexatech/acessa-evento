@@ -45,3 +45,4 @@
 | 0041 | [Uma responsabilidade por arquivo e fronteiras verificadas no app](0041-responsabilidade-por-arquivo-e-fronteiras-no-app.md) | Aceita |
 | 0042 | [Vitrine de eventos com categoria, termos-chave e busca](0042-vitrine-com-categoria-termos-e-busca.md) | Aceita |
 | 0043 | [Quatro abas com Explorar e Perfil, e boas-vindas antes do acesso](0043-quatro-abas-com-explorar-e-perfil.md) | Aceita |
+| 0044 | [Layout adaptativo pela largura da janela, para dobráveis](0044-layout-adaptativo-por-largura-para-dobraveis.md) | Aceita |

@@ -5,7 +5,12 @@
  *
  * Respeita as áreas do sistema: a barra protege o relógio e a bateria, com o
  * estilo de ícones do tema do app (D2), e o rodapé soma a margem da barra de
- * gestos (D3).
+ * gestos (D3). Lê as margens dos 4 lados: no iPhone Duo a barra da câmera fica
+ * deitada, à esquerda ou à direita (ADR 0044).
+ *
+ * Em janela larga (dobrável aberto, tablet), o conteúdo fica numa coluna
+ * centralizada de até 560 pt (480 pt em formulário), e a tela raiz ganha o
+ * título em `display`.
  */
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
@@ -13,6 +18,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, View
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { espaco } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/ProvedorKit.tsx';
+import { LARGURA_FORMULARIO, LARGURA_LEITURA } from '../../tema/faixa.ts';
 import { Icone } from '../base/Icone.tsx';
 import { Texto, Titulo } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
@@ -40,16 +46,22 @@ export interface PropsTela {
   readonly rotuloVoltar?: string;
   /** Ação à direita da barra do topo. */
   readonly acao?: ReactNode;
+  /** Largura máxima do conteúdo em janela larga. Padrão: leitura (560 pt). */
+  readonly largura?: 'leitura' | 'formulario' | 'cheia';
   readonly children: ReactNode;
 }
 
-export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, children }: PropsTela) {
+const MAXIMA = { leitura: { maxWidth: LARGURA_LEITURA }, formulario: { maxWidth: LARGURA_FORMULARIO }, cheia: {} } as const;
+
+export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', children }: PropsTela) {
   const { cartela: c } = useTema();
   const margens = useMargensSeguras();
+  const lados = { paddingLeft: margens.left, paddingRight: margens.right };
+  const coluna = MAXIMA[largura];
   return (
     <KeyboardAvoidingView style={[estilos.tela, { backgroundColor: c.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <BarraDeStatus />
-      <View style={[estilos.barra, { paddingTop: margens.top + espaco['2'], backgroundColor: c.fundo }]}>
+      <View style={[estilos.barra, { paddingLeft: margens.left + espaco['2'], paddingRight: margens.right + espaco['2'] }, { paddingTop: margens.top + espaco['2'], backgroundColor: c.fundo }]}>
         {voltar ? (
           <Tocavel accessibilityRole="button" accessibilityLabel={rotuloVoltar} onPress={voltar} style={estilos.voltar} testID="tela-voltar">
             <Icone nome="voltar" cor={c.marcaForte} />
@@ -58,15 +70,18 @@ export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Volt
         ) : <View />}
         {acao ?? null}
       </View>
-      <ScrollView contentContainerStyle={[estilos.conteudo, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled">
+      <ScrollView testID="tela-rolagem" style={lados} contentContainerStyle={[estilos.conteudo, coluna, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled">
         <View style={estilos.cabecalho}>
           {sobretitulo ? <Texto variante="rotulo" tom="suave">{sobretitulo}</Texto> : null}
-          <Titulo>{titulo}</Titulo>
+          {/* Tela raiz (aba) abre com o título grande; tela com Voltar, com o título de tela. */}
+          <Titulo variante={voltar ? 'tituloGrande' : 'display'}>{titulo}</Titulo>
         </View>
         {children}
       </ScrollView>
       {rodape ? (
-        <View style={[estilos.rodape, { paddingBottom: margens.bottom + espaco['4'], borderTopColor: c.borda, backgroundColor: c.fundo }]}>{rodape}</View>
+        <View style={[estilos.rodape, lados, { paddingBottom: margens.bottom + espaco['4'], borderTopColor: c.borda, backgroundColor: c.fundo }]}>
+          <View style={[estilos.colunaRodape, coluna]}>{rodape}</View>
+        </View>
       ) : null}
     </KeyboardAvoidingView>
   );
@@ -76,7 +91,8 @@ const estilos = StyleSheet.create({
   tela: { flex: 1 },
   barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espaco['2'], minHeight: 56 },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'], minHeight: 48, paddingHorizontal: espaco['2'], borderRadius: 24 },
-  conteudo: { paddingHorizontal: espaco['4'], gap: espaco['4'] },
+  conteudo: { paddingHorizontal: espaco['4'], gap: espaco['4'], width: '100%', alignSelf: 'center' },
   cabecalho: { gap: espaco['1'], paddingTop: espaco['2'] },
-  rodape: { paddingHorizontal: espaco['4'], paddingTop: espaco['3'], gap: espaco['2'], borderTopWidth: StyleSheet.hairlineWidth },
+  rodape: { paddingTop: espaco['3'], borderTopWidth: StyleSheet.hairlineWidth },
+  colunaRodape: { paddingHorizontal: espaco['4'], gap: espaco['2'], width: '100%', alignSelf: 'center' },
 });

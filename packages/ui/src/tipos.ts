@@ -22,8 +22,8 @@ interface Estilo {
 }
 
 export const tipos = {
-  display: { tamanho: 32, linha: 38, peso: '800', espacamento: -0.5 },
-  tituloGrande: { tamanho: 26, linha: 32, peso: '700', espacamento: -0.3 },
+  display: { tamanho: 40, linha: 46, peso: '800', espacamento: -0.8 },
+  tituloGrande: { tamanho: 28, linha: 34, peso: '700', espacamento: -0.4 },
   titulo: { tamanho: 20, linha: 26, peso: '700' },
   subtitulo: { tamanho: 18, linha: 24, peso: '600' },
   corpoGrande: { tamanho: 18, linha: 28, peso: '400' },
