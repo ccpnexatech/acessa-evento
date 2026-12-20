@@ -4,9 +4,12 @@ import { assuntoECorpo, enviadorBrevo, enviadorDesenvolvimento, enviadorResend, 
 import { aleatorioSeguro } from './aleatorio.ts';
 
 test('o e-mail diz o código, a validade e o que fazer se não foi a pessoa', () => {
-  const { assunto, texto } = assuntoECorpo('814233');
-  assert.match(assunto, /814233/);
-  assert.match(texto, /8 1 4 2 3 3/);
+  const { assunto, texto, html } = assuntoECorpo('814233');
+  assert.match(assunto, /^814233 /);
+  assert.match(texto, /código de verificação é: 814233/);
+  assert.match(html, />814233</);
+  assert.match(html, /aria-label="8 1 4 2 3 3"/);
+  assert.match(html, /10 minutos/);
   assert.match(texto, /10 minutos/);
   assert.match(texto, /ignore este e-mail/);
 });
@@ -21,6 +24,7 @@ test('Resend recebe remetente, destinatário e chave; erro HTTP vira exceção',
   const corpo = JSON.parse(String(chamadas[0]?.init.body)) as { to: string[]; from: string };
   assert.equal(chamadas[0]?.url, 'https://api.resend.com/emails');
   assert.deepEqual(corpo.to, ['caio@exemplo.com.br']);
+  assert.match((corpo as unknown as { html: string }).html, />123456</);
   assert.equal((chamadas[0]?.init.headers as Record<string, string>)['authorization'], 'Bearer re_x');
   await assert.rejects(enviadorResend({ chave: 'k', remetente: 'r', fetch: falso(500) }).enviarCodigo('a@b.c', '1'), /HTTP 500/);
 });
@@ -39,7 +43,12 @@ test('Brevo recebe a chave no cabeçalho api-key e o remetente separado em nome 
   assert.deepEqual(corpo.to, [{ email: 'caio@exemplo.com.br' }]);
   assert.match(corpo.subject, /123456/);
   assert.match(corpo.textContent, /10 minutos/);
+  assert.match((corpo as unknown as { htmlContent: string }).htmlContent, />123456</);
   await assert.rejects(enviadorBrevo({ chave: 'k', remetente: 'a@b.c', fetch: falso(401) }).enviarCodigo('a@b.c', '1'), /HTTP 401/);
+});
+
+test('o HTML escapa o que não for dígito', () => {
+  assert.match(assuntoECorpo('<1>').html, />&#60;1&#62;</);
 });
 
 test('remetente da Brevo aceita "Nome <e-mail>", "<e-mail>" e só o e-mail', () => {
