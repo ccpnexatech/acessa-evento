@@ -3,7 +3,8 @@
  * o evento novo e o complemento (recursos, descrição e capa). Regras puras.
  */
 import type { NovoEvento } from './api';
-import { capaDoRascunho, dataIso, slugDoNome, termosDoTexto } from './modelo';
+import { capaDoRascunho } from './capa';
+import { dataIso, slugDoNome, termosDoTexto } from './modelo';
 import type { RascunhoEvento } from './modelo';
 
 export interface Complemento {

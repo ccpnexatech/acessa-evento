@@ -13,7 +13,7 @@ import { verificadorNoble } from '../../shared/portao/verificador';
 import { FilaLeituras } from './fila';
 import { comMeiaConferida, falhaDaConferencia, leituraParaFila } from './registro';
 import type { ConferenciaDaMeia } from './registro';
-import { avaliarCredencial, avaliarLeitura } from './modelo';
+import { avaliarCredencial, avaliarLeitura } from './leitura';
 import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './modelo';
 import type { ConexaoDoPortao } from '../../shared/portao/fila';
 

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { TelaCapa } from './TelaCapa';
-import type { CapaDoEvento } from './modelo';
+import type { CapaDoEvento } from './capa';
 
 const COM_FOTO: CapaDoEvento = { nome: 'Forró', capaUrl: 'https://exemplo.org/a.jpg', capaDescricao: 'Palco com bandeirolas', podeTrocar: true };
 

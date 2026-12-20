@@ -1,4 +1,5 @@
-import { RASCUNHO_VAZIO, capaDoRascunho, dataIso, errosDaCapa, errosDaOrganizacao, errosDoEvento, mascaraData, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
+import { RASCUNHO_VAZIO, dataIso, errosDaOrganizacao, errosDoEvento, mascaraData, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
+import { capaDoRascunho, errosDaCapa } from './capa';
 
 describe('montar meu evento', () => {
   it('lê datas do jeito brasileiro e recusa data que não existe', () => {
