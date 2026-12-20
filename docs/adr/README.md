@@ -35,3 +35,4 @@
 | 0031 | [Xilos no app como máscara PNG colorida pelo tema](0031-xilos-no-app-como-mascara-png.md) | Aceita |
 | 0032 | [Testes de ponta a ponta no app nativo com Detox](0032-e2e-nativo-com-detox.md) | Proposta |
 | 0033 | [Limite de requisições por IP, em memória](0033-limite-de-requisicoes-por-ip.md) | Aceita |
+| 0034 | [Estrutura do CI e cache do build nativo por impressão digital](0034-estrutura-do-ci-e-cache-do-nativo.md) | Aceita |

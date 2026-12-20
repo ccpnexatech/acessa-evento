@@ -19,7 +19,7 @@ export default tseslint.config(
   },
   {
     // Arquivos CommonJS que o Expo, o Detox e o Jest carregam com require().
-    files: ['apps/mobile/.detoxrc.js', 'apps/mobile/e2e/jest.config.js', 'apps/mobile/plugins/**/*.js'],
+    files: ['apps/mobile/.detoxrc.js', 'apps/mobile/e2e/jest.config.js', 'apps/mobile/fingerprint.config.js', 'apps/mobile/plugins/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: { module: 'writable', require: 'readonly', process: 'readonly' },
