@@ -2,7 +2,7 @@
 import type { Banco } from '../../../../shared/db/banco.ts';
 import type { RepositorioAcessos } from '../../application/acessos.ts';
 import { repositorioDeCredenciais } from './credenciais.ts';
-import { lerCom } from './ler.ts';
+import { lerCom } from '../../../../shared/db/ler.ts';
 import { repositorioDoLeitor } from './leitor.ts';
 import { repositorioDeLeituras } from './leituras.ts';
 import { repositorioDoParticipante } from './participante.ts';

@@ -4,7 +4,7 @@ import { ErroDominio } from '../../../../shared/dominio/erro.ts';
 import { comErroDeBanco } from '../../../../shared/db/erro-banco.ts';
 import type { EventoAcessos, RepositorioAcessos } from '../../application/acessos.ts';
 import type { Excecao, Regra } from '../../domain/acessos.ts';
-import type { Ler } from './ler.ts';
+import type { Ler } from '../../../../shared/db/ler.ts';
 
 export const repositorioDeRegras = (banco: Banco, ler: Ler): Pick<RepositorioAcessos, 'evento' | 'regras' | 'definirRegras' | 'excecoes' | 'definirExcecao' | 'removerExcecao'> => ({
   async evento(pessoaId, slug) {

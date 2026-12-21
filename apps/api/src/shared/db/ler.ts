@@ -1,5 +1,5 @@
 /** Consulta de leitura com o contexto da pessoa, que a RLS usa para decidir. */
-import type { Banco } from '../../../../shared/db/banco.ts';
+import type { Banco } from './banco.ts';
 
 export type Ler = <Linha extends Record<string, unknown>>(pessoaId: string, sql: string, valores?: unknown[]) => Promise<Linha[]>;
 

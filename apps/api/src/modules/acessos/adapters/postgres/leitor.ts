@@ -1,6 +1,6 @@
 /** O que o leitor do portão consulta, e os números de "Chegou o dia". */
 import type { MeiaLeitor, PontoHoje, PontoLeitor, ZonaLeitor, RepositorioAcessos } from '../../application/acessos.ts';
-import type { Ler } from './ler.ts';
+import type { Ler } from '../../../../shared/db/ler.ts';
 
 export const repositorioDoLeitor = (ler: Ler): Pick<RepositorioAcessos, 'zonas' | 'pontos' | 'meias' | 'conferirMeia' | 'marcarSincronizado' | 'hoje' | 'numeros'> => ({
   zonas: (pessoaId, eventoId) => ler<ZonaLeitor & Record<string, unknown>>(pessoaId, 'select id, nome, aberta from zona where evento_id = $1 order by ordem, nome', [eventoId]),

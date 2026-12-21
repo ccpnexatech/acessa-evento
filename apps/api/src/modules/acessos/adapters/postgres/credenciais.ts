@@ -1,7 +1,7 @@
 /** Credenciais: listar, garantir a pessoa, emitir e revogar. */
 import { comErroDeBanco } from '../../../../shared/db/erro-banco.ts';
 import type { CredencialLista, RepositorioAcessos } from '../../application/acessos.ts';
-import type { Ler } from './ler.ts';
+import type { Ler } from '../../../../shared/db/ler.ts';
 
 const MENSAGENS = {
   credencial_unica_ativa: 'Esta pessoa já tem uma credencial ativa dessa categoria neste evento.',

@@ -1,4 +1,6 @@
 /** Casos de uso do controle de acesso: regras, credenciais, pacote do leitor, leituras e "Chegou o dia". */
+import { ligar } from '../../../shared/dominio/ligado.ts';
+import type { Ligado } from '../../../shared/dominio/ligado.ts';
 import { credenciaisDoEvento, emitirCredencial, minhasCredenciais, revogarCredencial } from './credenciais.ts';
 import { avisosRecebidos, chegouODia } from './hoje.ts';
 import { conferirMeia, pacoteDoLeitor } from './leitor.ts';
@@ -10,40 +12,37 @@ export { LIMITE_SEM_SINCRONIZAR_MS } from './hoje.ts';
 export type * from './modelos.ts';
 export type * from './portas.ts';
 
-/** Um caso de uso com as dependências já ligadas: quem chama passa só os próprios argumentos. */
-type Ligado<Caso> = Caso extends (dependencias: DependenciasAcessos, ...argumentos: infer Argumentos) => infer Resultado
-  ? (...argumentos: Argumentos) => Resultado
-  : never;
+type Caso<Funcao> = Ligado<Funcao, DependenciasAcessos>;
 
 /** Fachada única que as rotas usam; cada caso de uso mora no arquivo do seu assunto. */
 export class AcessosServico {
-  readonly regras: Ligado<typeof regrasDoEvento>;
-  readonly definirRegras: Ligado<typeof definirRegras>;
-  readonly definirExcecao: Ligado<typeof definirExcecao>;
-  readonly removerExcecao: Ligado<typeof removerExcecao>;
-  readonly credenciais: Ligado<typeof credenciaisDoEvento>;
-  readonly emitir: Ligado<typeof emitirCredencial>;
-  readonly revogar: Ligado<typeof revogarCredencial>;
-  readonly minhas: Ligado<typeof minhasCredenciais>;
-  readonly pacote: Ligado<typeof pacoteDoLeitor>;
-  readonly conferirMeia: Ligado<typeof conferirMeia>;
-  readonly sincronizar: Ligado<typeof sincronizarLeituras>;
-  readonly hoje: Ligado<typeof chegouODia>;
-  readonly avisos: Ligado<typeof avisosRecebidos>;
+  readonly regras: Caso<typeof regrasDoEvento>;
+  readonly definirRegras: Caso<typeof definirRegras>;
+  readonly definirExcecao: Caso<typeof definirExcecao>;
+  readonly removerExcecao: Caso<typeof removerExcecao>;
+  readonly credenciais: Caso<typeof credenciaisDoEvento>;
+  readonly emitir: Caso<typeof emitirCredencial>;
+  readonly revogar: Caso<typeof revogarCredencial>;
+  readonly minhas: Caso<typeof minhasCredenciais>;
+  readonly pacote: Caso<typeof pacoteDoLeitor>;
+  readonly conferirMeia: Caso<typeof conferirMeia>;
+  readonly sincronizar: Caso<typeof sincronizarLeituras>;
+  readonly hoje: Caso<typeof chegouODia>;
+  readonly avisos: Caso<typeof avisosRecebidos>;
 
   constructor(dependencias: DependenciasAcessos) {
-    this.regras = (...argumentos) => regrasDoEvento(dependencias, ...argumentos);
-    this.definirRegras = (...argumentos) => definirRegras(dependencias, ...argumentos);
-    this.definirExcecao = (...argumentos) => definirExcecao(dependencias, ...argumentos);
-    this.removerExcecao = (...argumentos) => removerExcecao(dependencias, ...argumentos);
-    this.credenciais = (...argumentos) => credenciaisDoEvento(dependencias, ...argumentos);
-    this.emitir = (...argumentos) => emitirCredencial(dependencias, ...argumentos);
-    this.revogar = (...argumentos) => revogarCredencial(dependencias, ...argumentos);
-    this.minhas = (...argumentos) => minhasCredenciais(dependencias, ...argumentos);
-    this.pacote = (...argumentos) => pacoteDoLeitor(dependencias, ...argumentos);
-    this.conferirMeia = (...argumentos) => conferirMeia(dependencias, ...argumentos);
-    this.sincronizar = (...argumentos) => sincronizarLeituras(dependencias, ...argumentos);
-    this.hoje = (...argumentos) => chegouODia(dependencias, ...argumentos);
-    this.avisos = (...argumentos) => avisosRecebidos(dependencias, ...argumentos);
+    this.regras = ligar(dependencias, regrasDoEvento);
+    this.definirRegras = ligar(dependencias, definirRegras);
+    this.definirExcecao = ligar(dependencias, definirExcecao);
+    this.removerExcecao = ligar(dependencias, removerExcecao);
+    this.credenciais = ligar(dependencias, credenciaisDoEvento);
+    this.emitir = ligar(dependencias, emitirCredencial);
+    this.revogar = ligar(dependencias, revogarCredencial);
+    this.minhas = ligar(dependencias, minhasCredenciais);
+    this.pacote = ligar(dependencias, pacoteDoLeitor);
+    this.conferirMeia = ligar(dependencias, conferirMeia);
+    this.sincronizar = ligar(dependencias, sincronizarLeituras);
+    this.hoje = ligar(dependencias, chegouODia);
+    this.avisos = ligar(dependencias, avisosRecebidos);
   }
 }

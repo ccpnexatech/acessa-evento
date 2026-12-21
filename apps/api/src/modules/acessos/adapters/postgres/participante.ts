@@ -1,7 +1,7 @@
 /** O que a própria pessoa vê: avisos do evento e as credenciais dela. */
 import type { Banco } from '../../../../shared/db/banco.ts';
 import type { AvisoRecebido, MinhaCredencial, RepositorioAcessos } from '../../application/acessos.ts';
-import type { Ler } from './ler.ts';
+import type { Ler } from '../../../../shared/db/ler.ts';
 
 export const repositorioDoParticipante = (banco: Banco, ler: Ler): Pick<RepositorioAcessos, 'avisos' | 'minhas'> => ({
   avisos: (pessoaId, slug) => banco.transacao({ pessoaId }, async (executor) => {
