@@ -5,15 +5,16 @@
  * No dobrável aberto, o botão do topo diz "Fechar a palestra" (ADR 0047).
  */
 import { View } from 'react-native';
-import { Botao, EstadoTela, Selo, Tela, Texto, Titulo } from '@acessa-evento/ui';
+import { Botao, EstadoTela, Selo, Tela } from '@acessa-evento/ui';
+import { AcessoDaSessao } from './AcessoDaSessao';
 import { useAgenda } from './ProvedorAgenda';
 import { BotaoFavorito } from './BotaoFavorito';
-import { InformacaoDaSessao } from './InformacaoDaSessao';
 import { NumerosDaSessao } from './NumerosDaSessao';
 import { PessoaQueFala } from './PessoaQueFala';
 import { SelosDeRecurso } from './SelosDeRecurso';
-import { NOME_RECURSO } from './modelo';
-import { acontecendoAgora, duracao, hora } from './tempo';
+import { SobreASessao } from './SobreASessao';
+import { numerosDaSessao } from './sessao';
+import { acontecendoAgora } from './tempo';
 
 interface Props {
   readonly atividadeId: string;
@@ -35,11 +36,7 @@ export function TelaDetalhe({ atividadeId, onVoltar, rotuloVoltar = 'Voltar para
   }
   const favorita = favoritas.has(atividade.id);
   const alternar = () => void alternarFavorita(atividade.id);
-  const numeros = [
-    { valor: hora(atividade.inicio, fuso), legenda: 'Começa' },
-    { valor: duracao(atividade.inicio, atividade.fim), legenda: 'Duração' },
-    ...(atividade.sala ? [{ valor: atividade.sala.nome, legenda: 'Onde' }] : []),
-  ];
+  const numeros = numerosDaSessao(atividade, fuso);
   return (
     <Tela
       titulo={atividade.titulo}
@@ -54,18 +51,8 @@ export function TelaDetalhe({ atividadeId, onVoltar, rotuloVoltar = 'Voltar para
       </View>
       {atividade.palestrantes.map((pessoa) => <PessoaQueFala key={pessoa.nome} nome={pessoa.nome} cargo={pessoa.cargo} />)}
       <NumerosDaSessao numeros={numeros} />
-      {atividade.sala || atividade.recursos.length ? (
-      <View className="rounded-bloco bg-superficie py-1 shadow-cartao">
-        {atividade.sala ? <InformacaoDaSessao icone="local" titulo={`${atividade.sala.nome} · ${atividade.sala.local}`} detalhe={atividade.sala.acessibilidade} /> : null}
-        {atividade.recursos.length ? <InformacaoDaSessao icone="libras" titulo="Acessibilidade na sessão" detalhe={atividade.recursos.map((recurso) => NOME_RECURSO[recurso]).join(' · ')} /> : null}
-      </View>
-      ) : null}
-      {atividade.resumo ? (
-        <View className="gap-2">
-          <Titulo nivel="secao">Sobre</Titulo>
-          <Texto variante="corpoGrande">{atividade.resumo}</Texto>
-        </View>
-      ) : null}
+      <AcessoDaSessao sala={atividade.sala} recursos={atividade.recursos} />
+      <SobreASessao resumo={atividade.resumo} />
     </Tela>
   );
 }

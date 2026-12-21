@@ -1,7 +1,8 @@
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
-import { AgendaOffline, FavoritosOffline } from './sincronizacao';
+import { FavoritosOffline } from './favoritosOffline';
+import { AgendaOffline } from './sincronizacao';
 import type { Agenda } from './modelo';
 
 const agenda: Agenda = {
