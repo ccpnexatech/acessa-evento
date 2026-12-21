@@ -1,8 +1,12 @@
 /** Favoritas da agenda: marcam na hora, no aparelho, e vão para o servidor quando houver rede. */
-import { useCallback, useState } from 'react';
-import type { FavoritosOffline } from './sincronizacao';
+import { useCallback, useMemo, useState } from 'react';
+import type { Requisitor } from '../../shared/api/cliente';
+import type { Cofre } from '../../shared/armazenamento/cofre';
+import { FavoritosOffline } from './favoritosOffline';
+import type { Conexao } from './modelo';
 
-export function useFavoritas(favoritos: FavoritosOffline, aoFicarSemRede: () => void) {
+export function useFavoritas(requisitar: Requisitor, cofre: Cofre, slug: string, mudarConexao: (conexao: Conexao) => void) {
+  const favoritos = useMemo(() => new FavoritosOffline(requisitar, cofre, slug), [requisitar, cofre, slug]);
   const [favoritas, setFavoritas] = useState<ReadonlySet<string>>(new Set());
   const [pendentes, setPendentes] = useState(0);
 
@@ -27,9 +31,9 @@ export function useFavoritas(favoritos: FavoritosOffline, aoFicarSemRede: () => 
       setPendentes(0);
     } catch {
       setPendentes(favoritos.pendentes);
-      aoFicarSemRede();
+      mudarConexao('offline');
     }
-  }, [favoritos, aoFicarSemRede]);
+  }, [favoritos, mudarConexao]);
 
   return { favoritas, pendentes, carregar, sincronizar, alternar };
 }

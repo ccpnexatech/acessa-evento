@@ -3,20 +3,21 @@
  * duas linhas, nome dito pelo leitor de tela igual ao escrito na tela.
  * "Ocupado" só é anunciado enquanto carrega (relatório AC1): fora disso o
  * estado nem é enviado, para o TalkBack não ler "busy" depois de um erro.
- * No alto contraste, todo botão sem preenchimento ganha borda de 2 pt (AC3).
+ * As cores de cada variante ficam em aparenciaDoBotao.ts.
  */
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { ActivityIndicator, View } from 'react-native';
+import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
+import { aparenciaDoBotao, estilosDoBotao } from './aparenciaDoBotao.ts';
+import type { VarianteBotao } from './aparenciaDoBotao.ts';
 
 export interface PropsBotao {
   readonly rotulo: string;
   readonly onPress: () => void;
-  readonly variante?: 'primario' | 'secundario' | 'texto' | 'perigo';
+  readonly variante?: VarianteBotao;
   readonly carregando?: boolean;
   readonly rotuloCarregando?: string;
   readonly desabilitado?: boolean;
@@ -29,14 +30,8 @@ export interface PropsBotao {
 export function Botao({ rotulo, onPress, variante = 'primario', carregando = false, rotuloCarregando, desabilitado = false, icone, dica, testID }: PropsBotao) {
   const { cartela, modo } = useTema();
   const inativo = desabilitado || carregando;
-  const cheio = variante === 'primario' || variante === 'perigo';
-  const fundo = variante === 'primario' ? cartela.marca : variante === 'perigo' ? cartela.erro : variante === 'secundario' ? cartela.marcaSuave : 'transparent';
-  const corTexto = inativo && variante !== 'texto' ? cartela.textoSuave
-    : variante === 'primario' ? cartela.sobreMarca
-      : variante === 'perigo' ? (modo === 'escuro' ? cartela.fundo : cartela.superficie)
-        : variante === 'secundario' ? cartela.sobreMarcaSuave : cartela.marcaForte;
+  const { corTexto, fundo, borda } = aparenciaDoBotao(variante, inativo, cartela, modo);
   const texto = carregando ? (rotuloCarregando ?? rotulo) : rotulo;
-  const borda = modo === 'alto-contraste' && !cheio ? { borderWidth: 2, borderColor: cartela.texto } : null;
   return (
     <Tocavel
       accessibilityRole="button"
@@ -48,23 +43,18 @@ export function Botao({ rotulo, onPress, variante = 'primario', carregando = fal
       vibracao={variante === 'texto' ? undefined : 'leve'}
       onPress={onPress}
       style={({ pressed }) => [
-        estilos.botao,
-        variante !== 'texto' && estilos.cheio,
-        { backgroundColor: inativo && variante !== 'texto' ? cartela.superficieSuave : fundo, opacity: pressed ? 0.88 : 1 },
+        estilosDoBotao.botao,
+        variante !== 'texto' && estilosDoBotao.cheio,
+        { backgroundColor: fundo, opacity: pressed ? 0.88 : 1 },
         borda,
       ]}
     >
       {carregando ? <ActivityIndicator color={corTexto} accessibilityElementsHidden importantForAccessibility="no" /> : null}
       {!carregando && icone ? <Icone nome={icone} cor={corTexto} tamanho={20} /> : null}
-      <View style={estilos.rotulo}>
+      <View style={estilosDoBotao.rotulo}>
         <Texto variante="corpoForte" peso="700" centro style={{ color: corTexto }}>{texto}</Texto>
       </View>
     </Tocavel>
   );
 }
 
-const estilos = StyleSheet.create({
-  botao: { minHeight: tamanho.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espaco['2'], paddingHorizontal: espaco['4'], paddingVertical: espaco['2'], borderRadius: raio.pill, overflow: 'hidden' },
-  cheio: { minHeight: tamanho.touchLg },
-  rotulo: { flexShrink: 1 },
-});

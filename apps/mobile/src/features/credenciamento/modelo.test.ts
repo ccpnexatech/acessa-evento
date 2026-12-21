@@ -1,4 +1,5 @@
-import { avaliarLeitura, buscarPorNome, entradasDoEvento } from './modelo';
+import { avaliarLeitura } from './leitura';
+import { buscarPorNome, entradasDoEvento } from './entradas';
 import { verificadorNoble } from '../../shared/portao/verificador';
 import { AGORA, ANA, CAIO, NOVO, PACOTE, token } from './fixtures';
 import { quando } from '../../shared/formato';

@@ -2,7 +2,7 @@
  * Linha fina entre itens de uma lista.
  */
 import { StyleSheet, View } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 
 export function Divisor() {
   const { cartela } = useTema();

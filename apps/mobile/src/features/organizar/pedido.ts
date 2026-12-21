@@ -4,7 +4,7 @@
  */
 import type { NovoEvento } from './api';
 import { capaDoRascunho } from './capa';
-import { dataIso, slugDoNome, termosDoTexto } from './modelo';
+import { dataIso, slugDoNome, termosDoTexto } from './campos';
 import type { RascunhoEvento } from './modelo';
 
 export interface Complemento {

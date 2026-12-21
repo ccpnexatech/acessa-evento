@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Botao, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
 import { EscolhaDoMotivo } from './EscolhaDoMotivo';
-import type { MotivoMeia, TipoIngresso } from './modelo';
+import type { MotivoMeia } from './vocabularioDaInscricao';
+import type { TipoIngresso } from './modelo';
 import { ehMeia } from './regrasDaInscricao';
 import { reais } from '../../shared/formato';
 

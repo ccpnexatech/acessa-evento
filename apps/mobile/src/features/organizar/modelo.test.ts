@@ -1,4 +1,6 @@
-import { RASCUNHO_VAZIO, dataIso, errosDaOrganizacao, errosDoEvento, mascaraData, podeCriarEm, slugDoNome, termosDoTexto } from './modelo';
+import { RASCUNHO_VAZIO, podeCriarEm } from './modelo';
+import { dataIso, mascaraData, slugDoNome, termosDoTexto } from './campos';
+import { errosDaOrganizacao, errosDoEvento } from './validacao';
 import { capaDoRascunho, errosDaCapa } from './capa';
 
 describe('montar meu evento', () => {

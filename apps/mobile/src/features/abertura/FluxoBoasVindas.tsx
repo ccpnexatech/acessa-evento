@@ -4,10 +4,10 @@
  * As escolhas de ver e de vibração vão para o kit (que as guarda); os
  * interesses ficam no cofre deste aparelho.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Cofre } from '../../shared/armazenamento/cofre';
-import { SEM_INTERESSES, gravarInteresses, lerInteresses } from '../../shared/vitrine/interesses';
-import type { Interesses } from '../../shared/vitrine/interesses';
+import { SEM_INTERESSES } from '../../shared/vitrine/interesses';
+import { useInteresses } from '../../shared/vitrine/useInteresses';
 import { EtapaInteresses } from './EtapaInteresses';
 import { EtapaOi } from './EtapaOi';
 import { EtapaPedidos } from './EtapaPedidos';
@@ -28,20 +28,7 @@ interface Props {
 
 export function FluxoBoasVindas({ cofre, onEntrar, onExplorar, rever = false }: Props) {
   const [passo, setPasso] = useState<Passo>(rever ? 'ver' : 'oi');
-  const [interesses, setInteresses] = useState<Interesses>(SEM_INTERESSES);
-
-  useEffect(() => {
-    let vivo = true;
-    void lerInteresses(cofre).then((novos) => vivo && setInteresses(novos));
-    return () => {
-      vivo = false;
-    };
-  }, [cofre]);
-
-  const mudarInteresses = (novos: Interesses) => {
-    setInteresses(novos);
-    void gravarInteresses(cofre, novos).catch(() => undefined);
-  };
+  const { interesses = SEM_INTERESSES, mudar: mudarInteresses } = useInteresses(cofre);
   const passos = {
     passo,
     onVoltar: () => (rever && passo === 'ver' ? onEntrar() : setPasso(anterior(passo))),

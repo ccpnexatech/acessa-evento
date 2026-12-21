@@ -1,7 +1,7 @@
 import { CampoTexto, Foto } from '@acessa-evento/ui';
 import { errosDaCapa } from './capa';
 import type { CamposCapa } from './capa';
-import type { Erros } from './modelo';
+import type { Erros } from './validacao';
 
 /**
  * Endereço e descrição da foto da capa, com a prévia quando os dois estão

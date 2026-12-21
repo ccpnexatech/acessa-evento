@@ -3,7 +3,7 @@ import { Botao, CampoTexto, MensagemErro, Paragrafo, Tela } from '@acessa-evento
 import { PainelDeEntradas } from './PainelDeEntradas';
 import { useCredenciamento } from './ProvedorCredenciamento';
 import { UltimasEntradas } from './UltimasEntradas';
-import { entradasDoEvento } from './modelo';
+import { entradasDoEvento } from './entradas';
 import { listaBaixada } from '../../shared/portao/lista';
 import { StatusDaFila } from '../../shared/portao/StatusDaFila';
 

@@ -5,7 +5,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { espaco, raio, tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { estiloDeTipo } from '../../tipos.ts';
 import { Texto } from '../base/Texto.tsx';
 import { MensagemErro } from './MensagemErro.tsx';

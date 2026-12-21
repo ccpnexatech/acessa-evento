@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { View } from 'react-native';
 import { Avatar, Texto, Titulo } from '@acessa-evento/ui';
 import { horaCurta } from '../../shared/formato';
-import type { EntradaRecente } from './modelo';
+import type { EntradaRecente } from './entradas';
 
 export function UltimasEntradas({ entradas }: { readonly entradas: readonly EntradaRecente[] }) {
   if (!entradas.length) return null;

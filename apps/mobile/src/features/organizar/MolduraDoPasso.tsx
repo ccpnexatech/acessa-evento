@@ -1,7 +1,8 @@
 /** Moldura dos passos de "Montar meu evento": título, "passo N de 3", voltar e rodapé. */
 import type { ReactNode } from 'react';
 import { Tela } from '@acessa-evento/ui';
-import type { Erros, RascunhoEvento } from './modelo';
+import type { Erros } from './validacao';
+import type { RascunhoEvento } from './modelo';
 
 export interface PropsPasso {
   readonly rascunho: RascunhoEvento;

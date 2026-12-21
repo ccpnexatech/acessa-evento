@@ -112,6 +112,13 @@ export default tseslint.config(
     ignores: ['packages/ui/src/cor/**'],
     rules: { 'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }] },
   },
+  {
+    // Um papel por arquivo (ADR 0054): até 50 linhas de código. Comentário e linha em branco
+    // não contam, para ninguém apagar a explicação só para caber. Teste e dado de teste ficam de fora.
+    files: ['apps/mobile/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/fixtures.ts', '**/testes/**'],
+    rules: { 'max-lines': ['error', { max: 50, skipBlankLines: true, skipComments: true }] },
+  },
   // App móvel: kit como única fonte de interface (ADR 0039) e fronteiras
   // entre pastas (ADR 0041). Cada bloco repete as regras que valem para os
   // seus arquivos, porque no flat config a última ocorrência de uma regra vence.

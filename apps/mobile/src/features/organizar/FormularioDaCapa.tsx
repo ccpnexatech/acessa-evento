@@ -5,7 +5,7 @@ import type { ApiOrganizar } from './api';
 import { CamposDaCapa } from './CamposDaCapa';
 import { capaDoRascunho, errosDaCapa } from './capa';
 import type { CamposCapa, CapaDoEvento } from './capa';
-import type { Erros } from './modelo';
+import type { Erros } from './validacao';
 import { semErros } from './pedido';
 import { useTrocaDaCapa } from './useTrocaDaCapa';
 

@@ -6,7 +6,7 @@
  * nunca vê a foto de outro participante: quem chama não passa a foto.
  */
 import { Image, StyleSheet, View } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 

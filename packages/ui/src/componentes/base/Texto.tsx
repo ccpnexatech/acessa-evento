@@ -4,7 +4,7 @@
  */
 import { Text } from 'react-native';
 import type { TextProps } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { estiloDeTipo } from '../../tipos.ts';
 import type { Peso, Variante } from '../../tipos.ts';
 import type { Cartela } from '../../cor/gerar.ts';

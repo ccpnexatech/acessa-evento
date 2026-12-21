@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 
 const INTERVALO_MS = 20;
 const ITENS_QUE_ESPERAM = 10;

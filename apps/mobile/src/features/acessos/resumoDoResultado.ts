@@ -1,7 +1,7 @@
 /** O que a tela mostra e anuncia depois de uma leitura: regra pura, sem React. */
 import { quando } from '../../shared/formato';
 import { NOME_DA_CATEGORIA } from '../../shared/portao/rotulos';
-import { explicar } from './modelo';
+import { explicar } from './explicacao';
 import type { Credencial, ResultadoLeitura } from './modelo';
 
 export type TomDoResultado = 'sucesso' | 'aviso' | 'erro';

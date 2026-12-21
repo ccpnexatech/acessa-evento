@@ -40,23 +40,25 @@ O que já está em `shared` (procure aqui antes de escrever):
 
 | Pasta | Para quê |
 | --- | --- |
-| `shared/api` | cliente HTTP, `ErroApi`, `semRede`, `falhaTemporaria` |
-| `shared/sessao` | sessão, API de acesso e armazenamento seguro do token |
-| `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura, `usePacoteDoPortao` (pacote do evento e fila do leitor e do credenciamento), telas e peças comuns do portão |
+| `shared/api` | cliente HTTP (`cliente.ts`), tipos do requisitor (`tipos.ts`), `ErroApi`, `semRede`, `falhaTemporaria` (`erros.ts`) |
+| `shared/sessao` | sessão (`ProvedorSessao` e `useEstadoDaSessao`), API de acesso, armazenamento seguro do token e `useVoltarAoDestino` |
+| `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura, `usePacoteDoPortao` (pacote do evento e fila do leitor e do credenciamento, com `useBaixaDoPacote`, `useEnvioDaFila` e `pacote.ts`), `FilaDoPortao` (fila offline genérica), `base64url.ts`, telas e peças comuns do portão |
 | `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
 | `shared/texto.ts` | `semAcento`, para buscas que acham "Ceará" digitando "ceara" |
 | `shared/armazenamento` | cofre local (arquivos) |
 | `shared/termos` | termos e privacidade (texto e tela) |
-| `shared/erros` | relator de erros (Sentry sem SDK) e `TelaErro` |
+| `shared/erros` | relator de erros (Sentry sem SDK: `dsn.ts`, `envelope.ts`), `TelaErro` e `LimiteDeErro` (o `ErrorBoundary` das rotas) |
 | `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
 | `shared/aparelho` | brilho da tela |
 | `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
-| `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho |
+| `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho (`useInteresses`) |
 | `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
-| `shared/navegacao` | as abas do app e o rodapé flutuante ligado às rotas (ADR 0049) |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useAnunciarAoMudar` |
+| `shared/navegacao` | as abas do app, o rodapé flutuante ligado às rotas (ADR 0049) e `PilhaDoApp` (as rotas e quem pode abrir cada uma) |
+| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
 
 ## Um papel por arquivo, e o nome diz o papel
+
+Todo arquivo do app e do kit tem **até 50 linhas de código**; linha em branco e comentário não contam, e testes e fixtures ficam de fora ([ADR 0054](docs/adr/0054-arquivos-de-ate-50-linhas.md)). Passou? Divida pelo papel: o provedor fica com o contexto e o estado vai para `useEstado<Nome>.ts`; regra pura vai para um arquivo por assunto; parte de tela vira peça com nome.
 
 Nome de variável, parâmetro e função vai por extenso, em português: `falha` no `catch`, `candidata` no `find`, `servidor` no teste. O lint recusa nome de uma letra no app e no kit ([ADR 0053](docs/adr/0053-nomes-por-extenso.md)); só o `_` do parâmetro ignorado passa.
 
@@ -66,7 +68,7 @@ Dentro de `features/<x>/`:
 | --- | --- | --- |
 | `Tela<Nome>.tsx` | **uma** tela, que recebe navegação e portas por props | outra tela, chamada HTTP direta, regra de negócio |
 | `Fluxo<Nome>.tsx` | tela com passos e estado próprio | os passos, que ficam em `etapas.tsx` (`Etapa<Nome>`) |
-| `Provedor<Nome>.tsx` | contexto React e o hook `use<Nome>` | JSX de tela |
+| `Provedor<Nome>.tsx` | contexto React e o hook `use<Nome>` | JSX de tela, estado e efeitos (vão para `useEstado<Nome>.ts`) |
 | `<Peca>.tsx` (ex.: `CartaoAtividade.tsx`) | **uma** peça visual só desta feature, feita com o kit e com o nome do que exporta ([ADR 0051](docs/adr/0051-agenda-do-design-e-pecas-em-arquivos-proprios.md)). O `componentes.tsx` antigo de cada feature se divide assim quando ela é redesenhada | peça genérica (essa vai para o kit) |
 | `modelo.ts` | tipos e regras puras | React, I/O, `fetch` |
 | `api.ts` | chamadas HTTP da feature | tipos de domínio, formatação, cofre |
