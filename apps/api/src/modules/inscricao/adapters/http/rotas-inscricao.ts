@@ -23,10 +23,10 @@ const STATUS: Readonly<Record<CodigoErroInscricao, number>> = {
   pagamento_recusado: 402,
 };
 
-function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+function traduzir(manipular: (requisicao: Requisicao) => Promise<Resposta>) {
   return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(requisicao);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroInscricao) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;

@@ -1,30 +1,12 @@
 /** Casos de uso do assistente: ler a versão publicada, publicar e avaliar. */
 import { ErroGrafo, eResposta, validarCanais, validarGrafo } from '../domain/grafo.ts';
+import { objeto } from '../domain/campos.ts';
 import type { Assistente } from '../domain/grafo.ts';
+import { ErroAssistente } from './portas.ts';
+import type { RepositorioAssistente } from './portas.ts';
 
-export interface RepositorioAssistente {
-  eventoId(slug: string, pessoaId: string | null): Promise<string | null>;
-  podePublicar(pessoaId: string, eventoId: string): Promise<boolean>;
-  atual(eventoId: string, pessoaId: string | null): Promise<Assistente | null>;
-  versao(eventoId: string, versao: number): Promise<Assistente | null>;
-  /** Grava como próxima versão e devolve o número. */
-  publicar(pessoaId: string, eventoId: string, a: Omit<Assistente, 'versao' | 'publicadoEm'>): Promise<number>;
-  avaliar(eventoId: string, versao: number, respostaId: string, util: boolean): Promise<void>;
-}
-
-export type CodigoErroAssistente = 'evento_inexistente' | 'sem_assistente' | 'sem_papel' | 'dados_invalidos';
-
-export class ErroAssistente extends Error {
-  readonly codigo: CodigoErroAssistente;
-
-  constructor(codigo: CodigoErroAssistente, mensagem: string) {
-    super(mensagem);
-    this.name = 'ErroAssistente';
-    this.codigo = codigo;
-  }
-}
-
-const objeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+export { ErroAssistente } from './portas.ts';
+export type { CodigoErroAssistente, RepositorioAssistente } from './portas.ts';
 
 export class AssistenteServico {
   readonly #repositorio: RepositorioAssistente;
@@ -40,9 +22,9 @@ export class AssistenteServico {
   }
 
   async atual(slug: string, pessoaId: string | null): Promise<Assistente> {
-    const a = await this.#repositorio.atual(await this.#evento(slug, pessoaId), pessoaId);
-    if (!a) throw new ErroAssistente('sem_assistente', 'A organização ainda não publicou o assistente deste evento.');
-    return a;
+    const assistente = await this.#repositorio.atual(await this.#evento(slug, pessoaId), pessoaId);
+    if (!assistente) throw new ErroAssistente('sem_assistente', 'A organização ainda não publicou o assistente deste evento.');
+    return assistente;
   }
 
   async publicar(pessoaId: string, slug: string, corpo: unknown): Promise<number> {
@@ -51,22 +33,21 @@ export class AssistenteServico {
     try {
       if (!objeto(corpo)) throw new ErroGrafo('Envie "grafo" e "canais".');
       return await this.#repositorio.publicar(pessoaId, eventoId, { grafo: validarGrafo(corpo['grafo']), canais: validarCanais(corpo['canais']) });
-    } catch (e) {
-      if (e instanceof ErroGrafo) throw new ErroAssistente('dados_invalidos', e.message);
-      throw e;
+    } catch (falha) {
+      if (falha instanceof ErroGrafo) throw new ErroAssistente('dados_invalidos', falha.message);
+      throw falha;
     }
   }
 
   /** Sem pessoa: a avaliação não guarda quem respondeu (feature 05). */
   async avaliar(slug: string, corpo: unknown): Promise<void> {
     const eventoId = await this.#evento(slug, null);
-    const c = objeto(corpo) ? corpo : {};
-    const { versao, respostaId, util } = c;
+    const { versao, respostaId, util } = objeto(corpo) ? corpo : {};
     if (typeof versao !== 'number' || !Number.isInteger(versao) || typeof respostaId !== 'string' || typeof util !== 'boolean') {
       throw new ErroAssistente('dados_invalidos', 'Envie versao, respostaId e util.');
     }
-    const a = await this.#repositorio.versao(eventoId, versao);
-    if (!a || !eResposta(a.grafo, respostaId)) throw new ErroAssistente('dados_invalidos', 'Resposta não encontrada nesta versão do assistente.');
+    const publicada = await this.#repositorio.versao(eventoId, versao);
+    if (!publicada || !eResposta(publicada.grafo, respostaId)) throw new ErroAssistente('dados_invalidos', 'Resposta não encontrada nesta versão do assistente.');
     await this.#repositorio.avaliar(eventoId, versao, respostaId, util);
   }
 }

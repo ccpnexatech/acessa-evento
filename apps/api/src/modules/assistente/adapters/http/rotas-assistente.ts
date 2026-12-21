@@ -11,10 +11,10 @@ import type { Identificacao } from '../../../programacao/adapters/http/rotas-pro
 
 const STATUS: Readonly<Record<CodigoErroAssistente, number>> = { evento_inexistente: 404, sem_assistente: 404, sem_papel: 403, dados_invalidos: 422 };
 
-function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+function traduzir(manipular: (requisicao: Requisicao) => Promise<Resposta>) {
   return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(requisicao);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroAssistente) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -26,11 +26,11 @@ export function registrarRotasAssistente(roteador: Roteador, servico: Assistente
   roteador
     .registrar('GET', '/eventos/:slug/assistente', traduzir(async (requisicao) => {
       const pessoa = await id.opcional(requisicao);
-      const a = await servico.atual(requisicao.parametros['slug'] ?? '', pessoa?.pessoaId ?? null);
-      const etag = `"v${a.versao}"`;
+      const assistente = await servico.atual(requisicao.parametros['slug'] ?? '', pessoa?.pessoaId ?? null);
+      const etag = `"v${assistente.versao}"`;
       const cabecalhos = { etag, 'cache-control': 'no-cache' };
       if (requisicao.cabecalhos['if-none-match'] === etag) return { status: 304, cabecalhos };
-      return { status: 200, cabecalhos, corpo: a };
+      return { status: 200, cabecalhos, corpo: assistente };
     }))
     .registrar('PUT', '/eventos/:slug/assistente', traduzir(async (requisicao) => {
       const { pessoaId } = await id.exigir(requisicao);

@@ -9,10 +9,10 @@ import type { Identificacao } from '../../../programacao/adapters/http/rotas-pro
 
 const STATUS: Readonly<Record<CodigoErroCredenciamento, number>> = { evento_inexistente: 404, sem_papel: 403, dados_invalidos: 422 };
 
-function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+function traduzir(manipular: (requisicao: Requisicao) => Promise<Resposta>) {
   return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(requisicao);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroCredenciamento) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;

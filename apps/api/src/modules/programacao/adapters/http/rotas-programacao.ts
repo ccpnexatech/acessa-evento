@@ -15,10 +15,10 @@ export interface Identificacao {
   opcional(requisicao: Requisicao): Promise<{ pessoaId: string } | null>;
 }
 
-function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+function traduzir(manipular: (requisicao: Requisicao) => Promise<Resposta>) {
   return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(requisicao);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroProgramacao) throw new ErroHttp(404, erro.codigo, erro.message);
       throw erro;
@@ -34,11 +34,11 @@ export function registrarRotasProgramacao(roteador: Roteador, servico: Programac
     .registrar('GET', '/eventos/:slug/agenda', traduzir(async (requisicao) => {
       const pessoa = await id.opcional(requisicao);
       const conhecida = /^"([0-9a-f]{32})"$/.exec(requisicao.cabecalhos['if-none-match'] ?? '')?.[1] ?? null;
-      const r = await servico.agenda(parametro(requisicao, 'slug'), pessoa?.pessoaId ?? null, conhecida);
+      const agenda = await servico.agenda(parametro(requisicao, 'slug'), pessoa?.pessoaId ?? null, conhecida);
       // Rascunho visto por quem organiza não pode ir para cache compartilhado.
-      const cabecalhos = { etag: etag(r.versao), 'cache-control': pessoa ? 'private, no-cache' : 'public, no-cache' };
-      if (!r.modificada) return { status: 304, cabecalhos };
-      return { status: 200, cabecalhos, corpo: { evento: r.evento, atividades: r.atividades, versao: r.versao } };
+      const cabecalhos = { etag: etag(agenda.versao), 'cache-control': pessoa ? 'private, no-cache' : 'public, no-cache' };
+      if (!agenda.modificada) return { status: 304, cabecalhos };
+      return { status: 200, cabecalhos, corpo: { evento: agenda.evento, atividades: agenda.atividades, versao: agenda.versao } };
     }))
     .registrar('GET', '/eventos/:slug/favoritos', traduzir(async (requisicao) => {
       const { pessoaId } = await id.exigir(requisicao);
