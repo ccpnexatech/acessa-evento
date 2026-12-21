@@ -62,40 +62,40 @@ export interface DependenciasFeira {
 const CONTEXTO_EMAIL = 'pessoa.email';
 
 export class FeiraServico {
-  readonly #d: DependenciasFeira;
+  readonly #dependencias: DependenciasFeira;
 
-  constructor(d: DependenciasFeira) {
-    this.#d = d;
+  constructor(dependencias: DependenciasFeira) {
+    this.#dependencias = dependencias;
   }
 
   async #evento(pessoaId: string, slug: string): Promise<EventoFeira> {
-    const evento = await this.#d.repositorio.evento(pessoaId, slug);
+    const evento = await this.#dependencias.repositorio.evento(pessoaId, slug);
     if (!evento) throw new ErroDominio('nao_encontrado', 'Evento não encontrado.');
     return evento;
   }
 
   async #participacao(pessoaId: string, id: string): Promise<Participacao> {
-    const p = await this.#d.repositorio.participacao(pessoaId, exigirUuid(id, 'Parceiro'));
+    const p = await this.#dependencias.repositorio.participacao(pessoaId, exigirUuid(id, 'Parceiro'));
     if (!p) throw new ErroDominio('nao_encontrado', 'Parceiro não encontrado.');
     return p;
   }
 
   #auditar(atorId: string, acao: string, dados: Record<string, unknown>): Promise<void> {
-    return this.#d.auditoria.registrar({ atorId, acao, dados });
+    return this.#dependencias.auditoria.registrar({ atorId, acao, dados });
   }
 
   // ------------------------------------------------------------ organização
 
   async feira(pessoaId: string, slug: string) {
     const evento = await this.#evento(pessoaId, slug);
-    return { parceiros: await this.#d.repositorio.parceirosDoEvento(pessoaId, evento.id) };
+    return { parceiros: await this.#dependencias.repositorio.parceirosDoEvento(pessoaId, evento.id) };
   }
 
   async analisarMontagem(pessoaId: string, slug: string, participacaoId: string, corpo: unknown): Promise<void> {
     const { aprovar, observacao } = validarAnalise(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const id = exigirUuid(participacaoId, 'Parceiro');
-    if (!(await this.#d.repositorio.analisarMontagem(pessoaId, id, aprovar, observacao))) {
+    if (!(await this.#dependencias.repositorio.analisarMontagem(pessoaId, id, aprovar, observacao))) {
       throw new ErroDominio('regra', 'Esta montagem não está em análise, ou você não pode analisá-la.');
     }
     await this.#auditar(pessoaId, 'montagem.analisar', { eventoId: evento.id, parceiroEventoId: id, aprovar });
@@ -105,20 +105,20 @@ export class FeiraServico {
     const situacao = validarSituacaoDoPedido(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const id = exigirUuid(pedidoId, 'Pedido');
-    if (!(await this.#d.repositorio.situacaoDoPedido(pessoaId, evento.id, id, situacao))) throw new ErroDominio('nao_encontrado', 'Pedido não encontrado.');
+    if (!(await this.#dependencias.repositorio.situacaoDoPedido(pessoaId, evento.id, id, situacao))) throw new ErroDominio('nao_encontrado', 'Pedido não encontrado.');
     await this.#auditar(pessoaId, 'servico.situacao', { eventoId: evento.id, pedidoId: id, situacao });
   }
 
   // ----------------------------------------------------------------- portal
 
   portal(pessoaId: string): Promise<Participacao[]> {
-    return this.#d.repositorio.minhasParticipacoes(pessoaId);
+    return this.#dependencias.repositorio.minhasParticipacoes(pessoaId);
   }
 
   /** Tudo o que o expositor vê do seu espaço: resumo calculado, estandes, marca, serviços, montagem, equipe e contratos. */
   async participacao(pessoaId: string, id: string) {
     const p = await this.#participacao(pessoaId, id);
-    const r = this.#d.repositorio;
+    const r = this.#dependencias.repositorio;
     const [resumo, niveis, estandes, perfil, pedidos, montagem, equipe, contratos] = await Promise.all([
       r.resumo(pessoaId, p.id), r.niveis(pessoaId, p.evento.id), r.estandesDe(pessoaId, p.id), r.perfil(pessoaId, p.id),
       r.pedidos(pessoaId, p.id), r.montagem(pessoaId, p.id), r.equipe(pessoaId, p.id), r.contratosDe(pessoaId, p.id),
@@ -141,7 +141,7 @@ export class FeiraServico {
   async reservar(pessoaId: string, id: string, estandeId: string): Promise<void> {
     const p = await this.#participacao(pessoaId, id);
     const estande = exigirUuid(estandeId, 'Estande');
-    if (!(await this.#d.repositorio.reservar(pessoaId, estande, p.id))) {
+    if (!(await this.#dependencias.repositorio.reservar(pessoaId, estande, p.id))) {
       throw new ErroDominio('conflito', 'Este estande acabou de ser reservado. Escolha outro.');
     }
     await this.#auditar(pessoaId, 'estande.reservar', { eventoId: p.evento.id, parceiroEventoId: p.id, estandeId: estande });
@@ -150,7 +150,7 @@ export class FeiraServico {
   async liberar(pessoaId: string, id: string, estandeId: string): Promise<void> {
     const p = await this.#participacao(pessoaId, id);
     const estande = exigirUuid(estandeId, 'Estande');
-    if (!(await this.#d.repositorio.liberar(pessoaId, estande))) {
+    if (!(await this.#dependencias.repositorio.liberar(pessoaId, estande))) {
       throw new ErroDominio('regra', 'Este estande não pode ser liberado por você. Estande vendido só a organização libera.');
     }
     await this.#auditar(pessoaId, 'estande.liberar', { eventoId: p.evento.id, parceiroEventoId: p.id, estandeId: estande });
@@ -159,28 +159,28 @@ export class FeiraServico {
   async salvarPerfil(pessoaId: string, id: string, corpo: unknown): Promise<void> {
     const valores = validarPerfil(corpo);
     const p = await this.#participacao(pessoaId, id);
-    await this.#d.repositorio.salvarPerfil(pessoaId, p, valores);
+    await this.#dependencias.repositorio.salvarPerfil(pessoaId, p, valores);
     await this.#auditar(pessoaId, 'perfil_expositor.salvar', { eventoId: p.evento.id, parceiroEventoId: p.id, publicado: valores['publicado'] });
   }
 
   async pedirServico(pessoaId: string, id: string, servicoId: string, corpo: unknown): Promise<Linha> {
     const quantidade = validarQuantidade(corpo);
     const p = await this.#participacao(pessoaId, id);
-    const pedido = await this.#d.repositorio.pedirServico(pessoaId, p, exigirUuid(servicoId, 'Serviço'), quantidade);
+    const pedido = await this.#dependencias.repositorio.pedirServico(pessoaId, p, exigirUuid(servicoId, 'Serviço'), quantidade);
     await this.#auditar(pessoaId, 'servico.pedir', { eventoId: p.evento.id, parceiroEventoId: p.id, servicoId, quantidade });
     return pedido;
   }
 
   async cancelarPedido(pessoaId: string, id: string, servicoId: string): Promise<void> {
     const p = await this.#participacao(pessoaId, id);
-    if (!(await this.#d.repositorio.cancelarPedido(pessoaId, p.id, exigirUuid(servicoId, 'Serviço')))) throw new ErroDominio('nao_encontrado', 'Pedido não encontrado.');
+    if (!(await this.#dependencias.repositorio.cancelarPedido(pessoaId, p.id, exigirUuid(servicoId, 'Serviço')))) throw new ErroDominio('nao_encontrado', 'Pedido não encontrado.');
     await this.#auditar(pessoaId, 'servico.cancelar', { eventoId: p.evento.id, parceiroEventoId: p.id, servicoId });
   }
 
   async salvarMontagem(pessoaId: string, id: string, corpo: unknown): Promise<Linha> {
     const dados = validarMontagem(corpo);
     const p = await this.#participacao(pessoaId, id);
-    const montagem = await this.#d.repositorio.salvarMontagem(pessoaId, p, dados);
+    const montagem = await this.#dependencias.repositorio.salvarMontagem(pessoaId, p, dados);
     await this.#auditar(pessoaId, 'montagem.salvar', { eventoId: p.evento.id, parceiroEventoId: p.id, tipo: dados.tipo });
     return montagem;
   }
@@ -191,17 +191,17 @@ export class FeiraServico {
     const email = validarEmailDeConvite(x['email']);
     const papel = x['papel'] === 'responsavel' ? 'responsavel' : 'equipe';
     const p = await this.#participacao(pessoaId, id);
-    const convite = await this.#d.repositorio.convidar(pessoaId, p, this.#d.protecao.cifrar(email, CONTEXTO_EMAIL), this.#d.protecao.indice(email, CONTEXTO_EMAIL), papel);
+    const convite = await this.#dependencias.repositorio.convidar(pessoaId, p, this.#dependencias.protecao.cifrar(email, CONTEXTO_EMAIL), this.#dependencias.protecao.indice(email, CONTEXTO_EMAIL), papel);
     await this.#auditar(pessoaId, 'convite.criar', { eventoId: p.evento.id, parceiroEventoId: p.id, conviteId: convite.id, papeis: [papel] });
     const { assunto, texto } = textoDoConvite({ organizacao: p.evento.organizacao, evento: p.evento.nome, parceiro: p.parceiro, papeis: [papel] });
-    await this.#d.enviarEmail(email, assunto, texto).catch(() => undefined);
+    await this.#dependencias.enviarEmail(email, assunto, texto).catch(() => undefined);
     return convite;
   }
 
   async emitirCredencial(pessoaId: string, id: string, corpo: unknown): Promise<{ id: string }> {
     const alvo = exigirUuid(String((corpo as { pessoaId?: unknown } | null)?.pessoaId ?? ''), 'Pessoa');
     const p = await this.#participacao(pessoaId, id);
-    const credencialId = await this.#d.repositorio.emitirCredencial(pessoaId, p.id, alvo);
+    const credencialId = await this.#dependencias.repositorio.emitirCredencial(pessoaId, p.id, alvo);
     await this.#auditar(pessoaId, 'credencial.emitir', { eventoId: p.evento.id, parceiroEventoId: p.id, credencialId, categoria: p.categoria });
     return { id: credencialId };
   }
@@ -209,7 +209,7 @@ export class FeiraServico {
   // ---------------------------------------------------------------- público
 
   async expositores(pessoaId: string | null, slug: string) {
-    const r = await this.#d.repositorio.expositores(pessoaId, slug);
+    const r = await this.#dependencias.repositorio.expositores(pessoaId, slug);
     if (!r) throw new ErroDominio('nao_encontrado', 'Evento não encontrado.');
     return r;
   }
@@ -218,13 +218,13 @@ export class FeiraServico {
 
   async contratos(pessoaId: string, slug: string) {
     const evento = await this.#evento(pessoaId, slug);
-    return { contratos: await this.#d.repositorio.contratos(pessoaId, evento.id) };
+    return { contratos: await this.#dependencias.repositorio.contratos(pessoaId, evento.id) };
   }
 
   async criarContrato(pessoaId: string, slug: string, corpo: unknown): Promise<{ id: string }> {
     const dados = validarNovoContrato(corpo);
     const evento = await this.#evento(pessoaId, slug);
-    const r = await this.#d.repositorio.criarContrato(pessoaId, evento.id, dados);
+    const r = await this.#dependencias.repositorio.criarContrato(pessoaId, evento.id, dados);
     if (r === 'modelo_inexistente') throw new ErroDominio('dados_invalidos', 'Modelo: escolha um modelo da organização.');
     await this.#auditar(pessoaId, 'contrato.criar', { eventoId: evento.id, contratoId: r.id, via: dados.via });
     return r;
@@ -234,7 +234,7 @@ export class FeiraServico {
     const valores = validarAlteracaoDeContrato(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const contratoId = exigirUuid(id, 'Contrato');
-    if (!(await this.#d.repositorio.alterarContrato(pessoaId, evento.id, contratoId, valores))) throw new ErroDominio('nao_encontrado', 'Contrato não encontrado.');
+    if (!(await this.#dependencias.repositorio.alterarContrato(pessoaId, evento.id, contratoId, valores))) throw new ErroDominio('nao_encontrado', 'Contrato não encontrado.');
     await this.#auditar(pessoaId, 'contrato.alterar', { eventoId: evento.id, contratoId, campos: Object.keys(valores) });
   }
 
@@ -247,24 +247,24 @@ export class FeiraServico {
   }
 
   enviarContrato(pessoaId: string, id: string): Promise<void> {
-    return this.#mudar(pessoaId, id, 'enviar', (c) => this.#d.repositorio.enviarContrato(pessoaId, c));
+    return this.#mudar(pessoaId, id, 'enviar', (c) => this.#dependencias.repositorio.enviarContrato(pessoaId, c));
   }
 
   cancelarContrato(pessoaId: string, id: string): Promise<void> {
-    return this.#mudar(pessoaId, id, 'cancelar', (c) => this.#d.repositorio.cancelarContrato(pessoaId, c));
+    return this.#mudar(pessoaId, id, 'cancelar', (c) => this.#dependencias.repositorio.cancelarContrato(pessoaId, c));
   }
 
   /** Aceite no app por quem contrata (sem protocolo) ou registro da organização (com protocolo). O banco confere quem pode cada um. */
   async assinarContrato(pessoaId: string, id: string, corpo: unknown, comProtocolo: boolean): Promise<void> {
     const referencia = comProtocolo ? validarReferencia(corpo) : null;
     const contratoId = exigirUuid(id, 'Contrato');
-    if (!(await this.#d.repositorio.assinarContrato(pessoaId, contratoId, referencia))) {
+    if (!(await this.#dependencias.repositorio.assinarContrato(pessoaId, contratoId, referencia))) {
       throw new ErroDominio('regra', 'Este contrato não está aguardando assinatura.');
     }
     await this.#auditar(pessoaId, 'contrato.assinar', { contratoId, via: comProtocolo ? 'registro' : 'aceite_no_app' });
   }
 
   async meusContratos(pessoaId: string) {
-    return { contratos: await this.#d.repositorio.meusContratos(pessoaId) };
+    return { contratos: await this.#dependencias.repositorio.meusContratos(pessoaId) };
   }
 }

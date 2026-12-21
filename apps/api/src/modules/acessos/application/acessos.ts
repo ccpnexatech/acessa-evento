@@ -73,14 +73,14 @@ const PAPEIS_DE_PORTAO = ['dono', 'admin', 'credenciamento', 'operacao'];
 export const LIMITE_SEM_SINCRONIZAR_MS = 30 * 60_000;
 
 export class AcessosServico {
-  readonly #d: DependenciasAcessos;
+  readonly #dependencias: DependenciasAcessos;
 
-  constructor(d: DependenciasAcessos) {
-    this.#d = d;
+  constructor(dependencias: DependenciasAcessos) {
+    this.#dependencias = dependencias;
   }
 
   async #evento(pessoaId: string, slug: string, papeis?: readonly string[]): Promise<EventoAcessos> {
-    const evento = await this.#d.repositorio.evento(pessoaId, slug);
+    const evento = await this.#dependencias.repositorio.evento(pessoaId, slug);
     if (!evento || evento.papeis.length === 0) throw new ErroDominio('nao_encontrado', 'Evento não encontrado.');
     if (papeis && !evento.papeis.some((p) => papeis.includes(p))) {
       throw new ErroDominio('sem_permissao', 'Só a equipe de portão do evento pode fazer isso.');
@@ -90,22 +90,22 @@ export class AcessosServico {
 
   async regras(pessoaId: string, slug: string): Promise<{ regras: Regra[] }> {
     const evento = await this.#evento(pessoaId, slug);
-    return { regras: await this.#d.repositorio.regras(pessoaId, evento.id) };
+    return { regras: await this.#dependencias.repositorio.regras(pessoaId, evento.id) };
   }
 
   async definirRegras(pessoaId: string, slug: string, zonaId: string, corpo: unknown): Promise<void> {
     const regras = validarRegras(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const zona = exigirUuid(zonaId, 'Zona');
-    if (!(await this.#d.repositorio.definirRegras(pessoaId, evento.id, zona, regras))) throw new ErroDominio('nao_encontrado', 'Zona não encontrada neste evento.');
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'zona.regras', dados: { eventoId: evento.id, zonaId: zona, categorias: regras.map((r) => r.categoria) } });
+    if (!(await this.#dependencias.repositorio.definirRegras(pessoaId, evento.id, zona, regras))) throw new ErroDominio('nao_encontrado', 'Zona não encontrada neste evento.');
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'zona.regras', dados: { eventoId: evento.id, zonaId: zona, categorias: regras.map((r) => r.categoria) } });
   }
 
   async credenciais(pessoaId: string, slug: string) {
     const evento = await this.#evento(pessoaId, slug, PAPEIS_DE_PORTAO);
     const [credenciais, excecoes] = await Promise.all([
-      this.#d.repositorio.credenciais(pessoaId, evento.id),
-      this.#d.repositorio.excecoes(pessoaId, evento.id),
+      this.#dependencias.repositorio.credenciais(pessoaId, evento.id),
+      this.#dependencias.repositorio.excecoes(pessoaId, evento.id),
     ]);
     return { credenciais, excecoes };
   }
@@ -115,9 +115,9 @@ export class AcessosServico {
     const { emailBruto, categoria } = validarEmissao(corpo);
     const email = validarEmailDeConvite(emailBruto);
     const evento = await this.#evento(pessoaId, slug);
-    const alvo = await this.#d.repositorio.garantirPessoa(pessoaId, this.#d.protecao.cifrar(email, CONTEXTO_EMAIL), this.#d.protecao.indice(email, CONTEXTO_EMAIL));
-    const id = await this.#d.repositorio.emitir(pessoaId, evento.id, alvo, categoria);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.emitir', dados: { eventoId: evento.id, credencialId: id, categoria } });
+    const alvo = await this.#dependencias.repositorio.garantirPessoa(pessoaId, this.#dependencias.protecao.cifrar(email, CONTEXTO_EMAIL), this.#dependencias.protecao.indice(email, CONTEXTO_EMAIL));
+    const id = await this.#dependencias.repositorio.emitir(pessoaId, evento.id, alvo, categoria);
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.emitir', dados: { eventoId: evento.id, credencialId: id, categoria } });
     return { id };
   }
 
@@ -125,39 +125,39 @@ export class AcessosServico {
     const motivo = validarMotivo(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const id = exigirUuid(credencialId, 'Credencial');
-    if (!(await this.#d.repositorio.revogar(pessoaId, evento.id, id, motivo))) {
+    if (!(await this.#dependencias.repositorio.revogar(pessoaId, evento.id, id, motivo))) {
       throw new ErroDominio('nao_encontrado', 'Credencial não encontrada, já cancelada ou você não pode cancelá-la.');
     }
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.revogar', dados: { eventoId: evento.id, credencialId: id, motivo } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.revogar', dados: { eventoId: evento.id, credencialId: id, motivo } });
   }
 
   async definirExcecao(pessoaId: string, slug: string, credencialId: string, zonaId: string, corpo: unknown): Promise<void> {
     const { efeito, motivo } = validarExcecao(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const [credencial, zona] = [exigirUuid(credencialId, 'Credencial'), exigirUuid(zonaId, 'Zona')];
-    await this.#d.repositorio.definirExcecao(pessoaId, evento.id, credencial, zona, efeito, motivo);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.excecao', dados: { eventoId: evento.id, credencialId: credencial, zonaId: zona, efeito, motivo } });
+    await this.#dependencias.repositorio.definirExcecao(pessoaId, evento.id, credencial, zona, efeito, motivo);
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.excecao', dados: { eventoId: evento.id, credencialId: credencial, zonaId: zona, efeito, motivo } });
   }
 
   async removerExcecao(pessoaId: string, slug: string, credencialId: string, zonaId: string): Promise<void> {
     const evento = await this.#evento(pessoaId, slug);
     const [credencial, zona] = [exigirUuid(credencialId, 'Credencial'), exigirUuid(zonaId, 'Zona')];
-    if (!(await this.#d.repositorio.removerExcecao(pessoaId, evento.id, credencial, zona))) throw new ErroDominio('nao_encontrado', 'Exceção não encontrada.');
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.excecao_remover', dados: { eventoId: evento.id, credencialId: credencial, zonaId: zona } });
+    if (!(await this.#dependencias.repositorio.removerExcecao(pessoaId, evento.id, credencial, zona))) throw new ErroDominio('nao_encontrado', 'Exceção não encontrada.');
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'credencial.excecao_remover', dados: { eventoId: evento.id, credencialId: credencial, zonaId: zona } });
   }
 
   /** Tudo o que o leitor precisa para decidir sem internet (ADR 0026). */
   async pacote(pessoaId: string, slug: string) {
     const evento = await this.#evento(pessoaId, slug, PAPEIS_DE_PORTAO);
-    const r = this.#d.repositorio;
+    const r = this.#dependencias.repositorio;
     const [credenciais, zonas, regras, excecoes, pontos, meias] = await Promise.all([
       r.credenciais(pessoaId, evento.id), r.zonas(pessoaId, evento.id), r.regras(pessoaId, evento.id),
       r.excecoes(pessoaId, evento.id), r.pontos(pessoaId, evento.id), r.meias(pessoaId, evento.id),
     ]);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'acessos.pacote', dados: { eventoId: evento.id, credenciais: credenciais.length } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'acessos.pacote', dados: { eventoId: evento.id, credenciais: credenciais.length } });
     return {
       evento: { id: evento.id, slug: evento.slug, nome: evento.nome, inicio: evento.inicio, fim: evento.fim },
-      chaves: [{ kid: this.#d.assinador.kid, publica: this.#d.assinador.chavePublica }],
+      chaves: [{ kid: this.#dependencias.assinador.kid, publica: this.#dependencias.assinador.chavePublica }],
       credenciais,
       zonas,
       regras,
@@ -165,17 +165,17 @@ export class AcessosServico {
       excecoes: excecoes.map(({ credencialId, zonaId, efeito }) => ({ credencialId, zonaId, efeito })),
       pontos,
       meias: meias.map((m) => ({ ...m, documento: DOCUMENTO_DA_MEIA[m.motivo] ?? 'documento que comprove a meia-entrada' })),
-      geradoEm: new Date(this.#d.agoraMs()).toISOString(),
+      geradoEm: new Date(this.#dependencias.agoraMs()).toISOString(),
     };
   }
 
   async sincronizar(pessoaId: string, slug: string, corpo: unknown): Promise<{ id: string; situacao: SituacaoLeitura }[]> {
     const evento = await this.#evento(pessoaId, slug, PAPEIS_DE_PORTAO);
-    const lote = validarLeituras(corpo, this.#d.agoraMs());
-    const { novas, situacao } = await this.#d.repositorio.registrar(pessoaId, evento.id, lote);
+    const lote = validarLeituras(corpo, this.#dependencias.agoraMs());
+    const { novas, situacao } = await this.#dependencias.repositorio.registrar(pessoaId, evento.id, lote);
     for (const l of lote) {
       if (l.metodo === 'manual' && novas.includes(l.id)) {
-        await this.#d.auditoria.registrar({
+        await this.#dependencias.auditoria.registrar({
           atorId: pessoaId, acao: 'leitura.manual',
           dados: { eventoId: evento.id, credencialId: l.credencialId, ingressoId: l.ingressoId, pontoId: l.pontoId, resultado: l.resultado },
         });
@@ -183,7 +183,7 @@ export class AcessosServico {
     }
     // Cada ponto que mandou leituras acabou de falar com a API: vale como sincronização.
     for (const pontoId of new Set(lote.map((l) => l.pontoId).filter((p): p is string => p !== null))) {
-      await this.#d.repositorio.marcarSincronizado(pessoaId, pontoId).catch(() => undefined);
+      await this.#dependencias.repositorio.marcarSincronizado(pessoaId, pontoId).catch(() => undefined);
     }
     return lote.map((l) => ({ id: l.id, situacao: situacao.get(l.id) ?? 'ignorada' }));
   }
@@ -192,18 +192,18 @@ export class AcessosServico {
     const resultado = validarConferencia(corpo);
     const evento = await this.#evento(pessoaId, slug);
     const meiaId = exigirUuid(id, 'Declaração');
-    if (!(await this.#d.repositorio.conferirMeia(pessoaId, evento.id, meiaId, resultado))) {
+    if (!(await this.#dependencias.repositorio.conferirMeia(pessoaId, evento.id, meiaId, resultado))) {
       throw new ErroDominio('nao_encontrado', 'Declaração de meia-entrada não encontrada, ou você não pode conferi-la.');
     }
     // O motivo é dado sensível: a auditoria guarda só que houve conferência e o resultado.
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'meia.conferir', dados: { eventoId: evento.id, resultado } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'meia.conferir', dados: { eventoId: evento.id, resultado } });
   }
 
   /** "Chegou o dia": entradas registradas por ponto e o que pede atenção. Nunca lotação. */
   async hoje(pessoaId: string, slug: string) {
     const evento = await this.#evento(pessoaId, slug);
-    const [pontos, numeros] = await Promise.all([this.#d.repositorio.hoje(pessoaId, evento.id), this.#d.repositorio.numeros(pessoaId, evento.id)]);
-    const agora = this.#d.agoraMs();
+    const [pontos, numeros] = await Promise.all([this.#dependencias.repositorio.hoje(pessoaId, evento.id), this.#dependencias.repositorio.numeros(pessoaId, evento.id)]);
+    const agora = this.#dependencias.agoraMs();
     return {
       numeros,
       pontos: pontos.map((p) => {
@@ -219,19 +219,19 @@ export class AcessosServico {
 
   /** Avisos da organização para a categoria de quem pergunta. A política do banco escolhe quais; aqui só se pede. */
   async avisos(pessoaId: string, slug: string): Promise<{ avisos: AvisoRecebido[] }> {
-    const avisos = await this.#d.repositorio.avisos(pessoaId, slug);
+    const avisos = await this.#dependencias.repositorio.avisos(pessoaId, slug);
     if (!avisos) throw new ErroDominio('nao_encontrado', 'Evento não encontrado.');
     return { avisos };
   }
 
   /** Credenciais da própria pessoa, cada uma com o QR assinado que funciona sem internet. */
   async minhas(pessoaId: string) {
-    const credenciais = await this.#d.repositorio.minhas(pessoaId);
+    const credenciais = await this.#dependencias.repositorio.minhas(pessoaId);
     return {
       credenciais: credenciais.map((c) => ({
         ...c,
         qr: c.revogada ? null : emitirToken(
-          { ...(c.ingressoId ? { i: c.ingressoId } : { c: c.id }), e: c.evento.id, x: validadeDoEvento(c.evento.fim) }, this.#d.assinador),
+          { ...(c.ingressoId ? { i: c.ingressoId } : { c: c.id }), e: c.evento.id, x: validadeDoEvento(c.evento.fim) }, this.#dependencias.assinador),
       })),
     };
   }

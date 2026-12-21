@@ -77,37 +77,37 @@ export interface DependenciasOrganizacao {
 const CONTEXTO_EMAIL = 'pessoa.email';
 
 export class OrganizacaoServico {
-  readonly #d: DependenciasOrganizacao;
+  readonly #dependencias: DependenciasOrganizacao;
 
-  constructor(d: DependenciasOrganizacao) {
-    this.#d = d;
+  constructor(dependencias: DependenciasOrganizacao) {
+    this.#dependencias = dependencias;
   }
 
   /** Ponto de partida do app: o que a pessoa organiza e os convites esperando resposta. */
   async inicio(pessoaId: string) {
     const [organizacoes, eventos, convites] = await Promise.all([
-      this.#d.repositorio.organizacoes(pessoaId),
-      this.#d.repositorio.eventos(pessoaId),
-      this.#d.repositorio.convitesPendentes(pessoaId),
+      this.#dependencias.repositorio.organizacoes(pessoaId),
+      this.#dependencias.repositorio.eventos(pessoaId),
+      this.#dependencias.repositorio.convitesPendentes(pessoaId),
     ]);
     return { organizacoes, eventos, convites };
   }
 
   async criarOrganizacao(pessoaId: string, corpo: unknown): Promise<{ id: string }> {
-    const id = await this.#d.repositorio.criarOrganizacao(pessoaId, validarOrganizacao(corpo));
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'organizacao.criar', dados: { organizacaoId: id } });
+    const id = await this.#dependencias.repositorio.criarOrganizacao(pessoaId, validarOrganizacao(corpo));
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'organizacao.criar', dados: { organizacaoId: id } });
     return { id };
   }
 
   async criarEvento(pessoaId: string, organizacaoId: string, corpo: unknown): Promise<{ id: string; slug: string }> {
     const valores = validarNovoEvento(corpo);
-    const evento = await this.#d.repositorio.criarEvento(pessoaId, exigirUuid(organizacaoId, 'Organização'), valores);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'evento.criar', dados: { eventoId: evento.id, demonstracao: valores['demonstracao'] === true } });
+    const evento = await this.#dependencias.repositorio.criarEvento(pessoaId, exigirUuid(organizacaoId, 'Organização'), valores);
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'evento.criar', dados: { eventoId: evento.id, demonstracao: valores['demonstracao'] === true } });
     return evento;
   }
 
   async #eventoDaEquipe(pessoaId: string, slug: string): Promise<EventoDetalhe> {
-    const evento = await this.#d.repositorio.evento(pessoaId, slug);
+    const evento = await this.#dependencias.repositorio.evento(pessoaId, slug);
     if (!evento) throw new ErroDominio('nao_encontrado', 'Evento não encontrado.');
     if (evento.papeis.length === 0) throw new ErroDominio('sem_permissao', 'Você não faz parte da equipe deste evento.');
     return evento;
@@ -117,8 +117,8 @@ export class OrganizacaoServico {
   async evento(pessoaId: string, slug: string) {
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
     const [prontidao, numeros] = await Promise.all([
-      this.#d.repositorio.prontidao(pessoaId, evento.id),
-      this.#d.repositorio.numeros(pessoaId, evento.id),
+      this.#dependencias.repositorio.prontidao(pessoaId, evento.id),
+      this.#dependencias.repositorio.numeros(pessoaId, evento.id),
     ]);
     return { evento, prontidao, numeros };
   }
@@ -126,10 +126,10 @@ export class OrganizacaoServico {
   async alterarEvento(pessoaId: string, slug: string, corpo: unknown): Promise<void> {
     const { valores, tema } = validarAlteracaoDeEvento(corpo);
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
-    if (!(await this.#d.repositorio.alterarEvento(pessoaId, evento.id, valores, tema))) {
+    if (!(await this.#dependencias.repositorio.alterarEvento(pessoaId, evento.id, valores, tema))) {
       throw new ErroDominio('sem_permissao', 'Só a administração do evento altera estes dados.');
     }
-    await this.#d.auditoria.registrar({
+    await this.#dependencias.auditoria.registrar({
       atorId: pessoaId,
       acao: valores['publicado'] === undefined ? 'evento.alterar' : (valores['publicado'] ? 'evento.publicar' : 'evento.despublicar'),
       dados: { eventoId: evento.id, campos: [...Object.keys(valores), ...(tema ? ['tema'] : [])] },
@@ -138,10 +138,10 @@ export class OrganizacaoServico {
 
   async equipe(pessoaId: string, slug: string) {
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
-    const membros = await this.#d.repositorio.equipe(pessoaId, evento.id);
+    const membros = await this.#dependencias.repositorio.equipe(pessoaId, evento.id);
     // Convites só aparecem para quem pode convidar; para os outros a lista vem vazia pela RLS.
-    const convites = (await this.#d.repositorio.convites(pessoaId, evento.id)).map((c) => ({
-      id: c.id, email: this.#d.protecao.decifrar(c.emailCifrado, CONTEXTO_EMAIL), papeis: c.papeis, expiraEm: c.expiraEm, situacao: c.situacao,
+    const convites = (await this.#dependencias.repositorio.convites(pessoaId, evento.id)).map((c) => ({
+      id: c.id, email: this.#dependencias.protecao.decifrar(c.emailCifrado, CONTEXTO_EMAIL), papeis: c.papeis, expiraEm: c.expiraEm, situacao: c.situacao,
     }));
     return { membros, convites, papeis: PAPEIS_EVENTO.map((p) => ({ papel: p, descricao: DESCRICAO_DOS_PAPEIS[p] })) };
   }
@@ -150,17 +150,17 @@ export class OrganizacaoServico {
     const dados = validarMembro(corpo);
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
     const alvo = exigirUuid(alvoId, 'Pessoa');
-    await this.#d.repositorio.definirMembro(pessoaId, evento.id, alvo, dados);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'equipe.definir', dados: { eventoId: evento.id, pessoaId: alvo, papeis: dados.papeis } });
+    await this.#dependencias.repositorio.definirMembro(pessoaId, evento.id, alvo, dados);
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'equipe.definir', dados: { eventoId: evento.id, pessoaId: alvo, papeis: dados.papeis } });
   }
 
   async removerMembro(pessoaId: string, slug: string, alvoId: string): Promise<void> {
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
     const alvo = exigirUuid(alvoId, 'Pessoa');
-    if (!(await this.#d.repositorio.removerMembro(pessoaId, evento.id, alvo))) {
+    if (!(await this.#dependencias.repositorio.removerMembro(pessoaId, evento.id, alvo))) {
       throw new ErroDominio('nao_encontrado', 'Pessoa não encontrada na equipe, ou você não pode removê-la.');
     }
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'equipe.remover', dados: { eventoId: evento.id, pessoaId: alvo } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'equipe.remover', dados: { eventoId: evento.id, pessoaId: alvo } });
   }
 
   async convidarParaEvento(pessoaId: string, slug: string, corpo: unknown): Promise<{ id: string; expiraEm: string }> {
@@ -171,7 +171,7 @@ export class OrganizacaoServico {
 
   async convidarParaOrganizacao(pessoaId: string, organizacaoId: string, corpo: unknown): Promise<{ id: string; expiraEm: string }> {
     const dados = validarConvite(corpo, PAPEIS_ORGANIZACAO);
-    const org = await this.#d.repositorio.organizacao(pessoaId, exigirUuid(organizacaoId, 'Organização'));
+    const org = await this.#dependencias.repositorio.organizacao(pessoaId, exigirUuid(organizacaoId, 'Organização'));
     if (!org) throw new ErroDominio('nao_encontrado', 'Organização não encontrada.');
     return this.#convidar(pessoaId, dados, { organizacaoId: org.id, eventoId: null }, { organizacao: org.nome, evento: null });
   }
@@ -180,36 +180,36 @@ export class OrganizacaoServico {
     pessoaId: string, dados: { email: string; papeis: string[] },
     alvo: { organizacaoId: string; eventoId: string | null }, nomes: { organizacao: string; evento: string | null },
   ): Promise<{ id: string; expiraEm: string }> {
-    const convite = await this.#d.repositorio.criarConvite(pessoaId, {
+    const convite = await this.#dependencias.repositorio.criarConvite(pessoaId, {
       ...alvo,
-      emailCifrado: this.#d.protecao.cifrar(dados.email, CONTEXTO_EMAIL),
-      emailHash: this.#d.protecao.indice(dados.email, CONTEXTO_EMAIL),
+      emailCifrado: this.#dependencias.protecao.cifrar(dados.email, CONTEXTO_EMAIL),
+      emailHash: this.#dependencias.protecao.indice(dados.email, CONTEXTO_EMAIL),
       papeis: dados.papeis,
     });
     // O e-mail convidado não vai para a auditoria: ela guarda quem convidou e para quê.
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'convite.criar', dados: { ...alvo, conviteId: convite.id, papeis: dados.papeis } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'convite.criar', dados: { ...alvo, conviteId: convite.id, papeis: dados.papeis } });
     const { assunto, texto } = textoDoConvite({ ...nomes, papeis: dados.papeis });
-    await this.#d.enviarEmail(dados.email, assunto, texto).catch(() => undefined);
+    await this.#dependencias.enviarEmail(dados.email, assunto, texto).catch(() => undefined);
     return convite;
   }
 
   async revogarConvite(pessoaId: string, id: string): Promise<void> {
     const conviteId = exigirUuid(id, 'Convite');
-    if (!(await this.#d.repositorio.revogarConvite(pessoaId, conviteId))) {
+    if (!(await this.#dependencias.repositorio.revogarConvite(pessoaId, conviteId))) {
       throw new ErroDominio('nao_encontrado', 'Convite não encontrado, já respondido ou você não pode cancelá-lo.');
     }
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'convite.revogar', dados: { conviteId } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'convite.revogar', dados: { conviteId } });
   }
 
   async aceitarConvite(pessoaId: string, id: string): Promise<void> {
     const conviteId = exigirUuid(id, 'Convite');
-    if (!(await this.#d.repositorio.aceitarConvite(pessoaId, conviteId))) {
+    if (!(await this.#dependencias.repositorio.aceitarConvite(pessoaId, conviteId))) {
       throw new ErroDominio('regra', 'Este convite não vale mais. Peça um novo a quem convidou.');
     }
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'convite.aceitar', dados: { conviteId } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'convite.aceitar', dados: { conviteId } });
   }
 
   convites(pessoaId: string): Promise<ConvitePendente[]> {
-    return this.#d.repositorio.convitesPendentes(pessoaId);
+    return this.#dependencias.repositorio.convitesPendentes(pessoaId);
   }
 }

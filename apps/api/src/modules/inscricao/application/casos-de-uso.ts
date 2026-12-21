@@ -87,34 +87,34 @@ export interface ResultadoInscricao {
 const RECUSADO = 'Pagamento não aprovado. Tente outro cartão ou pague com Pix.';
 
 export class InscricaoServico {
-  readonly #d: DependenciasInscricao;
+  readonly #dependencias: DependenciasInscricao;
 
-  constructor(d: DependenciasInscricao) {
-    this.#d = d;
+  constructor(dependencias: DependenciasInscricao) {
+    this.#dependencias = dependencias;
   }
 
   eventos(consulta: { recurso: string | null; tipo?: string | null; busca?: string | null }): Promise<ResumoEvento[]> {
-    return this.#d.repositorio.eventos(filtrosEventos({ recurso: consulta.recurso, tipo: consulta.tipo ?? null, busca: consulta.busca ?? null }));
+    return this.#dependencias.repositorio.eventos(filtrosEventos({ recurso: consulta.recurso, tipo: consulta.tipo ?? null, busca: consulta.busca ?? null }));
   }
 
   async evento(slug: string, pessoaId: string | null): Promise<DetalheEvento> {
-    const e = await this.#d.repositorio.evento(validarSlug(slug), pessoaId);
+    const e = await this.#dependencias.repositorio.evento(validarSlug(slug), pessoaId);
     if (!e) throw new ErroInscricao('evento_inexistente', 'Evento não encontrado.');
     return e;
   }
 
   async ingressos(pessoaId: string): Promise<Ingresso[]> {
-    return (await this.#d.repositorio.ingressos(pessoaId)).map((i) => this.#comQr(i));
+    return (await this.#dependencias.repositorio.ingressos(pessoaId)).map((i) => this.#comQr(i));
   }
 
   #comQr({ eventoId, ...i }: IngressoSalvo): Ingresso {
-    return { ...i, qr: emitirToken({ i: i.id, e: eventoId, x: validadeDoEvento(i.evento.fim) }, this.#d.assinador) };
+    return { ...i, qr: emitirToken({ i: i.id, e: eventoId, x: validadeDoEvento(i.evento.fim) }, this.#dependencias.assinador) };
   }
 
   async inscrever(pessoaId: string, slug: string, chaveBruta: string | undefined, corpo: unknown): Promise<ResultadoInscricao> {
     const chave = validarChave(chaveBruta);
     const dados = validarInscricao(corpo);
-    const repositorio = this.#d.repositorio;
+    const repositorio = this.#dependencias.repositorio;
 
     const anterior = await repositorio.pedidoPorChave(pessoaId, chave);
     if (anterior?.status === 'recusado') throw new ErroInscricao('pagamento_recusado', RECUSADO);
@@ -153,7 +153,7 @@ export class InscricaoServico {
     }
 
     // Se o provedor falhar aqui, o pedido segue pendente e a vaga presa: a mesma chave retoma daqui.
-    const cobranca = await this.#d.pagamento.cobrar({
+    const cobranca = await this.#dependencias.pagamento.cobrar({
       chave,
       valorCentavos: pedido.valorCentavos,
       metodo: pedido.metodo,
@@ -163,15 +163,15 @@ export class InscricaoServico {
 
     if (!cobranca.aprovado) {
       await repositorio.concluir(pessoaId, pedido.id, 'recusado', cobranca.referencia);
-      await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'pagamento.recusado', dados: { pedidoId: pedido.id, metodo: pedido.metodo } });
+      await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'pagamento.recusado', dados: { pedidoId: pedido.id, metodo: pedido.metodo } });
       throw new ErroInscricao('pagamento_recusado', RECUSADO);
     }
 
     const ingresso = await repositorio.concluir(pessoaId, pedido.id, 'aprovado', cobranca.referencia);
     if (!ingresso) throw new Error('Pedido aprovado sem ingresso emitido.');
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'inscricao.concluida', dados: { pedidoId: pedido.id, ingressoId: ingresso.id } });
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'inscricao.concluida', dados: { pedidoId: pedido.id, ingressoId: ingresso.id } });
     // Recibo é cortesia: falha no e-mail não desfaz a inscrição.
-    await this.#d.notificador
+    await this.#dependencias.notificador
       .recibo(pessoaId, { evento: evento.nome, tipo: tipo.nome, valorCentavos: pedido.valorCentavos, metodo: pedido.metodo, pedidoId: pedido.id })
       .catch(() => undefined);
     return { pedido: { ...pedido, status: 'aprovado' }, ingresso: this.#comQr(ingresso), novo: true };

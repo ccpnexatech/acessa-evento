@@ -30,20 +30,20 @@ const visao = (d: DependenciasConta, p: Pessoa): VisaoConta => ({
 });
 
 export class ObterConta {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   async executar(sessao: Sessao): Promise<VisaoConta> {
-    return visao(this.#d, await pessoaDaSessao(this.#d, sessao));
+    return visao(this.#dependencias, await pessoaDaSessao(this.#dependencias, sessao));
   }
 }
 
 export class ConcluirPrimeiroAcesso {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   async executar(sessao: Sessao, entrada: { nomeCracha: unknown; aceitaTermos: unknown; versaoTermos: unknown }): Promise<VisaoConta> {
@@ -54,52 +54,52 @@ export class ConcluirPrimeiroAcesso {
     if (entrada.versaoTermos !== VERSAO_TERMOS) {
       throw new ErroConta('termos_desatualizados', 'Os termos mudaram. Leia a versão nova antes de aceitar.');
     }
-    await pessoaDaSessao(this.#d, sessao);
-    await this.#d.pessoas.concluirPrimeiroAcesso(sessao.pessoaId, nome, VERSAO_TERMOS);
-    await this.#d.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.termos_aceitos', dados: { versao: VERSAO_TERMOS } });
-    return visao(this.#d, await pessoaDaSessao(this.#d, sessao));
+    await pessoaDaSessao(this.#dependencias, sessao);
+    await this.#dependencias.pessoas.concluirPrimeiroAcesso(sessao.pessoaId, nome, VERSAO_TERMOS);
+    await this.#dependencias.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.termos_aceitos', dados: { versao: VERSAO_TERMOS } });
+    return visao(this.#dependencias, await pessoaDaSessao(this.#dependencias, sessao));
   }
 }
 
 export class ExportarConta {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   async executar(sessao: Sessao): Promise<Record<string, unknown>> {
-    const pessoa = await pessoaDaSessao(this.#d, sessao);
-    const dados = await this.#d.pessoas.dadosParaExportar(sessao.pessoaId);
-    await this.#d.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.exportada' });
+    const pessoa = await pessoaDaSessao(this.#dependencias, sessao);
+    const dados = await this.#dependencias.pessoas.dadosParaExportar(sessao.pessoaId);
+    await this.#dependencias.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.exportada' });
     return {
-      geradoEm: this.#d.relogio.agora().toISOString(),
-      conta: visao(this.#d, pessoa),
+      geradoEm: this.#dependencias.relogio.agora().toISOString(),
+      conta: visao(this.#dependencias, pessoa),
       ...dados,
     };
   }
 }
 
 export class ExcluirConta {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   /** Apaga a pessoa e, em cascata, sessões, consentimentos e vínculos. A auditoria guarda só o id. */
   async executar(sessao: Sessao): Promise<void> {
-    await pessoaDaSessao(this.#d, sessao);
-    await this.#d.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.excluida' });
-    await this.#d.pessoas.excluir(sessao.pessoaId);
+    await pessoaDaSessao(this.#dependencias, sessao);
+    await this.#dependencias.auditoria.registrar({ atorId: sessao.pessoaId, acao: 'conta.excluida' });
+    await this.#dependencias.pessoas.excluir(sessao.pessoaId);
   }
 }
 
 export class Sair {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   async executar(sessao: Sessao): Promise<void> {
-    await this.#d.sessoes.revogar(sessao.pessoaId, sessao.sessaoId);
+    await this.#dependencias.sessoes.revogar(sessao.pessoaId, sessao.sessaoId);
   }
 }

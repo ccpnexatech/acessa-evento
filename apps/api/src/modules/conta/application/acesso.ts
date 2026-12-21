@@ -26,24 +26,24 @@ const hashDoCodigo = (d: DependenciasConta, email: string, codigo: string): Uint
   d.protecao.indice(`${email}|${codigo}`, CONTEXTO.codigo);
 
 export class PedirCodigo {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   /** Responde igual exista ou não a conta, para não revelar quem está cadastrado. */
   async executar(entrada: { email: unknown }): Promise<{ expiraEm: Date }> {
     const email = validarEmail(entrada.email);
-    const emailHash = this.#d.protecao.indice(email, CONTEXTO.email);
-    const agora = this.#d.relogio.agora();
-    const recentes = await this.#d.codigos.contarDesde(emailHash, new Date(agora.getTime() - JANELA_PEDIDOS_MS));
+    const emailHash = this.#dependencias.protecao.indice(email, CONTEXTO.email);
+    const agora = this.#dependencias.relogio.agora();
+    const recentes = await this.#dependencias.codigos.contarDesde(emailHash, new Date(agora.getTime() - JANELA_PEDIDOS_MS));
     if (recentes >= MAX_PEDIDOS_JANELA) {
       throw new ErroConta('muitos_pedidos', 'Muitos pedidos de código. Espere alguns minutos e tente de novo.');
     }
-    const codigo = this.#d.aleatorio.codigoSeisDigitos();
+    const codigo = this.#dependencias.aleatorio.codigoSeisDigitos();
     const expiraEm = new Date(agora.getTime() + VALIDADE_CODIGO_MS);
-    await this.#d.codigos.salvar({ emailHash, codigoHash: hashDoCodigo(this.#d, email, codigo), expiraEm });
-    await this.#d.email.enviarCodigo(email, codigo);
+    await this.#dependencias.codigos.salvar({ emailHash, codigoHash: hashDoCodigo(this.#dependencias, email, codigo), expiraEm });
+    await this.#dependencias.email.enviarCodigo(email, codigo);
     return { expiraEm };
   }
 }
@@ -56,15 +56,15 @@ export interface ResultadoEntrada {
 }
 
 export class Entrar {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   async executar(entrada: { email: unknown; codigo: unknown }, ip?: string): Promise<ResultadoEntrada> {
     const email = validarEmail(entrada.email);
     const codigo = validarCodigo(entrada.codigo);
-    const d = this.#d;
+    const d = this.#dependencias;
     const emailHash = d.protecao.indice(email, CONTEXTO.email);
     const agora = d.relogio.agora();
 
@@ -109,9 +109,9 @@ export interface Sessao {
 }
 
 export class Autenticar {
-  readonly #d: DependenciasConta;
-  constructor(d: DependenciasConta) {
-    this.#d = d;
+  readonly #dependencias: DependenciasConta;
+  constructor(dependencias: DependenciasConta) {
+    this.#dependencias = dependencias;
   }
 
   /** Com o IP, deixa o registro de uso do Marco Civil (o adaptador grava um por pessoa, IP e dia). */
@@ -119,9 +119,9 @@ export class Autenticar {
     if (!token || token.length < 32 || token.length > 128) {
       throw new ErroConta('sessao_invalida', 'Entre de novo para continuar.');
     }
-    const sessao = await this.#d.sessoes.validar(this.#d.protecao.indice(token, CONTEXTO.token));
+    const sessao = await this.#dependencias.sessoes.validar(this.#dependencias.protecao.indice(token, CONTEXTO.token));
     if (!sessao) throw new ErroConta('sessao_invalida', 'Entre de novo para continuar.');
-    if (ip) await this.#d.registros?.registrar({ pessoaId: sessao.pessoaId, ip, evento: 'uso' });
+    if (ip) await this.#dependencias.registros?.registrar({ pessoaId: sessao.pessoaId, ip, evento: 'uso' });
     return sessao;
   }
 }

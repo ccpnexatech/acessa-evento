@@ -28,16 +28,16 @@ export interface DependenciasCadastros {
 const SEM_ACESSO = 'Não encontrado, ou você não tem permissão para alterar.';
 
 export class CadastrosServico {
-  readonly #d: DependenciasCadastros;
+  readonly #dependencias: DependenciasCadastros;
 
-  constructor(d: DependenciasCadastros) {
-    this.#d = d;
+  constructor(dependencias: DependenciasCadastros) {
+    this.#dependencias = dependencias;
   }
 
   async #escopo(pessoaId: string, nome: NomeCadastro, referencia: string): Promise<string> {
     const { escopo } = cadastro(nome);
     const ref = escopo === 'organizacao' ? exigirUuid(referencia, 'Organização') : referencia;
-    const id = await this.#d.repositorio.escopo(pessoaId, escopo, ref);
+    const id = await this.#dependencias.repositorio.escopo(pessoaId, escopo, ref);
     if (!id) throw new ErroDominio('nao_encontrado', escopo === 'evento' ? 'Evento não encontrado.' : 'Organização não encontrada.');
     return id;
   }
@@ -47,13 +47,13 @@ export class CadastrosServico {
   }
 
   async listar(pessoaId: string, nome: NomeCadastro, referencia: string): Promise<Registro[]> {
-    return this.#d.repositorio.listar(pessoaId, nome, await this.#escopo(pessoaId, nome, referencia));
+    return this.#dependencias.repositorio.listar(pessoaId, nome, await this.#escopo(pessoaId, nome, referencia));
   }
 
   async criar(pessoaId: string, nome: NomeCadastro, referencia: string, corpo: unknown): Promise<Registro> {
     const valores = validarCampos(cadastro(nome).campos, corpo, 'criar');
     const escopoId = await this.#escopo(pessoaId, nome, referencia);
-    const registro = await this.#d.repositorio.criar(pessoaId, nome, escopoId, valores);
+    const registro = await this.#dependencias.repositorio.criar(pessoaId, nome, escopoId, valores);
     await this.#auditar(pessoaId, nome, 'criar', escopoId, registro.id);
     return registro;
   }
@@ -62,7 +62,7 @@ export class CadastrosServico {
     this.#permite(nome, 'alterar');
     const valores = validarCampos(cadastro(nome).campos, corpo, 'alterar');
     const escopoId = await this.#escopo(pessoaId, nome, referencia);
-    const registro = await this.#d.repositorio.alterar(pessoaId, nome, escopoId, exigirUuid(id, 'Registro'), valores);
+    const registro = await this.#dependencias.repositorio.alterar(pessoaId, nome, escopoId, exigirUuid(id, 'Registro'), valores);
     if (!registro) throw new ErroDominio('nao_encontrado', SEM_ACESSO);
     await this.#auditar(pessoaId, nome, 'alterar', escopoId, registro.id, Object.keys(valores));
     return registro;
@@ -72,13 +72,13 @@ export class CadastrosServico {
     this.#permite(nome, 'apagar');
     const escopoId = await this.#escopo(pessoaId, nome, referencia);
     const idOk = exigirUuid(id, 'Registro');
-    if (!(await this.#d.repositorio.apagar(pessoaId, nome, escopoId, idOk))) throw new ErroDominio('nao_encontrado', SEM_ACESSO);
+    if (!(await this.#dependencias.repositorio.apagar(pessoaId, nome, escopoId, idOk))) throw new ErroDominio('nao_encontrado', SEM_ACESSO);
     await this.#auditar(pessoaId, nome, 'apagar', escopoId, idOk);
   }
 
   #auditar(atorId: string, nome: NomeCadastro, operacao: string, escopoId: string, id: string, campos?: string[]): Promise<void> {
     // A auditoria guarda o que mudou, nunca o conteúdo: aviso e contrato podem ter dado pessoal.
-    return this.#d.auditoria.registrar({
+    return this.#dependencias.auditoria.registrar({
       atorId,
       acao: `cadastro.${nome.replaceAll('-', '_')}.${operacao}`,
       dados: { [cadastro(nome).escopo === 'evento' ? 'eventoId' : 'organizacaoId']: escopoId, id, ...(campos ? { campos } : {}) },

@@ -1,55 +1,25 @@
 /** Casos de uso do credenciamento: pacote offline da equipe e sincronização da fila. */
 import { ErroCredenciamento, validarLote } from '../domain/credenciamento.ts';
-import type { CheckinEnviado, EventoEquipe, Participante, Situacao } from '../domain/credenciamento.ts';
+import type { EventoEquipe, Situacao } from '../domain/credenciamento.ts';
+import type { DependenciasCredenciamento, Pacote } from './portas.ts';
 
-export interface RepositorioCredenciamento {
-  evento(pessoaId: string, slug: string): Promise<EventoEquipe | null>;
-  eDaEquipe(pessoaId: string, eventoId: string): Promise<boolean>;
-  eventosDaEquipe(pessoaId: string): Promise<EventoEquipe[]>;
-  participantes(pessoaId: string, eventoId: string): Promise<Participante[]>;
-  /** Grava o que ainda não existe e devolve a situação de cada check-in enviado (ignora ingresso de outro evento). */
-  registrar(pessoaId: string, eventoId: string, checkins: readonly CheckinEnviado[]): Promise<{ novos: string[]; situacao: Map<string, Situacao> }>;
-}
-
-export interface AuditoriaCredenciamento {
-  registrar(e: { atorId: string | null; acao: string; dados?: Record<string, unknown> }): Promise<void>;
-}
-
-export interface ChavePublicaQr {
-  readonly kid: string;
-  readonly publica: string;
-}
-
-export interface Pacote {
-  readonly evento: EventoEquipe;
-  readonly chaves: readonly ChavePublicaQr[];
-  readonly participantes: readonly Participante[];
-  readonly geradoEm: string;
-}
-
-export interface DependenciasCredenciamento {
-  readonly repositorio: RepositorioCredenciamento;
-  readonly auditoria: AuditoriaCredenciamento;
-  /** Chaves públicas aceitas (a atual e, durante uma troca, a anterior). */
-  readonly chaves: readonly ChavePublicaQr[];
-  readonly agoraMs: () => number;
-}
+export type { AuditoriaCredenciamento, ChavePublicaQr, DependenciasCredenciamento, Pacote, RepositorioCredenciamento } from './portas.ts';
 
 export class CredenciamentoServico {
-  readonly #d: DependenciasCredenciamento;
+  readonly #dependencias: DependenciasCredenciamento;
 
-  constructor(d: DependenciasCredenciamento) {
-    this.#d = d;
+  constructor(dependencias: DependenciasCredenciamento) {
+    this.#dependencias = dependencias;
   }
 
   eventos(pessoaId: string): Promise<EventoEquipe[]> {
-    return this.#d.repositorio.eventosDaEquipe(pessoaId);
+    return this.#dependencias.repositorio.eventosDaEquipe(pessoaId);
   }
 
   async #eventoDaEquipe(pessoaId: string, slug: string): Promise<EventoEquipe> {
-    const evento = await this.#d.repositorio.evento(pessoaId, slug);
+    const evento = await this.#dependencias.repositorio.evento(pessoaId, slug);
     if (!evento) throw new ErroCredenciamento('evento_inexistente', 'Evento não encontrado.');
-    if (!(await this.#d.repositorio.eDaEquipe(pessoaId, evento.id))) {
+    if (!(await this.#dependencias.repositorio.eDaEquipe(pessoaId, evento.id))) {
       throw new ErroCredenciamento('sem_papel', 'Só a equipe de credenciamento do evento pode fazer isso.');
     }
     return evento;
@@ -57,21 +27,21 @@ export class CredenciamentoServico {
 
   async pacote(pessoaId: string, slug: string): Promise<Pacote> {
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
-    const participantes = await this.#d.repositorio.participantes(pessoaId, evento.id);
-    await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'credenciamento.pacote', dados: { eventoId: evento.id, participantes: participantes.length } });
-    return { evento, chaves: this.#d.chaves, participantes, geradoEm: new Date(this.#d.agoraMs()).toISOString() };
+    const participantes = await this.#dependencias.repositorio.participantes(pessoaId, evento.id);
+    await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'credenciamento.pacote', dados: { eventoId: evento.id, participantes: participantes.length } });
+    return { evento, chaves: this.#dependencias.chaves, participantes, geradoEm: new Date(this.#dependencias.agoraMs()).toISOString() };
   }
 
   async sincronizar(pessoaId: string, slug: string, corpo: unknown): Promise<{ id: string; situacao: Situacao | 'ignorado' }[]> {
     const evento = await this.#eventoDaEquipe(pessoaId, slug);
-    const lote = validarLote(corpo, this.#d.agoraMs());
-    const { novos, situacao } = await this.#d.repositorio.registrar(pessoaId, evento.id, lote);
+    const lote = validarLote(corpo, this.#dependencias.agoraMs());
+    const { novos, situacao } = await this.#dependencias.repositorio.registrar(pessoaId, evento.id, lote);
     // Check-in manual fica na auditoria com quem da equipe fez (feature 04).
-    for (const c of lote) {
-      if (c.metodo === 'manual' && novos.includes(c.id)) {
-        await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'checkin.manual', dados: { eventoId: evento.id, ingressoId: c.ingressoId, portao: c.portao } });
+    for (const checkin of lote) {
+      if (checkin.metodo === 'manual' && novos.includes(checkin.id)) {
+        await this.#dependencias.auditoria.registrar({ atorId: pessoaId, acao: 'checkin.manual', dados: { eventoId: evento.id, ingressoId: checkin.ingressoId, portao: checkin.portao } });
       }
     }
-    return lote.map((c) => ({ id: c.id, situacao: situacao.get(c.id) ?? 'ignorado' }));
+    return lote.map((checkin) => ({ id: checkin.id, situacao: situacao.get(checkin.id) ?? 'ignorado' }));
   }
 }
