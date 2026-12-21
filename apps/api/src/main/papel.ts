@@ -46,10 +46,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const cliente = new pg.Client({ connectionString: url });
   try {
     await cliente.connect();
-    const r = await darPapel(cliente, new CifradorAesGcm(lerChaves(process.env)), email, papel, slug);
-    process.stdout.write(`${email} agora tem o papel ${papel} em ${slug} (conta ${r}).\n`);
-  } catch (e) {
-    process.stderr.write(`${(e as Error).message}\n`);
+    const contaId = await darPapel(cliente, new CifradorAesGcm(lerChaves(process.env)), email, papel, slug);
+    process.stdout.write(`${email} agora tem o papel ${papel} em ${slug} (conta ${contaId}).\n`);
+  } catch (falha) {
+    process.stderr.write(`${(falha as Error).message}\n`);
     process.exitCode = 1;
   } finally {
     await cliente.end();

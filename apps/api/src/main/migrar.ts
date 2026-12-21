@@ -19,8 +19,8 @@ const pasta = fileURLToPath(new URL('../../db/migracoes', import.meta.url));
 const cliente = new pg.Client({ connectionString: url });
 try {
   await cliente.connect();
-  const r = await migrar(cliente, lerMigracoes(pasta));
-  logger.log('info', 'migracao_concluida', { aplicadas: r.aplicadas, jaAplicadas: r.jaAplicadas });
+  const resultado = await migrar(cliente, lerMigracoes(pasta));
+  logger.log('info', 'migracao_concluida', { aplicadas: resultado.aplicadas, jaAplicadas: resultado.jaAplicadas });
 } catch (erro) {
   logger.log('error', 'migracao_falhou', { erro: (erro as Error).message });
   process.exitCode = 1;

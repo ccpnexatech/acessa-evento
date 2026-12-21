@@ -2,12 +2,12 @@
 import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { LoggerJson } from '../shared/logger.ts';
-import { relatorNulo, relatorSentry } from '../shared/erros/relator.ts';
 import { Banco } from '../shared/db/banco.ts';
-import { rodarManutencao } from '../shared/db/manutencao.ts';
+import { criarApp, verificadoresPadrao } from './app.ts';
 import { lerConfig } from './config.ts';
-import type { ConfigBanco } from './config.ts';
-import { assinadorQr, criarApp, dependenciasAcessos, dependenciasAssistente, dependenciasCadastros, dependenciasConta, dependenciasCredenciamento, dependenciasFeira, dependenciasInscricao, dependenciasOrganizacao, dependenciasProgramacao, verificadoresPadrao } from './app.ts';
+import { modulosDoBanco } from './ligacoes/todas.ts';
+import { agendarManutencao } from './manutencao.ts';
+import { relatorDaConfig } from './relator.ts';
 
 const logger = new LoggerJson((linha) => process.stdout.write(linha));
 
@@ -21,9 +21,7 @@ try {
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version?: string };
 const versao = version ?? '0.0.0';
-const relator = config.sentryDsn
-  ? relatorSentry({ dsn: config.sentryDsn, ambiente: config.ambiente, versao, plataforma: 'node', aoFalhar: (motivo) => logger.log('warn', 'sentry_falhou', { motivo }) })
-  : relatorNulo;
+const relator = relatorDaConfig(config, versao, logger);
 // Erro fora de uma requisição também chega ao Sentry antes de o processo seguir ou cair.
 process.on('unhandledRejection', (erro) => {
   logger.log('error', 'promessa_sem_tratamento', { erro: erro instanceof Error ? erro.stack : String(erro) });
@@ -38,35 +36,10 @@ const servidor = criarApp({
   relogio: { agoraMs: () => Date.now() },
   versao,
   verificadores: verificadoresPadrao(banco),
-  ...(banco && config.banco ? modulos(banco, config.banco) : {}),
+  ...(banco && config.banco ? modulosDoBanco(banco, config.banco, logger) : {}),
 });
 
-function modulos(b: Banco, c: ConfigBanco) {
-  const conta = dependenciasConta(b, c, logger);
-  const assinador = assinadorQr(c, logger);
-  return {
-    conta,
-    programacao: dependenciasProgramacao(b),
-    inscricao: dependenciasInscricao(b, conta, c, logger, assinador),
-    credenciamento: dependenciasCredenciamento(b, conta, assinador),
-    assistente: dependenciasAssistente(b),
-    cadastros: dependenciasCadastros(b, conta),
-    feira: dependenciasFeira(b, conta, c, logger),
-    acessos: dependenciasAcessos(b, conta, assinador),
-    organizacao: dependenciasOrganizacao(b, conta, c, logger),
-  };
-}
-
-// Manutenção de hora em hora: expurgos com prazo e reservas de estande vencidas. Falha só registra; a próxima hora tenta de novo.
-if (banco) {
-  const manutencao = (): void => {
-    rodarManutencao(banco)
-      .then((r) => logger.log('info', 'manutencao', { ...r }))
-      .catch((erro: unknown) => logger.log('warn', 'manutencao_falhou', { erro: erro instanceof Error ? erro.message : String(erro) }));
-  };
-  setInterval(manutencao, 60 * 60_000).unref();
-  manutencao();
-}
+if (banco) agendarManutencao(banco, logger);
 
 servidor.listen(config.porta, () => {
   const { port } = servidor.address() as AddressInfo;
