@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';

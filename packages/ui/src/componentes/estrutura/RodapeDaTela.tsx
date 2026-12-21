@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { useMargensSeguras } from './MargensSeguras.tsx';
 
 export function RodapeDaTela({ coluna, children }: { readonly coluna: ViewStyle; readonly children: ReactNode }) {

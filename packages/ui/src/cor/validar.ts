@@ -5,7 +5,7 @@
  * todas as chaves em todos os modos: uma cor que quebre a regra não sobe.
  */
 import type { Cartela } from './gerar.ts';
-import { contraste, hexParaLch } from './oklch.ts';
+import { contraste } from './contraste.ts';
 
 export interface Par {
   readonly frente: string;
@@ -52,15 +52,4 @@ export function validarCartela(c: Cartela): Falha[] {
     }
   });
   return falhas;
-}
-
-/** Distância perceptual (ΔE em OKLab, 0 a ~1). Abaixo de 0,1 duas cores se confundem. */
-export function distancia(a: string, b: string): number {
-  const p = hexParaLch(a);
-  const q = hexParaLch(b);
-  const ax = p.c * Math.cos((p.h * Math.PI) / 180);
-  const ay = p.c * Math.sin((p.h * Math.PI) / 180);
-  const bx = q.c * Math.cos((q.h * Math.PI) / 180);
-  const by = q.c * Math.sin((q.h * Math.PI) / 180);
-  return Math.hypot(p.l - q.l, ax - bx, ay - by);
 }

@@ -6,7 +6,7 @@
 import { useContext } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 
 const SEM_MARGEM = { top: 0, bottom: 0, left: 0, right: 0 };
 

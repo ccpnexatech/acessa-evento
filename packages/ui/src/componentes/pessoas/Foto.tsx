@@ -2,7 +2,7 @@
  * Foto curada: proporção fixa, cantos do kit, descrição obrigatória e nada escrito por cima.
  */
 import { Image } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 
 export function Foto({ uri, descricao, proporcao = 16 / 9 }: { readonly uri: string; readonly descricao: string; readonly proporcao?: number }) {
   const { cartela } = useTema();

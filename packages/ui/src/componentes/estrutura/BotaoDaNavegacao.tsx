@@ -5,7 +5,7 @@
  */
 import { View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';

@@ -19,7 +19,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { espaco } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { LARGURA_FORMULARIO, LARGURA_LEITURA } from '../../tema/faixa.ts';
 import { BarraDoTopo } from './BarraDoTopo.tsx';
 import { CabecalhoDaTela } from './CabecalhoDaTela.tsx';

@@ -17,7 +17,9 @@
 export * from './cor/index.ts';
 export { estiloDeTipo, familias, tipos, type Peso, type Variante } from './tipos.ts';
 export type { Adaptadores, Guarda, Vibracao } from './adaptadores.ts';
-export { ProvedorKit, contornoCartao, contrasteAtivo, resolverTema, useTema, type PreferenciaContraste, type ValorTema } from './tema/ProvedorKit.tsx';
+export { ProvedorKit } from './tema/ProvedorKit.tsx';
+export { useTema, type ValorTema } from './tema/contexto.ts';
+export { contornoCartao, contrasteAtivo, resolverTema, type PreferenciaContraste } from './tema/resolucao.ts';
 export { QR } from './qr.ts';
 export { faixaDaLargura, useFaixa, LARGURA_FORMULARIO, LARGURA_LEITURA, type Faixa } from './tema/faixa.ts';
 

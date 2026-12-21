@@ -6,7 +6,7 @@
  * As cores de cada variante ficam em aparenciaDoBotao.ts.
  */
 import { ActivityIndicator, View } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';

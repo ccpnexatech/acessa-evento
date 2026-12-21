@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { espaco, raio } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 
 export function Cartao({ children, destaque = false, style, testID }: { readonly children: ReactNode; readonly destaque?: boolean; readonly style?: StyleProp<ViewStyle>; readonly testID?: string }) {
   const { cartela, modo } = useTema();

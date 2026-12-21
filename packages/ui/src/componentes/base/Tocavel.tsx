@@ -11,7 +11,7 @@ import { Pressable } from 'react-native';
 import type { GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { tamanho } from '@acessa-evento/tokens';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import type { Vibracao } from '../../adaptadores.ts';
 import { useEscalaAoApertar } from './useEscalaAoApertar.ts';
 

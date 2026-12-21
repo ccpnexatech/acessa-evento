@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTema } from '../../tema/ProvedorKit.tsx';
+import { useTema } from '../../tema/contexto.ts';
 import { useFaixa } from '../../tema/faixa.ts';
 
 export function Duas({ lista, detalhe }: { readonly lista: ReactNode; readonly detalhe: ReactNode }) {

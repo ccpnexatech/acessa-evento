@@ -7,8 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ANGULO_DE_OURO, CHAVE_PADRAO, chaves, gerarCartela, matizDoDestaque, modos, nomeValido, nomesDasChaves } from './gerar.ts';
 import { coresLegadas } from './legado.ts';
-import { contraste, hexParaLch, lch } from './oklch.ts';
-import { distancia, validarCartela } from './validar.ts';
+import { contraste } from './contraste.ts';
+import { hexParaLch, lch } from './oklch.ts';
+import { distancia } from './distancia.ts';
+import { validarCartela } from './validar.ts';
 
 test('contraste segue a fórmula da WCAG', () => {
   assert.equal(contraste('#000000', '#ffffff'), 21);
