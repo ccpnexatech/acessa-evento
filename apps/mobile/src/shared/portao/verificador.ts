@@ -4,7 +4,7 @@
  * isolada atrás da porta Verificador (ADR 0022).
  */
 import { ed25519 } from '@noble/curves/ed25519';
-import { deBase64url } from './token';
+import { deBase64url } from './base64url';
 import type { Verificador } from './token';
 
 export function verificadorNoble(chaves: readonly { kid: string; publica: string }[]): Verificador {

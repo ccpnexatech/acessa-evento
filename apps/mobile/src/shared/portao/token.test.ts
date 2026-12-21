@@ -1,5 +1,6 @@
 /** Contrato com a API: mesmo vetor de apps/api/src/shared/qr/token.test.ts. */
-import { deBase64url, lerToken, paraBase64url } from './token';
+import { deBase64url, paraBase64url } from './base64url';
+import { lerToken } from './token';
 import { verificadorNoble } from './verificador';
 
 const VETOR = {
