@@ -5,7 +5,6 @@
  */
 import { StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { espaco } from '@acessa-evento/tokens';
 import { Botao, Paragrafo } from '@acessa-evento/ui';
 
 /** Porta do leitor de QR. */
@@ -19,7 +18,7 @@ export function LeitorCamera({ onLer }: PropsLeitor) {
   if (!permissao) return null;
   if (!permissao.granted) {
     return (
-      <View style={estilos.pedido}>
+      <View className="flex-1 justify-center gap-3 p-4">
         <Paragrafo>Para ler o QR dos ingressos, o app precisa da câmera.</Paragrafo>
         {permissao.canAskAgain
           ? <Botao rotulo="Permitir câmera" onPress={() => void pedir()} />
@@ -37,7 +36,3 @@ export function LeitorCamera({ onLer }: PropsLeitor) {
     />
   );
 }
-
-const estilos = StyleSheet.create({
-  pedido: { flex: 1, justifyContent: 'center', gap: espaco['3'], padding: espaco['4'] },
-});

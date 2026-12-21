@@ -1,7 +1,7 @@
 import { ErroApi } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { EVENTO, OUTRO, semRede } from './fixtures';
-import { filtrarLocal } from './modelo';
+import { filtrarLocal } from './filtrosDaVitrine';
 import { CHAVE_VITRINE, eventosComCopia } from './sincronizacao';
 
 const agora = () => new Date('2026-06-20T12:00:00Z');

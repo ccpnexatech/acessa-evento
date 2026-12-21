@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Botao, CampoTexto, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
 import { ResumoDoPedido } from './ResumoDoPedido';
-import type { Metodo, TipoIngresso } from './modelo';
+import type { Metodo } from './pagamento';
+import type { TipoIngresso } from './modelo';
 import { reais } from '../../shared/formato';
 
 interface Props {

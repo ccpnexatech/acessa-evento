@@ -1,11 +1,9 @@
 /** Tipos e regras puras da inscrição (feature 02), iguais aos da API. */
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
-import { semAcento } from '../../shared/texto';
 
 export { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo } from '../../shared/vitrine/vocabulario';
 export type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
 export type RecursoPedido = RecursoEvento | 'acompanhante';
-export type Metodo = 'pix' | 'cartao';
 
 export const NOME_RECURSO_EVENTO: Readonly<Record<RecursoPedido, string>> = {
   libras: 'Libras',
@@ -23,20 +21,6 @@ export const PEDIDOS_ACESSIBILIDADE: readonly { valor: RecursoPedido; rotulo: st
   { valor: 'acesso_sem_degraus', rotulo: 'Acesso sem degraus', dica: 'Rotas com rampa ou elevador e lugar para cadeira de rodas.' },
   { valor: 'acompanhante', rotulo: 'Acompanhante', dica: 'Entrada de uma pessoa de apoio com você.' },
 ];
-
-/** Filtros da vitrine. A busca só vai para a API com 2 letras ou mais, como a API pede. */
-export interface FiltrosEventos {
-  readonly recurso?: RecursoEvento;
-  readonly tipo?: TipoEvento;
-  readonly busca?: string;
-}
-
-export const buscaValida = (texto: string | undefined): string | undefined => {
-  const limpo = (texto ?? '').trim().replace(/\s+/g, ' ');
-  return limpo.length >= 2 ? limpo.slice(0, 60) : undefined;
-};
-
-export const temFiltro = (filtros: FiltrosEventos): boolean => Boolean(filtros.recurso || filtros.tipo || buscaValida(filtros.busca));
 
 export interface ResumoEvento {
   readonly id: string;
@@ -111,36 +95,4 @@ export interface Ingresso {
   readonly qr: string;
   /** Primeiro check-in, quando já entrou. */
   readonly checkin: { readonly em: string; readonly portao: string } | null;
-}
-
-/** Só dígitos, agrupados de 4 em 4 para leitura. */
-export const formatarCartao = (texto: string): string =>
-  texto.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
-
-export function luhnValido(numero: string): boolean {
-  const digitos = numero.replace(/\D/g, '');
-  if (digitos.length < 13 || digitos.length > 19) return false;
-  let soma = 0;
-  for (let indice = 0; indice < digitos.length; indice++) {
-    let digito = Number(digitos[digitos.length - 1 - indice]);
-    if (indice % 2 === 1) {
-      digito *= 2;
-      if (digito > 9) digito -= 9;
-    }
-    soma += digito;
-  }
-  return soma % 10 === 0;
-}
-
-
-/**
- * Filtros aplicados na cópia salva, quando o Explorar está sem internet
- * (ADR 0048). Busca por nome, local ou assunto, sem acento e sem maiúscula.
- */
-export function filtrarLocal(eventos: readonly ResumoEvento[], filtros: FiltrosEventos): ResumoEvento[] {
-  const busca = filtros.busca ? semAcento(filtros.busca) : null;
-  return eventos.filter((evento) =>
-    (!filtros.recurso || evento.recursosOferecidos.includes(filtros.recurso))
-    && (!filtros.tipo || evento.tipo === filtros.tipo)
-    && (!busca || [evento.nome, evento.local, ...(evento.termos ?? [])].some((texto) => semAcento(texto).includes(busca))));
 }

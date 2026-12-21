@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Aviso, Botao, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
 import type { ApiOrganizar } from './api';
 import { CamposDaCapa } from './CamposDaCapa';
-import { capaDoRascunho, errosDaCapa } from './modelo';
-import type { CamposCapa, CapaDoEvento, Erros } from './modelo';
+import { capaDoRascunho, errosDaCapa } from './capa';
+import type { CamposCapa, CapaDoEvento } from './capa';
+import type { Erros } from './modelo';
 import { semErros } from './pedido';
 import { useTrocaDaCapa } from './useTrocaDaCapa';
 

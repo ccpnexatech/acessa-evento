@@ -2,7 +2,8 @@
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
-import type { CapaDoEvento, OrganizacaoMinha } from './modelo';
+import type { CapaDoEvento } from './capa';
+import type { OrganizacaoMinha } from './modelo';
 
 export interface NovoEvento {
   readonly nome: string;

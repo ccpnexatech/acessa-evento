@@ -5,7 +5,7 @@
  */
 import { View } from 'react-native';
 import { Selo, Texto, Tocavel } from '@acessa-evento/ui';
-import { hora } from './modelo';
+import { hora } from './tempo';
 import type { Atividade } from './modelo';
 import { BotaoFavorito } from './BotaoFavorito';
 import { SelosDeRecurso } from './SelosDeRecurso';

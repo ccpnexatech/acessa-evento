@@ -6,8 +6,9 @@ import { semRede } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiInscricao } from './api';
-import { filtrarLocal, temFiltro } from './modelo';
-import type { FiltrosEventos, ResumoEvento } from './modelo';
+import { filtrarLocal, temFiltro } from './filtrosDaVitrine';
+import type { FiltrosEventos } from './filtrosDaVitrine';
+import type { ResumoEvento } from './modelo';
 
 export const CHAVE_VITRINE = 'vitrine-eventos';
 

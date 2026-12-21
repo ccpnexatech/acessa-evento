@@ -5,12 +5,13 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AppState } from 'react-native';
 import type { Requisitor } from '../../shared/api/cliente';
-import type { Cofre } from '../../shared/armazenamento/cofre';
-import { AgendaOffline, FavoritosOffline } from './sincronizacao';
-import type { Agenda, Conexao } from './modelo';
 import { semRede } from '../../shared/api/cliente';
+import type { Cofre } from '../../shared/armazenamento/cofre';
+import { useTentarDeNovo } from '../../shared/hooks/useTentarDeNovo';
+import type { Agenda, Conexao } from './modelo';
+import { AgendaOffline, FavoritosOffline } from './sincronizacao';
+import { useFavoritas } from './useFavoritas';
 
 export type { Conexao } from './modelo';
 
@@ -26,7 +27,6 @@ export interface ValorAgenda {
 }
 
 const Contexto = createContext<ValorAgenda | null>(null);
-const NOVA_TENTATIVA_MS = 30_000;
 
 interface Props {
   readonly slug: string;
@@ -42,8 +42,8 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
   const [carregando, setCarregando] = useState(true);
   const [conexao, setConexao] = useState<Conexao>('sincronizando');
   const [erro, setErro] = useState<string | null>(null);
-  const [favoritas, setFavoritas] = useState<ReadonlySet<string>>(new Set());
-  const [pendentes, setPendentes] = useState(0);
+  const ficarSemRede = useCallback(() => setConexao('offline'), []);
+  const { favoritas, pendentes, carregar, sincronizar, alternar } = useFavoritas(favoritos, ficarSemRede);
   const vivo = useRef(true);
 
   const atualizar = useCallback(async () => {
@@ -53,9 +53,7 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
       if (!vivo.current) return;
       setAgenda(nova.agenda);
       setErro(null);
-      setFavoritas(await favoritos.sincronizar().catch(() => favoritos.carregar()));
-      setPendentes(favoritos.pendentes);
-      setConexao(favoritos.pendentes ? 'offline' : 'online');
+      setConexao((await sincronizar()) ? 'offline' : 'online');
     } catch (falha) {
       if (!vivo.current) return;
       setConexao('offline');
@@ -63,51 +61,29 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
     } finally {
       if (vivo.current) setCarregando(false);
     }
-  }, [agendaOffline, favoritos, slug]);
+  }, [agendaOffline, sincronizar, slug]);
 
   useEffect(() => {
     vivo.current = true;
     void (async () => {
-      const [salva, favs] = await Promise.all([agendaOffline.salva(slug), favoritos.carregar()]);
+      const [salva] = await Promise.all([agendaOffline.salva(slug), carregar()]);
       if (!vivo.current) return;
       if (salva) {
         setAgenda(salva.agenda);
         setCarregando(false);
       }
-      setFavoritas(favs);
-      setPendentes(favoritos.pendentes);
       await atualizar();
     })();
-    const app = AppState.addEventListener('change', (estadoDoApp) => {
-      if (estadoDoApp === 'active') void atualizar();
-    });
     return () => {
       vivo.current = false;
-      app.remove();
     };
-  }, [agendaOffline, favoritos, slug, atualizar]);
+  }, [agendaOffline, carregar, slug, atualizar]);
 
-  useEffect(() => {
-    if (conexao !== 'offline') return undefined;
-    const intervalo = setInterval(() => void atualizar(), NOVA_TENTATIVA_MS);
-    return () => clearInterval(intervalo);
-  }, [conexao, atualizar]);
-
-  const alternarFavorita = useCallback(async (id: string) => {
-    setFavoritas(await favoritos.alternar(id));
-    setPendentes(favoritos.pendentes);
-    try {
-      setFavoritas(await favoritos.sincronizar());
-      setPendentes(0);
-    } catch {
-      setPendentes(favoritos.pendentes);
-      setConexao('offline');
-    }
-  }, [favoritos]);
+  useTentarDeNovo(atualizar, conexao === 'offline');
 
   const valor = useMemo<ValorAgenda>(
-    () => ({ agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita, atualizar }),
-    [agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita, atualizar],
+    () => ({ agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita: alternar, atualizar }),
+    [agenda, carregando, conexao, erro, favoritas, pendentes, alternar, atualizar],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
