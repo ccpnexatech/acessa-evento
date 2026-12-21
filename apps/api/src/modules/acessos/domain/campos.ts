@@ -1,7 +1,7 @@
 /** Leitura dos campos que chegam no corpo das requisições do controle de acesso. */
-import { ErroDominio } from '../../../shared/dominio/erro.ts';
+import { dadosInvalidos as invalido } from '../../../shared/dominio/erro.ts';
 
-export const invalido = (mensagem: string) => new ErroDominio('dados_invalidos', mensagem);
+export { invalido };
 
 export const objeto = (corpo: unknown): Record<string, unknown> =>
   (corpo !== null && typeof corpo === 'object' && !Array.isArray(corpo) ? corpo as Record<string, unknown> : {});

@@ -119,6 +119,15 @@ export default tseslint.config(
     ignores: ['**/*.test.{ts,tsx}', '**/fixtures.ts', '**/testes/**'],
     rules: { 'max-lines': ['error', { max: 50, skipBlankLines: true, skipComments: true }] },
   },
+  {
+    // A API segue as mesmas duas regras (ADR 0055). Os testes dela entram quando os nomes curtos chegarem a zero.
+    files: ['apps/api/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }],
+      'max-lines': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
+    },
+  },
   // App móvel: kit como única fonte de interface (ADR 0039) e fronteiras
   // entre pastas (ADR 0041). Cada bloco repete as regras que valem para os
   // seus arquivos, porque no flat config a última ocorrência de uma regra vence.

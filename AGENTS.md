@@ -58,9 +58,11 @@ O que já está em `shared` (procure aqui antes de escrever):
 
 ## Um papel por arquivo, e o nome diz o papel
 
-Todo arquivo do app e do kit tem **até 50 linhas de código**; linha em branco e comentário não contam, e testes e fixtures ficam de fora ([ADR 0054](docs/adr/0054-arquivos-de-ate-50-linhas.md)). Passou? Divida pelo papel: o provedor fica com o contexto e o estado vai para `useEstado<Nome>.ts`; regra pura vai para um arquivo por assunto; parte de tela vira peça com nome.
+Todo arquivo do app, do kit e da API tem **até 50 linhas de código**; linha em branco e comentário não contam, e testes e fixtures ficam de fora ([ADR 0054](docs/adr/0054-arquivos-de-ate-50-linhas.md), [ADR 0055](docs/adr/0055-api-com-nomes-por-extenso-e-arquivos-de-ate-50-linhas.md)). Passou? Divida pelo papel: o provedor fica com o contexto e o estado vai para `useEstado<Nome>.ts`; regra pura vai para um arquivo por assunto; parte de tela vira peça com nome.
 
-Nome de variável, parâmetro e função vai por extenso, em português: `falha` no `catch`, `candidata` no `find`, `servidor` no teste. O lint recusa nome de uma letra no app e no kit ([ADR 0053](docs/adr/0053-nomes-por-extenso.md)); só o `_` do parâmetro ignorado passa.
+Nome de variável, parâmetro e função vai por extenso, em português: `falha` no `catch`, `candidata` no `find`, `servidor` no teste. O lint recusa nome de uma letra no app, no kit e no código da API ([ADR 0053](docs/adr/0053-nomes-por-extenso.md)); só o `_` do parâmetro ignorado passa.
+
+Na API, cada caso de uso é uma função que recebe as dependências primeiro, num arquivo por assunto; a classe `<Modulo>Servico` é só a fachada (`classeDeFachada`, em `shared/dominio/ligado.ts`). O repositório Postgres se divide por área (`Pick<Repositorio, ...>`), e a rota com sessão usa `rotaDaPessoa` ([ADR 0055](docs/adr/0055-api-com-nomes-por-extenso-e-arquivos-de-ate-50-linhas.md)).
 
 Dentro de `features/<x>/`:
 
