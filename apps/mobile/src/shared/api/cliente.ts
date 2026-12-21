@@ -1,27 +1,13 @@
 /**
- * Cliente HTTP mínimo sobre o fetch nativo. Traduz qualquer falha num
- * ErroApi com código estável e mensagem pronta para mostrar à pessoa.
+ * Cliente HTTP mínimo sobre o fetch nativo. Qualquer falha vira um ErroApi
+ * (erros.ts), com código estável e mensagem pronta para mostrar à pessoa.
  */
-export class ErroApi extends Error {
-  readonly status: number;
-  readonly codigo: string;
+import { corpoDaResposta, erroDaResposta, erroSemConexao } from './erros';
 
-  constructor(status: number, codigo: string, mensagem: string) {
-    super(mensagem);
-    this.name = 'ErroApi';
-    this.status = status;
-    this.codigo = codigo;
-  }
-}
+import type { ClienteApi, Metodo, Requisitor } from './tipos';
 
-/** O pedido nem chegou ao servidor (sem internet, DNS, tempo esgotado). */
-export const semRede = (erro: unknown): boolean => erro instanceof ErroApi && erro.status === 0;
-
-/**
- * Falha que passa sozinha: sem rede ou servidor fora (5xx). Quem tem fila
- * offline guarda o pedido e tenta de novo; qualquer outro erro é definitivo.
- */
-export const falhaTemporaria = (erro: unknown): boolean => semRede(erro) || (erro instanceof ErroApi && erro.status >= 500);
+export { ErroApi, falhaTemporaria, semRede } from './erros';
+export type { ClienteApi, Metodo, Requisitor, RespostaHttp } from './tipos';
 
 export interface OpcoesCliente {
   readonly baseUrl: string;
@@ -29,23 +15,6 @@ export interface OpcoesCliente {
   readonly fetch?: typeof fetch;
   readonly tempoLimiteMs?: number;
 }
-
-type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-
-export interface RespostaHttp<T> {
-  readonly status: number;
-  readonly dados: T | undefined;
-  readonly etag: string | null;
-}
-
-/** Acesso completo à resposta (status, ETag); 304 não é erro. */
-export type Requisitor = <T>(metodo: Metodo, caminho: string, opcoes?: { corpo?: unknown; cabecalhos?: Record<string, string> }) => Promise<RespostaHttp<T>>;
-
-/** Atalho para o caso comum: só os dados. */
-export type ClienteApi = <T>(metodo: Metodo, caminho: string, corpo?: unknown) => Promise<T>;
-
-const SEM_CONEXAO = 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
-const FALHA_GENERICA = 'Algo deu errado do nosso lado. Tente de novo em instantes.';
 
 export function criarRequisitor(configuracao: OpcoesCliente): Requisitor {
   const chamar = configuracao.fetch ?? fetch;
@@ -68,26 +37,13 @@ export function criarRequisitor(configuracao: OpcoesCliente): Requisitor {
         signal: controle.signal,
       });
     } catch {
-      throw new ErroApi(0, 'sem_conexao', SEM_CONEXAO);
+      throw erroSemConexao();
     } finally {
       clearTimeout(timer);
     }
 
-    const texto = resposta.status === 304 ? '' : await resposta.text();
-    let dados: unknown;
-    try {
-      dados = texto ? JSON.parse(texto) : undefined;
-    } catch {
-      dados = undefined;
-    }
-    if (!resposta.ok && resposta.status !== 304) {
-      const problema = (dados ?? {}) as { codigo?: unknown; titulo?: unknown };
-      throw new ErroApi(
-        resposta.status,
-        typeof problema.codigo === 'string' ? problema.codigo : 'erro_desconhecido',
-        typeof problema.titulo === 'string' && resposta.status < 500 ? problema.titulo : FALHA_GENERICA,
-      );
-    }
+    const dados = await corpoDaResposta(resposta);
+    if (!resposta.ok && resposta.status !== 304) throw erroDaResposta(resposta.status, dados);
     return { status: resposta.status, dados: dados as T | undefined, etag: resposta.headers.get('etag') };
   };
 }
