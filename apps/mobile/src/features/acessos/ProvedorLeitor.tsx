@@ -14,12 +14,13 @@ import { verificadorNoble } from '../../shared/portao/verificador';
 import { FilaLeituras } from './fila';
 import { avaliarCredencial, avaliarLeitura } from './modelo';
 import type { Credencial, PacoteAcessos, Ponto, ResultadoLeitura } from './modelo';
+import type { ConexaoDoPortao } from '../../shared/portao/fila';
 
 export interface ValorLeitor {
   readonly pacote: PacoteAcessos | null;
   readonly carregando: boolean;
   readonly erro: string | null;
-  readonly conexao: 'online' | 'offline' | 'sincronizando';
+  readonly conexao: ConexaoDoPortao;
   readonly naFila: number;
   readonly ponto: Ponto | null;
   readonly escolherPonto: (id: string) => void;

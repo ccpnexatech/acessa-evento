@@ -2,7 +2,7 @@
 import { View } from 'react-native';
 import { EntradaNaLista, Texto, Titulo } from '@acessa-evento/ui';
 import type { GrupoDoMes as Grupo } from './agrupamentoPorMes';
-import { CartaoEvento } from './componentes';
+import { CartaoEvento } from './CartaoEvento';
 
 interface Props {
   readonly grupo: Grupo;
