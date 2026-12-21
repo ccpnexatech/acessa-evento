@@ -9,7 +9,7 @@ import { espaco, raio } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/ProvedorKit.tsx';
 import { Botao } from '../acoes/Botao.tsx';
 import { Texto, Titulo } from '../base/Texto.tsx';
-import { useMargensSeguras } from '../estrutura/Tela.tsx';
+import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 
 export interface PropsConfirmacao {
   readonly visivel: boolean;
