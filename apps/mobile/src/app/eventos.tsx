@@ -6,8 +6,7 @@ import { PainelSemEvento } from '../features/inscricao/PainelSemEvento';
 import { apiInscricao } from '../features/inscricao/api';
 import { useIngressosOpcional } from '../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
-import { lerInteresses } from '../shared/vitrine/interesses';
-import type { Interesses } from '../shared/vitrine/interesses';
+import { useInteresses } from '../shared/vitrine/useInteresses';
 import { PaginaDoEvento } from './evento/[slug]';
 
 /**
@@ -20,17 +19,9 @@ export default function Eventos() {
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
   const router = useRouter();
   const faixa = useFaixa();
-  const [interesses, setInteresses] = useState<Interesses | undefined>();
+  const { interesses } = useInteresses(cofre);
   const [aberto, setAberto] = useState<string | undefined>();
   const seusEventos = useIngressosOpcional()?.ingressos.map((ingresso) => ingresso.evento) ?? [];
-
-  useEffect(() => {
-    let vivo = true;
-    void lerInteresses(cofre).then((guardados) => vivo && setInteresses(guardados));
-    return () => {
-      vivo = false;
-    };
-  }, [cofre]);
 
   // Fechou o dobrável com um evento ao lado: o evento continua na tela, agora inteiro.
   useEffect(() => {
@@ -40,23 +31,18 @@ export default function Eventos() {
     }
   }, [faixa, aberto, router]);
 
+  const organizar = () => {
+    // Quem ainda não entrou volta direto para montar o evento depois do código por e-mail.
+    if (estado.tipo !== 'logado') lembrarDestino('/organizar');
+    router.push(estado.tipo === 'logado' ? '/organizar' : '/entrar');
+  };
   const lista = (
     <TelaEventos
-      api={api}
-      cofre={cofre}
-      seusEventos={seusEventos}
+      api={api} cofre={cofre} seusEventos={seusEventos}
       {...(interesses ? { interesses } : {})}
       {...(aberto ? { selecionado: aberto } : {})}
       onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}
-      onOrganizar={() => {
-        if (estado.tipo === 'logado') {
-          router.push('/organizar');
-        } else {
-          // Depois do código por e-mail, a pessoa volta direto para montar o evento.
-          lembrarDestino('/organizar');
-          router.push('/entrar');
-        }
-      }}
+      onOrganizar={organizar}
     />
   );
   const detalhe = aberto

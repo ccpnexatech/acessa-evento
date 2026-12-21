@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CampoTexto, Tela, Texto } from '@acessa-evento/ui';
 import { PessoaEncontrada } from './PessoaEncontrada';
 import { useLeitor } from './ProvedorLeitor';
-import { buscarCredencial } from './modelo';
+import { buscarCredencial } from './explicacao';
 import type { Credencial } from './modelo';
 import { contagemDaBusca } from '../../shared/portao/busca';
 

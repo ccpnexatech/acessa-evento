@@ -2,7 +2,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { ErroApi } from '../../shared/api/cliente';
-import { FluxoAcesso, VERSAO_TERMOS } from './FluxoAcesso';
+import { VERSAO_TERMOS } from '../../shared/termos/textos';
+import { FluxoAcesso } from './FluxoAcesso';
 import { sessaoEmMemoria } from '../../shared/sessao/armazenamento';
 import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 

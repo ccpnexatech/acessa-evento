@@ -5,13 +5,10 @@
 import { useState } from 'react';
 import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 import type { ArmazenamentoSessao } from '../../shared/sessao/armazenamento';
+import { concluirPrimeiroAcesso, entrarComCodigo } from './entrada';
 import { EtapaCodigo } from './EtapaCodigo';
 import { EtapaEntrar } from './EtapaEntrar';
 import { EtapaPrimeiroAcesso } from './EtapaPrimeiroAcesso';
-
-import { VERSAO_TERMOS } from '../../shared/termos/textos';
-
-export { VERSAO_TERMOS };
 
 type Passo = { tipo: 'entrar' } | { tipo: 'codigo'; email: string } | { tipo: 'primeiro-acesso'; conta: Conta };
 
@@ -24,41 +21,24 @@ interface Props {
 
 export function FluxoAcesso({ api, sessao, onPronto, onExplorar }: Props) {
   const [passo, setPasso] = useState<Passo>({ tipo: 'entrar' });
-
+  const pedirCodigo = async (email: string) => {
+    await api.pedirCodigo(email);
+    setPasso({ tipo: 'codigo', email });
+  };
+  const entrar = async (email: string, codigo: string) => {
+    const conta = await entrarComCodigo(api, sessao, email, codigo);
+    if (conta.primeiroAcessoPendente) setPasso({ tipo: 'primeiro-acesso', conta });
+    else onPronto(conta);
+  };
   switch (passo.tipo) {
     case 'entrar':
-      return (
-        <EtapaEntrar
-          {...(onExplorar ? { onExplorar } : {})}
-          onPedirCodigo={async (email) => {
-            await api.pedirCodigo(email);
-            setPasso({ tipo: 'codigo', email });
-          }}
-        />
-      );
+      return <EtapaEntrar {...(onExplorar ? { onExplorar } : {})} onPedirCodigo={pedirCodigo} />;
     case 'codigo':
       return (
-        <EtapaCodigo
-          email={passo.email}
-          onVoltar={() => setPasso({ tipo: 'entrar' })}
-          onReenviar={() => api.pedirCodigo(passo.email)}
-          onEntrar={async (codigo) => {
-            const entrada = await api.entrar(passo.email, codigo);
-            await sessao.guardar(entrada.token);
-            const conta = await api.obterConta();
-            if (conta.primeiroAcessoPendente) setPasso({ tipo: 'primeiro-acesso', conta });
-            else onPronto(conta);
-          }}
-        />
+        <EtapaCodigo email={passo.email} onVoltar={() => setPasso({ tipo: 'entrar' })}
+          onReenviar={() => api.pedirCodigo(passo.email)} onEntrar={(codigo) => entrar(passo.email, codigo)} />
       );
     case 'primeiro-acesso':
-      return (
-        <EtapaPrimeiroAcesso
-          nomeInicial={passo.conta.nomeCracha ?? ''}
-          onConcluir={async ({ nomeCracha, aceitaTermos }) => {
-            onPronto(await api.concluirPrimeiroAcesso({ nomeCracha, aceitaTermos, versaoTermos: VERSAO_TERMOS }));
-          }}
-        />
-      );
+      return <EtapaPrimeiroAcesso nomeInicial={passo.conta.nomeCracha ?? ''} onConcluir={async (dados) => onPronto(await concluirPrimeiroAcesso(api, dados))} />;
   }
 }

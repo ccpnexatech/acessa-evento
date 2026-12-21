@@ -1,7 +1,7 @@
 /** Cenários de 08-local-zonas-e-acessos.feature decididos no aparelho, sem internet. */
 import { verificadorNoble } from '../../shared/portao/verificador';
 import { avaliarLeitura } from './leitura';
-import { buscarCredencial, explicar } from './modelo';
+import { buscarCredencial, explicar } from './explicacao';
 import type { Credencial, LeituraLocal, Ponto, ResultadoLeitura, Zona } from './modelo';
 import { AGORA, CRED, INGRESSO_CAIO, PACOTE, PONTO, qr } from './fixtures';
 
