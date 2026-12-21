@@ -8,7 +8,12 @@ import { useEffect, useState } from 'react';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import { SEM_INTERESSES, gravarInteresses, lerInteresses } from '../../shared/vitrine/interesses';
 import type { Interesses } from '../../shared/vitrine/interesses';
-import { EtapaInteresses, EtapaOi, EtapaPedidos, EtapaPronto, EtapaSentir, EtapaVer } from './etapas';
+import { EtapaInteresses } from './EtapaInteresses';
+import { EtapaOi } from './EtapaOi';
+import { EtapaPedidos } from './EtapaPedidos';
+import { EtapaPronto } from './EtapaPronto';
+import { EtapaSentir } from './EtapaSentir';
+import { EtapaVer } from './EtapaVer';
 import { anterior, proximo } from './modelo';
 import type { Passo } from './modelo';
 

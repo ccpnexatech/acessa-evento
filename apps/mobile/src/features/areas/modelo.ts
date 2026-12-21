@@ -43,3 +43,19 @@ export const papeisPorExtenso = (papeis: readonly string[]): string => papeis.ma
 export const podeAdministrar = (papeis: readonly string[]): boolean => papeis.some((papel) => papel === 'dono' || papel === 'admin');
 
 export const podeLer = (papeis: readonly string[]): boolean => papeis.some((papel) => ['dono', 'admin', 'credenciamento', 'operacao'].includes(papel));
+
+/** "Xis Med, no Congresso" para convite de parceiro; senão o evento ou a organização. */
+export const tituloDoConvite = (convite: Convite): string =>
+  (convite.parceiro ? `${convite.parceiro}, no ${convite.evento ?? 'evento'}` : convite.evento ?? convite.organizacao);
+
+export interface Areas { readonly inicio: Inicio; readonly participacoes: readonly Participacao[]; readonly credenciais: readonly MinhaCredencial[] }
+
+/** Ninguém convidou, nenhuma equipe, nenhum espaço e nenhuma credencial. */
+export const semAreas = (areas: Areas): boolean =>
+  areas.inicio.eventos.length === 0 && areas.inicio.convites.length === 0 && areas.participacoes.length === 0 && areas.credenciais.length === 0;
+
+export const contagemDeCredenciais = (total: number): string => (total === 1 ? 'Você tem 1 credencial.' : `Você tem ${total} credenciais.`);
+
+/** Situação de um evento da equipe: demonstração, rascunho ou nada a dizer. */
+export const situacaoDoEvento = (evento: EventoOrganizado): string | null =>
+  (evento.demonstracao ? 'Evento de demonstração.' : evento.publicado ? null : 'Ainda em rascunho.');

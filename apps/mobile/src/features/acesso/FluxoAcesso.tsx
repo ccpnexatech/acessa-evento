@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import type { ApiAcesso, Conta } from '../../shared/sessao/api';
 import type { ArmazenamentoSessao } from '../../shared/sessao/armazenamento';
-import { EtapaCodigo, EtapaEntrar, EtapaPrimeiroAcesso } from './etapas';
+import { EtapaCodigo } from './EtapaCodigo';
+import { EtapaEntrar } from './EtapaEntrar';
+import { EtapaPrimeiroAcesso } from './EtapaPrimeiroAcesso';
 
 import { VERSAO_TERMOS } from '../../shared/termos/textos';
 
