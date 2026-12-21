@@ -12,8 +12,8 @@ const CHAVE = 'equipe-eventos';
 
 export async function eventosDaEquipe(requisitar: Requisitor, cofre: Cofre): Promise<EventoEquipe[]> {
   try {
-    const r = await requisitar<{ eventos: EventoEquipe[] }>('GET', '/credenciamento/eventos');
-    const eventos = r.dados?.eventos ?? [];
+    const respostaHttp = await requisitar<{ eventos: EventoEquipe[] }>('GET', '/credenciamento/eventos');
+    const eventos = respostaHttp.dados?.eventos ?? [];
     await cofre.gravar(CHAVE, JSON.stringify(eventos));
     return eventos;
   } catch {

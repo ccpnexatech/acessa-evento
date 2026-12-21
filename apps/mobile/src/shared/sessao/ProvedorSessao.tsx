@@ -53,9 +53,9 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     destino.current = rota;
   }, []);
   const consumirDestino = useCallback(() => {
-    const d = destino.current;
+    const guardado = destino.current;
     destino.current = null;
-    return d;
+    return guardado;
   }, []);
 
   useEffect(() => {
@@ -63,8 +63,8 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
     void (async () => {
       // Se o Keychain falhar (aparelho bloqueado no boot, app sem entitlement),
       // a pessoa entra de novo. Sem isso, a tela ficava em branco para sempre.
-      const token = await sessao.ler().catch((e: unknown) => {
-        relator().capturar(e, { etiquetas: { origem: 'sessao' } });
+      const token = await sessao.ler().catch((erro: unknown) => {
+        relator().capturar(erro, { etiquetas: { origem: 'sessao' } });
         return null;
       });
       if (!token) {
@@ -75,9 +75,9 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
         const conta = await api.obterConta();
         if (!conta.primeiroAcessoPendente) await cofre.gravar(CHAVE_CONTA, JSON.stringify(conta));
         if (vivo) setEstado(conta.primeiroAcessoPendente ? { tipo: 'anonimo' } : { tipo: 'logado', conta });
-      } catch (e) {
+      } catch (erro) {
         // Sem internet, quem já entrou continua entrando: a agenda e o ingresso funcionam offline.
-        if (e instanceof ErroApi && e.status === 0) {
+        if (erro instanceof ErroApi && erro.status === 0) {
           const salva = await lerJson<Conta>(cofre, CHAVE_CONTA);
           if (vivo) setEstado(salva ? { tipo: 'logado', conta: salva } : { tipo: 'anonimo' });
           return;
@@ -124,7 +124,7 @@ export function ProvedorSessao({ children, api: apiInjetada, requisitar: reqInje
 }
 
 export function useSessao(): ValorSessao {
-  const v = useContext(Contexto);
-  if (!v) throw new Error('useSessao precisa estar dentro de <ProvedorSessao>.');
-  return v;
+  const sessao = useContext(Contexto);
+  if (!sessao) throw new Error('useSessao precisa estar dentro de <ProvedorSessao>.');
+  return sessao;
 }

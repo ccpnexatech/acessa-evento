@@ -44,6 +44,7 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/sessao` | sessão, API de acesso e armazenamento seguro do token |
 | `shared/portao` | token e verificador do QR, câmera do leitor, rótulos de categoria e recurso, vibração da leitura |
 | `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
+| `shared/texto.ts` | `semAcento`, para buscas que acham "Ceará" digitando "ceara" |
 | `shared/armazenamento` | cofre local (arquivos) |
 | `shared/termos` | termos e privacidade (texto e tela) |
 | `shared/erros` | relator de erros (Sentry sem SDK) e `TelaErro` |
@@ -56,6 +57,8 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar) |
 
 ## Um papel por arquivo, e o nome diz o papel
+
+Nome de variável, parâmetro e função vai por extenso, em português: `falha` no `catch`, `candidata` no `find`, `servidor` no teste. O lint recusa nome de uma letra no app e no kit ([ADR 0053](docs/adr/0053-nomes-por-extenso.md)); só o `_` do parâmetro ignorado passa.
 
 Dentro de `features/<x>/`:
 

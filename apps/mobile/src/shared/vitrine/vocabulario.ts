@@ -28,7 +28,7 @@ export const NOME_TIPO_EVENTO: Readonly<Record<TipoEvento, string>> = {
 };
 
 export const iconeDoTipo = (tipo: TipoEvento | undefined): NomeIcone =>
-  TIPOS_EVENTO.find((t) => t.valor === tipo)?.icone ?? 'agenda';
+  TIPOS_EVENTO.find((opcao) => opcao.valor === tipo)?.icone ?? 'agenda';
 
 /** Recursos que dá para filtrar na vitrine (acompanhante é pedido na inscrição, não oferta). */
 export const FILTROS_RECURSO: readonly { valor: RecursoEvento; rotulo: string; icone: NomeIcone }[] = [

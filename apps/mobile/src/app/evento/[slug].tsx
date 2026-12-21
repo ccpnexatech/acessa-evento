@@ -10,28 +10,28 @@ import { compartilharEvento } from '../../shared/compartilhar/evento';
  * Página do evento com a navegação ligada. Serve à rota e à coluna da direita
  * do Explorar no dobrável aberto (ADR 0045), que passa o próprio "Fechar".
  */
-export function PaginaDoEvento({ slug: s, onVoltar, rotuloVoltar }: { slug: string; onVoltar: () => void; rotuloVoltar?: string }) {
+export function PaginaDoEvento({ slug, onVoltar, rotuloVoltar }: { slug: string; onVoltar: () => void; rotuloVoltar?: string }) {
   const { estado, requisitar, lembrarDestino } = useSessao();
   const ingressos = useIngressosOpcional();
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
   const router = useRouter();
   return (
     <TelaEvento
-      slug={s}
+      slug={slug}
       api={api}
-      jaInscrito={Boolean(ingressos?.ingressos.some((i) => i.evento.slug === s))}
+      jaInscrito={Boolean(ingressos?.ingressos.some((ingresso) => ingresso.evento.slug === slug))}
       onInscrever={() => {
         if (estado.tipo === 'logado') {
-          router.push({ pathname: '/inscricao/[slug]', params: { slug: s } });
+          router.push({ pathname: '/inscricao/[slug]', params: { slug } });
         } else {
           // Depois do código por e-mail, a pessoa volta direto para a inscrição.
-          lembrarDestino(`/inscricao/${s}`);
+          lembrarDestino(`/inscricao/${slug}`);
           router.push('/entrar');
         }
       }}
       onVerIngresso={() => router.navigate('/ingresso')}
       onVoltar={onVoltar}
-      onCompartilhar={(e) => void compartilharEvento(e)}
+      onCompartilhar={(evento) => void compartilharEvento(evento)}
       {...(rotuloVoltar ? { rotuloVoltar } : {})}
     />
   );

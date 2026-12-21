@@ -16,8 +16,8 @@ describe('monitoramento', () => {
       return { ok: true } as Response;
     }) as unknown as typeof fetch;
     const anterior = jest.fn();
-    let tratador: ((e: unknown, f?: boolean) => void) | undefined;
-    iniciarMonitoramento('https://k@o1.ingest.sentry.io/9', '1.0.0', { getGlobalHandler: () => anterior, setGlobalHandler: (f) => { tratador = f; } });
+    let tratador: ((erro: unknown, fatal?: boolean) => void) | undefined;
+    iniciarMonitoramento('https://k@o1.ingest.sentry.io/9', '1.0.0', { getGlobalHandler: () => anterior, setGlobalHandler: (novo) => { tratador = novo; } });
     tratador?.(new Error('quebrou'), true);
     await new Promise((ok) => setTimeout(ok, 0));
     expect(enviados).toEqual(['https://o1.ingest.sentry.io/api/9/envelope/']);

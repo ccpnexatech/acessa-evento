@@ -40,9 +40,9 @@ export class FilaLeituras {
   }
 
   /** Grava antes de responder: se o app fechar, a leitura não se perde. */
-  async adicionar(l: LeituraLocal): Promise<void> {
-    this.#pendentes = [...this.#pendentes, l];
-    this.#feitas = [...this.#feitas, l];
+  async adicionar(leituraLocal: LeituraLocal): Promise<void> {
+    this.#pendentes = [...this.#pendentes, leituraLocal];
+    this.#feitas = [...this.#feitas, leituraLocal];
     await this.#salvar();
   }
 
@@ -52,8 +52,8 @@ export class FilaLeituras {
     while (this.#pendentes.length) {
       const lote = this.#pendentes.slice(0, LOTE);
       await requisitar('POST', `/acessos/${encodeURIComponent(slug)}/leituras`, { corpo: { leituras: lote } });
-      const ids = new Set(lote.map((l) => l.id));
-      this.#pendentes = this.#pendentes.filter((l) => !ids.has(l.id));
+      const ids = new Set(lote.map((enviada) => enviada.id));
+      this.#pendentes = this.#pendentes.filter((leituraLocal) => !ids.has(leituraLocal.id));
       enviadas += lote.length;
       await this.#salvar();
     }

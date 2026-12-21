@@ -62,17 +62,17 @@ export interface PropsTela {
 const MAXIMA = { leitura: { maxWidth: LARGURA_LEITURA }, formulario: { maxWidth: LARGURA_FORMULARIO }, cheia: {} } as const;
 
 export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', aoAtualizar, atualizando = false, children }: PropsTela) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   const margens = useMargensSeguras();
   const lados = { paddingLeft: margens.left, paddingRight: margens.right };
   const coluna = MAXIMA[largura];
   return (
-    <KeyboardAvoidingView style={[estilos.tela, { backgroundColor: c.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[estilos.tela, { backgroundColor: cartela.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <BarraDeStatus />
-      <View style={[estilos.barra, { paddingLeft: margens.left + espaco['2'], paddingRight: margens.right + espaco['2'] }, { paddingTop: margens.top + espaco['2'], backgroundColor: c.fundo }]}>
+      <View style={[estilos.barra, { paddingLeft: margens.left + espaco['2'], paddingRight: margens.right + espaco['2'] }, { paddingTop: margens.top + espaco['2'], backgroundColor: cartela.fundo }]}>
         {voltar ? (
           <Tocavel accessibilityRole="button" accessibilityLabel={rotuloVoltar} onPress={voltar} style={estilos.voltar} testID="tela-voltar">
-            <Icone nome="voltar" cor={c.marcaForte} />
+            <Icone nome="voltar" cor={cartela.marcaForte} />
             <Texto variante="corpoForte" tom="forte">{rotuloVoltar}</Texto>
           </Tocavel>
         ) : <View />}
@@ -80,7 +80,7 @@ export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Volt
       </View>
       <ScrollView testID="tela-rolagem" style={lados} contentContainerStyle={[estilos.conteudo, coluna, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled"
         {...(aoAtualizar
-          ? { refreshControl: <RefreshControl testID="tela-atualizar" refreshing={atualizando} onRefresh={aoAtualizar} tintColor={c.marca} colors={[c.marca]} progressBackgroundColor={c.superficie} /> }
+          ? { refreshControl: <RefreshControl testID="tela-atualizar" refreshing={atualizando} onRefresh={aoAtualizar} tintColor={cartela.marca} colors={[cartela.marca]} progressBackgroundColor={cartela.superficie} /> }
           : {})}
       >
         <View style={estilos.cabecalho}>
@@ -91,7 +91,7 @@ export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Volt
         {children}
       </ScrollView>
       {rodape ? (
-        <View style={[estilos.rodape, lados, { paddingBottom: margens.bottom + espaco['4'], borderTopColor: c.borda, backgroundColor: c.fundo }]}>
+        <View style={[estilos.rodape, lados, { paddingBottom: margens.bottom + espaco['4'], borderTopColor: cartela.borda, backgroundColor: cartela.fundo }]}>
           <View style={[estilos.colunaRodape, coluna]}>{rodape}</View>
         </View>
       ) : null}

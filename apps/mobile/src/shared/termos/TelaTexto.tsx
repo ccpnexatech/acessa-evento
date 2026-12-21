@@ -6,10 +6,10 @@ export function TelaTexto({ documento, onVoltar }: { readonly documento: Documen
   const [ano, mes, dia] = documento.versao.split('-');
   return (
     <Tela titulo={documento.titulo} voltar={onVoltar} sobretitulo={`Versão de ${dia}/${mes}/${ano}`}>
-      {documento.secoes.map((s) => (
-        <Secao key={s.titulo} titulo={s.titulo}>
-          {s.paragrafos.map((p) => (
-            <Paragrafo key={p}>{p}</Paragrafo>
+      {documento.secoes.map((secao) => (
+        <Secao key={secao.titulo} titulo={secao.titulo}>
+          {secao.paragrafos.map((paragrafo) => (
+            <Paragrafo key={paragrafo}>{paragrafo}</Paragrafo>
           ))}
         </Secao>
       ))}

@@ -37,13 +37,13 @@ function rede(online = true) {
   return { requisitar, chamadas };
 }
 
-async function montar(filho: React.ReactNode, r = rede(), cofre = cofreEmMemoria()) {
+async function montar(filho: React.ReactNode, servidor = rede(), cofre = cofreEmMemoria()) {
   await render(
     <ProvedorKit>
-      <ProvedorAgenda slug="cocal-2026" requisitar={r.requisitar} cofre={cofre}>{filho}</ProvedorAgenda>
+      <ProvedorAgenda slug="cocal-2026" requisitar={servidor.requisitar} cofre={cofre}>{filho}</ProvedorAgenda>
     </ProvedorKit>,
   );
-  return { r, cofre };
+  return { servidor, cofre };
 }
 
 describe('TelaAgenda', () => {
@@ -78,10 +78,10 @@ describe('TelaAgenda', () => {
   });
 
   it('favoritar marca o botão e envia ao servidor', async () => {
-    const { r } = await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} />);
+    const { servidor } = await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} />);
     await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Favoritar Abertura' }));
     await waitFor(() => expect(screen.getByRole('togglebutton', { name: 'Favoritar Abertura' }).props.accessibilityState).toEqual({ checked: true }));
-    expect(r.chamadas).toContain('PUT /favoritos/a1');
+    expect(servidor.chamadas).toContain('PUT /favoritos/a1');
   });
 
   it('abre o detalhe pelo cartão', async () => {
@@ -140,11 +140,11 @@ describe('Agenda no dobrável aberto (ADR 0047)', () => {
   });
 
   it('puxar a agenda para baixo busca de novo', async () => {
-    const { r } = await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} />);
+    const { servidor } = await montar(<TelaAgenda onAbrir={jest.fn()} agora={agora} />);
     await screen.findByRole('header', { name: 'Agora · 1 sessão' });
-    const antes = r.chamadas.filter((c) => c.endsWith('/agenda')).length;
+    const antes = servidor.chamadas.filter((chamada) => chamada.endsWith('/agenda')).length;
     const controle = screen.getByTestId('tela-rolagem').props.refreshControl as { props: { onRefresh: () => void } };
     await act(async () => controle.props.onRefresh());
-    await waitFor(() => expect(r.chamadas.filter((c) => c.endsWith('/agenda')).length).toBe(antes + 1));
+    await waitFor(() => expect(servidor.chamadas.filter((chamada) => chamada.endsWith('/agenda')).length).toBe(antes + 1));
   });
 });

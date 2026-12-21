@@ -53,7 +53,7 @@ import type { No } from './auditoria';
 const apiOrganizarFalsa: ApiMontar = {
   organizacoes: async () => [],
   criarOrganizacao: async () => 'o1',
-  criarEvento: async (_o, e) => e.slug,
+  criarEvento: async (_organizacaoId, novoEvento) => novoEvento.slug,
   completar: async () => undefined,
 };
 
@@ -214,7 +214,7 @@ const CASOS: readonly Caso[] = [
     tela: 'Boas-vindas: o que o app pede',
     montar: () => <FluxoBoasVindas cofre={cofreEmMemoria()} onEntrar={jest.fn()} onExplorar={jest.fn()} rever />,
     preparar: async () => {
-      for (let i = 0; i < 3; i++) await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
+      for (let indice = 0; indice < 3; indice++) await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
       await screen.findByRole('header', { name: 'O que o app pede, e por quê' });
     },
   },
@@ -267,7 +267,7 @@ const CASOS: readonly Caso[] = [
   { tela: 'Leitura barrada na zona', montar: leitorPorPonto, preparar: () => lerNoPonto('Porta VIP', 'Não entra aqui') },
 ];
 
-const MATRIZ = CASOS.flatMap((c) => temas.map((t) => [c.tela, t, c] as const));
+const MATRIZ = CASOS.flatMap((caso) => temas.map((tema) => [caso.tela, tema, caso] as const));
 
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));
 afterEach(() => jest.restoreAllMocks());
@@ -292,7 +292,7 @@ describe('auditoria de acessibilidade', () => {
         <Text numberOfLines={1} style={{ color: '#000000' }}>Título cortado</Text>
       </>,
     );
-    const regras = auditar(screen.toJSON() as No | No[] | null, '#ffffff').map((v) => v.regra).sort();
+    const regras = auditar(screen.toJSON() as No | No[] | null, '#ffffff').map((violacao) => violacao.regra).sort();
     expect(regras).toEqual(['alvo', 'contraste', 'corte', 'nome', 'papel']);
   });
 });
@@ -301,19 +301,19 @@ describe('fonte em 200% e movimento', () => {
   it('nenhum texto do app limita linhas nem a escala da fonte', () => {
     const raiz = path.join(__dirname, '..');
     const arquivos: string[] = [];
-    const andar = (d: string) => {
-      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-        const p = path.join(d, e.name);
-        if (e.isDirectory() && e.name !== 'testes') andar(p);
-        else if (/\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name)) arquivos.push(p);
+    const andar = (pasta: string) => {
+      for (const entrada of fs.readdirSync(pasta, { withFileTypes: true })) {
+        const caminho = path.join(pasta, entrada.name);
+        if (entrada.isDirectory() && entrada.name !== 'testes') andar(caminho);
+        else if (/\.tsx?$/.test(entrada.name) && !/\.test\.tsx?$/.test(entrada.name)) arquivos.push(caminho);
       }
     };
     andar(raiz);
     const proibido = /numberOfLines|ellipsizeMode|maxFontSizeMultiplier|allowFontScaling=\{false\}|\bAnimated\b|LayoutAnimation/;
-    const achados = arquivos.filter((a) => proibido.test(fs.readFileSync(a, 'utf8'))).map((a) => path.relative(raiz, a));
+    const achados = arquivos.filter((arquivo) => proibido.test(fs.readFileSync(arquivo, 'utf8'))).map((arquivo) => path.relative(raiz, arquivo));
     expect(achados).toEqual([]);
     // Todo toque passa pelo Tocavel, que tem o anel de foco: nada de Pressable solto.
-    const soltos = arquivos.filter((a) => !a.endsWith('Tocavel.tsx') && /<Pressable\b/.test(fs.readFileSync(a, 'utf8'))).map((a) => path.relative(raiz, a));
+    const soltos = arquivos.filter((arquivo) => !arquivo.endsWith('Tocavel.tsx') && /<Pressable\b/.test(fs.readFileSync(arquivo, 'utf8'))).map((arquivo) => path.relative(raiz, arquivo));
     expect(soltos).toEqual([]);
   });
 });

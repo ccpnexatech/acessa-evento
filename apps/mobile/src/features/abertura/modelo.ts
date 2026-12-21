@@ -7,11 +7,11 @@ export type Passo = 'oi' | 'ver' | 'sentir' | 'interesses' | 'pedidos' | 'pronto
 export const PASSOS_CONTADOS: readonly Passo[] = ['ver', 'sentir', 'interesses', 'pedidos'];
 const ORDEM: readonly Passo[] = ['oi', ...PASSOS_CONTADOS, 'pronto'];
 
-export const proximo = (p: Passo): Passo => ORDEM[ORDEM.indexOf(p) + 1] ?? 'pronto';
-export const anterior = (p: Passo): Passo => ORDEM[ORDEM.indexOf(p) - 1] ?? 'oi';
-export const contagem = (p: Passo): string | null => {
-  const i = PASSOS_CONTADOS.indexOf(p);
-  return i < 0 ? null : `Passo ${i + 1} de ${PASSOS_CONTADOS.length}`;
+export const proximo = (passo: Passo): Passo => ORDEM[ORDEM.indexOf(passo) + 1] ?? 'pronto';
+export const anterior = (passo: Passo): Passo => ORDEM[ORDEM.indexOf(passo) - 1] ?? 'oi';
+export const contagem = (passo: Passo): string | null => {
+  const indice = PASSOS_CONTADOS.indexOf(passo);
+  return indice < 0 ? null : `Passo ${indice + 1} de ${PASSOS_CONTADOS.length}`;
 };
 
 /** O que o app usa do aparelho e da pessoa. Símbolo sempre com texto ao lado. */

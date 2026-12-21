@@ -28,22 +28,22 @@ export const INGRESSO: Ingresso = {
 
 export type Chamada = { slug: string; chave: string; pedido: PedidoInscricao };
 
-export function apiFalsa(responder: (c: Chamada) => Ingresso | Error = () => INGRESSO, parcial: Partial<ApiInscricao> = {}) {
+export function apiFalsa(responder: (chamada: Chamada) => Ingresso | Error = () => INGRESSO, parcial: Partial<ApiInscricao> = {}) {
   const chamadas: Chamada[] = [];
   const api: ApiInscricao = {
     eventos: jest.fn(async (filtros) => {
       const todos = [EVENTO, OUTRO];
-      return todos.filter((e) =>
-        (!filtros?.recurso || e.recursosOferecidos.includes(filtros.recurso))
-        && (!filtros?.tipo || e.tipo === filtros.tipo)
-        && (!filtros?.busca || `${e.nome} ${e.local} ${(e.termos ?? []).join(' ')}`.toLowerCase().includes(filtros.busca.toLowerCase())));
+      return todos.filter((evento) =>
+        (!filtros?.recurso || evento.recursosOferecidos.includes(filtros.recurso))
+        && (!filtros?.tipo || evento.tipo === filtros.tipo)
+        && (!filtros?.busca || `${evento.nome} ${evento.local} ${(evento.termos ?? []).join(' ')}`.toLowerCase().includes(filtros.busca.toLowerCase())));
     }),
     evento: jest.fn(async () => EVENTO),
     inscrever: jest.fn(async (slug, chave, pedido) => {
       chamadas.push({ slug, chave, pedido });
-      const r = responder({ slug, chave, pedido });
-      if (r instanceof Error) throw r;
-      return r;
+      const resultado = responder({ slug, chave, pedido });
+      if (resultado instanceof Error) throw resultado;
+      return resultado;
     }),
     ingressos: jest.fn(async () => [INGRESSO]),
     ...parcial,

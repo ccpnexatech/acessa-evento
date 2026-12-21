@@ -18,16 +18,16 @@ function servicoFalso({ salvo = null as Assistente | null, online = true } = {})
         if (!online) throw new ErroApi(0, 'sem_conexao', 'x');
         return ASSISTENTE;
       },
-      avaliar: async (a: Avaliacao) => void avaliacoes.push(a),
+      avaliar: async (avaliacao: Avaliacao) => void avaliacoes.push(avaliacao),
       enviarPendentes: async () => 0,
     },
   };
 }
 
-async function montar(s = servicoFalso(), abrirLink = jest.fn()) {
-  await render(<ProvedorKit><TelaAssistente servico={s.servico} abrirLink={abrirLink} onFechar={jest.fn()} /></ProvedorKit>);
+async function montar(simulado = servicoFalso(), abrirLink = jest.fn()) {
+  await render(<ProvedorKit><TelaAssistente servico={simulado.servico} abrirLink={abrirLink} onFechar={jest.fn()} /></ProvedorKit>);
   await screen.findByRole('header', { name: /Pergunta 1 de 2/ });
-  return { ...s, abrirLink };
+  return { ...simulado, abrirLink };
 }
 
 beforeEach(() => jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined));
@@ -89,8 +89,8 @@ describe('TelaAssistente', () => {
   });
 
   it('sem internet e sem nada salvo, explica', async () => {
-    const s = servicoFalso({ online: false });
-    await render(<ProvedorKit><TelaAssistente servico={s.servico} abrirLink={jest.fn()} onFechar={jest.fn()} /></ProvedorKit>);
+    const simulado = servicoFalso({ online: false });
+    await render(<ProvedorKit><TelaAssistente servico={simulado.servico} abrirLink={jest.fn()} onFechar={jest.fn()} /></ProvedorKit>);
     expect(await screen.findByText(/Precisamos de internet uma vez/)).toBeTruthy();
   });
 });

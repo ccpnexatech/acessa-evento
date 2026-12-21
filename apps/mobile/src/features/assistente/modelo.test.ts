@@ -1,14 +1,14 @@
 import { dataRevisao, linkCanal, perguntasRestantes, progresso } from './modelo';
 import { ASSISTENTE } from './fixtures';
 
-const g = ASSISTENTE.grafo;
+const grafo = ASSISTENTE.grafo;
 
 describe('modelo do assistente', () => {
   it('conta "Pergunta n de m" pelo caminho mais longo', () => {
-    expect(progresso(g, 'inicio', 0)).toEqual({ atual: 1, total: 2 });
-    expect(progresso(g, 'acessibilidade', 1)).toEqual({ atual: 2, total: 2 });
-    expect(perguntasRestantes(g, 'r-libras')).toBe(0);
-    expect(perguntasRestantes(g, 'nao-existe')).toBe(0);
+    expect(progresso(grafo, 'inicio', 0)).toEqual({ atual: 1, total: 2 });
+    expect(progresso(grafo, 'acessibilidade', 1)).toEqual({ atual: 2, total: 2 });
+    expect(perguntasRestantes(grafo, 'r-libras')).toBe(0);
+    expect(perguntasRestantes(grafo, 'nao-existe')).toBe(0);
   });
 
   it('não trava se o grafo vier com ciclo', () => {

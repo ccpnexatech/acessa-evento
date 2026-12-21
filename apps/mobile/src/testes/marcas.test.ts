@@ -20,9 +20,9 @@ function comAmbiente<T>(vars: Record<string, string | undefined>, fn: () => T): 
   const antes = process.env;
   // Cópia sem as chaves pedidas; as definidas entram por cima.
   const env: NodeJS.ProcessEnv = { ...antes };
-  for (const [k, v] of Object.entries(vars)) {
-    if (v === undefined) Reflect.deleteProperty(env, k);
-    else env[k] = v;
+  for (const [chave, texto] of Object.entries(vars)) {
+    if (texto === undefined) Reflect.deleteProperty(env, chave);
+    else env[chave] = texto;
   }
   process.env = env;
   try {
@@ -37,9 +37,9 @@ const gerar = (vars: Record<string, string | undefined>): ExpoConfig =>
 
 /** Largura e altura lidas do cabeçalho IHDR do PNG. */
 function tamanhoPng(caminho: string): [number, number] {
-  const b = readFileSync(join(RAIZ, caminho));
-  expect(b.subarray(1, 4).toString('ascii')).toBe('PNG');
-  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  const conteudo = readFileSync(join(RAIZ, caminho));
+  expect(conteudo.subarray(1, 4).toString('ascii')).toBe('PNG');
+  return [conteudo.readUInt32BE(16), conteudo.readUInt32BE(20)];
 }
 
 describe('marcas white-label', () => {
@@ -57,18 +57,18 @@ describe('marcas white-label', () => {
 
   test('pacote, esquema e nome são únicos e válidos', () => {
     const pacote = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
-    for (const m of marcas) {
-      expect(m.pacote).toMatch(pacote);
-      expect(m.esquema).toMatch(/^[a-z][a-z0-9+.-]*$/);
-      expect(m.id).toMatch(/^[a-z0-9-]+$/);
+    for (const marca of marcas) {
+      expect(marca.pacote).toMatch(pacote);
+      expect(marca.esquema).toMatch(/^[a-z][a-z0-9+.-]*$/);
+      expect(marca.id).toMatch(/^[a-z0-9-]+$/);
     }
     for (const campo of ['id', 'pacote', 'esquema', 'nome'] as const) {
-      expect(new Set(marcas.map((m) => m[campo])).size).toBe(marcas.length);
+      expect(new Set(marcas.map((marca) => marca[campo])).size).toBe(marcas.length);
     }
   });
 
-  test.each(marcas.map((m) => [m.id, m] as const))('%s tem ícones nos tamanhos certos e cor de fundo válida', (_id, m) => {
-    const { icones } = m;
+  test.each(marcas.map((marca) => [marca.id, marca] as const))('%s tem ícones nos tamanhos certos e cor de fundo válida', (_id, marca) => {
+    const { icones } = marca;
     expect(tamanhoPng(icones.icone)).toEqual([1024, 1024]);
     const [lf, af] = tamanhoPng(icones.frente);
     expect(lf).toBe(af);
@@ -79,13 +79,13 @@ describe('marcas white-label', () => {
     expect(icones.corFundo).toMatch(/^#[0-9A-F]{6}$/);
   });
 
-  test.each(marcas.map((m) => [m.id, m] as const))('%s aplica nome, pacote, esquema e ícone', (id, m) => {
+  test.each(marcas.map((marca) => [marca.id, marca] as const))('%s aplica nome, pacote, esquema e ícone', (id, marca) => {
     const config = gerar({ MARCA: id });
-    expect(config.name).toBe(m.nome);
-    expect(config.android?.package).toBe(m.pacote);
-    expect(config.ios?.bundleIdentifier).toBe(m.pacote);
-    expect(config.scheme).toBe(m.esquema);
-    expect(config.android?.adaptiveIcon?.foregroundImage).toBe(m.icones.frente);
+    expect(config.name).toBe(marca.nome);
+    expect(config.android?.package).toBe(marca.pacote);
+    expect(config.ios?.bundleIdentifier).toBe(marca.pacote);
+    expect(config.scheme).toBe(marca.esquema);
+    expect(config.android?.adaptiveIcon?.foregroundImage).toBe(marca.icones.frente);
     // O resto do app.json (plugins, permissões bloqueadas) segue igual em toda marca.
     expect(config.plugins).toEqual(appJson.plugins);
     expect(config.android?.blockedPermissions).toEqual(appJson.android?.blockedPermissions);
@@ -109,7 +109,7 @@ describe('perfis de release no eas.json', () => {
   const perfis = Object.entries(easJson.build).filter(([nome]) => nome.startsWith('release-') && nome !== 'release-base');
 
   test('toda marca tem perfil release-<id>, e todo perfil aponta para uma marca', () => {
-    expect(perfis.map(([nome]) => nome).sort()).toEqual(marcas.map((m) => `release-${m.id}`).sort());
+    expect(perfis.map(([nome]) => nome).sort()).toEqual(marcas.map((marca) => `release-${marca.id}`).sort());
     for (const [nome, perfil] of perfis) {
       expect(perfil.extends).toBe('release-base');
       expect(perfil.env?.MARCA).toBe(nome.replace(/^release-/, ''));

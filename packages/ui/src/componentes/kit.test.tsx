@@ -52,7 +52,7 @@ describe('Botao', () => {
   it('quem desliga a vibração não vibra mais, e a escolha fica guardada', async () => {
     const vibrar = jest.fn();
     const guardado = new Map<string, string>();
-    const cofre = { ler: async (k: string) => guardado.get(k) ?? null, gravar: async (k: string, v: string) => void guardado.set(k, v) };
+    const cofre = { ler: async (chave: string) => guardado.get(chave) ?? null, gravar: async (chave: string, valor: string) => void guardado.set(chave, valor) };
     const Desliga = () => {
       const { definirVibracao, vibracaoLigada } = useTema();
       return <Botao rotulo={vibracaoLigada ? 'Desligar' : 'Desligada'} onPress={() => definirVibracao(false)} />;
@@ -197,7 +197,7 @@ describe('ConfirmacaoDestrutiva', () => {
     const onConfirmar = jest.fn();
     const onCancelar = jest.fn();
     await com(<ConfirmacaoDestrutiva visivel titulo="Sair?" mensagem="3 entradas ainda não foram enviadas." rotuloConfirmar="Sair e apagar" onConfirmar={onConfirmar} onCancelar={onCancelar} />);
-    const botoes = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    const botoes = screen.getAllByRole('button').map((botao) => botao.props.accessibilityLabel as string);
     expect(botoes).toEqual(['Cancelar', 'Sair e apagar']);
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onCancelar).toHaveBeenCalled();

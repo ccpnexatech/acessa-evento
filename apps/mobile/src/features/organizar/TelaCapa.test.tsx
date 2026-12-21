@@ -10,33 +10,33 @@ function api(evento: CapaDoEvento = COM_FOTO) {
   let atual = evento;
   return {
     capa: jest.fn(async () => atual),
-    trocarCapa: jest.fn(async (_s: string, c: { capaUrl: string; capaDescricao: string } | null) => {
-      atual = { ...atual, capaUrl: c?.capaUrl ?? null, capaDescricao: c?.capaDescricao ?? null };
+    trocarCapa: jest.fn(async (_slug: string, capa: { capaUrl: string; capaDescricao: string } | null) => {
+      atual = { ...atual, capaUrl: capa?.capaUrl ?? null, capaDescricao: capa?.capaDescricao ?? null };
     }),
   };
 }
 
-const montar = (a: ReturnType<typeof api>) => render(<ProvedorKit><TelaCapa slug="forro-2027" api={a} onVoltar={jest.fn()} /></ProvedorKit>);
+const montar = (servico: ReturnType<typeof api>) => render(<ProvedorKit><TelaCapa slug="forro-2027" api={servico} onVoltar={jest.fn()} /></ProvedorKit>);
 
 it('mostra a foto atual e salva a nova depois de conferir', async () => {
-  const a = api();
-  await montar(a);
+  const servico = api();
+  await montar(servico);
   expect(await screen.findByRole('image', { name: 'Palco com bandeirolas' })).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('O que a foto mostra'), 'Pé');
   await fireEvent.press(screen.getByRole('button', { name: 'Salvar a foto' }));
   expect(await screen.findByText(/Diga o que a foto mostra/)).toBeTruthy();
-  expect(a.trocarCapa).not.toHaveBeenCalled();
+  expect(servico.trocarCapa).not.toHaveBeenCalled();
   await fireEvent.changeText(screen.getByLabelText('O que a foto mostra'), 'Público dançando forró');
   await fireEvent.press(screen.getByRole('button', { name: 'Salvar a foto' }));
   expect(await screen.findByText('Foto salva. Ela já aparece no cartão e na página do evento.')).toBeTruthy();
-  expect(a.trocarCapa).toHaveBeenCalledWith('forro-2027', { capaUrl: 'https://exemplo.org/a.jpg', capaDescricao: 'Público dançando forró' });
+  expect(servico.trocarCapa).toHaveBeenCalledWith('forro-2027', { capaUrl: 'https://exemplo.org/a.jpg', capaDescricao: 'Público dançando forró' });
 });
 
 it('"Tirar a foto" grava sem foto e o botão some', async () => {
-  const a = api();
-  await montar(a);
+  const servico = api();
+  await montar(servico);
   await fireEvent.press(await screen.findByRole('button', { name: 'Tirar a foto' }));
-  expect(a.trocarCapa).toHaveBeenCalledWith('forro-2027', null);
+  expect(servico.trocarCapa).toHaveBeenCalledWith('forro-2027', null);
   expect(await screen.findByText('Foto tirada. O evento volta a mostrar a gravura de bandeirolas.')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Tirar a foto' })).toBeNull();
 });
@@ -48,9 +48,9 @@ it('quem não administra o evento vê o porquê, sem formulário', async () => {
 });
 
 it('erro ao salvar aparece e mantém o que a pessoa digitou', async () => {
-  const a = api({ ...COM_FOTO, capaUrl: null, capaDescricao: null });
-  a.trocarCapa.mockRejectedValueOnce(new Error('Sem internet.'));
-  await montar(a);
+  const servico = api({ ...COM_FOTO, capaUrl: null, capaDescricao: null });
+  servico.trocarCapa.mockRejectedValueOnce(new Error('Sem internet.'));
+  await montar(servico);
   await fireEvent.changeText(await screen.findByLabelText('Endereço da foto'), 'https://exemplo.org/b.jpg');
   await fireEvent.changeText(screen.getByLabelText('O que a foto mostra'), 'Auditório cheio');
   await fireEvent.press(screen.getByRole('button', { name: 'Salvar a foto' }));

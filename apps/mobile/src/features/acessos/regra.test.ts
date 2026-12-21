@@ -19,30 +19,30 @@ describe('regra de acesso no aparelho', () => {
   const duda = { id: 'duda', categoria: 'seguranca', revogada: false };
   const rui = { id: 'rui', categoria: 'seguranca', revogada: false };
   const montador = { id: 'eva', categoria: 'montagem', revogada: false };
-  const d = (c: typeof caio, z: typeof geral | null | undefined, quando = AGORA) => decidir(c, z, regras, excecoes, quando);
+  const avaliar = (credencial: typeof caio, zona: typeof geral | null | undefined, quando = AGORA) => decidir(credencial, zona, regras, excecoes, quando);
 
   it('entrada do evento, zona aberta e zona sem regra', () => {
-    expect(d(caio, null)).toEqual({ entra: true });
-    expect(d(caio, geral)).toEqual({ entra: true });
-    expect(d(caio, palco)).toEqual({ entra: false, motivo: 'sem_regra' });
-    expect(d(rui, palco)).toEqual({ entra: true });
-    expect(d(rui, vip)).toEqual({ entra: false, motivo: 'sem_regra' });
+    expect(avaliar(caio, null)).toEqual({ entra: true });
+    expect(avaliar(caio, geral)).toEqual({ entra: true });
+    expect(avaliar(caio, palco)).toEqual({ entra: false, motivo: 'sem_regra' });
+    expect(avaliar(rui, palco)).toEqual({ entra: true });
+    expect(avaliar(rui, vip)).toEqual({ entra: false, motivo: 'sem_regra' });
   });
 
   it('exceção pessoal ganha da regra, nos dois sentidos', () => {
-    expect(d(caio, vip)).toEqual({ entra: true });
-    expect(d(duda, palco)).toEqual({ entra: false, motivo: 'excecao' });
+    expect(avaliar(caio, vip)).toEqual({ entra: true });
+    expect(avaliar(duda, palco)).toEqual({ entra: false, motivo: 'excecao' });
   });
 
   it('janela de horário: antes, durante e depois', () => {
-    expect(d(montador, palco, Date.parse('2027-02-28T10:00:00Z'))).toEqual({ entra: true });
-    expect(d(montador, palco)).toEqual({ entra: false, motivo: 'sem_regra' });
-    expect(d(montador, palco, Date.parse('2027-02-26T10:00:00Z'))).toEqual({ entra: false, motivo: 'sem_regra' });
+    expect(avaliar(montador, palco, Date.parse('2027-02-28T10:00:00Z'))).toEqual({ entra: true });
+    expect(avaliar(montador, palco)).toEqual({ entra: false, motivo: 'sem_regra' });
+    expect(avaliar(montador, palco, Date.parse('2027-02-26T10:00:00Z'))).toEqual({ entra: false, motivo: 'sem_regra' });
   });
 
   it('credencial cancelada nunca entra; zona que o aparelho não conhece também não', () => {
-    expect(d({ ...caio, revogada: true }, null)).toEqual({ entra: false, motivo: 'credencial_revogada' });
-    expect(d({ ...caio, revogada: true }, vip)).toEqual({ entra: false, motivo: 'credencial_revogada' });
-    expect(d(caio, undefined)).toEqual({ entra: false, motivo: 'zona_desconhecida' });
+    expect(avaliar({ ...caio, revogada: true }, null)).toEqual({ entra: false, motivo: 'credencial_revogada' });
+    expect(avaliar({ ...caio, revogada: true }, vip)).toEqual({ entra: false, motivo: 'credencial_revogada' });
+    expect(avaliar(caio, undefined)).toEqual({ entra: false, motivo: 'zona_desconhecida' });
   });
 });

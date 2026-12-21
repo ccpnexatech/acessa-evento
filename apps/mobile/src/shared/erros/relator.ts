@@ -23,10 +23,10 @@ export interface Dsn {
 /** https://<chave>@<host>/<projeto> → endpoint de envelope. */
 export function lerDsn(texto: string): Dsn | null {
   try {
-    const u = new URL(texto);
-    const projeto = u.pathname.replace(/^\/+|\/+$/g, '');
-    if (u.protocol !== 'https:' || !u.username || !/^\d+$/.test(projeto)) return null;
-    return { chave: u.username, endpoint: `https://${u.host}/api/${projeto}/envelope/` };
+    const endereco = new URL(texto);
+    const projeto = endereco.pathname.replace(/^\/+|\/+$/g, '');
+    if (endereco.protocol !== 'https:' || !endereco.username || !/^\d+$/.test(projeto)) return null;
+    return { chave: endereco.username, endpoint: `https://${endereco.host}/api/${projeto}/envelope/` };
   } catch {
     return null;
   }
@@ -54,41 +54,41 @@ export interface OpcoesSentry {
   readonly aoFalhar?: (motivo: string) => void;
 }
 
-export function envelopeSentry(erro: unknown, contexto: ContextoErro, o: OpcoesSentry): string {
-  const agora = (o.agora ?? (() => new Date()))();
-  const id = hex32(o.aleatorio ?? Math.random);
-  const e = erro instanceof Error ? erro : new Error(typeof erro === 'string' ? erro : 'Erro não identificado');
+export function envelopeSentry(erro: unknown, contexto: ContextoErro, opcoes: OpcoesSentry): string {
+  const agora = (opcoes.agora ?? (() => new Date()))();
+  const id = hex32(opcoes.aleatorio ?? Math.random);
+  const falha = erro instanceof Error ? erro : new Error(typeof erro === 'string' ? erro : 'Erro não identificado');
   const evento = {
     event_id: id,
     timestamp: agora.toISOString(),
-    platform: o.plataforma,
+    platform: opcoes.plataforma,
     level: 'error',
-    environment: o.ambiente,
-    release: o.versao,
+    environment: opcoes.ambiente,
+    release: opcoes.versao,
     tags: contexto.etiquetas ?? {},
-    exception: { values: [{ type: e.name, value: limpar(e.message), stacktrace: { frames: [{ filename: limpar(e.stack ?? '').slice(0, 4000) }] } }] },
+    exception: { values: [{ type: falha.name, value: limpar(falha.message), stacktrace: { frames: [{ filename: limpar(falha.stack ?? '').slice(0, 4000) }] } }] },
   };
   return [JSON.stringify({ event_id: id, sent_at: agora.toISOString() }), JSON.stringify({ type: 'event' }), JSON.stringify(evento)].join('\n');
 }
 
-export function relatorSentry(o: OpcoesSentry): RelatorErros {
-  const enviar = o.fetch ?? fetch;
+export function relatorSentry(opcoes: OpcoesSentry): RelatorErros {
+  const enviar = opcoes.fetch ?? fetch;
   return {
     capturar(erro, contexto = {}) {
-      void enviar(o.dsn.endpoint, {
+      void enviar(opcoes.dsn.endpoint, {
         method: 'POST',
         headers: {
           'content-type': 'application/x-sentry-envelope',
-          'x-sentry-auth': `Sentry sentry_version=7, sentry_key=${o.dsn.chave}, sentry_client=acessa-evento/${o.versao}`,
+          'x-sentry-auth': `Sentry sentry_version=7, sentry_key=${opcoes.dsn.chave}, sentry_client=acessa-evento/${opcoes.versao}`,
         },
-        body: envelopeSentry(erro, contexto, o),
+        body: envelopeSentry(erro, contexto, opcoes),
         // AbortSignal.timeout nem sempre existe no Hermes.
         ...(typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(5000) } : {}),
       })
-        .then((r) => {
-          if (!r.ok) o.aoFalhar?.(`HTTP ${r.status}`);
+        .then((resposta) => {
+          if (!resposta.ok) opcoes.aoFalhar?.(`HTTP ${resposta.status}`);
         })
-        .catch((e: unknown) => o.aoFalhar?.(e instanceof Error ? e.message : String(e)));
+        .catch((erro: unknown) => opcoes.aoFalhar?.(erro instanceof Error ? erro.message : String(erro)));
     },
   };
 }

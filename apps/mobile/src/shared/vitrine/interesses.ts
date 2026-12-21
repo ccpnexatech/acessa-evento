@@ -15,24 +15,24 @@ export interface Interesses {
 export const SEM_INTERESSES: Interesses = { recursos: [], tipos: [] };
 const CHAVE = 'interesses';
 
-const RECURSOS = new Set<string>(FILTROS_RECURSO.map((r) => r.valor));
-const TIPOS = new Set<string>(TIPOS_EVENTO.map((t) => t.valor));
+const RECURSOS = new Set<string>(FILTROS_RECURSO.map((filtro) => filtro.valor));
+const TIPOS = new Set<string>(TIPOS_EVENTO.map((tipo) => tipo.valor));
 
 /** Lê sem confiar no arquivo: valor desconhecido é descartado. */
 export async function lerInteresses(cofre: Cofre): Promise<Interesses> {
   const salvo = await lerJson<{ recursos?: unknown; tipos?: unknown }>(cofre, CHAVE).catch(() => null);
-  const lista = (v: unknown, validos: Set<string>) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && validos.has(x)) : []);
+  const lista = (valor: unknown, validos: Set<string>) => (Array.isArray(valor) ? valor.filter((item): item is string => typeof item === 'string' && validos.has(item)) : []);
   return {
     recursos: lista(salvo?.recursos, RECURSOS) as RecursoEvento[],
     tipos: lista(salvo?.tipos, TIPOS) as TipoEvento[],
   };
 }
 
-export async function gravarInteresses(cofre: Cofre, i: Interesses): Promise<void> {
-  await cofre.gravar(CHAVE, JSON.stringify({ recursos: i.recursos, tipos: i.tipos }));
+export async function gravarInteresses(cofre: Cofre, interesses: Interesses): Promise<void> {
+  await cofre.gravar(CHAVE, JSON.stringify({ recursos: interesses.recursos, tipos: interesses.tipos }));
 }
 
 /** O evento casa com algum interesse: oferece um recurso pedido ou é de uma categoria escolhida. */
-export function combina(e: { readonly recursosOferecidos: readonly RecursoEvento[]; readonly tipo?: TipoEvento }, i: Interesses): boolean {
-  return i.recursos.some((r) => e.recursosOferecidos.includes(r)) || Boolean(e.tipo && i.tipos.includes(e.tipo));
+export function combina(evento: { readonly recursosOferecidos: readonly RecursoEvento[]; readonly tipo?: TipoEvento }, interesses: Interesses): boolean {
+  return interesses.recursos.some((recurso) => evento.recursosOferecidos.includes(recurso)) || Boolean(evento.tipo && interesses.tipos.includes(evento.tipo));
 }

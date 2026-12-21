@@ -36,13 +36,13 @@ describe('montar meu evento', () => {
   });
 
   it('capa: endereço https e descrição sempre juntos, como a API (ADR 0045)', () => {
-    const r = { ...RASCUNHO_VAZIO, capaUrl: ' https://exemplo.org/capa.jpg ', capaDescricao: ' Palco com bandeirolas ' };
+    const rascunho = { ...RASCUNHO_VAZIO, capaUrl: ' https://exemplo.org/capa.jpg ', capaDescricao: ' Palco com bandeirolas ' };
     expect(errosDaCapa(RASCUNHO_VAZIO)).toEqual({});
-    expect(errosDaCapa(r)).toEqual({});
-    expect(capaDoRascunho(r)).toEqual({ capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Palco com bandeirolas' });
+    expect(errosDaCapa(rascunho)).toEqual({});
+    expect(capaDoRascunho(rascunho)).toEqual({ capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Palco com bandeirolas' });
     expect(capaDoRascunho(RASCUNHO_VAZIO)).toBeNull();
-    expect(errosDaCapa({ ...r, capaUrl: 'http://exemplo.org/a.jpg' }).capaUrl).toMatch(/https/);
-    expect(errosDaCapa({ ...r, capaUrl: '' }).capaUrl).toMatch(/apague a descrição/);
-    expect(errosDaCapa({ ...r, capaDescricao: 'foto' }).capaDescricao).toMatch(/Quem não enxerga/);
+    expect(errosDaCapa({ ...rascunho, capaUrl: 'http://exemplo.org/a.jpg' }).capaUrl).toMatch(/https/);
+    expect(errosDaCapa({ ...rascunho, capaUrl: '' }).capaUrl).toMatch(/apague a descrição/);
+    expect(errosDaCapa({ ...rascunho, capaDescricao: 'foto' }).capaDescricao).toMatch(/Quem não enxerga/);
   });
 });

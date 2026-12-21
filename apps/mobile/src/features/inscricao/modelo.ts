@@ -1,5 +1,6 @@
 /** Tipos e regras puras da inscrição (feature 02), iguais aos da API. */
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
+import { semAcento } from '../../shared/texto';
 
 export { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo } from '../../shared/vitrine/vocabulario';
 export type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
@@ -31,11 +32,11 @@ export interface FiltrosEventos {
 }
 
 export const buscaValida = (texto: string | undefined): string | undefined => {
-  const t = (texto ?? '').trim().replace(/\s+/g, ' ');
-  return t.length >= 2 ? t.slice(0, 60) : undefined;
+  const limpo = (texto ?? '').trim().replace(/\s+/g, ' ');
+  return limpo.length >= 2 ? limpo.slice(0, 60) : undefined;
 };
 
-export const temFiltro = (f: FiltrosEventos): boolean => Boolean(f.recurso || f.tipo || buscaValida(f.busca));
+export const temFiltro = (filtros: FiltrosEventos): boolean => Boolean(filtros.recurso || filtros.tipo || buscaValida(filtros.busca));
 
 export interface ResumoEvento {
   readonly id: string;
@@ -55,14 +56,14 @@ export interface ResumoEvento {
 }
 
 /** A capa só aparece com descrição: quem não enxerga ouve o que a foto mostra. */
-export function capaDoEvento(e: Pick<ResumoEvento, 'capaUrl' | 'capaDescricao'>): { uri: string; descricao: string } | null {
-  return e.capaUrl && e.capaDescricao ? { uri: e.capaUrl, descricao: e.capaDescricao } : null;
+export function capaDoEvento(evento: Pick<ResumoEvento, 'capaUrl' | 'capaDescricao'>): { uri: string; descricao: string } | null {
+  return evento.capaUrl && evento.capaDescricao ? { uri: evento.capaUrl, descricao: evento.capaDescricao } : null;
 }
 
 /** Situação do evento hoje, para o selo do cartão: "Acontecendo agora", "Hoje" ou nada. */
-export function situacao(e: Pick<ResumoEvento, 'inicio' | 'fim'>, hoje: string): 'agora' | 'encerrado' | 'futuro' {
-  if (e.fim < hoje) return 'encerrado';
-  if (e.inicio <= hoje) return 'agora';
+export function situacao(evento: Pick<ResumoEvento, 'inicio' | 'fim'>, hoje: string): 'agora' | 'encerrado' | 'futuro' {
+  if (evento.fim < hoje) return 'encerrado';
+  if (evento.inicio <= hoje) return 'agora';
   return 'futuro';
 }
 
@@ -117,21 +118,20 @@ export const formatarCartao = (texto: string): string =>
   texto.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
 
 export function luhnValido(numero: string): boolean {
-  const d = numero.replace(/\D/g, '');
-  if (d.length < 13 || d.length > 19) return false;
+  const digitos = numero.replace(/\D/g, '');
+  if (digitos.length < 13 || digitos.length > 19) return false;
   let soma = 0;
-  for (let i = 0; i < d.length; i++) {
-    let n = Number(d[d.length - 1 - i]);
-    if (i % 2 === 1) {
-      n *= 2;
-      if (n > 9) n -= 9;
+  for (let indice = 0; indice < digitos.length; indice++) {
+    let digito = Number(digitos[digitos.length - 1 - indice]);
+    if (indice % 2 === 1) {
+      digito *= 2;
+      if (digito > 9) digito -= 9;
     }
-    soma += n;
+    soma += digito;
   }
   return soma % 10 === 0;
 }
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /**
  * Filtros aplicados na cópia salva, quando o Explorar está sem internet
@@ -139,8 +139,8 @@ const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, 
  */
 export function filtrarLocal(eventos: readonly ResumoEvento[], filtros: FiltrosEventos): ResumoEvento[] {
   const busca = filtros.busca ? semAcento(filtros.busca) : null;
-  return eventos.filter((e) =>
-    (!filtros.recurso || e.recursosOferecidos.includes(filtros.recurso))
-    && (!filtros.tipo || e.tipo === filtros.tipo)
-    && (!busca || [e.nome, e.local, ...(e.termos ?? [])].some((t) => semAcento(t).includes(busca))));
+  return eventos.filter((evento) =>
+    (!filtros.recurso || evento.recursosOferecidos.includes(filtros.recurso))
+    && (!filtros.tipo || evento.tipo === filtros.tipo)
+    && (!busca || [evento.nome, evento.local, ...(evento.termos ?? [])].some((texto) => semAcento(texto).includes(busca))));
 }

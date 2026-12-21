@@ -26,7 +26,7 @@ export interface ValorCredenciamento {
   /** Primeira entrada conhecida, do servidor ou deste aparelho (relatório F7). */
   readonly primeiraEntrada: (ingressoId: string) => { readonly em: string; readonly portao: string } | null;
   readonly portao: string;
-  readonly definirPortao: (p: string) => void;
+  readonly definirPortao: (texto: string) => void;
   readonly baixarPacote: () => Promise<void>;
   readonly sincronizar: () => Promise<void>;
   /** Lê um QR: decide offline e, se válido, põe o check-in na fila. */
@@ -68,9 +68,9 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
       await fila.sincronizar(requisitar, slug);
       setConexao('online');
       setErro(null);
-    } catch (e) {
+    } catch (falha) {
       setConexao('offline');
-      if (!falhaTemporaria(e)) setErro(e instanceof ErroApi ? e.message : 'Não foi possível enviar os check-ins.');
+      if (!falhaTemporaria(falha)) setErro(falha instanceof ErroApi ? falha.message : 'Não foi possível enviar os check-ins.');
     } finally {
       setNaFila(fila.pendentes.length);
       sincronizando.current = false;
@@ -79,15 +79,15 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
 
   const baixarPacote = useCallback(async () => {
     try {
-      const r = await requisitar<Pacote>('GET', `/credenciamento/${encodeURIComponent(slug)}/pacote`);
-      if (!r.dados) throw new Error('Resposta vazia do servidor.');
-      setPacote(r.dados);
+      const respostaHttp = await requisitar<Pacote>('GET', `/credenciamento/${encodeURIComponent(slug)}/pacote`);
+      if (!respostaHttp.dados) throw new Error('Resposta vazia do servidor.');
+      setPacote(respostaHttp.dados);
       setErro(null);
       setConexao('online');
-      await cofre.gravar(chavePacote, JSON.stringify(r.dados));
-    } catch (e) {
-      if (falhaTemporaria(e)) setConexao('offline');
-      else setErro(e instanceof Error ? e.message : 'Não foi possível baixar a lista.');
+      await cofre.gravar(chavePacote, JSON.stringify(respostaHttp.dados));
+    } catch (falha) {
+      if (falhaTemporaria(falha)) setConexao('offline');
+      else setErro(falha instanceof Error ? falha.message : 'Não foi possível baixar a lista.');
     } finally {
       setCarregando(false);
     }
@@ -108,8 +108,8 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
       await sincronizar();
       await baixarPacote();
     })();
-    const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') void sincronizar();
+    const app = AppState.addEventListener('change', (estadoDoApp) => {
+      if (estadoDoApp === 'active') void sincronizar();
     });
     return () => {
       vivo = false;
@@ -119,13 +119,13 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
 
   useEffect(() => {
     if (!naFila || conexao !== 'offline') return undefined;
-    const t = setInterval(() => void sincronizar(), NOVA_TENTATIVA_MS);
-    return () => clearInterval(t);
+    const intervalo = setInterval(() => void sincronizar(), NOVA_TENTATIVA_MS);
+    return () => clearInterval(intervalo);
   }, [naFila, conexao, sincronizar]);
 
-  const definirPortao = useCallback((p: string) => {
-    setPortao(p);
-    void cofre.gravar(CHAVE_PORTAO, p).catch(() => undefined);
+  const definirPortao = useCallback((texto: string) => {
+    setPortao(texto);
+    void cofre.gravar(CHAVE_PORTAO, texto).catch(() => undefined);
   }, [cofre]);
 
   const registrar = useCallback(async (ingressoId: string, metodo: 'qr' | 'manual') => {
@@ -143,16 +143,16 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
 
   const ler = useCallback(async (texto: string): Promise<Resultado> => {
     if (!pacote) return { tipo: 'invalido', motivo: 'formato' };
-    const r = avaliarLeitura(texto, pacote, verificador, fila.feitos, agora());
-    if (r.tipo === 'valido') await registrar(r.ingressoId, 'qr');
-    return r;
+    const resultado = avaliarLeitura(texto, pacote, verificador, fila.feitos, agora());
+    if (resultado.tipo === 'valido') await registrar(resultado.ingressoId, 'qr');
+    return resultado;
   }, [pacote, verificador, fila, agora, registrar]);
 
   const checkinManual = useCallback(async (ingressoId: string): Promise<Resultado> => {
     if (!pacote) return { tipo: 'invalido', motivo: 'formato' };
-    const r = avaliarIngresso(ingressoId, pacote, fila.feitos);
-    if (r.tipo === 'valido') await registrar(ingressoId, 'manual');
-    return r;
+    const resultado = avaliarIngresso(ingressoId, pacote, fila.feitos);
+    if (resultado.tipo === 'valido') await registrar(ingressoId, 'manual');
+    return resultado;
   }, [pacote, fila, registrar]);
 
   // naFila entra nas dependências: muda a cada check-in, e com ele o histórico local.
@@ -165,7 +165,7 @@ export function ProvedorCredenciamento({ slug, requisitar, cofre, gerarId, agora
 }
 
 export function useCredenciamento(): ValorCredenciamento {
-  const v = useContext(Contexto);
-  if (!v) throw new Error('useCredenciamento precisa estar dentro de <ProvedorCredenciamento>.');
-  return v;
+  const credenciamento = useContext(Contexto);
+  if (!credenciamento) throw new Error('useCredenciamento precisa estar dentro de <ProvedorCredenciamento>.');
+  return credenciamento;
 }

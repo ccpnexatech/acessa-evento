@@ -46,10 +46,10 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const chave = useRef<string | null>(null);
   const primeira = useRef(true);
 
-  const indice = PASSOS.findIndex((p) => p.id === passo);
-  const tipo = evento.tipos.find((t) => t.id === tipoId) ?? null;
+  const indice = PASSOS.findIndex((etapa) => etapa.id === passo);
+  const tipo = evento.tipos.find((opcao) => opcao.id === tipoId) ?? null;
   const meia = tipo?.modalidade === 'meia';
-  const avisoMeia = meia ? MOTIVOS_MEIA.find((m) => m.valor === motivo)?.aviso ?? null : null;
+  const avisoMeia = meia ? MOTIVOS_MEIA.find((opcao) => opcao.valor === motivo)?.aviso ?? null : null;
 
   // Mudar de passo não muda de tela: o leitor de tela precisa ouvir onde a pessoa está.
   useEffect(() => {
@@ -60,12 +60,12 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
     AccessibilityInfo.announceForAccessibility(pronto ? `Inscrição confirmada: ${evento.nome}` : `Passo ${indice + 1} de 3, ${PASSOS[indice]?.nome}`);
   }, [indice, pronto, evento.nome]);
 
-  const ir = (p: Passo) => {
+  const ir = (destino: Passo) => {
     setErro(null);
-    setPasso(p);
+    setPasso(destino);
   };
-  const trocarMetodo = (m: Metodo) => {
-    setMetodo(m);
+  const trocarMetodo = (novo: Metodo) => {
+    setMetodo(novo);
     setErro(null);
     chave.current = null;
   };
@@ -90,13 +90,13 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
       chave.current = null;
       setPronto(ingresso);
       onConcluido(ingresso);
-    } catch (e) {
-      if (e instanceof ErroApi && e.status === 0) {
+    } catch (falha) {
+      if (falha instanceof ErroApi && falha.status === 0) {
         setErro('Sem internet. Seu pedido está guardado: toque de novo quando a conexão voltar. Não cobramos duas vezes.');
       } else {
         chave.current = null;
-        setErro(e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.');
-        if (e instanceof ErroApi && e.codigo === 'esgotado') setTipoId(null);
+        setErro(falha instanceof ErroApi ? falha.message : 'Algo deu errado. Tente de novo.');
+        if (falha instanceof ErroApi && falha.codigo === 'esgotado') setTipoId(null);
       }
     } finally {
       setEnviando(false);
@@ -137,17 +137,17 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
         {cabecalho}
         <MensagemErro texto={erro} />
         <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de ingresso" style={estilos.grupo}>
-          {evento.tipos.map((t) => (
+          {evento.tipos.map((opcao) => (
             <OpcaoRadio
-              key={t.id}
-              rotulo={t.nome}
-              dica={t.descricao}
-              valor={reais(t.precoCentavos)}
-              marcado={t.id === tipoId}
-              desabilitado={t.esgotado}
+              key={opcao.id}
+              rotulo={opcao.nome}
+              dica={opcao.descricao}
+              valor={reais(opcao.precoCentavos)}
+              marcado={opcao.id === tipoId}
+              desabilitado={opcao.esgotado}
               motivo="Esgotado"
               onPress={() => {
-                setTipoId(t.id);
+                setTipoId(opcao.id);
                 setErro(null);
               }}
             />
@@ -157,14 +157,14 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
           <>
             <Texto variante="subtitulo" accessibilityRole="header">Por que você tem direito à meia?</Texto>
             <View accessibilityRole="radiogroup" accessibilityLabel="Motivo da meia-entrada" style={estilos.grupo}>
-              {MOTIVOS_MEIA.map((m) => (
+              {MOTIVOS_MEIA.map((opcao) => (
                 <OpcaoRadio
-                  key={m.valor}
-                  rotulo={m.rotulo}
-                  dica={m.dica ?? null}
-                  marcado={m.valor === motivo}
+                  key={opcao.valor}
+                  rotulo={opcao.rotulo}
+                  dica={opcao.dica ?? null}
+                  marcado={opcao.valor === motivo}
                   onPress={() => {
-                    setMotivo(m.valor);
+                    setMotivo(opcao.valor);
                     setErro(null);
                   }}
                 />
@@ -182,13 +182,13 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
       <Tela titulo="Precisa de algum recurso?" rodape={<Botao rotulo="Continuar" onPress={() => ir('pagamento')} />}>
         {cabecalho}
         <Paragrafo secundario>É opcional. Ao marcar, você autoriza a organização a usar essa informação só para preparar o seu atendimento. Ela é apagada 30 dias depois do evento, e você pode pedir para apagar antes.</Paragrafo>
-        {PEDIDOS_ACESSIBILIDADE.map((r) => (
+        {PEDIDOS_ACESSIBILIDADE.map((pedido) => (
           <CaixaMarcar
-            key={r.valor}
-            rotulo={r.rotulo}
-            dica={r.dica}
-            marcado={recursos.includes(r.valor)}
-            onMudar={(v) => setRecursos((atual) => (v ? [...atual, r.valor] : atual.filter((x) => x !== r.valor)))}
+            key={pedido.valor}
+            rotulo={pedido.rotulo}
+            dica={pedido.dica}
+            marcado={recursos.includes(pedido.valor)}
+            onMudar={(marcado) => setRecursos((atual) => (marcado ? [...atual, pedido.valor] : atual.filter((recurso) => recurso !== pedido.valor)))}
           />
         ))}
       </Tela>
@@ -214,8 +214,8 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
           rotulo="Número do cartão"
           dica="Teste: 4242 4242 4242 4242 aprova; um número terminado em 0002 é recusado."
           value={cartao}
-          onChangeText={(t) => {
-            setCartao(formatarCartao(t));
+          onChangeText={(texto) => {
+            setCartao(formatarCartao(texto));
             chave.current = null;
           }}
           keyboardType="number-pad"

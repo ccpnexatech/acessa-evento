@@ -14,7 +14,7 @@ export default function Entrar() {
 
   useEffect(() => {
     let vivo = true;
-    cofre.ler(CHAVE).then((v) => vivo && setVista(v === 'sim')).catch(() => vivo && setVista(true));
+    cofre.ler(CHAVE).then((texto) => vivo && setVista(texto === 'sim')).catch(() => vivo && setVista(true));
     return () => {
       vivo = false;
     };

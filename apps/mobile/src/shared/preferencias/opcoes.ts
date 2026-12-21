@@ -7,5 +7,5 @@ export const OPCOES_CONTRASTE: readonly { valor: PreferenciaContraste; rotulo: s
   { valor: 'desligado', rotulo: 'Desligado', dica: 'Cores do evento.' },
 ];
 
-export const nomeDoContraste = (p: PreferenciaContraste): string =>
-  OPCOES_CONTRASTE.find((o) => o.valor === p)?.rotulo ?? 'Como o sistema';
+export const nomeDoContraste = (preferencia: PreferenciaContraste): string =>
+  OPCOES_CONTRASTE.find((opcao) => opcao.valor === preferencia)?.rotulo ?? 'Como o sistema';

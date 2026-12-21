@@ -5,6 +5,7 @@
  */
 import { lerToken } from '../../shared/portao/token';
 import type { Verificador } from '../../shared/portao/token';
+import { semAcento } from '../../shared/texto';
 
 export interface Participante {
   readonly ingressoId: string;
@@ -38,14 +39,14 @@ export type Resultado =
 /** Primeiro check-in conhecido: o que veio na lista do servidor ou o que este aparelho já fez. */
 export function primeiroCheckin(ingressoId: string, pacote: Pacote, locais: readonly CheckinLocal[]): { em: string; portao: string } | null {
   const candidatos = [
-    ...pacote.participantes.filter((p) => p.ingressoId === ingressoId && p.checkin).map((p) => p.checkin as { em: string; portao: string }),
-    ...locais.filter((c) => c.ingressoId === ingressoId).map((c) => ({ em: c.feitoEm, portao: c.portao })),
+    ...pacote.participantes.filter((participante) => participante.ingressoId === ingressoId && participante.checkin).map((participante) => participante.checkin as { em: string; portao: string }),
+    ...locais.filter((local) => local.ingressoId === ingressoId).map((checkinLocal) => ({ em: checkinLocal.feitoEm, portao: checkinLocal.portao })),
   ];
-  return candidatos.sort((a, b) => a.em.localeCompare(b.em))[0] ?? null;
+  return candidatos.sort((primeiro, segundo) => primeiro.em.localeCompare(segundo.em))[0] ?? null;
 }
 
 export function avaliarIngresso(ingressoId: string, pacote: Pacote, locais: readonly CheckinLocal[]): Resultado {
-  const participante = pacote.participantes.find((p) => p.ingressoId === ingressoId) ?? null;
+  const participante = pacote.participantes.find((candidato) => candidato.ingressoId === ingressoId) ?? null;
   const anterior = primeiroCheckin(ingressoId, pacote, locais);
   return anterior ? { tipo: 'repetido', ingressoId, participante, anterior } : { tipo: 'valido', ingressoId, participante };
 }
@@ -58,12 +59,11 @@ export function avaliarLeitura(texto: string, pacote: Pacote, verificador: Verif
   return avaliarIngresso(leitura.conteudo.i, pacote, locais);
 }
 
-const sem = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function buscarPorNome(pacote: Pacote, termo: string): Participante[] {
-  const t = sem(termo.trim());
-  if (t.length < 2) return [];
-  return pacote.participantes.filter((p) => sem(p.nome).includes(t)).slice(0, 30);
+  const procurado = semAcento(termo.trim());
+  if (procurado.length < 2) return [];
+  return pacote.participantes.filter((participante) => semAcento(participante.nome).includes(procurado)).slice(0, 30);
 }
 
 
@@ -85,6 +85,6 @@ export function entradasDoEvento(
     const entrada = primeiraEntrada(participante.ingressoId);
     return entrada ? [{ ingressoId: participante.ingressoId, nome: participante.nome, tipo: participante.tipo, ...entrada }] : [];
   });
-  const ultimas = [...entradas].sort((a, b) => Date.parse(b.em) - Date.parse(a.em)).slice(0, limite);
+  const ultimas = [...entradas].sort((primeiro, segundo) => Date.parse(segundo.em) - Date.parse(primeiro.em)).slice(0, limite);
   return { total: entradas.length, ultimas };
 }

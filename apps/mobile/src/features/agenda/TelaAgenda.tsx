@@ -41,7 +41,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
   const puxar = usePuxar(atualizar);
 
   const visiveis = useMemo(() => {
-    const doDia = (agenda?.atividades ?? []).filter((a) => diaLocal(a.inicio, fuso) === diaAtivo);
+    const doDia = (agenda?.atividades ?? []).filter((atividade) => diaLocal(atividade.inicio, fuso) === diaAtivo);
     return secoes(filtrar(doDia, { busca, recursos, soFavoritas }, favoritas), agora());
   }, [agenda, fuso, diaAtivo, busca, recursos, soFavoritas, favoritas, agora]);
 
@@ -63,7 +63,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
     );
   }
 
-  const alternarRecurso = (r: Recurso) => setRecursos((atual) => (atual.includes(r) ? atual.filter((x) => x !== r) : [...atual, r]));
+  const alternarRecurso = (recurso: Recurso) => setRecursos((atual) => (atual.includes(recurso) ? atual.filter((marcado) => marcado !== recurso) : [...atual, recurso]));
   const nenhum = visiveis.length === 0;
 
   return (
@@ -77,7 +77,7 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Filtros">
           <View className="flex-row gap-2 px-4">
         <Chip rotulo="Favoritas" icone="favorito" ligado={soFavoritas} onMudar={setSoFavoritas} />
-        {RECURSOS.map((r) => <Chip key={r} rotulo={NOME_RECURSO[r]} icone={ICONE_DO_RECURSO[r]} ligado={recursos.includes(r)} onMudar={() => alternarRecurso(r)} />)}
+        {RECURSOS.map((recurso) => <Chip key={recurso} rotulo={NOME_RECURSO[recurso]} icone={ICONE_DO_RECURSO[recurso]} ligado={recursos.includes(recurso)} onMudar={() => alternarRecurso(recurso)} />)}
         </View>
         </ScrollView>
       </View>
@@ -92,18 +92,18 @@ export function TelaAgenda({ onAbrir, agora = () => new Date(), topo, selecionad
             : {})}
         />
       ) : (
-        visiveis.map((s) => (
-          <SecaoDeSessoes key={s.titulo} titulo={s.titulo} total={s.atividades.length}>
-            {s.atividades.map((a) => (
+        visiveis.map((secao) => (
+          <SecaoDeSessoes key={secao.titulo} titulo={secao.titulo} total={secao.atividades.length}>
+            {secao.atividades.map((atividade) => (
               <CartaoAtividade
-                key={a.id}
-                atividade={a}
+                key={atividade.id}
+                atividade={atividade}
                 fuso={fuso}
-                agora={s.titulo === 'Agora'}
-                favorita={favoritas.has(a.id)}
-                selecionado={a.id === selecionada}
-                aoAbrir={() => onAbrir(a.id)}
-                aoFavoritar={() => void alternarFavorita(a.id)}
+                agora={secao.titulo === 'Agora'}
+                favorita={favoritas.has(atividade.id)}
+                selecionado={atividade.id === selecionada}
+                aoAbrir={() => onAbrir(atividade.id)}
+                aoFavoritar={() => void alternarFavorita(atividade.id)}
               />
             ))}
           </SecaoDeSessoes>

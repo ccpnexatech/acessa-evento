@@ -27,15 +27,15 @@ export function FluxoBoasVindas({ cofre, onEntrar, onExplorar, rever = false }: 
 
   useEffect(() => {
     let vivo = true;
-    void lerInteresses(cofre).then((i) => vivo && setInteresses(i));
+    void lerInteresses(cofre).then((novos) => vivo && setInteresses(novos));
     return () => {
       vivo = false;
     };
   }, [cofre]);
 
-  const mudarInteresses = (i: Interesses) => {
-    setInteresses(i);
-    void gravarInteresses(cofre, i).catch(() => undefined);
+  const mudarInteresses = (novos: Interesses) => {
+    setInteresses(novos);
+    void gravarInteresses(cofre, novos).catch(() => undefined);
   };
   const passos = {
     passo,

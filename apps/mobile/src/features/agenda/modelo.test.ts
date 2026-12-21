@@ -20,16 +20,16 @@ describe('dias e horários no fuso do evento', () => {
   });
 
   it('lista os dias com nome curto e extenso', () => {
-    const d = dias(lista, FUSO);
-    expect(d.map((x) => x.id)).toEqual(['2026-07-01', '2026-07-03']);
-    expect(d[0]).toMatchObject({ semana: 'Qua', data: '1 jul' });
-    expect(d[0]?.extenso).toMatch(/quarta-feira, 1 de julho/);
+    const calculadas = dias(lista, FUSO);
+    expect(calculadas.map((dia) => dia.id)).toEqual(['2026-07-01', '2026-07-03']);
+    expect(calculadas[0]).toMatchObject({ semana: 'Qua', data: '1 jul' });
+    expect(calculadas[0]?.extenso).toMatch(/quarta-feira, 1 de julho/);
   });
 
   it('abre no dia de hoje durante o evento e no primeiro dia antes dele', () => {
-    const d = dias(lista, FUSO);
-    expect(diaInicial(d, new Date('2026-07-03T15:00:00Z'), FUSO)).toBe('2026-07-03');
-    expect(diaInicial(d, new Date('2026-06-20T15:00:00Z'), FUSO)).toBe('2026-07-01');
+    const calculadas = dias(lista, FUSO);
+    expect(diaInicial(calculadas, new Date('2026-07-03T15:00:00Z'), FUSO)).toBe('2026-07-03');
+    expect(diaInicial(calculadas, new Date('2026-06-20T15:00:00Z'), FUSO)).toBe('2026-07-01');
     expect(diaInicial([], new Date(), FUSO)).toBeNull();
   });
 });
@@ -37,23 +37,23 @@ describe('dias e horários no fuso do evento', () => {
 describe('filtrar', () => {
   const nada = { busca: '', recursos: [], soFavoritas: false } as const;
   it('busca no título e nos palestrantes, sem diferenciar acento', () => {
-    expect(filtrar(lista, { ...nada, busca: 'comunicacao' }, new Set()).map((a) => a.id)).toEqual(['3']);
-    expect(filtrar(lista, { ...nada, busca: 'ribeiro' }, new Set()).map((a) => a.id)).toEqual(['2']);
+    expect(filtrar(lista, { ...nada, busca: 'comunicacao' }, new Set()).map((atividade) => atividade.id)).toEqual(['3']);
+    expect(filtrar(lista, { ...nada, busca: 'ribeiro' }, new Set()).map((atividade) => atividade.id)).toEqual(['2']);
   });
   it('exige todos os recursos marcados', () => {
-    expect(filtrar(lista, { ...nada, recursos: ['libras'] }, new Set()).map((a) => a.id)).toEqual(['1', '4']);
-    expect(filtrar(lista, { ...nada, recursos: ['libras', 'legenda'] }, new Set()).map((a) => a.id)).toEqual(['1']);
+    expect(filtrar(lista, { ...nada, recursos: ['libras'] }, new Set()).map((atividade) => atividade.id)).toEqual(['1', '4']);
+    expect(filtrar(lista, { ...nada, recursos: ['libras', 'legenda'] }, new Set()).map((atividade) => atividade.id)).toEqual(['1']);
   });
   it('mostra só as favoritas quando pedido', () => {
-    expect(filtrar(lista, { ...nada, soFavoritas: true }, new Set(['2'])).map((a) => a.id)).toEqual(['2']);
+    expect(filtrar(lista, { ...nada, soFavoritas: true }, new Set(['2'])).map((atividade) => atividade.id)).toEqual(['2']);
   });
 });
 
 describe('secoes', () => {
   it('separa em Agora, A seguir e Já passou, sem seções vazias', () => {
-    const r = secoes(lista.slice(0, 2), new Date('2026-07-01T12:30:00Z'));
-    expect(r.map((s) => [s.titulo, s.atividades.map((a) => a.id)])).toEqual([['Agora', ['1']], ['A seguir', ['2']]]);
-    expect(secoes(lista.slice(0, 1), new Date('2026-07-01T13:00:00Z')).map((s) => s.titulo)).toEqual(['Já passou']);
+    const calculadas = secoes(lista.slice(0, 2), new Date('2026-07-01T12:30:00Z'));
+    expect(calculadas.map((secao) => [secao.titulo, secao.atividades.map((atividade) => atividade.id)])).toEqual([['Agora', ['1']], ['A seguir', ['2']]]);
+    expect(secoes(lista.slice(0, 1), new Date('2026-07-01T13:00:00Z')).map((secao) => secao.titulo)).toEqual(['Já passou']);
   });
 });
 

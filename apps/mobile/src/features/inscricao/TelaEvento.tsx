@@ -26,8 +26,8 @@ interface PropsEvento {
 }
 
 export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: PropsEvento) {
-  const { dados: e, carregando, erro, recarregar } = useCarga(() => api.evento(slug), [api, slug]);
-  if (!e) {
+  const { dados, carregando, erro, recarregar } = useCarga(() => api.evento(slug), [api, slug]);
+  if (!dados) {
     return (
       <Tela titulo={carregando ? 'Carregando' : 'Evento indisponível'} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})}>
         {carregando ? <Carregando rotulo="Carregando o evento" /> : null}
@@ -37,7 +37,7 @@ export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, 
   }
   return (
     <PaginaEvento
-      evento={e}
+      evento={dados}
       jaInscrito={jaInscrito}
       onInscrever={onInscrever}
       onVerIngresso={onVerIngresso}
@@ -48,60 +48,60 @@ export function TelaEvento({ slug, api, jaInscrito, onInscrever, onVerIngresso, 
   );
 }
 
-function PaginaEvento({ evento: e, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
-  const { cartela: c } = useTema();
-  const disponiveis = e.tipos.filter((t) => !t.esgotado);
-  const aPartirDe = disponiveis.length ? Math.min(...disponiveis.map((t) => t.precoCentavos)) : null;
+function PaginaEvento({ evento, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: Omit<PropsEvento, 'slug' | 'api'> & { evento: DetalheEvento }) {
+  const { cartela } = useTema();
+  const disponiveis = evento.tipos.filter((tipo) => !tipo.esgotado);
+  const aPartirDe = disponiveis.length ? Math.min(...disponiveis.map((tipo) => tipo.precoCentavos)) : null;
   const hora = (iso: string) =>
-    new Intl.DateTimeFormat('pt-BR', { timeZone: e.fuso, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-  const capa = capaDoEvento(e);
+    new Intl.DateTimeFormat('pt-BR', { timeZone: evento.fuso, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  const capa = capaDoEvento(evento);
   const acao = jaInscrito
     ? <Botao icone="ingresso" rotulo="Ver meu ingresso" onPress={onVerIngresso} />
-    : e.inscricoesAbertas && disponiveis.length
+    : evento.inscricoesAbertas && disponiveis.length
       ? <Botao rotulo="Inscrever-se" onPress={onInscrever} />
       : null;
   return (
-    <Tela titulo={e.nome} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} rodape={acao}>
+    <Tela titulo={evento.nome} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} rodape={acao}>
       {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={4 / 3} /> : <CapaDoEvento />}
       <Cartao>
-        {e.tipo ? <SeloTipo tipo={e.tipo} /> : null}
-        <Dado icone="agenda">{periodo(e.inicio, e.fim)}</Dado>
-        <Dado icone="local">{e.local}</Dado>
-        {!jaInscrito && aPartirDe !== null && e.inscricoesAbertas ? <Dado icone="ingresso">{`Ingressos a partir de ${reais(aPartirDe)}`}</Dado> : null}
+        {evento.tipo ? <SeloTipo tipo={evento.tipo} /> : null}
+        <Dado icone="agenda">{periodo(evento.inicio, evento.fim)}</Dado>
+        <Dado icone="local">{evento.local}</Dado>
+        {!jaInscrito && aPartirDe !== null && evento.inscricoesAbertas ? <Dado icone="ingresso">{`Ingressos a partir de ${reais(aPartirDe)}`}</Dado> : null}
       </Cartao>
-      {onCompartilhar ? <Botao variante="secundario" icone="compartilhar" rotulo="Compartilhar o evento" onPress={() => onCompartilhar(e)} /> : null}
-      {jaInscrito ? <Aviso tom="sucesso" titulo={`Inscrição confirmada: ${e.nome}`} /> : null}
-      {!jaInscrito && !e.inscricoesAbertas ? <Aviso titulo="As inscrições estão fechadas." /> : null}
-      {!jaInscrito && e.inscricoesAbertas && !disponiveis.length ? <Aviso tom="aviso" titulo="Os ingressos esgotaram." /> : null}
-      {e.descricao ? <Paragrafo secundario>{e.descricao}</Paragrafo> : null}
-      <TermosDoEvento termos={e.termos ?? []} />
+      {onCompartilhar ? <Botao variante="secundario" icone="compartilhar" rotulo="Compartilhar o evento" onPress={() => onCompartilhar(evento)} /> : null}
+      {jaInscrito ? <Aviso tom="sucesso" titulo={`Inscrição confirmada: ${evento.nome}`} /> : null}
+      {!jaInscrito && !evento.inscricoesAbertas ? <Aviso titulo="As inscrições estão fechadas." /> : null}
+      {!jaInscrito && evento.inscricoesAbertas && !disponiveis.length ? <Aviso tom="aviso" titulo="Os ingressos esgotaram." /> : null}
+      {evento.descricao ? <Paragrafo secundario>{evento.descricao}</Paragrafo> : null}
+      <TermosDoEvento termos={evento.termos ?? []} />
 
       <Secao titulo="Acessibilidade oferecida">
-        {e.recursosOferecidos.length
-          ? <SelosRecursos recursos={e.recursosOferecidos} />
+        {evento.recursosOferecidos.length
+          ? <SelosRecursos recursos={evento.recursosOferecidos} />
           : <Paragrafo secundario>A organização ainda não informou.</Paragrafo>}
       </Secao>
 
-      {e.destaques.length ? (
+      {evento.destaques.length ? (
         <Secao titulo="Programação">
-          {e.destaques.map((d) => (
-            <View key={`${d.inicio}${d.titulo}`} accessible style={[estilos.destaque, { borderLeftColor: c.marca }]}>
-              <Texto tom="suave">{hora(d.inicio)}</Texto>
-              <Texto variante="corpoForte">{d.titulo}</Texto>
+          {evento.destaques.map((destaque) => (
+            <View key={`${destaque.inicio}${destaque.titulo}`} accessible style={[estilos.destaque, { borderLeftColor: cartela.marca }]}>
+              <Texto tom="suave">{hora(destaque.inicio)}</Texto>
+              <Texto variante="corpoForte">{destaque.titulo}</Texto>
             </View>
           ))}
         </Secao>
       ) : null}
 
-      {e.organizacao || e.mesa?.length ? (
+      {evento.organizacao || evento.mesa?.length ? (
         <Secao titulo="Quem organiza">
-          {e.organizacao ? <Dado icone="verificado">{e.organizacao}</Dado> : null}
-          {e.mesa?.map((p) => (
-            <View key={p.nome} accessible accessibilityLabel={p.cargo ? `${p.nome}, ${p.cargo}` : p.nome} style={estilos.pessoa}>
-              <Avatar nome={p.nome} tamanho={40} />
+          {evento.organizacao ? <Dado icone="verificado">{evento.organizacao}</Dado> : null}
+          {evento.mesa?.map((pessoa) => (
+            <View key={pessoa.nome} accessible accessibilityLabel={pessoa.cargo ? `${pessoa.nome}, ${pessoa.cargo}` : pessoa.nome} style={estilos.pessoa}>
+              <Avatar nome={pessoa.nome} tamanho={40} />
               <View style={estilos.flex}>
-                <Texto variante="corpoForte">{p.nome}</Texto>
-                {p.cargo ? <Texto tom="suave">{p.cargo}</Texto> : null}
+                <Texto variante="corpoForte">{pessoa.nome}</Texto>
+                {pessoa.cargo ? <Texto tom="suave">{pessoa.cargo}</Texto> : null}
               </View>
             </View>
           ))}

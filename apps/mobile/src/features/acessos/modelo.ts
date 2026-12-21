@@ -8,6 +8,7 @@ import type { Verificador } from '../../shared/portao/token';
 import { decidir } from './regra';
 import type { Excecao, MotivoNegado, Regra } from './regra';
 import { NOME_DA_CATEGORIA } from '../../shared/portao/rotulos';
+import { semAcento } from '../../shared/texto';
 
 export interface Credencial {
   readonly id: string;
@@ -54,61 +55,60 @@ export type ResultadoLeitura =
   | { readonly tipo: 'invalido'; readonly motivo: 'formato' | 'assinatura' | 'vencido' | 'outro_evento' | 'desconhecida' };
 
 /** Primeira entrada liberada conhecida neste lugar (evento ou zona), só em pontos de entrada única. */
-function entradaAnterior(c: Credencial, ponto: Ponto, pacote: PacoteAcessos, locais: readonly LeituraLocal[]): { em: string; onde: string } | null {
-  const pontos = new Map(pacote.pontos.map((p) => [p.id, p]));
+function entradaAnterior(credencial: Credencial, ponto: Ponto, pacote: PacoteAcessos, locais: readonly LeituraLocal[]): { em: string; onde: string } | null {
+  const pontos = new Map(pacote.pontos.map((cada) => [cada.id, cada]));
   const candidatos = locais
-    .filter((l) => l.credencialId === c.id && l.resultado === 'liberado' && l.sentido === 'entrada')
-    .flatMap((l) => {
-      const p = pontos.get(l.pontoId);
-      return p && p.modo === 'entrada_unica' && p.zonaId === ponto.zonaId ? [{ em: l.feitoEm, onde: p.nome }] : [];
+    .filter((local) => local.credencialId === credencial.id && local.resultado === 'liberado' && local.sentido === 'entrada')
+    .flatMap((leituraLocal) => {
+      const pontoDaLeitura = pontos.get(leituraLocal.pontoId);
+      return pontoDaLeitura && pontoDaLeitura.modo === 'entrada_unica' && pontoDaLeitura.zonaId === ponto.zonaId ? [{ em: leituraLocal.feitoEm, onde: pontoDaLeitura.nome }] : [];
     });
   // O que o servidor já sabia vale para a entrada do evento; das zonas, o aparelho só conhece as próprias leituras.
-  if (ponto.zonaId === null && c.entrada) candidatos.push({ em: c.entrada.em, onde: c.entrada.portao });
-  return candidatos.sort((a, b) => a.em.localeCompare(b.em))[0] ?? null;
+  if (ponto.zonaId === null && credencial.entrada) candidatos.push({ em: credencial.entrada.em, onde: credencial.entrada.portao });
+  return candidatos.sort((primeiro, segundo) => primeiro.em.localeCompare(segundo.em))[0] ?? null;
 }
 
-export function avaliarCredencial(c: Credencial, ponto: Ponto, pacote: PacoteAcessos, locais: readonly LeituraLocal[], agoraMs: number): ResultadoLeitura {
-  const zona = ponto.zonaId === null ? null : pacote.zonas.find((z) => z.id === ponto.zonaId);
-  const decisao = decidir(c, zona, pacote.regras, pacote.excecoes, agoraMs);
-  if (!decisao.entra) return { tipo: 'negado', credencial: c, motivo: decisao.motivo };
+export function avaliarCredencial(credencial: Credencial, ponto: Ponto, pacote: PacoteAcessos, locais: readonly LeituraLocal[], agoraMs: number): ResultadoLeitura {
+  const zona = ponto.zonaId === null ? null : pacote.zonas.find((candidata) => candidata.id === ponto.zonaId);
+  const decisao = decidir(credencial, zona, pacote.regras, pacote.excecoes, agoraMs);
+  if (!decisao.entra) return { tipo: 'negado', credencial, motivo: decisao.motivo };
   if (ponto.modo === 'entrada_unica') {
-    const anterior = entradaAnterior(c, ponto, pacote, locais);
-    if (anterior) return { tipo: 'repetido', credencial: c, anterior };
+    const anterior = entradaAnterior(credencial, ponto, pacote, locais);
+    if (anterior) return { tipo: 'repetido', credencial, anterior };
   }
   // Meia-entrada ainda não conferida aparece na entrada do evento, que é onde o documento é pedido.
-  const meia = ponto.zonaId === null ? pacote.meias.find((m) => m.credencialId === c.id && m.resultado === null) ?? null : null;
-  return { tipo: 'liberado', credencial: c, meia };
+  const meia = ponto.zonaId === null ? pacote.meias.find((pedido) => pedido.credencialId === credencial.id && pedido.resultado === null) ?? null : null;
+  return { tipo: 'liberado', credencial, meia };
 }
 
 export function avaliarLeitura(texto: string, ponto: Ponto, pacote: PacoteAcessos, verificador: Verificador, locais: readonly LeituraLocal[], agoraMs: number): ResultadoLeitura {
   const lido = lerToken(texto, verificador, pacote.evento.id, Math.floor(agoraMs / 1000));
   if (!lido.ok) return { tipo: 'invalido', motivo: lido.motivo };
-  const { i, c } = lido.conteudo;
-  const credencial = pacote.credenciais.find((x) => (c ? x.id === c : x.ingressoId === i && !x.revogada))
-    ?? pacote.credenciais.find((x) => x.ingressoId === i);
+  const { i: ingressoId, c: credencialId } = lido.conteudo;
+  const credencial = pacote.credenciais.find((candidata) => (credencialId ? candidata.id === credencialId : candidata.ingressoId === ingressoId && !candidata.revogada))
+    ?? pacote.credenciais.find((candidata) => candidata.ingressoId === ingressoId);
   // Assinatura confere, mas a lista deste aparelho não tem a credencial: falta sincronizar.
   if (!credencial) return { tipo: 'invalido', motivo: 'desconhecida' };
   return avaliarCredencial(credencial, ponto, pacote, locais, agoraMs);
 }
 
 /** O que a equipe lê na tela quando a leitura não libera. Texto, não só cor. */
-export function explicar(r: Exclude<ResultadoLeitura, { tipo: 'liberado' | 'repetido' }>): { titulo: string; oQueFazer: string } {
-  if (r.tipo === 'negado') {
-    if (r.motivo === 'credencial_revogada') return { titulo: 'Credencial cancelada', oQueFazer: 'Encaminhe à organização.' };
-    if (r.motivo === 'excecao') return { titulo: 'Não entra aqui', oQueFazer: 'A organização barrou esta pessoa nesta área. Encaminhe à coordenação.' };
-    if (r.motivo === 'zona_desconhecida') return { titulo: 'Ponto desatualizado', oQueFazer: 'Sincronize este aparelho com internet e leia de novo.' };
-    return { titulo: 'Não entra aqui', oQueFazer: `${NOME_DA_CATEGORIA[r.credencial.categoria] ?? 'Esta categoria'} não tem acesso a esta área.` };
+export function explicar(resultado: Exclude<ResultadoLeitura, { tipo: 'liberado' | 'repetido' }>): { titulo: string; oQueFazer: string } {
+  if (resultado.tipo === 'negado') {
+    if (resultado.motivo === 'credencial_revogada') return { titulo: 'Credencial cancelada', oQueFazer: 'Encaminhe à organização.' };
+    if (resultado.motivo === 'excecao') return { titulo: 'Não entra aqui', oQueFazer: 'A organização barrou esta pessoa nesta área. Encaminhe à coordenação.' };
+    if (resultado.motivo === 'zona_desconhecida') return { titulo: 'Ponto desatualizado', oQueFazer: 'Sincronize este aparelho com internet e leia de novo.' };
+    return { titulo: 'Não entra aqui', oQueFazer: `${NOME_DA_CATEGORIA[resultado.credencial.categoria] ?? 'Esta categoria'} não tem acesso a esta área.` };
   }
-  if (r.motivo === 'vencido') return { titulo: 'QR vencido', oQueFazer: 'Peça para a pessoa abrir o app com internet e mostrar o QR de novo.' };
-  if (r.motivo === 'outro_evento') return { titulo: 'QR de outro evento', oQueFazer: 'Confira se a pessoa abriu o ingresso deste evento.' };
-  if (r.motivo === 'desconhecida') return { titulo: 'Fora da lista deste aparelho', oQueFazer: 'Sincronize com internet e leia de novo, ou busque pelo nome.' };
+  if (resultado.motivo === 'vencido') return { titulo: 'QR vencido', oQueFazer: 'Peça para a pessoa abrir o app com internet e mostrar o QR de novo.' };
+  if (resultado.motivo === 'outro_evento') return { titulo: 'QR de outro evento', oQueFazer: 'Confira se a pessoa abriu o ingresso deste evento.' };
+  if (resultado.motivo === 'desconhecida') return { titulo: 'Fora da lista deste aparelho', oQueFazer: 'Sincronize com internet e leia de novo, ou busque pelo nome.' };
   return { titulo: 'QR não reconhecido', oQueFazer: 'Peça o QR do Acessa Evento, ou busque a pessoa pelo nome.' };
 }
 
-const sem = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function buscarCredencial(pacote: PacoteAcessos, termo: string): Credencial[] {
-  const t = sem(termo.trim());
-  if (t.length < 2) return [];
-  return pacote.credenciais.filter((c) => !c.revogada && sem(c.nome).includes(t)).slice(0, 30);
+  const procurado = semAcento(termo.trim());
+  if (procurado.length < 2) return [];
+  return pacote.credenciais.filter((credencial) => !credencial.revogada && semAcento(credencial.nome).includes(procurado)).slice(0, 30);
 }

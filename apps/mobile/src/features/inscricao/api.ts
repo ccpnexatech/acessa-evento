@@ -28,24 +28,24 @@ const exigir = <T>(dados: T | undefined): T => {
 export function apiInscricao(requisitar: Requisitor): ApiInscricao {
   return {
     async eventos(filtros = {}) {
-      const q = new URLSearchParams();
-      if (filtros.recurso) q.set('recurso', filtros.recurso);
-      if (filtros.tipo) q.set('tipo', filtros.tipo);
+      const parametros = new URLSearchParams();
+      if (filtros.recurso) parametros.set('recurso', filtros.recurso);
+      if (filtros.tipo) parametros.set('tipo', filtros.tipo);
       const busca = buscaValida(filtros.busca);
-      if (busca) q.set('q', busca);
-      const consulta = q.toString();
-      const r = await requisitar<{ eventos: ResumoEvento[] }>('GET', `/eventos${consulta ? `?${consulta}` : ''}`);
-      return exigir(r.dados).eventos;
+      if (busca) parametros.set('q', busca);
+      const consulta = parametros.toString();
+      const respostaHttp = await requisitar<{ eventos: ResumoEvento[] }>('GET', `/eventos${consulta ? `?${consulta}` : ''}`);
+      return exigir(respostaHttp.dados).eventos;
     },
     async evento(slug) {
       return exigir((await requisitar<DetalheEvento>('GET', `/eventos/${encodeURIComponent(slug)}`)).dados);
     },
     async inscrever(slug, chave, pedido) {
-      const r = await requisitar<{ ingresso: Ingresso }>('POST', `/eventos/${encodeURIComponent(slug)}/inscricoes`, {
+      const respostaHttp = await requisitar<{ ingresso: Ingresso }>('POST', `/eventos/${encodeURIComponent(slug)}/inscricoes`, {
         corpo: pedido,
         cabecalhos: { 'idempotency-key': chave },
       });
-      return exigir(r.dados).ingresso;
+      return exigir(respostaHttp.dados).ingresso;
     },
     async ingressos() {
       return exigir((await requisitar<{ ingressos: Ingresso[] }>('GET', '/ingressos')).dados).ingressos;

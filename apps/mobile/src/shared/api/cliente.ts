@@ -15,13 +15,13 @@ export class ErroApi extends Error {
 }
 
 /** O pedido nem chegou ao servidor (sem internet, DNS, tempo esgotado). */
-export const semRede = (e: unknown): boolean => e instanceof ErroApi && e.status === 0;
+export const semRede = (erro: unknown): boolean => erro instanceof ErroApi && erro.status === 0;
 
 /**
  * Falha que passa sozinha: sem rede ou servidor fora (5xx). Quem tem fila
  * offline guarda o pedido e tenta de novo; qualquer outro erro é definitivo.
  */
-export const falhaTemporaria = (e: unknown): boolean => semRede(e) || (e instanceof ErroApi && e.status >= 500);
+export const falhaTemporaria = (erro: unknown): boolean => semRede(erro) || (erro instanceof ErroApi && erro.status >= 500);
 
 export interface OpcoesCliente {
   readonly baseUrl: string;
@@ -47,16 +47,16 @@ export type ClienteApi = <T>(metodo: Metodo, caminho: string, corpo?: unknown) =
 const SEM_CONEXAO = 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
 const FALHA_GENERICA = 'Algo deu errado do nosso lado. Tente de novo em instantes.';
 
-export function criarRequisitor(o: OpcoesCliente): Requisitor {
-  const chamar = o.fetch ?? fetch;
+export function criarRequisitor(configuracao: OpcoesCliente): Requisitor {
+  const chamar = configuracao.fetch ?? fetch;
   return async <T>(metodo: Metodo, caminho: string, opcoes: { corpo?: unknown; cabecalhos?: Record<string, string> } = {}) => {
     const { corpo, cabecalhos = {} } = opcoes;
-    const token = o.obterToken ? await o.obterToken() : null;
+    const token = configuracao.obterToken ? await configuracao.obterToken() : null;
     const controle = new AbortController();
-    const timer = setTimeout(() => controle.abort(), o.tempoLimiteMs ?? 15_000);
+    const timer = setTimeout(() => controle.abort(), configuracao.tempoLimiteMs ?? 15_000);
     let resposta: Response;
     try {
-      resposta = await chamar(`${o.baseUrl}${caminho}`, {
+      resposta = await chamar(`${configuracao.baseUrl}${caminho}`, {
         method: metodo,
         headers: {
           accept: 'application/json',
@@ -81,19 +81,19 @@ export function criarRequisitor(o: OpcoesCliente): Requisitor {
       dados = undefined;
     }
     if (!resposta.ok && resposta.status !== 304) {
-      const p = (dados ?? {}) as { codigo?: unknown; titulo?: unknown };
+      const problema = (dados ?? {}) as { codigo?: unknown; titulo?: unknown };
       throw new ErroApi(
         resposta.status,
-        typeof p.codigo === 'string' ? p.codigo : 'erro_desconhecido',
-        typeof p.titulo === 'string' && resposta.status < 500 ? p.titulo : FALHA_GENERICA,
+        typeof problema.codigo === 'string' ? problema.codigo : 'erro_desconhecido',
+        typeof problema.titulo === 'string' && resposta.status < 500 ? problema.titulo : FALHA_GENERICA,
       );
     }
     return { status: resposta.status, dados: dados as T | undefined, etag: resposta.headers.get('etag') };
   };
 }
 
-export function criarClienteApi(o: OpcoesCliente): ClienteApi {
-  const requisitar = criarRequisitor(o);
+export function criarClienteApi(opcoes: OpcoesCliente): ClienteApi {
+  const requisitar = criarRequisitor(opcoes);
   return async <T>(metodo: Metodo, caminho: string, corpo?: unknown): Promise<T> =>
     (await requisitar<T>(metodo, caminho, corpo === undefined ? {} : { corpo })).dados as T;
 }

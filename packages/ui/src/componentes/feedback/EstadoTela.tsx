@@ -25,11 +25,11 @@ export function EstadoTela({ tipo, titulo, texto, rotuloAcao, onAcao, ilustracao
   /** Gravura do app no lugar do ícone (xilo). */
   readonly ilustracao?: ReactNode;
 }) {
-  const { cartela: c } = useTema();
-  const cor = tipo === 'erro' ? c.erro : tipo === 'sucesso' ? c.sucesso : c.marcaForte;
+  const { cartela } = useTema();
+  const cor = tipo === 'erro' ? cartela.erro : tipo === 'sucesso' ? cartela.sucesso : cartela.marcaForte;
   return (
     <View style={estilos.estado} testID={`estado-${tipo}`}>
-      {ilustracao ?? <View style={[estilos.iconeEstado, { backgroundColor: c.marcaSuave }]}><Icone nome={ICONE_ESTADO[tipo]} tamanho={32} cor={cor} /></View>}
+      {ilustracao ?? <View style={[estilos.iconeEstado, { backgroundColor: cartela.marcaSuave }]}><Icone nome={ICONE_ESTADO[tipo]} tamanho={32} cor={cor} /></View>}
       <Titulo nivel="secao" centro>{titulo}</Titulo>
       {texto ? <Texto variante="corpoGrande" tom="suave" centro>{texto}</Texto> : null}
       {rotuloAcao && onAcao ? <Botao variante="secundario" rotulo={rotuloAcao} onPress={onAcao} /> : null}

@@ -22,9 +22,9 @@ interface PropsPasso {
 
 /** Moldura comum: título, "Passo N de 4" com barra, e os botões no rodapé. */
 function Moldura({ passo, titulo, onVoltar, onContinuar, onPular, children }: PropsPasso & { titulo: string; children: ReactNode }) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   const texto = contagem(passo);
-  const [n, total] = (texto?.match(/\d+/g) ?? ['0', '1']).map(Number) as [number, number];
+  const [numero, total] = (texto?.match(/\d+/g) ?? ['0', '1']).map(Number) as [number, number];
   return (
     <Tela
       titulo={titulo}
@@ -38,8 +38,8 @@ function Moldura({ passo, titulo, onVoltar, onContinuar, onPular, children }: Pr
       )}
     >
       {texto ? (
-        <View style={[estilos.trilho, { backgroundColor: c.superficieSuave }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <View style={[estilos.barra, { backgroundColor: c.marca, width: `${(n / total) * 100}%` }]} />
+        <View style={[estilos.trilho, { backgroundColor: cartela.superficieSuave }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <View style={[estilos.barra, { backgroundColor: cartela.marca, width: `${(numero / total) * 100}%` }]} />
         </View>
       ) : null}
       {children}
@@ -74,8 +74,8 @@ export function EtapaVer(props: PropsPasso) {
     <Moldura {...props} titulo="Como você prefere ver">
       <Secao titulo="Alto contraste">
         <View accessibilityRole="radiogroup" accessibilityLabel="Alto contraste" style={estilos.grupo}>
-          {OPCOES_CONTRASTE.map((o) => (
-            <OpcaoRadio key={o.valor} rotulo={o.rotulo} dica={o.dica} marcado={o.valor === contraste} onPress={() => definirContraste(o.valor)} />
+          {OPCOES_CONTRASTE.map((opcao) => (
+            <OpcaoRadio key={opcao.valor} rotulo={opcao.rotulo} dica={opcao.dica} marcado={opcao.valor === contraste} onPress={() => definirContraste(opcao.valor)} />
           ))}
         </View>
       </Secao>
@@ -108,9 +108,9 @@ export function EtapaSentir(props: PropsPasso) {
         rotulo="Vibrar de leve ao tocar"
         dica="A vibração sempre vem junto de um aviso na tela, nunca sozinha."
         marcado={vibracaoLigada}
-        onMudar={(v) => {
-          definirVibracao(v);
-          if (v) vibrar('sucesso');
+        onMudar={(valor) => {
+          definirVibracao(valor);
+          if (valor) vibrar('sucesso');
         }}
       />
       <Aviso
@@ -123,24 +123,24 @@ export function EtapaSentir(props: PropsPasso) {
   );
 }
 
-export function EtapaInteresses({ interesses, onMudar, ...props }: PropsPasso & { interesses: Interesses; onMudar: (i: Interesses) => void }) {
-  const alternar = <T,>(lista: readonly T[], v: T, ligado: boolean) => (ligado ? [...lista, v] : lista.filter((x) => x !== v));
+export function EtapaInteresses({ interesses, onMudar, ...props }: PropsPasso & { interesses: Interesses; onMudar: (novos: Interesses) => void }) {
+  const alternar = <T,>(lista: readonly T[], valor: T, ligado: boolean) => (ligado ? [...lista, valor] : lista.filter((item) => item !== valor));
   return (
     <Moldura {...props} titulo="O que te interessa">
       <Paragrafo secundario>Escolha quantos quiser. A vitrine mostra esses eventos primeiro, em "Para você". Fica só neste celular.</Paragrafo>
       <Secao titulo="Acessibilidade que você usa">
         <View style={estilos.chips}>
-          {FILTROS_RECURSO.map((r) => (
-            <Chip key={r.valor} rotulo={r.rotulo} icone={r.icone} ligado={interesses.recursos.includes(r.valor)}
-              onMudar={(l) => onMudar({ ...interesses, recursos: alternar(interesses.recursos, r.valor, l) })} />
+          {FILTROS_RECURSO.map((filtro) => (
+            <Chip key={filtro.valor} rotulo={filtro.rotulo} icone={filtro.icone} ligado={interesses.recursos.includes(filtro.valor)}
+              onMudar={(ligado) => onMudar({ ...interesses, recursos: alternar(interesses.recursos, filtro.valor, ligado) })} />
           ))}
         </View>
       </Secao>
       <Secao titulo="Tipos de evento">
         <View style={estilos.chips}>
-          {TIPOS_EVENTO.map((t) => (
-            <Chip key={t.valor} rotulo={t.rotulo} icone={t.icone} ligado={interesses.tipos.includes(t.valor)}
-              onMudar={(l) => onMudar({ ...interesses, tipos: alternar(interesses.tipos, t.valor, l) })} />
+          {TIPOS_EVENTO.map((tipo) => (
+            <Chip key={tipo.valor} rotulo={tipo.rotulo} icone={tipo.icone} ligado={interesses.tipos.includes(tipo.valor)}
+              onMudar={(ligado) => onMudar({ ...interesses, tipos: alternar(interesses.tipos, tipo.valor, ligado) })} />
           ))}
         </View>
       </Secao>
@@ -149,15 +149,15 @@ export function EtapaInteresses({ interesses, onMudar, ...props }: PropsPasso & 
 }
 
 export function EtapaPedidos(props: PropsPasso) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   return (
     <Moldura {...props} titulo="O que o app pede, e por quê">
-      {PEDIDOS.map((p) => (
-        <View key={p.titulo} accessible style={[estilos.item, { backgroundColor: c.superficie }]}>
-          <Xilo nome={p.simbolo} largura={28} cor={c.marcaForte} decorativa />
+      {PEDIDOS.map((pedido) => (
+        <View key={pedido.titulo} accessible style={[estilos.item, { backgroundColor: cartela.superficie }]}>
+          <Xilo nome={pedido.simbolo} largura={28} cor={cartela.marcaForte} decorativa />
           <View style={estilos.flex}>
-            <Texto variante="subtitulo">{p.titulo}</Texto>
-            <Texto variante="corpoGrande">{p.texto}</Texto>
+            <Texto variante="subtitulo">{pedido.titulo}</Texto>
+            <Texto variante="corpoGrande">{pedido.texto}</Texto>
           </View>
         </View>
       ))}
@@ -167,7 +167,7 @@ export function EtapaPedidos(props: PropsPasso) {
 
 export function EtapaPronto({ interesses, rever, onEntrar, onExplorar }: { interesses: Interesses; rever: boolean; onEntrar: () => void; onExplorar: () => void }) {
   const { contraste, vibracaoLigada } = useTema();
-  const n = interesses.recursos.length + interesses.tipos.length;
+  const numero = interesses.recursos.length + interesses.tipos.length;
   return (
     <Tela
       titulo="Tudo pronto"
@@ -182,7 +182,7 @@ export function EtapaPronto({ interesses, rever, onEntrar, onExplorar }: { inter
       <Secao titulo="Do seu jeito">
         <Texto>{`Alto contraste: ${nomeDoContraste(contraste).toLowerCase()}`}</Texto>
         <Texto>{`Vibração: ${vibracaoLigada ? 'ligada' : 'desligada'}`}</Texto>
-        <Texto>{n ? `Interesses: ${n} escolhido${n === 1 ? '' : 's'}` : 'Interesses: nenhum por enquanto'}</Texto>
+        <Texto>{numero ? `Interesses: ${numero} escolhido${numero === 1 ? '' : 's'}` : 'Interesses: nenhum por enquanto'}</Texto>
       </Secao>
       <Paragrafo secundario>Para mudar, abra o Perfil quando quiser.</Paragrafo>
     </Tela>

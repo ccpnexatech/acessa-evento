@@ -25,9 +25,9 @@ function Espiao() {
   );
 }
 
-async function montar(a: ApiAcesso, token: string | null, cofre = cofreEmMemoria()) {
+async function montar(apiAcesso: ApiAcesso, token: string | null, cofre = cofreEmMemoria()) {
   const sessao = sessaoEmMemoria(token);
-  await render(<ProvedorSessao api={a} requisitar={requisitar} sessao={sessao} cofre={cofre}><Espiao /></ProvedorSessao>);
+  await render(<ProvedorSessao api={apiAcesso} requisitar={requisitar} sessao={sessao} cofre={cofre}><Espiao /></ProvedorSessao>);
   return { sessao, cofre };
 }
 
@@ -92,21 +92,21 @@ describe('excluir a conta (F3)', () => {
   it('exclui no servidor e apaga tudo do aparelho', async () => {
     const cofre = cofreEmMemoria();
     await cofre.gravar('ingressos', '[]');
-    const a = api(async () => conta);
-    const { sessao } = await montar(a, 'tok', cofre);
+    const apiAcesso = api(async () => conta);
+    const { sessao } = await montar(apiAcesso, 'tok', cofre);
     await screen.findByText('logado Ana');
     await fireEvent.press(screen.getByText('excluir'));
     expect(await screen.findByText('anonimo')).toBeTruthy();
-    expect(a.excluirConta).toHaveBeenCalled();
-    expect(a.sair).not.toHaveBeenCalled();
+    expect(apiAcesso.excluirConta).toHaveBeenCalled();
+    expect(apiAcesso.sair).not.toHaveBeenCalled();
     expect(sessao.atual()).toBeNull();
     expect(cofre.conteudo.size).toBe(0);
   });
 
   it('se o servidor recusar, nada sai do aparelho', async () => {
     const cofre = cofreEmMemoria();
-    const a = { ...api(async () => conta), excluirConta: jest.fn(async () => { throw new ErroApi(0, 'sem_rede', 'Sem internet.'); }) };
-    const { sessao } = await montar(a, 'tok', cofre);
+    const semRede = { ...api(async () => conta), excluirConta: jest.fn(async () => { throw new ErroApi(0, 'sem_rede', 'Sem internet.'); }) };
+    const { sessao } = await montar(semRede, 'tok', cofre);
     await screen.findByText('logado Ana');
     await fireEvent.press(screen.getByText('excluir'));
     expect(await screen.findByText('logado Ana')).toBeTruthy();
@@ -122,9 +122,9 @@ describe('destino depois de entrar', () => {
       return null;
     }
     await render(<ProvedorSessao api={api(async () => conta)} requisitar={requisitar} sessao={sessaoEmMemoria(null)} cofre={cofreEmMemoria()}><Pega /></ProvedorSessao>);
-    const s = valores.at(-1);
-    s?.lembrarDestino('/inscricao/cocal-2026');
-    expect(s?.consumirDestino()).toBe('/inscricao/cocal-2026');
-    expect(s?.consumirDestino()).toBeNull();
+    const ultima = valores.at(-1);
+    ultima?.lembrarDestino('/inscricao/cocal-2026');
+    expect(ultima?.consumirDestino()).toBe('/inscricao/cocal-2026');
+    expect(ultima?.consumirDestino()).toBeNull();
   });
 });

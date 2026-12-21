@@ -21,7 +21,7 @@ export interface PropsOpcao {
 
 /** Uma opção de escolha única (role radio). Desabilitada aparece riscada e com o motivo escrito. */
 export function OpcaoRadio({ rotulo, dica, valor, marcado, desabilitado = false, motivo, onPress }: PropsOpcao) {
-  const { cartela: c } = useTema();
+  const { cartela } = useTema();
   const nome = [rotulo, valor, desabilitado && motivo ? motivo : null].filter(Boolean).join(', ');
   const riscado = desabilitado ? ({ textDecorationLine: 'line-through' } as const) : null;
   return (
@@ -35,11 +35,11 @@ export function OpcaoRadio({ rotulo, dica, valor, marcado, desabilitado = false,
       onPress={onPress}
       style={[
         estilos.opcao,
-        { borderColor: marcado ? c.marca : c.bordaControle, backgroundColor: desabilitado ? c.superficieSuave : marcado ? c.marcaClara : c.superficie },
+        { borderColor: marcado ? cartela.marca : cartela.bordaControle, backgroundColor: desabilitado ? cartela.superficieSuave : marcado ? cartela.marcaClara : cartela.superficie },
       ]}
     >
-      <View style={[estilos.bolinha, { borderColor: marcado ? c.marca : c.bordaControle }]}>
-        {marcado ? <View style={[estilos.miolo, { backgroundColor: c.marca }]} /> : null}
+      <View style={[estilos.bolinha, { borderColor: marcado ? cartela.marca : cartela.bordaControle }]}>
+        {marcado ? <View style={[estilos.miolo, { backgroundColor: cartela.marca }]} /> : null}
       </View>
       <View style={estilos.flex}>
         <Texto variante="subtitulo" tom={desabilitado ? 'suave' : 'texto'} style={riscado}>{rotulo}</Texto>

@@ -41,27 +41,27 @@ export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut
     <PressableAnimado
       {...props}
       android_ripple={android_ripple ?? { color: `${cartela.marca}33`, foreground: true }}
-      onPress={(e: GestureResponderEvent) => {
+      onPress={(evento: GestureResponderEvent) => {
         if (vibracao) vibrar(vibracao);
-        onPress?.(e);
+        onPress?.(evento);
       }}
-      onPressIn={(e: GestureResponderEvent) => {
+      onPressIn={(evento: GestureResponderEvent) => {
         setApertado(true);
         apertar(ESCALA_APERTADO);
-        onPressIn?.(e);
+        onPressIn?.(evento);
       }}
-      onPressOut={(e: GestureResponderEvent) => {
+      onPressOut={(evento: GestureResponderEvent) => {
         setApertado(false);
         apertar(1);
-        onPressOut?.(e);
+        onPressOut?.(evento);
       }}
-      onFocus={(e) => {
+      onFocus={(evento) => {
         setFocado(true);
-        onFocus?.(e);
+        onFocus?.(evento);
       }}
-      onBlur={(e) => {
+      onBlur={(evento) => {
         setFocado(false);
-        onBlur?.(e);
+        onBlur?.(evento);
       }}
       style={[ALVO_MINIMO, estiloProprio, anel, estiloDaEscala]}
     />

@@ -26,7 +26,7 @@ export default function Eventos() {
 
   useEffect(() => {
     let vivo = true;
-    void lerInteresses(cofre).then((i) => vivo && setInteresses(i));
+    void lerInteresses(cofre).then((guardados) => vivo && setInteresses(guardados));
     return () => {
       vivo = false;
     };

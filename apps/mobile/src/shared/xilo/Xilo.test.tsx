@@ -12,9 +12,9 @@ describe('Xilo', () => {
   });
 
   it('muda de tinta com o tema e aceita uma cor própria', async () => {
-    const t = await render(<ProvedorKit altoContraste><Xilo nome="semInternet" largura={100} /></ProvedorKit>);
+    const tela = await render(<ProvedorKit altoContraste><Xilo nome="semInternet" largura={100} /></ProvedorKit>);
     expect(screen.getByRole('image')).toHaveStyle({ tintColor: cores['alto-contraste'].primary600 });
-    await t.unmount();
+    await tela.unmount();
     await render(<ProvedorKit><Xilo nome="simboloAviso" largura={24} cor="#123456" /></ProvedorKit>);
     expect(screen.getByRole('image')).toHaveStyle({ tintColor: '#123456' });
   });

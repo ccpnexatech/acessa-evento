@@ -80,7 +80,7 @@ describe('TelaEventos', () => {
     const { api } = apiFalsa(undefined, { eventos: jest.fn(async () => [EVENTO, OUTRO, { ...OUTRO, id: 'e3', slug: 'curso', nome: 'Curso de Libras', tipo: 'curso' as const }]) });
     await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} interesses={{ recursos: [], tipos: ['show'] }} hoje={HOJE} /></ProvedorKit>);
     expect(await screen.findByText('Para você')).toBeTruthy();
-    const nomes = screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel)).filter((n) => /^(COCAL|Outro|Curso)/.test(n)).map((n) => n.split('.')[0]);
+    const nomes = screen.getAllByRole('button').map((botao) => String(botao.props.accessibilityLabel)).filter((rotulo) => /^(COCAL|Outro|Curso)/.test(rotulo)).map((rotulo) => rotulo.split('.')[0]);
     expect(nomes).toEqual(['COCAL 2026', 'Outro evento', 'Curso de Libras']);
     expect(screen.getByText('Mais eventos')).toBeTruthy();
   });

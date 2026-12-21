@@ -32,8 +32,8 @@ export function MensagemErro({ texto, nativeID, tom = 'erro' }: { readonly texto
 }
 
 function IconeDoTom({ tom }: { readonly tom: 'erro' | 'info' }) {
-  const { cartela: c } = useTema();
-  return <Icone nome={tom === 'erro' ? 'erro' : 'sucesso'} tamanho={20} cor={tom === 'erro' ? c.erro : c.sucesso} />;
+  const { cartela } = useTema();
+  return <Icone nome={tom === 'erro' ? 'erro' : 'sucesso'} tamanho={20} cor={tom === 'erro' ? cartela.erro : cartela.sucesso} />;
 }
 
 const estilos = StyleSheet.create({

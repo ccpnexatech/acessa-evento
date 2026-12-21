@@ -56,10 +56,10 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
       setFavoritas(await favoritos.sincronizar().catch(() => favoritos.carregar()));
       setPendentes(favoritos.pendentes);
       setConexao(favoritos.pendentes ? 'offline' : 'online');
-    } catch (e) {
+    } catch (falha) {
       if (!vivo.current) return;
       setConexao('offline');
-      if (!semRede(e)) setErro(e instanceof Error ? e.message : 'Não foi possível atualizar a agenda.');
+      if (!semRede(falha)) setErro(falha instanceof Error ? falha.message : 'Não foi possível atualizar a agenda.');
     } finally {
       if (vivo.current) setCarregando(false);
     }
@@ -78,8 +78,8 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
       setPendentes(favoritos.pendentes);
       await atualizar();
     })();
-    const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') void atualizar();
+    const app = AppState.addEventListener('change', (estadoDoApp) => {
+      if (estadoDoApp === 'active') void atualizar();
     });
     return () => {
       vivo.current = false;
@@ -89,8 +89,8 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
 
   useEffect(() => {
     if (conexao !== 'offline') return undefined;
-    const t = setInterval(() => void atualizar(), NOVA_TENTATIVA_MS);
-    return () => clearInterval(t);
+    const intervalo = setInterval(() => void atualizar(), NOVA_TENTATIVA_MS);
+    return () => clearInterval(intervalo);
   }, [conexao, atualizar]);
 
   const alternarFavorita = useCallback(async (id: string) => {
@@ -113,7 +113,7 @@ export function ProvedorAgenda({ slug, requisitar, cofre, children }: Props) {
 }
 
 export function useAgenda(): ValorAgenda {
-  const v = useContext(Contexto);
-  if (!v) throw new Error('useAgenda precisa estar dentro de <ProvedorAgenda>.');
-  return v;
+  const agenda = useContext(Contexto);
+  if (!agenda) throw new Error('useAgenda precisa estar dentro de <ProvedorAgenda>.');
+  return agenda;
 }

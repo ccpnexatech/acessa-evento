@@ -47,7 +47,7 @@ describe('FluxoBoasVindas', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(screen.getByText('Passo 4 de 4')).toBeOnTheScreen();
-    for (const p of PEDIDOS) expect(screen.getByText(p.texto)).toBeOnTheScreen();
+    for (const pedido of PEDIDOS) expect(screen.getByText(pedido.texto)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(screen.getByRole('header', { name: 'Tudo pronto' })).toBeOnTheScreen();

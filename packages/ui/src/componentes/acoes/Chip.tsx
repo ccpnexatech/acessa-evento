@@ -18,7 +18,7 @@ export interface PropsChip {
 }
 
 export function Chip({ rotulo, ligado, onMudar, icone }: PropsChip) {
-  const { cartela: c, modo } = useTema();
+  const { cartela, modo } = useTema();
   return (
     <Tocavel
       accessibilityRole="togglebutton"
@@ -28,12 +28,12 @@ export function Chip({ rotulo, ligado, onMudar, icone }: PropsChip) {
       onPress={() => onMudar(!ligado)}
       style={[
         estilos.chip,
-        { backgroundColor: ligado ? c.marcaSuave : c.superficie, borderColor: ligado ? c.marca : c.bordaControle },
-        modo === 'alto-contraste' && { borderWidth: 2, borderColor: c.texto },
+        { backgroundColor: ligado ? cartela.marcaSuave : cartela.superficie, borderColor: ligado ? cartela.marca : cartela.bordaControle },
+        modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto },
       ]}
     >
-      {ligado ? <Icone nome="certo" tamanho={18} cor={c.sobreMarcaSuave} /> : icone ? <Icone nome={icone} tamanho={18} cor={c.textoSuave} /> : null}
-      <Texto variante="corpoForte" style={{ color: ligado ? c.sobreMarcaSuave : c.texto }}>{rotulo}</Texto>
+      {ligado ? <Icone nome="certo" tamanho={18} cor={cartela.sobreMarcaSuave} /> : icone ? <Icone nome={icone} tamanho={18} cor={cartela.textoSuave} /> : null}
+      <Texto variante="corpoForte" style={{ color: ligado ? cartela.sobreMarcaSuave : cartela.texto }}>{rotulo}</Texto>
     </Tocavel>
   );
 }

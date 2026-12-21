@@ -14,43 +14,43 @@ import { horaCurta } from '../../shared/formato';
 /** "Chegou o dia": o que pede atenção primeiro, depois as entradas registradas por ponto. Nunca chama o número de lotação. */
 export function TelaHoje({ api, slug, onLeitor, onVoltar }: { api: ApiAreas; slug: string; onLeitor?: () => void; onVoltar: () => void }) {
   const carga = useCarga(() => api.hoje(slug), [api, slug]);
-  const h = carga.dados;
+  const hoje = carga.dados;
   const puxar = usePuxar(carga.recarregar, carga.carregando);
-  const atencao = h?.pontos.filter((p) => p.atencao) ?? [];
+  const atencao = hoje?.pontos.filter((ponto) => ponto.atencao) ?? [];
   return (
-    <Tela titulo="Chegou o dia" voltar={onVoltar} {...(h ? puxar : {})} rodape={onLeitor ? <Botao icone="leitor" rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
-      {carga.carregando && !h ? <Carregando rotulo="Carregando as entradas" /> : null}
+    <Tela titulo="Chegou o dia" voltar={onVoltar} {...(hoje ? puxar : {})} rodape={onLeitor ? <Botao icone="leitor" rotulo="Usar este celular como leitor" onPress={onLeitor} /> : undefined}>
+      {carga.carregando && !hoje ? <Carregando rotulo="Carregando as entradas" /> : null}
       <MensagemErro texto={carga.erro} />
-      {h ? (
+      {hoje ? (
         <>
           <CartaoDeArea
-            titulo={h.numeros.entradas === 1 ? '1 entrada registrada' : `${h.numeros.entradas} entradas registradas`}
+            titulo={hoje.numeros.entradas === 1 ? '1 entrada registrada' : `${hoje.numeros.entradas} entradas registradas`}
             linhas={[
-              `${h.numeros.credenciais} credenciais válidas, ${h.numeros.inscritos} inscritos.`,
-              h.numeros.leiturasNegadas ? `${h.numeros.leiturasNegadas} ${h.numeros.leiturasNegadas === 1 ? 'leitura barrada' : 'leituras barradas'}.` : null,
+              `${hoje.numeros.credenciais} credenciais válidas, ${hoje.numeros.inscritos} inscritos.`,
+              hoje.numeros.leiturasNegadas ? `${hoje.numeros.leiturasNegadas} ${hoje.numeros.leiturasNegadas === 1 ? 'leitura barrada' : 'leituras barradas'}.` : null,
               'Conta quem passou pela entrada, não quem está no local agora.',
             ]}
           />
           <Secao titulo={atencao.length ? 'Pede atenção' : 'Tudo em ordem'}>
             {atencao.length === 0 ? <View style={estilos.qr}><Xilo nome="tudoPronto" largura={160} decorativa /></View> : null}
             {atencao.length === 0 ? <Paragrafo>Nenhum ponto de leitura precisa de você agora.</Paragrafo> : null}
-            {atencao.map((p) => <CartaoDeArea key={p.id} tom="atencao" titulo={p.nome} linhas={[p.atencao]} />)}
+            {atencao.map((ponto) => <CartaoDeArea key={ponto.id} tom="atencao" titulo={ponto.nome} linhas={[ponto.atencao]} />)}
           </Secao>
           <Secao titulo="Pontos de leitura">
-            {h.pontos.length === 0 ? <Paragrafo>Nenhum ponto criado ainda. Crie em "Pontos de leitura", na área web.</Paragrafo> : null}
-            {h.pontos.map((p) => (
+            {hoje.pontos.length === 0 ? <Paragrafo>Nenhum ponto criado ainda. Crie em "Pontos de leitura", na área web.</Paragrafo> : null}
+            {hoje.pontos.map((ponto) => (
               <CartaoDeArea
-                key={p.id}
-                titulo={p.nome}
+                key={ponto.id}
+                titulo={ponto.nome}
                 linhas={[
-                  p.zona ?? 'Entrada do evento',
-                  p.ativo ? `${p.entradas} ${p.entradas === 1 ? 'entrada' : 'entradas'}${p.saidas ? `, ${p.saidas} ${p.saidas === 1 ? 'saída' : 'saídas'}` : ''}${p.negadas ? `, ${p.negadas} ${p.negadas === 1 ? 'barrada' : 'barradas'}` : ''}.` : 'Ponto desligado.',
-                  p.ultimaLeituraEm ? `Última leitura às ${horaCurta(p.ultimaLeituraEm)}.` : null,
+                  ponto.zona ?? 'Entrada do evento',
+                  ponto.ativo ? `${ponto.entradas} ${ponto.entradas === 1 ? 'entrada' : 'entradas'}${ponto.saidas ? `, ${ponto.saidas} ${ponto.saidas === 1 ? 'saída' : 'saídas'}` : ''}${ponto.negadas ? `, ${ponto.negadas} ${ponto.negadas === 1 ? 'barrada' : 'barradas'}` : ''}.` : 'Ponto desligado.',
+                  ponto.ultimaLeituraEm ? `Última leitura às ${horaCurta(ponto.ultimaLeituraEm)}.` : null,
                 ]}
               />
             ))}
           </Secao>
-          <Paragrafo secundario>{`Atualizado às ${horaCurta(h.geradoEm)}.`}</Paragrafo>
+          <Paragrafo secundario>{`Atualizado às ${horaCurta(hoje.geradoEm)}.`}</Paragrafo>
           <Botao variante="secundario" rotulo="Atualizar" onPress={carga.recarregar} />
         </>
       ) : null}

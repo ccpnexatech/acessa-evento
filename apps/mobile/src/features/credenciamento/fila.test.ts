@@ -3,20 +3,20 @@ import type { Requisitor } from '../../shared/api/cliente';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { FilaCheckins, LOTE } from './fila';
 
-const c = (n: number) => ({ id: `id-${n}`, ingressoId: `i-${n}`, portao: 'Portão 1', metodo: 'qr' as const, feitoEm: '2026-07-01T11:00:00.000Z' });
+const checkin = (numero: number) => ({ id: `id-${numero}`, ingressoId: `i-${numero}`, portao: 'Portão 1', metodo: 'qr' as const, feitoEm: '2026-07-01T11:00:00.000Z' });
 
 describe('FilaCheckins', () => {
   it('guarda antes de enviar, envia em lotes e sobrevive a reabrir o app', async () => {
     const cofre = cofreEmMemoria();
     const fila = new FilaCheckins(cofre, 'cocal-2026');
     await fila.carregar();
-    for (let i = 0; i < LOTE + 5; i++) await fila.adicionar(c(i));
+    for (let indice = 0; indice < LOTE + 5; indice++) await fila.adicionar(checkin(indice));
     const outra = new FilaCheckins(cofre, 'cocal-2026');
     await outra.carregar();
     expect(outra.pendentes).toHaveLength(LOTE + 5);
     const lotes: number[] = [];
-    const requisitar = (async (_m: string, _c: string, o?: { corpo?: { checkins: unknown[] } }) => {
-      lotes.push(o?.corpo?.checkins.length ?? 0);
+    const requisitar = (async (_metodo: string, _caminho: string, opcoes?: { corpo?: { checkins: unknown[] } }) => {
+      lotes.push(opcoes?.corpo?.checkins.length ?? 0);
       return { status: 200, dados: undefined, etag: null };
     }) as Requisitor;
     expect(await outra.sincronizar(requisitar, 'cocal-2026')).toBe(LOTE + 5);
@@ -27,7 +27,7 @@ describe('FilaCheckins', () => {
 
   it('sem internet, mantém tudo na fila', async () => {
     const fila = new FilaCheckins(cofreEmMemoria(), 'cocal-2026');
-    await fila.adicionar(c(1));
+    await fila.adicionar(checkin(1));
     const requisitar = (async () => { throw new ErroApi(0, 'sem_conexao', 'x'); }) as Requisitor;
     await expect(fila.sincronizar(requisitar, 'cocal-2026')).rejects.toThrow();
     expect(fila.pendentes).toHaveLength(1);
