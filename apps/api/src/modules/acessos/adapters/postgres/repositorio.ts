@@ -13,7 +13,7 @@ const MENSAGENS = {
 
 export function repositorioAcessos(banco: Banco): RepositorioAcessos {
   const ler = <T extends Record<string, unknown>>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-    banco.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+    banco.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
   return {
     async evento(pessoaId, slug) {
       const [l] = await ler<EventoAcessos & Record<string, unknown>>(pessoaId,
@@ -23,15 +23,15 @@ export function repositorioAcessos(banco: Banco): RepositorioAcessos {
     },
     regras: (pessoaId, eventoId) => ler<Regra & Record<string, unknown>>(pessoaId,
       'select zona_id as "zonaId", categoria::text as categoria, de, ate from regra_zona where evento_id = $1 order by zona_id, categoria', [eventoId]),
-    definirRegras: (pessoaId, eventoId, zonaId, regras) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
-      const [zona] = await tx.consultar('select 1 as ok from zona where id = $1 and evento_id = $2', [zonaId, eventoId]);
+    definirRegras: (pessoaId, eventoId, zonaId, regras) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
+      const [zona] = await executor.consultar('select 1 as ok from zona where id = $1 and evento_id = $2', [zonaId, eventoId]);
       if (!zona) return false;
       // Apagar sem permissão não dá erro (a política só esconde as linhas): pergunta ao banco antes, para não responder "feito" sem ter feito.
-      const [papel] = await tx.consultar<{ ok: boolean }>("select tem_papel($1, array['admin', 'operacao']) as ok", [eventoId]);
+      const [papel] = await executor.consultar<{ ok: boolean }>("select tem_papel($1, array['admin', 'operacao']) as ok", [eventoId]);
       if (!papel?.ok) throw new ErroDominio('sem_permissao', 'Só a administração e a operação do evento mudam as regras de acesso.');
-      await tx.consultar('delete from regra_zona where zona_id = $1', [zonaId]);
+      await executor.consultar('delete from regra_zona where zona_id = $1', [zonaId]);
       for (const r of regras) {
-        await tx.consultar('insert into regra_zona (zona_id, evento_id, categoria, de, ate) values ($1, $2, $3, $4, $5)', [zonaId, eventoId, r.categoria, r.de, r.ate]);
+        await executor.consultar('insert into regra_zona (zona_id, evento_id, categoria, de, ate) values ($1, $2, $3, $4, $5)', [zonaId, eventoId, r.categoria, r.de, r.ate]);
       }
       return true;
     })),
@@ -59,9 +59,9 @@ export function repositorioAcessos(banco: Banco): RepositorioAcessos {
        where id = $1 and evento_id = $2 and revogada_em is null and ingresso_id is null returning id`, [credencialId, eventoId, motivo, pessoaId])).length > 0,
     excecoes: (pessoaId, eventoId) => ler<Excecao & { motivo: string } & Record<string, unknown>>(pessoaId,
       'select credencial_id as "credencialId", zona_id as "zonaId", efeito, motivo from credencial_excecao where evento_id = $1 order by criado_em', [eventoId]),
-    definirExcecao: (pessoaId, eventoId, credencialId, zonaId, efeito, motivo) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
-      await tx.consultar('delete from credencial_excecao where credencial_id = $1 and zona_id = $2', [credencialId, zonaId]);
-      await tx.consultar(
+    definirExcecao: (pessoaId, eventoId, credencialId, zonaId, efeito, motivo) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
+      await executor.consultar('delete from credencial_excecao where credencial_id = $1 and zona_id = $2', [credencialId, zonaId]);
+      await executor.consultar(
         'insert into credencial_excecao (credencial_id, zona_id, evento_id, efeito, motivo, criado_por) values ($1, $2, $3, $4, $5, $6)',
         [credencialId, zonaId, eventoId, efeito, motivo, pessoaId]);
     })),
@@ -78,27 +78,27 @@ export function repositorioAcessos(banco: Banco): RepositorioAcessos {
     conferirMeia: async (pessoaId, eventoId, id, resultado) => (await ler(pessoaId,
       'update elegibilidade_meia set conferida_em = now(), conferida_por = $4, resultado = $3 where id = $1 and evento_id = $2 returning id',
       [id, eventoId, resultado, pessoaId])).length > 0,
-    registrar: (pessoaId, eventoId, leituras) => comErroDeBanco(() => banco.transacao({ pessoaId, eventoId }, async (tx) => {
+    registrar: (pessoaId, eventoId, leituras) => comErroDeBanco(() => banco.transacao({ pessoaId, eventoId }, async (executor) => {
       // Só o que é deste evento entra; o resto volta como "ignorada" em vez de derrubar o lote.
-      const credenciais = new Set((await tx.consultar<{ id: string }>(
+      const credenciais = new Set((await executor.consultar<{ id: string }>(
         'select id from credencial where evento_id = $1 and id = any ($2::uuid[])', [eventoId, leituras.flatMap((l) => l.credencialId ?? [])])).map((r) => r.id));
-      const ingressos = new Set((await tx.consultar<{ id: string }>(
+      const ingressos = new Set((await executor.consultar<{ id: string }>(
         'select id from ingresso where evento_id = $1 and id = any ($2::uuid[])', [eventoId, leituras.flatMap((l) => l.ingressoId ?? [])])).map((r) => r.id));
-      const pontos = new Map((await tx.consultar<{ id: string; nome: string }>(
+      const pontos = new Map((await executor.consultar<{ id: string; nome: string }>(
         'select id, nome from ponto_leitura where evento_id = $1 and id = any ($2::uuid[])', [eventoId, leituras.flatMap((l) => l.pontoId ?? [])])).map((r) => [r.id, r.nome]));
       const novas: string[] = [];
       for (const l of leituras) {
         const alvoOk = l.credencialId ? credenciais.has(l.credencialId) : ingressos.has(l.ingressoId ?? '');
         const portao = l.pontoId ? pontos.get(l.pontoId) : l.portao;
         if (!alvoOk || !portao) continue;
-        const r = await tx.consultar<{ id: string }>(
+        const r = await executor.consultar<{ id: string }>(
           `insert into checkin (id, credencial_id, ingresso_id, evento_id, equipe_id, ponto_leitura_id, portao, sentido, resultado, metodo, feito_em)
            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict (id) do nothing returning id`,
           [l.id, l.credencialId, l.ingressoId, eventoId, pessoaId, l.pontoId, portao, l.sentido, l.resultado, l.metodo, l.feitoEm]);
         if (r[0]) novas.push(r[0].id);
       }
       // Repetida: já havia entrada liberada, mais antiga, da mesma credencial no mesmo lugar (evento ou zona) em ponto de entrada única.
-      const situacao = new Map((await tx.consultar<{ id: string; situacao: SituacaoLeitura }>(
+      const situacao = new Map((await executor.consultar<{ id: string; situacao: SituacaoLeitura }>(
         `select c.id, case when c.resultado = 'liberado' and c.sentido = 'entrada' and coalesce(p.modo, 'entrada_unica') = 'entrada_unica'
                  and exists (
                    select 1 from checkin k left join ponto_leitura pk on pk.id = k.ponto_leitura_id
@@ -129,10 +129,10 @@ export function repositorioAcessos(banco: Banco): RepositorioAcessos {
         'select inscritos, credenciais, entradas, leituras_negadas as "leiturasNegadas" from numeros_do_evento($1)', [eventoId]);
       return l ?? {};
     },
-    avisos: (pessoaId, slug) => banco.transacao({ pessoaId }, async (tx) => {
-      const [evento] = await tx.consultar<{ id: string }>('select id from evento where slug = $1', [slug]);
+    avisos: (pessoaId, slug) => banco.transacao({ pessoaId }, async (executor) => {
+      const [evento] = await executor.consultar<{ id: string }>('select id from evento where slug = $1', [slug]);
       if (!evento) return null;
-      return tx.consultar<AvisoRecebido & Record<string, unknown>>(
+      return executor.consultar<AvisoRecebido & Record<string, unknown>>(
         `select id, titulo, corpo, urgente, publicar_em as "publicadoEm" from aviso
          where evento_id = $1 and publicar_em <= now() order by urgente desc, publicar_em desc limit 50`, [evento.id]);
     }),

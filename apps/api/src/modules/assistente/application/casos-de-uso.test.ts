@@ -17,7 +17,7 @@ const canais = [{ tipo: 'email' as const, rotulo: 'E-mail', valor: 'a@b.co' }];
 function montar() {
   const versoes: Assistente[] = [];
   const avaliacoes: unknown[] = [];
-  const repo: RepositorioAssistente = {
+  const repositorio: RepositorioAssistente = {
     eventoId: async (slug) => (slug === 'cocal-2026' ? 'e1' : null),
     podePublicar: async (p) => p === 'org',
     atual: async () => versoes.at(-1) ?? null,
@@ -28,7 +28,7 @@ function montar() {
     },
     avaliar: async (...args) => void avaliacoes.push(args),
   };
-  return { s: new AssistenteServico(repo), avaliacoes };
+  return { s: new AssistenteServico(repositorio), avaliacoes };
 }
 const codigo = (c: string) => (e: { codigo?: string }) => e.codigo === c;
 

@@ -25,8 +25,8 @@ before(async () => {
   }) as OrganizacaoServico;
   const r = new Roteador();
   registrarRotasOrganizacao(r, servico, {
-    exigir: async (req) => {
-      if (!req.cabecalhos['authorization']) throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
+    exigir: async (requisicao) => {
+      if (!requisicao.cabecalhos['authorization']) throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
       return { pessoaId: 'p1' };
     },
     opcional: async () => null,

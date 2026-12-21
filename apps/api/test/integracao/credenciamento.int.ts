@@ -104,7 +104,7 @@ test('participante não usa o credenciamento', async () => {
   assert.equal((await get('/credenciamento/cocal-2026/pacote', caio)).status, 403);
   assert.equal((await sincronizar(caio, [{ id: randomUUID(), ingressoId: randomUUID(), portao: 'P', metodo: 'qr', feitoEm: new Date().toISOString() }])).status, 403);
   assert.deepEqual((await get<{ eventos: unknown[] }>('/credenciamento/eventos', caio)).corpo.eventos, []);
-  await assert.rejects(banco.transacao({ pessoaId: randomUUID() }, (tx) => tx.consultar('select * from lista_credenciamento($1)', [eventoId])), /sem papel/);
+  await assert.rejects(banco.transacao({ pessoaId: randomUUID() }, (executor) => executor.consultar('select * from lista_credenciamento($1)', [eventoId])), /sem papel/);
 });
 
 test('mesmo ingresso em dois portões offline: vale o primeiro pelo horário, em qualquer ordem, e reenviar não duplica', async () => {
@@ -134,8 +134,8 @@ test('check-in manual registra na auditoria quem da equipe fez', async () => {
 test('RLS: equipe não insere check-in em nome de outro membro nem em evento sem papel', async () => {
   const { rows: [{ pessoa_id: outra }] } = await b.dono.query('select pessoa_id from sessao order by criada_em desc limit 1');
   const { rows: [{ id: ingressoId }] } = await b.dono.query('select id from ingresso limit 1');
-  await assert.rejects(banco.transacao({ pessoaId: outra }, (tx) =>
-    tx.consultar("insert into checkin (id, ingresso_id, evento_id, equipe_id, portao, metodo, feito_em) values ($1, $2, $3, $4, 'P', 'qr', now())", [randomUUID(), ingressoId, eventoId, outra])), /row-level security/);
+  await assert.rejects(banco.transacao({ pessoaId: outra }, (executor) =>
+    executor.consultar("insert into checkin (id, ingresso_id, evento_id, equipe_id, portao, metodo, feito_em) values ($1, $2, $3, $4, 'P', 'qr', now())", [randomUUID(), ingressoId, eventoId, outra])), /row-level security/);
 });
 
 test('CLI de papel: cria a conta se preciso, acumula papéis e é idempotente', async () => {

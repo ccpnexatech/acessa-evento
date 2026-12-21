@@ -83,12 +83,12 @@ export function repositorioCadastros(banco: Banco): RepositorioCadastros {
   return {
     async escopo(pessoaId, tipo, referencia) {
       const sql = tipo === 'evento' ? 'select id from evento where slug = $1' : 'select id from organizacao where id = $1';
-      const [linha] = await banco.transacao({ pessoaId }, (tx) => tx.consultar<{ id: string }>(sql, [referencia]));
+      const [linha] = await banco.transacao({ pessoaId }, (executor) => executor.consultar<{ id: string }>(sql, [referencia]));
       return linha?.id ?? null;
     },
     listar(pessoaId, nome, escopoId) {
       const t = TABELAS[nome];
-      return banco.transacao({ pessoaId }, (tx) => tx.consultar<Registro>(
+      return banco.transacao({ pessoaId }, (executor) => executor.consultar<Registro>(
         `select ${colunasDeLeitura(nome)} from ${t.tabela} where ${colunaDoEscopo(nome)} = $1 order by ${t.ordem}`, [escopoId]));
     },
     criar(pessoaId, nome, escopoId, valores) {
@@ -96,8 +96,8 @@ export function repositorioCadastros(banco: Banco): RepositorioCadastros {
       const campos = Object.keys(valores);
       const colunas = [colunaDoEscopo(nome), ...(t.autor ? [t.autor] : []), ...campos.map(coluna)];
       const parametros = [escopoId, ...(t.autor ? [pessoaId] : []), ...campos.map((c) => valores[c])];
-      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
-        const [linha] = await tx.consultar<Registro>(
+      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
+        const [linha] = await executor.consultar<Registro>(
           `insert into ${t.tabela} (${colunas.join(', ')}) values (${colunas.map((_, i) => `$${i + 1}`).join(', ')})
            returning ${colunasDeLeitura(nome)}`, parametros);
         if (!linha) throw new Error('insert sem linha devolvida');
@@ -107,8 +107,8 @@ export function repositorioCadastros(banco: Banco): RepositorioCadastros {
     alterar(pessoaId, nome, escopoId, id, valores) {
       const t = TABELAS[nome];
       const campos = Object.keys(valores);
-      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
-        const [linha] = await tx.consultar<Registro>(
+      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
+        const [linha] = await executor.consultar<Registro>(
           `update ${t.tabela} set ${campos.map((c, i) => `${coluna(c)} = $${i + 3}`).join(', ')}
            where id = $1 and ${colunaDoEscopo(nome)} = $2 returning ${colunasDeLeitura(nome)}`,
           [id, escopoId, ...campos.map((c) => valores[c])]);
@@ -117,8 +117,8 @@ export function repositorioCadastros(banco: Banco): RepositorioCadastros {
     },
     apagar(pessoaId, nome, escopoId, id) {
       const t = TABELAS[nome];
-      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
-        const linhas = await tx.consultar(`delete from ${t.tabela} where id = $1 and ${colunaDoEscopo(nome)} = $2 returning id`, [id, escopoId]);
+      return comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
+        const linhas = await executor.consultar(`delete from ${t.tabela} where id = $1 and ${colunaDoEscopo(nome)} = $2 returning id`, [id, escopoId]);
         return linhas.length > 0;
       }), MENSAGENS);
     },

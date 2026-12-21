@@ -20,7 +20,7 @@ const um = <T>(linhas: readonly T[]): T => {
   return linha;
 };
 const como = <T extends pg.QueryResultRow>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-  api.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+  api.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
 const dono = async <T extends pg.QueryResultRow>(sql: string, valores: unknown[] = []) => (await b.dono.query<T>(sql, valores)).rows;
 
 async function emitirIngresso(evento: string, pessoa: string, tipo: string, acompanha: string | null = null): Promise<string> {
@@ -91,7 +91,7 @@ test('meia-entrada: a pessoa declara, a equipe confere, ninguém de fora lê o m
 test('expurgo apaga as declarações 30 dias após o evento', async () => {
   await como(ids.duda, "insert into elegibilidade_meia (evento_id, pessoa_id, motivo) values ($1, $2, 'acompanhante_pcd')", [ids.eventoA, ids.duda]);
   await dono("update elegibilidade_meia set apagar_apos = current_date - 1 where pessoa_id = $1", [ids.duda]);
-  assert.deepEqual(await api.transacao({}, (tx) => tx.consultar('select expurgar_meia() as n')), [{ n: 1 }]);
+  assert.deepEqual(await api.transacao({}, (executor) => executor.consultar('select expurgar_meia() as n')), [{ n: 1 }]);
   assert.equal((await dono('select 1 from elegibilidade_meia')).length, 1);
 });
 

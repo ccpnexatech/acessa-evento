@@ -17,15 +17,15 @@ const SELECT_INGRESSO = `select i.id, i.evento_id as "eventoId", t.nome as tipo,
   join pessoa p on p.id = i.pessoa_id
   left join checkin_primeiro c on c.ingresso_id = i.id`;
 
-const ingressoDoPedido = async (tx: Executor, pedidoId: string): Promise<IngressoSalvo | null> =>
-  (await tx.consultar<IngressoSalvo>(`${SELECT_INGRESSO} where i.pedido_id = $1 and i.cancelado_em is null`, [pedidoId]))[0] ?? null;
+const ingressoDoPedido = async (executor: Executor, pedidoId: string): Promise<IngressoSalvo | null> =>
+  (await executor.consultar<IngressoSalvo>(`${SELECT_INGRESSO} where i.pedido_id = $1 and i.cancelado_em is null`, [pedidoId]))[0] ?? null;
 
 export function repositorioInscricao(banco: Banco): RepositorioInscricao {
   return {
     eventos(f) {
       // A busca procura no nome, no local e nos termos, sem acento e sem caixa (ADR 0042).
-      return banco.transacao({}, (tx) =>
-        tx.consultar<ResumoEvento>(
+      return banco.transacao({}, (executor) =>
+        executor.consultar<ResumoEvento>(
           `select ${CAMPOS_EVENTO} from evento e
            where e.publicado and not e.demonstracao
              and ($1::text is null or $1 = any (e.recursos_oferecidos))
@@ -35,48 +35,48 @@ export function repositorioInscricao(banco: Banco): RepositorioInscricao {
            order by e.fim < current_date, e.inicio, e.nome`, [f.recurso, f.tipo, f.busca?.replace(/[%_\\]/g, '') ?? null]));
     },
     async evento(slug, pessoaId) {
-      return banco.transacao(pessoaId ? { pessoaId } : {}, async (tx) => {
-        const [e] = await tx.consultar<Omit<DetalheEvento, 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
+      return banco.transacao(pessoaId ? { pessoaId } : {}, async (executor) => {
+        const [e] = await executor.consultar<Omit<DetalheEvento, 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
           `select ${CAMPOS_EVENTO}, e.descricao, e.fuso from evento e where e.slug = $1`, [slug]);
         if (!e) return null;
-        const tipos = await tx.consultar<DetalheEvento['tipos'][number]>(
+        const tipos = await executor.consultar<DetalheEvento['tipos'][number]>(
           `select id, nome, descricao, preco_centavos as "precoCentavos", ocupadas >= vagas as esgotado, modalidade,
                   case when publico_ve_saldo then vagas - ocupadas end as "vagasRestantes"
            from tipo_ingresso where evento_id = $1 order by ordem, nome`, [e.id]);
-        const destaques = await tx.consultar<DetalheEvento['destaques'][number]>(
+        const destaques = await executor.consultar<DetalheEvento['destaques'][number]>(
           'select titulo, inicio from atividade where evento_id = $1 and publicada order by inicio, titulo limit 4', [e.id]);
-        const [org] = await tx.consultar<{ nome: string | null }>('select organizacao_do_evento($1) as nome', [e.id]);
-        const mesa = await tx.consultar<DetalheEvento['mesa'][number]>('select nome, cargo from mesa_organizadora($1)', [e.id]);
+        const [org] = await executor.consultar<{ nome: string | null }>('select organizacao_do_evento($1) as nome', [e.id]);
+        const mesa = await executor.consultar<DetalheEvento['mesa'][number]>('select nome, cargo from mesa_organizadora($1)', [e.id]);
         return { ...e, tipos, destaques, organizacao: org?.nome ?? null, mesa };
       });
     },
     async pedidoPorChave(pessoaId, chave) {
-      const [p] = await banco.transacao({ pessoaId }, (tx) =>
-        tx.consultar<Pedido>(`select ${CAMPOS_PEDIDO} from pedido where pessoa_id = $1 and chave_idempotencia = $2`, [pessoaId, chave]));
+      const [p] = await banco.transacao({ pessoaId }, (executor) =>
+        executor.consultar<Pedido>(`select ${CAMPOS_PEDIDO} from pedido where pessoa_id = $1 and chave_idempotencia = $2`, [pessoaId, chave]));
       return p ?? null;
     },
     async temIngresso(pessoaId, eventoId) {
-      const [l] = await banco.transacao({ pessoaId }, (tx) =>
-        tx.consultar('select 1 from ingresso where pessoa_id = $1 and evento_id = $2 and cancelado_em is null', [pessoaId, eventoId]));
+      const [l] = await banco.transacao({ pessoaId }, (executor) =>
+        executor.consultar('select 1 from ingresso where pessoa_id = $1 and evento_id = $2 and cancelado_em is null', [pessoaId, eventoId]));
       return Boolean(l);
     },
     reservar(pessoaId, r) {
-      return banco.transacao({ pessoaId, eventoId: r.eventoId }, async (tx) => {
-        const [{ reservou } = { reservou: false }] = await tx.consultar<{ reservou: boolean }>('select reservar_vaga($1) as reservou', [r.tipoIngressoId]);
+      return banco.transacao({ pessoaId, eventoId: r.eventoId }, async (executor) => {
+        const [{ reservou } = { reservou: false }] = await executor.consultar<{ reservou: boolean }>('select reservar_vaga($1) as reservou', [r.tipoIngressoId]);
         if (!reservou) return 'esgotado' as const;
-        const [p] = await tx.consultar<Pedido>(
+        const [p] = await executor.consultar<Pedido>(
           `insert into pedido (pessoa_id, evento_id, tipo_ingresso_id, valor_centavos, metodo, chave_idempotencia, cartao_final)
            values ($1, $2, $3, $4, $5, $6, $7) returning ${CAMPOS_PEDIDO}`,
           [pessoaId, r.eventoId, r.tipoIngressoId, r.valorCentavos, r.metodo, r.chave, r.cartaoFinal]);
         if (r.recursos.length) {
-          await tx.consultar(
+          await executor.consultar(
             `insert into pedido_acessibilidade (pessoa_id, evento_id, recursos, apagar_apos) values ($1, $2, $3, $4)
              on conflict (pessoa_id, evento_id) do update set recursos = excluded.recursos, apagar_apos = excluded.apagar_apos`,
             [pessoaId, r.eventoId, r.recursos, r.apagarAcessibilidadeApos]);
         }
         if (r.motivoMeia) {
           // Quem já declarou neste evento mantém a declaração (ela pode até já ter sido conferida).
-          await tx.consultar(
+          await executor.consultar(
             'insert into elegibilidade_meia (evento_id, pessoa_id, motivo) values ($1, $2, $3) on conflict (evento_id, pessoa_id) do nothing',
             [r.eventoId, pessoaId, r.motivoMeia]);
         }
@@ -85,26 +85,26 @@ export function repositorioInscricao(banco: Banco): RepositorioInscricao {
       });
     },
     concluir(pessoaId, pedidoId, status, referencia) {
-      return banco.transacao({ pessoaId }, async (tx) => {
-        const [p] = await tx.consultar<{ evento_id: string; tipo_ingresso_id: string }>(
+      return banco.transacao({ pessoaId }, async (executor) => {
+        const [p] = await executor.consultar<{ evento_id: string; tipo_ingresso_id: string }>(
           `update pedido set status = $2, referencia_provedor = $3, atualizado_em = now()
            where id = $1 and status = 'pendente' returning evento_id, tipo_ingresso_id`, [pedidoId, status, referencia]);
-        if (!p) return status === 'aprovado' ? ingressoDoPedido(tx, pedidoId) : null;
+        if (!p) return status === 'aprovado' ? ingressoDoPedido(executor, pedidoId) : null;
         if (status === 'recusado') {
-          await tx.consultar('select liberar_vaga($1)', [pedidoId]);
+          await executor.consultar('select liberar_vaga($1)', [pedidoId]);
           return null;
         }
-        await tx.consultar('insert into ingresso (pedido_id, pessoa_id, evento_id, tipo_ingresso_id) values ($1, $2, $3, $4)',
+        await executor.consultar('insert into ingresso (pedido_id, pessoa_id, evento_id, tipo_ingresso_id) values ($1, $2, $3, $4)',
           [pedidoId, pessoaId, p.evento_id, p.tipo_ingresso_id]);
-        return ingressoDoPedido(tx, pedidoId);
+        return ingressoDoPedido(executor, pedidoId);
       });
     },
     ingressoDoPedido(pessoaId, pedidoId) {
-      return banco.transacao({ pessoaId }, (tx) => ingressoDoPedido(tx, pedidoId));
+      return banco.transacao({ pessoaId }, (executor) => ingressoDoPedido(executor, pedidoId));
     },
     ingressos(pessoaId) {
-      return banco.transacao({ pessoaId }, (tx) =>
-        tx.consultar<IngressoSalvo>(`${SELECT_INGRESSO} where i.pessoa_id = $1 and i.cancelado_em is null order by e.inicio`, [pessoaId]));
+      return banco.transacao({ pessoaId }, (executor) =>
+        executor.consultar<IngressoSalvo>(`${SELECT_INGRESSO} where i.pessoa_id = $1 and i.cancelado_em is null order by e.inicio`, [pessoaId]));
     },
   };
 }

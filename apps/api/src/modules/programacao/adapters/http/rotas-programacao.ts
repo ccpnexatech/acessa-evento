@@ -11,14 +11,14 @@ import type { ProgramacaoServico } from '../../application/casos-de-uso.ts';
 
 /** Quem é a pessoa da requisição; injetado pela raiz de composição. */
 export interface Identificacao {
-  exigir(req: Requisicao): Promise<{ pessoaId: string }>;
-  opcional(req: Requisicao): Promise<{ pessoaId: string } | null>;
+  exigir(requisicao: Requisicao): Promise<{ pessoaId: string }>;
+  opcional(requisicao: Requisicao): Promise<{ pessoaId: string } | null>;
 }
 
-function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
+function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+  return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(req);
+      return await m(requisicao);
     } catch (erro) {
       if (erro instanceof ErroProgramacao) throw new ErroHttp(404, erro.codigo, erro.message);
       throw erro;
@@ -26,32 +26,32 @@ function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
   };
 }
 
-const param = (req: Requisicao, nome: string): string => req.parametros[nome] ?? '';
+const parametro = (requisicao: Requisicao, nome: string): string => requisicao.parametros[nome] ?? '';
 const etag = (versao: string): string => `"${versao}"`;
 
 export function registrarRotasProgramacao(roteador: Roteador, servico: ProgramacaoServico, id: Identificacao): void {
   roteador
-    .registrar('GET', '/eventos/:slug/agenda', traduzir(async (req) => {
-      const pessoa = await id.opcional(req);
-      const conhecida = /^"([0-9a-f]{32})"$/.exec(req.cabecalhos['if-none-match'] ?? '')?.[1] ?? null;
-      const r = await servico.agenda(param(req, 'slug'), pessoa?.pessoaId ?? null, conhecida);
+    .registrar('GET', '/eventos/:slug/agenda', traduzir(async (requisicao) => {
+      const pessoa = await id.opcional(requisicao);
+      const conhecida = /^"([0-9a-f]{32})"$/.exec(requisicao.cabecalhos['if-none-match'] ?? '')?.[1] ?? null;
+      const r = await servico.agenda(parametro(requisicao, 'slug'), pessoa?.pessoaId ?? null, conhecida);
       // Rascunho visto por quem organiza não pode ir para cache compartilhado.
       const cabecalhos = { etag: etag(r.versao), 'cache-control': pessoa ? 'private, no-cache' : 'public, no-cache' };
       if (!r.modificada) return { status: 304, cabecalhos };
       return { status: 200, cabecalhos, corpo: { evento: r.evento, atividades: r.atividades, versao: r.versao } };
     }))
-    .registrar('GET', '/eventos/:slug/favoritos', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      return { status: 200, corpo: { atividades: await servico.favoritos(param(req, 'slug'), pessoaId) } };
+    .registrar('GET', '/eventos/:slug/favoritos', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      return { status: 200, corpo: { atividades: await servico.favoritos(parametro(requisicao, 'slug'), pessoaId) } };
     }))
-    .registrar('PUT', '/favoritos/:atividadeId', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      await servico.favoritar(pessoaId, param(req, 'atividadeId'));
+    .registrar('PUT', '/favoritos/:atividadeId', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      await servico.favoritar(pessoaId, parametro(requisicao, 'atividadeId'));
       return { status: 204 };
     }))
-    .registrar('DELETE', '/favoritos/:atividadeId', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      await servico.desfavoritar(pessoaId, param(req, 'atividadeId'));
+    .registrar('DELETE', '/favoritos/:atividadeId', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      await servico.desfavoritar(pessoaId, parametro(requisicao, 'atividadeId'));
       return { status: 204 };
     }));
 }

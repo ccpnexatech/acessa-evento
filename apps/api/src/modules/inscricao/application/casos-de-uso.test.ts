@@ -30,7 +30,7 @@ function memoria(ev = evento()) {
   const ingressos = new Map<string, IngressoSalvo>();
   const vagas = new Map([[CONGRESSISTA, 1], [UM_DIA, 0]]);
   const acessibilidade: unknown[] = [];
-  const repo: RepositorioInscricao = {
+  const repositorio: RepositorioInscricao = {
     eventos: async () => [ev],
     evento: async (slug) => (slug === ev.slug ? ev : null),
     pedidoPorChave: async (_p, chave) => pedidos.find((p) => p.chave === chave) ?? null,
@@ -59,7 +59,7 @@ function memoria(ev = evento()) {
     ingressoDoPedido: async (_p, id) => ingressos.get(id) ?? null,
     ingressos: async () => [...ingressos.values()],
   };
-  return { repo, pedidos, ingressos, vagas, acessibilidade };
+  return { repositorio, pedidos, ingressos, vagas, acessibilidade };
 }
 
 function servico(m = memoria(), extra: Partial<DependenciasInscricao> = {}) {
@@ -67,7 +67,7 @@ function servico(m = memoria(), extra: Partial<DependenciasInscricao> = {}) {
   const auditoria: string[] = [];
   const recibos: string[] = [];
   const s = new InscricaoServico({
-    repositorio: m.repo,
+    repositorio: m.repositorio,
     pagamento,
     auditoria: { registrar: async (e) => void auditoria.push(e.acao) },
     notificador: { recibo: async (_p, r) => void recibos.push(r.evento) },
@@ -98,8 +98,8 @@ test('meia-entrada exige o motivo declarado; ingresso inteiro ignora o motivo', 
   const reservas: (string | null | undefined)[] = [];
   const comEspia = (ev: DetalheEvento) => {
     const m = memoria(ev);
-    const original = m.repo.reservar.bind(m.repo);
-    m.repo.reservar = (p, r) => {
+    const original = m.repositorio.reservar.bind(m.repositorio);
+    m.repositorio.reservar = (p, r) => {
       reservas.push(r.motivoMeia);
       return original(p, r);
     };
@@ -164,7 +164,7 @@ test('recibo que falha não desfaz a inscrição', async () => {
 
 test('aprovação sem ingresso é erro de integridade', async () => {
   const m = memoria();
-  const { s } = servico({ ...m, repo: { ...m.repo, concluir: async () => null } });
+  const { s } = servico({ ...m, repositorio: { ...m.repositorio, concluir: async () => null } });
   await assert.rejects(s.inscrever(P, 'cocal-2026', CHAVE, pix), /sem ingresso/);
 });
 

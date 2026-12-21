@@ -9,10 +9,10 @@ import type { Identificacao } from '../../../programacao/adapters/http/rotas-pro
 
 const STATUS: Readonly<Record<CodigoErroCredenciamento, number>> = { evento_inexistente: 404, sem_papel: 403, dados_invalidos: 422 };
 
-function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
+function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+  return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(req);
+      return await m(requisicao);
     } catch (erro) {
       if (erro instanceof ErroCredenciamento) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -25,16 +25,16 @@ const PRIVADO = { 'cache-control': 'private, no-store' };
 
 export function registrarRotasCredenciamento(roteador: Roteador, servico: CredenciamentoServico, id: Identificacao): void {
   roteador
-    .registrar('GET', '/credenciamento/eventos', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
+    .registrar('GET', '/credenciamento/eventos', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
       return { status: 200, cabecalhos: PRIVADO, corpo: { eventos: await servico.eventos(pessoaId) } };
     }))
-    .registrar('GET', '/credenciamento/:slug/pacote', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      return { status: 200, cabecalhos: PRIVADO, corpo: await servico.pacote(pessoaId, req.parametros['slug'] ?? '') };
+    .registrar('GET', '/credenciamento/:slug/pacote', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      return { status: 200, cabecalhos: PRIVADO, corpo: await servico.pacote(pessoaId, requisicao.parametros['slug'] ?? '') };
     }))
-    .registrar('POST', '/credenciamento/:slug/checkins', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      return { status: 200, cabecalhos: PRIVADO, corpo: { resultado: await servico.sincronizar(pessoaId, req.parametros['slug'] ?? '', req.corpo) } };
+    .registrar('POST', '/credenciamento/:slug/checkins', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      return { status: 200, cabecalhos: PRIVADO, corpo: { resultado: await servico.sincronizar(pessoaId, requisicao.parametros['slug'] ?? '', requisicao.corpo) } };
     }));
 }

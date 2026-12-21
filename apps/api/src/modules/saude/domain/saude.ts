@@ -21,7 +21,7 @@ const GRAVIDADE: Readonly<Record<Estado, number>> = { ok: 0, degradado: 1, falha
 
 export function estadoGeral(dependencias: readonly EstadoDependencia[]): Estado {
   return dependencias.reduce<Estado>(
-    (pior, d) => (GRAVIDADE[d.estado] > GRAVIDADE[pior] ? d.estado : pior),
+    (pior, dependencia) => (GRAVIDADE[dependencia.estado] > GRAVIDADE[pior] ? dependencia.estado : pior),
     'ok',
   );
 }

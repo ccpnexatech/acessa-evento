@@ -23,7 +23,7 @@ const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
 
 export function repositorioOrganizacao(banco: Banco): RepositorioOrganizacao {
   const ler = <T extends Record<string, unknown>>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-    banco.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+    banco.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
   return {
     organizacoes: (pessoaId) => ler<OrganizacaoResumo & Record<string, unknown>>(pessoaId,
       `select o.id, o.nome, array_agg(m.papel order by m.papel) as papeis
@@ -79,15 +79,15 @@ export function repositorioOrganizacao(banco: Banco): RepositorioOrganizacao {
     }, MENSAGENS),
     equipe: (pessoaId, eventoId) => ler<Membro & Record<string, unknown>>(pessoaId,
       'select pessoa_id as "pessoaId", nome, papeis, cargo, exibir_publico as "exibirPublico" from equipe_do_evento($1)', [eventoId]),
-    definirMembro: (pessoaId, eventoId, alvoId, d) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
+    definirMembro: (pessoaId, eventoId, alvoId, d) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
       // Sem permissão, apagar e atualizar não dão erro (a política só esconde as linhas): pergunta ao banco antes.
-      const [papel] = await tx.consultar<{ ok: boolean }>("select tem_papel($1, array['admin']) as ok", [eventoId]);
+      const [papel] = await executor.consultar<{ ok: boolean }>("select tem_papel($1, array['admin']) as ok", [eventoId]);
       if (!papel?.ok) throw new ErroDominio('sem_permissao', 'Só a administração do evento monta a equipe.');
-      await tx.consultar('delete from membro_organizacao where evento_id = $1 and pessoa_id = $2 and papel <> all ($3::text[])', [eventoId, alvoId, d.papeis]);
-      await tx.consultar(
+      await executor.consultar('delete from membro_organizacao where evento_id = $1 and pessoa_id = $2 and papel <> all ($3::text[])', [eventoId, alvoId, d.papeis]);
+      await executor.consultar(
         `insert into membro_organizacao (evento_id, pessoa_id, papel) select $1, $2, unnest($3::text[])
          on conflict (evento_id, pessoa_id, papel) do nothing`, [eventoId, alvoId, d.papeis]);
-      await tx.consultar('update membro_organizacao set cargo = $3, exibir_publico = $4 where evento_id = $1 and pessoa_id = $2', [eventoId, alvoId, d.cargo, d.exibirPublico]);
+      await executor.consultar('update membro_organizacao set cargo = $3, exibir_publico = $4 where evento_id = $1 and pessoa_id = $2', [eventoId, alvoId, d.cargo, d.exibirPublico]);
     })),
     removerMembro: async (pessoaId, eventoId, alvoId) =>
       (await ler(pessoaId, 'delete from membro_organizacao where evento_id = $1 and pessoa_id = $2 returning papel', [eventoId, alvoId])).length > 0,

@@ -29,8 +29,8 @@ before(async () => {
   });
   const r = new Roteador();
   registrarRotasCredenciamento(r, servico, {
-    exigir: async (req) => {
-      const t = req.cabecalhos['authorization'];
+    exigir: async (requisicao) => {
+      const t = requisicao.cabecalhos['authorization'];
       if (t === 'Bearer equipe') return { pessoaId: 'equipe' };
       if (t === 'Bearer participante') return { pessoaId: 'participante' };
       throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');

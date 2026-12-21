@@ -23,11 +23,11 @@ before(async () => {
     },
   }) as FeiraServico;
   const r = new Roteador();
-  const exigir = async (req: { cabecalhos: Readonly<Record<string, string | undefined>> }) => {
-    if (!req.cabecalhos['authorization']) throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
+  const exigir = async (requisicao: { cabecalhos: Readonly<Record<string, string | undefined>> }) => {
+    if (!requisicao.cabecalhos['authorization']) throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
     return { pessoaId: 'p1' };
   };
-  registrarRotasFeira(r, servico, { exigir, opcional: async (req) => (req.cabecalhos['authorization'] ? exigir(req) : null) });
+  registrarRotasFeira(r, servico, { exigir, opcional: async (requisicao) => (requisicao.cabecalhos['authorization'] ? exigir(requisicao) : null) });
   servidor = criarServidor({ roteador: r, logger: loggerSilencioso, corsOrigens: [], producao: false });
   await new Promise<void>((ok) => servidor.listen(0, ok));
   base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;

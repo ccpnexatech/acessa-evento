@@ -24,7 +24,7 @@ const um = <T>(linhas: readonly T[]): T => {
   return linha;
 };
 const como = <T extends pg.QueryResultRow>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-  api.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+  api.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
 const dono = async <T extends pg.QueryResultRow>(sql: string, valores: unknown[] = []) => (await b.dono.query<T>(sql, valores)).rows;
 
 /** Monta pedido aprovado e ingresso como dono do esquema; devolve o id do ingresso. */
@@ -71,7 +71,7 @@ test('local é da organização: quem gere cria, o público vê pelo evento, a v
   ids.local = um(await como<{ id: string }>(ids.ana,
     "insert into local (organizacao_id, nome, cidade, uf, acessibilidade) values ($1, 'Centro de Eventos', 'Fortaleza', 'CE', 'Rampa pela entrada leste') returning id", [ids.orgA])).id;
   await como(ids.ana, 'update evento set local_id = $1 where id = $2', [ids.local, ids.eventoA]);
-  const publico = await api.transacao({}, (tx) => tx.consultar<{ nome: string }>('select nome from local'));
+  const publico = await api.transacao({}, (executor) => executor.consultar<{ nome: string }>('select nome from local'));
   assert.deepEqual(publico, [{ nome: 'Centro de Eventos' }]);
   assert.deepEqual(await como(ids.bia, "update local set nome = 'Tomado' where id = $1 returning id", [ids.local]), []);
   await assert.rejects(como(ids.bia, "insert into local (organizacao_id, nome) values ($1, 'Invasor')", [ids.orgA]), /row-level security/);
@@ -228,7 +228,7 @@ test('check-in por credencial: completa o ingresso, recusa evento trocado e segu
 
 test('evento de demonstração não vaza pela programação', async () => {
   await dono('update evento set demonstracao = true where id = $1', [ids.eventoB]);
-  assert.deepEqual(await api.transacao({}, (tx) => tx.consultar('select 1 from zona where evento_id = $1', [ids.eventoB])), []);
+  assert.deepEqual(await api.transacao({}, (executor) => executor.consultar('select 1 from zona where evento_id = $1', [ids.eventoB])), []);
   assert.equal((await como(ids.bia, 'select 1 from zona where evento_id = $1', [ids.eventoB])).length, 1);
 });
 

@@ -15,7 +15,7 @@ const capturados: { erro: unknown; etiquetas: Readonly<Record<string, string>> |
 before(async () => {
   const r = new Roteador()
     .registrar('GET', '/ola', async () => ({ status: 200, corpo: { ola: 'mundo' } }))
-    .registrar('POST', '/eco', async (req) => ({ status: 201, corpo: { recebido: req.corpo } }))
+    .registrar('POST', '/eco', async (requisicao) => ({ status: 201, corpo: { recebido: requisicao.corpo } }))
     .registrar('GET', '/proibido', async () => { throw new ErroHttp(403, 'sem_permissao', 'Sem permissão.'); })
     .registrar('GET', '/quebra', async () => { throw new Error('boom'); })
     .registrar('DELETE', '/vazio', async () => ({ status: 204 }))

@@ -114,12 +114,12 @@ export class InscricaoServico {
   async inscrever(pessoaId: string, slug: string, chaveBruta: string | undefined, corpo: unknown): Promise<ResultadoInscricao> {
     const chave = validarChave(chaveBruta);
     const dados = validarInscricao(corpo);
-    const repo = this.#d.repositorio;
+    const repositorio = this.#d.repositorio;
 
-    const anterior = await repo.pedidoPorChave(pessoaId, chave);
+    const anterior = await repositorio.pedidoPorChave(pessoaId, chave);
     if (anterior?.status === 'recusado') throw new ErroInscricao('pagamento_recusado', RECUSADO);
     if (anterior?.status === 'aprovado') {
-      const ingresso = await repo.ingressoDoPedido(pessoaId, anterior.id);
+      const ingresso = await repositorio.ingressoDoPedido(pessoaId, anterior.id);
       if (ingresso) return { pedido: anterior, ingresso: this.#comQr(ingresso), novo: false };
     }
 
@@ -136,8 +136,8 @@ export class InscricaoServico {
     let pedido = anterior;
     if (!pedido) {
       if (!evento.inscricoesAbertas) throw new ErroInscricao('inscricoes_fechadas', 'As inscrições deste evento estão fechadas.');
-      if (await repo.temIngresso(pessoaId, evento.id)) throw new ErroInscricao('ja_inscrito', `Você já está no ${evento.nome}.`);
-      const reserva = await repo.reservar(pessoaId, {
+      if (await repositorio.temIngresso(pessoaId, evento.id)) throw new ErroInscricao('ja_inscrito', `Você já está no ${evento.nome}.`);
+      const reserva = await repositorio.reservar(pessoaId, {
         eventoId: evento.id,
         tipoIngressoId: tipo.id,
         valorCentavos: tipo.precoCentavos,
@@ -162,12 +162,12 @@ export class InscricaoServico {
     });
 
     if (!cobranca.aprovado) {
-      await repo.concluir(pessoaId, pedido.id, 'recusado', cobranca.referencia);
+      await repositorio.concluir(pessoaId, pedido.id, 'recusado', cobranca.referencia);
       await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'pagamento.recusado', dados: { pedidoId: pedido.id, metodo: pedido.metodo } });
       throw new ErroInscricao('pagamento_recusado', RECUSADO);
     }
 
-    const ingresso = await repo.concluir(pessoaId, pedido.id, 'aprovado', cobranca.referencia);
+    const ingresso = await repositorio.concluir(pessoaId, pedido.id, 'aprovado', cobranca.referencia);
     if (!ingresso) throw new Error('Pedido aprovado sem ingresso emitido.');
     await this.#d.auditoria.registrar({ atorId: pessoaId, acao: 'inscricao.concluida', dados: { pedidoId: pedido.id, ingressoId: ingresso.id } });
     // Recibo é cortesia: falha no e-mail não desfaz a inscrição.

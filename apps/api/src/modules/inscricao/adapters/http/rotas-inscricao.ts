@@ -23,10 +23,10 @@ const STATUS: Readonly<Record<CodigoErroInscricao, number>> = {
   pagamento_recusado: 402,
 };
 
-function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
+function traduzir(m: (requisicao: Requisicao) => Promise<Resposta>) {
+  return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(req);
+      return await m(requisicao);
     } catch (erro) {
       if (erro instanceof ErroInscricao) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -36,33 +36,33 @@ function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
 
 export function registrarRotasInscricao(roteador: Roteador, servico: InscricaoServico, id: Identificacao): void {
   roteador
-    .registrar('GET', '/eventos', traduzir(async (req) => ({
+    .registrar('GET', '/eventos', traduzir(async (requisicao) => ({
       status: 200,
       cabecalhos: { 'cache-control': 'public, max-age=60' },
-      corpo: { eventos: await servico.eventos({ recurso: req.consulta.get('recurso'), tipo: req.consulta.get('tipo'), busca: req.consulta.get('q') }) },
+      corpo: { eventos: await servico.eventos({ recurso: requisicao.consulta.get('recurso'), tipo: requisicao.consulta.get('tipo'), busca: requisicao.consulta.get('q') }) },
     })))
-    .registrar('GET', '/eventos/:slug', traduzir(async (req) => {
-      const pessoa = await id.opcional(req);
+    .registrar('GET', '/eventos/:slug', traduzir(async (requisicao) => {
+      const pessoa = await id.opcional(requisicao);
       // Vagas mudam a todo momento: nada de cache aqui.
-      return { status: 200, cabecalhos: { 'cache-control': 'no-store' }, corpo: await servico.evento(req.parametros['slug'] ?? '', pessoa?.pessoaId ?? null) };
+      return { status: 200, cabecalhos: { 'cache-control': 'no-store' }, corpo: await servico.evento(requisicao.parametros['slug'] ?? '', pessoa?.pessoaId ?? null) };
     }))
     // Link de compartilhar (ADR 0047): página para gente e para a prévia do WhatsApp.
-    .registrar('GET', '/e/:slug', async (req) => {
+    .registrar('GET', '/e/:slug', async (requisicao) => {
       try {
-        const e = await servico.evento(req.parametros['slug'] ?? '', null);
+        const e = await servico.evento(requisicao.parametros['slug'] ?? '', null);
         return { status: 200, cabecalhos: { 'cache-control': 'public, max-age=300' }, html: paginaDoEvento(e) };
       } catch (erro) {
         if (erro instanceof ErroInscricao) return { status: 404, html: paginaSemEvento() };
         throw erro;
       }
     })
-    .registrar('POST', '/eventos/:slug/inscricoes', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      const r = await servico.inscrever(pessoaId, req.parametros['slug'] ?? '', req.cabecalhos['idempotency-key'], req.corpo);
+    .registrar('POST', '/eventos/:slug/inscricoes', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      const r = await servico.inscrever(pessoaId, requisicao.parametros['slug'] ?? '', requisicao.cabecalhos['idempotency-key'], requisicao.corpo);
       return { status: r.novo ? 201 : 200, corpo: { pedido: r.pedido, ingresso: r.ingresso } };
     }))
-    .registrar('GET', '/ingressos', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
+    .registrar('GET', '/ingressos', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
       return { status: 200, cabecalhos: { 'cache-control': 'private, no-store' }, corpo: { ingressos: await servico.ingressos(pessoaId) } };
     }));
 }

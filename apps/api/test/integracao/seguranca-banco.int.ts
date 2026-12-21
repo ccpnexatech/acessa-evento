@@ -57,51 +57,51 @@ test('uuid_v7 gera UUIDs da versão 7 em ordem de tempo', async () => {
 });
 
 test('sem contexto, a API não vê pessoa nem equipe', async () => {
-  const r = await api.transacao({}, async (tx) => ({
-    pessoas: await tx.consultar('select * from pessoa'),
-    membros: await tx.consultar('select * from membro_organizacao'),
+  const r = await api.transacao({}, async (executor) => ({
+    pessoas: await executor.consultar('select * from pessoa'),
+    membros: await executor.consultar('select * from membro_organizacao'),
   }));
   assert.deepEqual(r, { pessoas: [], membros: [] });
 });
 
 test('evento publicado é público; rascunho só para quem organiza', async () => {
-  const anonimo = await api.transacao({}, (tx) => tx.consultar<{ slug: string }>('select slug from evento order by slug'));
+  const anonimo = await api.transacao({}, (executor) => executor.consultar<{ slug: string }>('select slug from evento order by slug'));
   assert.deepEqual(anonimo.map((e) => e.slug), ['evento-a', 'evento-b']);
 });
 
 test('cada pessoa só lê e altera a si mesma', async () => {
-  const visto = await api.transacao({ pessoaId: ids.ana }, (tx) => tx.consultar<{ id: string }>('select id from pessoa'));
+  const visto = await api.transacao({ pessoaId: ids.ana }, (executor) => executor.consultar<{ id: string }>('select id from pessoa'));
   assert.deepEqual(visto.map((p) => p.id), [ids.ana]);
-  const alterados = await api.transacao({ pessoaId: ids.ana }, (tx) =>
-    tx.consultar("update pessoa set nome_cracha = 'x' where id = $1 returning id", [ids.bia]));
+  const alterados = await api.transacao({ pessoaId: ids.ana }, (executor) =>
+    executor.consultar("update pessoa set nome_cracha = 'x' where id = $1 returning id", [ids.bia]));
   assert.equal(alterados.length, 0);
 });
 
 test('admin de um evento não vê a equipe de outro evento', async () => {
-  const equipe = await api.transacao({ pessoaId: ids.ana, eventoId: ids.eventoA }, (tx) =>
-    tx.consultar<{ evento_id: string }>('select evento_id from membro_organizacao'));
+  const equipe = await api.transacao({ pessoaId: ids.ana, eventoId: ids.eventoA }, (executor) =>
+    executor.consultar<{ evento_id: string }>('select evento_id from membro_organizacao'));
   assert.ok(equipe.length === 2 && equipe.every((m) => m.evento_id === ids.eventoA));
 });
 
 test('quem não é admin não adiciona ninguém à equipe', async () => {
   await assert.rejects(
-    api.transacao({ pessoaId: ids.caio, eventoId: ids.eventoA }, (tx) =>
-      tx.consultar("insert into membro_organizacao (evento_id, pessoa_id, papel) values ($1, $2, 'admin')", [ids.eventoA, ids.caio])),
+    api.transacao({ pessoaId: ids.caio, eventoId: ids.eventoA }, (executor) =>
+      executor.consultar("insert into membro_organizacao (evento_id, pessoa_id, papel) values ($1, $2, 'admin')", [ids.eventoA, ids.caio])),
     /row-level security/,
   );
 });
 
 test('a API não altera colunas fora da lista permitida', async () => {
   await assert.rejects(
-    api.transacao({ pessoaId: ids.ana }, (tx) => tx.consultar("update pessoa set email_hash = '\\x00' where id = $1", [ids.ana])),
+    api.transacao({ pessoaId: ids.ana }, (executor) => executor.consultar("update pessoa set email_hash = '\\x00' where id = $1", [ids.ana])),
     /permission denied/,
   );
 });
 
 test('auditoria encadeia, não aceita alteração e detecta adulteração', async () => {
   for (const acao of ['conta.criada', 'checkin.manual', 'conta.exportada']) {
-    await api.transacao({ pessoaId: ids.ana, eventoId: ids.eventoA }, (tx) =>
-      tx.consultar('insert into auditoria (evento_id, ator_id, acao, dados) values ($1, $2, $3, $4)', [ids.eventoA, ids.ana, acao, { origem: 'teste' }]));
+    await api.transacao({ pessoaId: ids.ana, eventoId: ids.eventoA }, (executor) =>
+      executor.consultar('insert into auditoria (evento_id, ator_id, acao, dados) values ($1, $2, $3, $4)', [ids.eventoA, ids.ana, acao, { origem: 'teste' }]));
   }
   const cadeia = (await b.dono.query<{ anterior: Buffer; hash: Buffer }>('select hash_anterior as anterior, hash from auditoria order by id')).rows;
   assert.equal(cadeia.length, 3);
@@ -123,15 +123,15 @@ test('auditoria encadeia, não aceita alteração e detecta adulteração', asyn
 
 test('ninguém registra auditoria em nome de outra pessoa', async () => {
   await assert.rejects(
-    api.transacao({ pessoaId: ids.ana }, (tx) =>
-      tx.consultar("insert into auditoria (ator_id, acao) values ($1, 'conta.criada')", [ids.bia])),
+    api.transacao({ pessoaId: ids.ana }, (executor) =>
+      executor.consultar("insert into auditoria (ator_id, acao) values ($1, 'conta.criada')", [ids.bia])),
     /row-level security/,
   );
 });
 
 test('a auditoria do evento só é lida pelo admin daquele evento', async () => {
   const ler = (pessoaId: string, eventoId: string) =>
-    api.transacao({ pessoaId, eventoId }, (tx) => tx.consultar('select id from auditoria'));
+    api.transacao({ pessoaId, eventoId }, (executor) => executor.consultar('select id from auditoria'));
   assert.ok((await ler(ids.ana, ids.eventoA)).length > 0);
   assert.equal((await ler(ids.caio, ids.eventoA)).length, 0);
   assert.equal((await ler(ids.bia, ids.eventoA)).length, 0);

@@ -31,7 +31,7 @@ const CONTRATO = `c.id, c.situacao, c.via, c.valor_centavos as "valorCentavos", 
 
 export function repositorioFeira(banco: Banco): RepositorioFeira {
   const ler = <T extends Record<string, unknown>>(pessoaId: string | null, sql: string, valores: unknown[] = []) =>
-    banco.transacao(pessoaId ? { pessoaId } : {}, (tx) => tx.consultar<T>(sql, valores));
+    banco.transacao(pessoaId ? { pessoaId } : {}, (executor) => executor.consultar<T>(sql, valores));
   const funcao = (pessoaId: string, sql: string, valores: unknown[]) => comErroDeBanco(async () => {
     const [l] = await ler<{ ok: boolean }>(pessoaId, sql, valores);
     return Boolean(l?.ok);
@@ -133,22 +133,22 @@ export function repositorioFeira(banco: Banco): RepositorioFeira {
       return l?.id ?? '';
     }, { credencial_unica_ativa: 'Esta pessoa já tem credencial ativa por este parceiro.' }),
     async expositores(pessoaId, slug) {
-      return banco.transacao(pessoaId ? { pessoaId } : {}, async (tx) => {
-        const [evento] = await tx.consultar<{ id: string }>('select id from evento where slug = $1', [slug]);
+      return banco.transacao(pessoaId ? { pessoaId } : {}, async (executor) => {
+        const [evento] = await executor.consultar<{ id: string }>('select id from evento where slug = $1', [slug]);
         if (!evento) return null;
         return {
-          expositores: await tx.consultar<Linha & Record<string, unknown>>(
+          expositores: await executor.consultar<Linha & Record<string, unknown>>(
             `select parceiro_evento_id as id, nome_exibicao as "nomeExibicao", logo_url as "logoUrl", logo_descricao as "logoDescricao",
                     segmento, frase, destaques, site, nivel, estandes from expositores_publicos($1)`, [evento.id]),
-          plantas: await tx.consultar<Linha & Record<string, unknown>>(
+          plantas: await executor.consultar<Linha & Record<string, unknown>>(
             'select id, nome, colunas, linhas, imagem_url as "imagemUrl" from planta where evento_id = $1 order by nome', [evento.id]),
           // O mapa mostra a situação de cada estande, nunca de quem é a reserva.
-          estandes: await tx.consultar<Linha & Record<string, unknown>>(
+          estandes: await executor.consultar<Linha & Record<string, unknown>>(
             `select s.id, s.planta_id as "plantaId", s.codigo, s.coluna, s.linha,
                     case when s.situacao = 'reservado' and s.reservado_ate < now() then 'livre' else s.situacao end as situacao,
                     t.nome as tipo, t.largura_m::float8 as "larguraM", t.profundidade_m::float8 as "profundidadeM", t.preco_centavos as "precoCentavos"
              from estande s join tipo_estande t on t.id = s.tipo_estande_id where s.evento_id = $1 order by s.codigo`, [evento.id]),
-          segmentos: await tx.consultar<Linha & Record<string, unknown>>('select id, nome from segmento where evento_id = $1 order by nome', [evento.id]),
+          segmentos: await executor.consultar<Linha & Record<string, unknown>>('select id, nome from segmento where evento_id = $1 order by nome', [evento.id]),
         };
       });
     },
@@ -157,15 +157,15 @@ export function repositorioFeira(banco: Banco): RepositorioFeira {
                 (select coalesce(pa.nome_fantasia, pa.razao_social) from parceiro_evento pe join parceiro pa on pa.id = pe.parceiro_id where pe.id = c.parceiro_evento_id),
                 (select p.nome from palestrante p where p.id = c.palestrante_id)) as contratado
        from contrato c where c.evento_id = $1 order by c.criado_em desc`, [eventoId]),
-    criarContrato: (pessoaId, eventoId, c) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (tx) => {
+    criarContrato: (pessoaId, eventoId, c) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
       let corpo = c.corpo;
       if (c.modeloContratoId) {
-        const [modelo] = await tx.consultar<{ corpo: string }>(
+        const [modelo] = await executor.consultar<{ corpo: string }>(
           'select m.corpo from modelo_contrato m join evento e on e.organizacao_id = m.organizacao_id where m.id = $1 and e.id = $2', [c.modeloContratoId, eventoId]);
         if (!modelo) return 'modelo_inexistente' as const;
         corpo = modelo.corpo;
       }
-      const [l] = await tx.consultar<{ id: string }>(
+      const [l] = await executor.consultar<{ id: string }>(
         `insert into contrato (evento_id, parceiro_evento_id, palestrante_id, modelo_contrato_id, corpo, valor_centavos, via, criado_por)
          values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
         [eventoId, c.parceiroEventoId, c.palestranteId, c.modeloContratoId, corpo, c.valorCentavos, c.via, pessoaId]);

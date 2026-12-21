@@ -24,7 +24,7 @@ const um = <T>(linhas: readonly T[]): T => {
   return linha;
 };
 const como = <T extends pg.QueryResultRow>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-  api.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+  api.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
 const dono = async <T extends pg.QueryResultRow>(sql: string, valores: unknown[] = []) => (await b.dono.query<T>(sql, valores)).rows;
 const criar = async (quem: string, sql: string, valores: unknown[] = []) => um(await como<{ id: string }>(quem, `${sql} returning id`, valores)).id;
 
@@ -106,7 +106,7 @@ test('a organização desenha a feira: planta, tipos, estandes, níveis, segment
   ids.energia = await criar(ids.vera, "insert into servico_feira (evento_id, nome, unidade, preco_centavos, prazo) values ($1, 'Energia', 'kVA', 25000, '2099-01-01')", [ids.eventoA]);
   await como(ids.vera, "insert into servico_feira (evento_id, nome, preco_centavos, prazo) values ($1, 'Internet', 80000, '2020-01-01')", [ids.eventoA]);
   // O público vê o mapa; só a organização desenha; a vizinha não mexe.
-  assert.equal((await api.transacao({}, (tx) => tx.consultar('select 1 from estande'))).length, 3);
+  assert.equal((await api.transacao({}, (executor) => executor.consultar('select 1 from estande'))).length, 3);
   await assert.rejects(como(ids.rui, "insert into estande (evento_id, planta_id, tipo_estande_id, codigo, coluna, linha) values ($1, $2, $3, 'Z1', 9, 1)", [ids.eventoA, ids.planta, ids.tipo]), /row-level security/);
   await assert.rejects(como(ids.bia, "insert into planta (evento_id, nome, colunas, linhas) values ($1, 'Invasora', 2, 2)", [ids.eventoA]), /row-level security/);
   // Ninguém marca estande como vendido direto na tabela.
@@ -130,7 +130,7 @@ test('reserva de estande: só um leva, vale 48 horas e guarda o preço do dia', 
   // Reserva vencida volta a ficar livre pelo agendador.
   assert.deepEqual(await reservar(ids.sol, ids.a2, ids.peY), [{ ok: true }]);
   await dono("update estande set reservado_ate = now() - interval '1 minute' where id = $1", [ids.a2]);
-  assert.deepEqual(await api.transacao({}, (tx) => tx.consultar('select liberar_reservas_vencidas() as n')), [{ n: 1 }]);
+  assert.deepEqual(await api.transacao({}, (executor) => executor.consultar('select liberar_reservas_vencidas() as n')), [{ n: 1 }]);
   assert.deepEqual(await reservar(ids.rui, ids.a3, ids.peX), [{ ok: true }]);
   // Estande ocupado não se apaga nem se redesenha.
   assert.deepEqual(await como(ids.vera, 'delete from estande where id = $1 returning id', [ids.a1]), []);
@@ -241,15 +241,15 @@ test('assinar liga tudo: estandes vendidos, parceiro ativo, nível calculado e c
 
 test('lista pública de expositores: só perfil publicado, em ordem alfabética, com nível como rótulo', async () => {
   await como(ids.sol, "insert into perfil_expositor (parceiro_evento_id, evento_id, nome_exibicao, publicado) values ($1, $2, 'Alfa Ypsilon', true)", [ids.peY, ids.eventoA]);
-  const lista = await api.transacao({}, (tx) => tx.consultar<{ nome_exibicao: string; nivel: string | null; estandes: string[]; segmento: string | null }>(
+  const lista = await api.transacao({}, (executor) => executor.consultar<{ nome_exibicao: string; nivel: string | null; estandes: string[]; segmento: string | null }>(
     'select nome_exibicao, nivel, estandes, segmento from expositores_publicos($1)', [ids.eventoA]));
   assert.deepEqual(lista, [
     { nome_exibicao: 'Alfa Ypsilon', nivel: null, estandes: [], segmento: null },
     { nome_exibicao: 'Xis Med', nivel: 'Ouro', estandes: ['A1', 'A3'], segmento: 'Equipamentos' },
   ]);
   await como(ids.sol, 'update perfil_expositor set publicado = false where parceiro_evento_id = $1', [ids.peY]);
-  assert.equal((await api.transacao({}, (tx) => tx.consultar('select 1 from expositores_publicos($1)', [ids.eventoA]))).length, 1);
+  assert.equal((await api.transacao({}, (executor) => executor.consultar('select 1 from expositores_publicos($1)', [ids.eventoA]))).length, 1);
   // Evento de demonstração não tem lista pública.
   await dono('update evento set demonstracao = true where id = $1', [ids.eventoA]);
-  assert.deepEqual(await api.transacao({}, (tx) => tx.consultar('select 1 from expositores_publicos($1)', [ids.eventoA])), []);
+  assert.deepEqual(await api.transacao({}, (executor) => executor.consultar('select 1 from expositores_publicos($1)', [ids.eventoA])), []);
 });

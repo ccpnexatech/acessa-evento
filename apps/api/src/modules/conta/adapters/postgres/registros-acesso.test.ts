@@ -8,7 +8,7 @@ function bancoFalso() {
   const gravados: unknown[][] = [];
   let falhar = false;
   const banco = {
-    transacao: async (_ctx: unknown, fn: (tx: { consultar: (sql: string, p: unknown[]) => Promise<unknown[]> }) => Promise<unknown>) =>
+    transacao: async (_ctx: unknown, fn: (executor: { consultar: (sql: string, p: unknown[]) => Promise<unknown[]> }) => Promise<unknown>) =>
       fn({ consultar: async (_sql, p) => { if (falhar) throw new Error('banco fora'); gravados.push(p); return []; } }),
   } as unknown as Banco;
   return { banco, gravados, falhar: (v: boolean) => { falhar = v; } };

@@ -28,10 +28,10 @@ const STATUS: Readonly<Record<CodigoErroConta, number>> = {
 const campos = (corpo: unknown): Record<string, unknown> =>
   typeof corpo === 'object' && corpo !== null && !Array.isArray(corpo) ? (corpo as Record<string, unknown>) : {};
 
-function traduzir(manipulador: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
+function traduzir(manipulador: (requisicao: Requisicao) => Promise<Resposta>) {
+  return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await manipulador(req);
+      return await manipulador(requisicao);
     } catch (erro) {
       if (erro instanceof ErroConta) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -41,9 +41,9 @@ function traduzir(manipulador: (req: Requisicao) => Promise<Resposta>) {
 
 export function registrarRotasConta(roteador: Roteador, d: DependenciasConta): void {
   const autenticar = new Autenticar(d);
-  const sessaoDe = (req: Requisicao): Promise<Sessao> => {
-    const [tipo, token] = (req.cabecalhos['authorization'] ?? '').split(' ');
-    return autenticar.executar(tipo?.toLowerCase() === 'bearer' ? token : undefined, req.ip);
+  const sessaoDe = (requisicao: Requisicao): Promise<Sessao> => {
+    const [tipo, token] = (requisicao.cabecalhos['authorization'] ?? '').split(' ');
+    return autenticar.executar(tipo?.toLowerCase() === 'bearer' ? token : undefined, requisicao.ip);
   };
   const pedir = new PedirCodigo(d);
   const entrar = new Entrar(d);
@@ -54,32 +54,32 @@ export function registrarRotasConta(roteador: Roteador, d: DependenciasConta): v
   const sair = new Sair(d);
 
   roteador
-    .registrar('POST', '/acesso/codigo', traduzir(async (req) => {
-      const { expiraEm } = await pedir.executar({ email: campos(req.corpo)['email'] });
+    .registrar('POST', '/acesso/codigo', traduzir(async (requisicao) => {
+      const { expiraEm } = await pedir.executar({ email: campos(requisicao.corpo)['email'] });
       return { status: 202, corpo: { expiraEm: expiraEm.toISOString() } };
     }))
-    .registrar('POST', '/acesso/entrar', traduzir(async (req) => {
-      const c = campos(req.corpo);
-      const r = await entrar.executar({ email: c['email'], codigo: c['codigo'] }, req.ip);
+    .registrar('POST', '/acesso/entrar', traduzir(async (requisicao) => {
+      const c = campos(requisicao.corpo);
+      const r = await entrar.executar({ email: c['email'], codigo: c['codigo'] }, requisicao.ip);
       return { status: 200, corpo: { token: r.token, expiraEm: r.expiraEm.toISOString(), primeiroAcesso: r.primeiroAcesso } };
     }))
-    .registrar('POST', '/acesso/sair', traduzir(async (req) => {
-      await sair.executar(await sessaoDe(req));
+    .registrar('POST', '/acesso/sair', traduzir(async (requisicao) => {
+      await sair.executar(await sessaoDe(requisicao));
       return { status: 204 };
     }))
-    .registrar('GET', '/conta', traduzir(async (req) => ({ status: 200, corpo: await obter.executar(await sessaoDe(req)) })))
-    .registrar('PUT', '/conta/primeiro-acesso', traduzir(async (req) => {
-      const c = campos(req.corpo);
-      const conta = await concluir.executar(await sessaoDe(req), { nomeCracha: c['nomeCracha'], aceitaTermos: c['aceitaTermos'], versaoTermos: c['versaoTermos'] });
+    .registrar('GET', '/conta', traduzir(async (requisicao) => ({ status: 200, corpo: await obter.executar(await sessaoDe(requisicao)) })))
+    .registrar('PUT', '/conta/primeiro-acesso', traduzir(async (requisicao) => {
+      const c = campos(requisicao.corpo);
+      const conta = await concluir.executar(await sessaoDe(requisicao), { nomeCracha: c['nomeCracha'], aceitaTermos: c['aceitaTermos'], versaoTermos: c['versaoTermos'] });
       return { status: 200, corpo: conta };
     }))
-    .registrar('GET', '/conta/exportacao', traduzir(async (req) => ({
+    .registrar('GET', '/conta/exportacao', traduzir(async (requisicao) => ({
       status: 200,
-      corpo: await exportar.executar(await sessaoDe(req)),
+      corpo: await exportar.executar(await sessaoDe(requisicao)),
       cabecalhos: { 'content-disposition': 'attachment; filename="meus-dados-acessa-evento.json"' },
     })))
-    .registrar('DELETE', '/conta', traduzir(async (req) => {
-      await excluir.executar(await sessaoDe(req));
+    .registrar('DELETE', '/conta', traduzir(async (requisicao) => {
+      await excluir.executar(await sessaoDe(requisicao));
       return { status: 204 };
     }));
 }
