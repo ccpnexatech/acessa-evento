@@ -12,10 +12,10 @@ const STATUS: Readonly<Record<CodigoDominio, number>> = {
   regra: 409,
 };
 
-export function traduzirDominio(m: (req: Requisicao) => Promise<Resposta>): Manipulador {
+export function traduzirDominio(manipular: (req: Requisicao) => Promise<Resposta>): Manipulador {
   return async (req) => {
     try {
-      return await m(req);
+      return await manipular(req);
     } catch (erro) {
       if (erro instanceof ErroDominio) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;

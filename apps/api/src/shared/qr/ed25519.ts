@@ -15,7 +15,7 @@ export function assinadorEd25519(kid: string, privada: KeyObject): Assinador {
   return {
     kid,
     chavePublica: paraBase64url(chavePublicaCrua(privada)),
-    assinar: (m) => new Uint8Array(sign(null, m, privada)),
+    assinar: (mensagem) => new Uint8Array(sign(null, mensagem, privada)),
   };
 }
 
@@ -34,7 +34,7 @@ export function chavePrivadaParaBase64(chave: KeyObject): string {
 
 export function verificadorEd25519(publicas: ReadonlyMap<string, string>): Verificador {
   const chaves = new Map<string, KeyObject>();
-  for (const [kid, x] of publicas) chaves.set(kid, createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x }, format: 'jwk' }));
+  for (const [kid, publica] of publicas) chaves.set(kid, createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: publica }, format: 'jwk' }));
   return {
     verificar(kid, mensagem, assinatura) {
       const chave = chaves.get(kid);

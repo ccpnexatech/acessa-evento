@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import type { ClientBase } from 'pg';
 
 export async function semear(cliente: ClientBase, pasta: string): Promise<string[]> {
-  const arquivos = readdirSync(pasta).filter((a) => /^\d{4}_[a-z0-9_]+\.sql$/.test(a)).sort();
+  const arquivos = readdirSync(pasta).filter((arquivo) => /^\d{4}_[a-z0-9_]+\.sql$/.test(arquivo)).sort();
   await cliente.query('begin');
   try {
-    for (const a of arquivos) await cliente.query(readFileSync(join(pasta, a), 'utf8'));
+    for (const arquivo of arquivos) await cliente.query(readFileSync(join(pasta, arquivo), 'utf8'));
     await cliente.query('commit');
     return arquivos;
   } catch (erro) {

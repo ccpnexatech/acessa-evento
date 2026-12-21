@@ -3,33 +3,14 @@
  * cada um numa transação, e guarda versão + SHA-256 numa tabela de controle.
  * Um arquivo já aplicado que mudou depois é erro: migração aplicada não se edita.
  */
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { ClientBase } from 'pg';
+import { conferirAplicadas } from './migracoes.ts';
+import type { Migracao } from './migracoes.ts';
 
-export interface Migracao {
-  readonly versao: string;
-  readonly nome: string;
-  readonly sql: string;
-  readonly checksum: string;
-}
+export { lerMigracoes } from './migracoes.ts';
+export type { Migracao } from './migracoes.ts';
 
-const PADRAO_ARQUIVO = /^(\d{4})_([a-z0-9_]+)\.sql$/;
 const TRAVA = 7_341_022; // pg_advisory_lock: impede duas migrações simultâneas
-
-export function lerMigracoes(pasta: string): Migracao[] {
-  const arquivos = readdirSync(pasta).filter((a) => a.endsWith('.sql')).sort();
-  const vistas = new Set<string>();
-  return arquivos.map((arquivo) => {
-    const m = PADRAO_ARQUIVO.exec(arquivo);
-    if (!m?.[1] || !m[2]) throw new Error(`Nome de migração inválido: ${arquivo} (use 0001_descricao.sql)`);
-    if (vistas.has(m[1])) throw new Error(`Versão de migração repetida: ${m[1]}`);
-    vistas.add(m[1]);
-    const sql = readFileSync(join(pasta, arquivo), 'utf8');
-    return { versao: m[1], nome: m[2], sql, checksum: createHash('sha256').update(sql).digest('hex') };
-  });
-}
 
 export interface ResultadoMigracao {
   readonly aplicadas: readonly string[];
@@ -46,32 +27,29 @@ export async function migrar(cliente: ClientBase, migracoes: readonly Migracao[]
       aplicada_em timestamptz not null default now()
     )`);
     const { rows } = await cliente.query<{ versao: string; checksum: string }>('select versao, checksum from esquema_migracoes');
-    const aplicadas = new Map(rows.map((r) => [r.versao, r.checksum]));
+    const aplicadas = new Map(rows.map((linha) => [linha.versao, linha.checksum]));
 
-    for (const [versao, checksum] of aplicadas) {
-      const atual = migracoes.find((m) => m.versao === versao);
-      if (!atual) throw new Error(`A migração ${versao} está no banco mas não existe mais nos arquivos.`);
-      if (atual.checksum !== checksum) {
-        throw new Error(`A migração ${versao}_${atual.nome} mudou depois de aplicada. Crie uma nova migração em vez de editar.`);
-      }
-    }
-
+    conferirAplicadas(aplicadas, migracoes);
     const novas: string[] = [];
-    for (const m of migracoes) {
-      if (aplicadas.has(m.versao)) continue;
-      await cliente.query('begin');
-      try {
-        await cliente.query(m.sql);
-        await cliente.query('insert into esquema_migracoes (versao, nome, checksum) values ($1, $2, $3)', [m.versao, m.nome, m.checksum]);
-        await cliente.query('commit');
-      } catch (erro) {
-        await cliente.query('rollback');
-        throw new Error(`Falha na migração ${m.versao}_${m.nome}: ${(erro as Error).message}`, { cause: erro });
-      }
-      novas.push(`${m.versao}_${m.nome}`);
+    for (const migracao of migracoes) {
+      if (aplicadas.has(migracao.versao)) continue;
+      await aplicar(cliente, migracao);
+      novas.push(`${migracao.versao}_${migracao.nome}`);
     }
     return { aplicadas: novas, jaAplicadas: aplicadas.size };
   } finally {
     await cliente.query('select pg_advisory_unlock($1)', [TRAVA]);
+  }
+}
+
+async function aplicar(cliente: ClientBase, migracao: Migracao): Promise<void> {
+  await cliente.query('begin');
+  try {
+    await cliente.query(migracao.sql);
+    await cliente.query('insert into esquema_migracoes (versao, nome, checksum) values ($1, $2, $3)', [migracao.versao, migracao.nome, migracao.checksum]);
+    await cliente.query('commit');
+  } catch (erro) {
+    await cliente.query('rollback');
+    throw new Error(`Falha na migração ${migracao.versao}_${migracao.nome}: ${(erro as Error).message}`, { cause: erro });
   }
 }

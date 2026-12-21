@@ -35,46 +35,36 @@ interface Janela {
   total: number;
 }
 
-export function criarLimitador(o: OpcoesLimitador): Limitador {
-  const agora = o.agoraMs ?? Date.now;
+export function criarLimitador(opcoes: OpcoesLimitador): Limitador {
+  const agora = opcoes.agoraMs ?? Date.now;
   const janelas = new Map<string, Janela>();
 
-  const contar = (chave: string, limite: number, t: number): Decisao => {
-    let j = janelas.get(chave);
-    if (!j || t - j.inicio >= JANELA_MS) {
-      if (janelas.size >= MAX_CHAVES) limpar(t);
-      j = { inicio: t, total: 0 };
-      janelas.set(chave, j);
+  const contar = (chave: string, limite: number, instante: number): Decisao => {
+    let janela = janelas.get(chave);
+    if (!janela || instante - janela.inicio >= JANELA_MS) {
+      if (janelas.size >= MAX_CHAVES) limpar(instante);
+      janela = { inicio: instante, total: 0 };
+      janelas.set(chave, janela);
     }
-    j.total += 1;
-    if (j.total <= limite) return { permitido: true };
-    return { permitido: false, tenteEmSegundos: Math.max(1, Math.ceil((j.inicio + JANELA_MS - t) / 1000)) };
+    janela.total += 1;
+    if (janela.total <= limite) return { permitido: true };
+    return { permitido: false, tenteEmSegundos: Math.max(1, Math.ceil((janela.inicio + JANELA_MS - instante) / 1000)) };
   };
 
-  const limpar = (t: number): void => {
-    for (const [chave, j] of janelas) if (t - j.inicio >= JANELA_MS) janelas.delete(chave);
+  const limpar = (instante: number): void => {
+    for (const [chave, janela] of janelas) if (instante - janela.inicio >= JANELA_MS) janelas.delete(chave);
   };
 
   return {
     decidir(ip, metodo, caminho) {
-      if (o.porMinuto <= 0 || LIVRES.has(caminho)) return { permitido: true };
-      const t = agora();
-      const geral = contar(`g:${ip}`, o.porMinuto, t);
+      if (opcoes.porMinuto <= 0 || LIVRES.has(caminho)) return { permitido: true };
+      const instante = agora();
+      const geral = contar(`g:${ip}`, opcoes.porMinuto, instante);
       if (!geral.permitido) return geral;
-      if (SENSIVEIS.has(`${metodo} ${caminho}`)) return contar(`s:${ip}`, o.sensiveisPorMinuto, t);
+      if (SENSIVEIS.has(`${metodo} ${caminho}`)) return contar(`s:${ip}`, opcoes.sensiveisPorMinuto, instante);
       return geral;
     },
   };
 }
 
-/**
- * IP de quem chamou. Atrás de um proxy confiável (Render), o proxy acrescenta o
- * IP real no FIM do X-Forwarded-For; o começo pode ter sido escrito pelo cliente.
- */
-export function ipDoCliente(xff: string | undefined, socket: string | undefined, confiarProxy: boolean): string {
-  if (confiarProxy && xff) {
-    const ultimo = xff.split(',').map((p) => p.trim()).filter(Boolean).at(-1);
-    if (ultimo) return ultimo;
-  }
-  return socket ?? 'desconhecido';
-}
+export { ipDoCliente } from './entrada.ts';

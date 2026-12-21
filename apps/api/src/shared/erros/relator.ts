@@ -2,8 +2,14 @@
  * Relator de erros (porta) e adaptador para o Sentry sem SDK: um POST do
  * "envelope" do Sentry com fetch. Envia só o tipo, a mensagem, a pilha e
  * etiquetas técnicas (rota, id da requisição): nunca corpo, cabeçalhos,
- * e-mail ou token. Sem DSN, nada é enviado (ADR 0024).
+ * e-mail ou token. Sem DSN, nada é enviado (ADR 0024). O app tem a mesma cópia.
  */
+import type { Dsn } from './dsn.ts';
+import { envelopeSentry } from './envelope.ts';
+
+export { lerDsn } from './dsn.ts';
+export type { Dsn } from './dsn.ts';
+export { envelopeSentry, limpar } from './envelope.ts';
 export interface ContextoErro {
   readonly etiquetas?: Readonly<Record<string, string>>;
 }
@@ -13,33 +19,6 @@ export interface RelatorErros {
 }
 
 export const relatorNulo: RelatorErros = { capturar: () => undefined };
-
-export interface Dsn {
-  readonly chave: string;
-  readonly endpoint: string;
-}
-
-/** https://<chave>@<host>/<projeto> → endpoint de envelope. */
-export function lerDsn(texto: string): Dsn | null {
-  try {
-    const u = new URL(texto);
-    const projeto = u.pathname.replace(/^\/+|\/+$/g, '');
-    if (u.protocol !== 'https:' || !u.username || !/^\d+$/.test(projeto)) return null;
-    return { chave: u.username, endpoint: `https://${u.host}/api/${projeto}/envelope/` };
-  } catch {
-    return null;
-  }
-}
-
-const hex32 = (aleatorio: () => number) => Array.from({ length: 32 }, () => Math.floor(aleatorio() * 16).toString(16)).join('');
-
-/** Corta e-mails e tokens que possam ter vazado para a mensagem do erro. */
-export function limpar(texto: string): string {
-  return texto
-    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[e-mail]')
-    .replace(/\b(Bearer\s+)?[A-Za-z0-9_-]{32,}\b/g, '[token]')
-    .slice(0, 8000);
-}
 
 export interface OpcoesSentry {
   readonly dsn: Dsn;
@@ -53,40 +32,23 @@ export interface OpcoesSentry {
   readonly aoFalhar?: (motivo: string) => void;
 }
 
-export function envelopeSentry(erro: unknown, contexto: ContextoErro, o: OpcoesSentry): string {
-  const agora = (o.agora ?? (() => new Date()))();
-  const id = hex32(o.aleatorio ?? Math.random);
-  const e = erro instanceof Error ? erro : new Error(typeof erro === 'string' ? erro : 'Erro não identificado');
-  const evento = {
-    event_id: id,
-    timestamp: agora.toISOString(),
-    platform: o.plataforma,
-    level: 'error',
-    environment: o.ambiente,
-    release: o.versao,
-    tags: contexto.etiquetas ?? {},
-    exception: { values: [{ type: e.name, value: limpar(e.message), stacktrace: { frames: [{ filename: limpar(e.stack ?? '').slice(0, 4000) }] } }] },
-  };
-  return [JSON.stringify({ event_id: id, sent_at: agora.toISOString() }), JSON.stringify({ type: 'event' }), JSON.stringify(evento)].join('\n');
-}
-
-export function relatorSentry(o: OpcoesSentry): RelatorErros {
-  const enviar = o.fetch ?? fetch;
+export function relatorSentry(opcoes: OpcoesSentry): RelatorErros {
+  const enviar = opcoes.fetch ?? fetch;
   return {
     capturar(erro, contexto = {}) {
-      void enviar(o.dsn.endpoint, {
+      void enviar(opcoes.dsn.endpoint, {
         method: 'POST',
         headers: {
           'content-type': 'application/x-sentry-envelope',
-          'x-sentry-auth': `Sentry sentry_version=7, sentry_key=${o.dsn.chave}, sentry_client=acessa-evento/${o.versao}`,
+          'x-sentry-auth': `Sentry sentry_version=7, sentry_key=${opcoes.dsn.chave}, sentry_client=acessa-evento/${opcoes.versao}`,
         },
-        body: envelopeSentry(erro, contexto, o),
+        body: envelopeSentry(erro, contexto, opcoes),
         signal: AbortSignal.timeout(5000),
       })
-        .then((r) => {
-          if (!r.ok) o.aoFalhar?.(`HTTP ${r.status}`);
+        .then((resposta) => {
+          if (!resposta.ok) opcoes.aoFalhar?.(`HTTP ${resposta.status}`);
         })
-        .catch((e: unknown) => o.aoFalhar?.(e instanceof Error ? e.message : String(e)));
+        .catch((falha: unknown) => opcoes.aoFalhar?.(falha instanceof Error ? falha.message : String(falha)));
     },
   };
 }
