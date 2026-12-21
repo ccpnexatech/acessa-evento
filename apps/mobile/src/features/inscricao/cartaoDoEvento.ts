@@ -1,6 +1,7 @@
 /** Regras puras do cartão de evento: o que o leitor de tela ouve, a tinta da categoria e o mês da folhinha. */
 import { periodo } from '../../shared/formato';
-import { NOME_RECURSO_EVENTO, NOME_TIPO_EVENTO, TIPOS_EVENTO, situacao } from './modelo';
+import { NOME_RECURSO_EVENTO } from './vocabularioDaInscricao';
+import { NOME_TIPO_EVENTO, TIPOS_EVENTO, situacao } from './modelo';
 import type { ResumoEvento, TipoEvento } from './modelo';
 
 export type Tinta = 1 | 2 | 3 | 4 | 5;

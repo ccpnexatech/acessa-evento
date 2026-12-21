@@ -2,7 +2,7 @@
 import { View } from 'react-native';
 import { Selo } from '@acessa-evento/ui';
 import { nomesDosRecursos } from './cartaoDoEvento';
-import { NOME_RECURSO_EVENTO } from './modelo';
+import { NOME_RECURSO_EVENTO } from './vocabularioDaInscricao';
 import type { RecursoEvento } from './modelo';
 
 export function SelosRecursos({ recursos }: { readonly recursos: readonly RecursoEvento[] }) {

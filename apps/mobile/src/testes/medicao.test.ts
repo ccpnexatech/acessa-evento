@@ -3,7 +3,7 @@
  * "pode entrar", sem internet (verificar a assinatura Ed25519 e consultar a
  * lista). Roda no CI como trava de regressão e imprime os números (npm run medir).
  */
-import { avaliarLeitura } from '../features/credenciamento/modelo';
+import { avaliarLeitura } from '../features/credenciamento/leitura';
 import type { Pacote, Participante } from '../features/credenciamento/modelo';
 import { verificadorNoble } from '../shared/portao/verificador';
 import { AGORA, CHAVE, EVENTO_ID, PACOTE, token } from '../features/credenciamento/fixtures';

@@ -31,13 +31,9 @@ export class FilaDoPortao<Item extends { readonly id: string }> {
     this.#configuracao = configuracao;
   }
 
-  get pendentes(): readonly Item[] {
-    return this.#pendentes;
-  }
+  get pendentes(): readonly Item[] { return this.#pendentes; }
 
-  get historico(): readonly Item[] {
-    return this.#historico;
-  }
+  get historico(): readonly Item[] { return this.#historico; }
 
   async carregar(): Promise<void> {
     const salvo = await lerJson<Record<string, Item[] | undefined>>(this.#cofre, this.#configuracao.chave);
@@ -63,17 +59,10 @@ export class FilaDoPortao<Item extends { readonly id: string }> {
     while (this.#pendentes.length) {
       const lote = this.#pendentes.slice(0, LOTE);
       await requisitar('POST', `/${modulo}/${encodeURIComponent(slug)}/${lista}`, { corpo: { [lista]: lote } });
-      const ids = new Set(lote.map((enviado) => enviado.id));
-      this.#pendentes = this.#pendentes.filter((item) => !ids.has(item.id));
+      this.#pendentes = this.#pendentes.slice(lote.length);
       enviados += lote.length;
       await this.#salvar();
     }
     return enviados;
-  }
-
-  async limpar(): Promise<void> {
-    this.#pendentes = [];
-    this.#historico = [];
-    await this.#cofre.apagar(this.#configuracao.chave);
   }
 }

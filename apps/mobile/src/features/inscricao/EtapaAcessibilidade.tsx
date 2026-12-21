@@ -1,8 +1,8 @@
 /** Passo 2: recursos de acessibilidade, opcionais e com consentimento explícito. */
 import type { ReactNode } from 'react';
 import { Botao, CaixaMarcar, Paragrafo, Tela } from '@acessa-evento/ui';
-import { PEDIDOS_ACESSIBILIDADE } from './modelo';
-import type { RecursoPedido } from './modelo';
+import { PEDIDOS_ACESSIBILIDADE } from './vocabularioDaInscricao';
+import type { RecursoPedido } from './vocabularioDaInscricao';
 
 interface Props {
   readonly cabecalho: ReactNode;

@@ -31,8 +31,6 @@ describe('FilaCheckins', () => {
     const requisitar = (async () => { throw new ErroApi(0, 'sem_conexao', 'x'); }) as Requisitor;
     await expect(fila.sincronizar(requisitar, 'cocal-2026')).rejects.toThrow();
     expect(fila.pendentes).toHaveLength(1);
-    await fila.limpar();
-    expect(fila.pendentes).toHaveLength(0);
   });
 
   it('falhaTemporaria reconhece rede e 5xx', () => {

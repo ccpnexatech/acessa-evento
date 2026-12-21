@@ -1,8 +1,8 @@
 /** Por que a pessoa tem direito à meia. O documento é conferido na entrada, nunca enviado. */
 import { View } from 'react-native';
 import { Aviso, OpcaoRadio, Paragrafo, Texto } from '@acessa-evento/ui';
-import { MOTIVOS_MEIA } from './modelo';
-import type { MotivoMeia } from './modelo';
+import { MOTIVOS_MEIA } from './vocabularioDaInscricao';
+import type { MotivoMeia } from './vocabularioDaInscricao';
 
 export function EscolhaDoMotivo({ motivo, aoEscolher }: { readonly motivo: MotivoMeia | null; readonly aoEscolher: (motivo: MotivoMeia) => void }) {
   const aviso = MOTIVOS_MEIA.find((opcao) => opcao.valor === motivo)?.aviso ?? null;

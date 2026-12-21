@@ -1,7 +1,8 @@
 /** Chamadas da inscrição sobre o Requisitor compartilhado. */
 import type { Requisitor } from '../../shared/api/cliente';
 import { buscaValida } from './filtrosDaVitrine';
-import type { DetalheEvento, Ingresso, MotivoMeia, RecursoPedido, ResumoEvento } from './modelo';
+import type { DetalheEvento, Ingresso, ResumoEvento } from './modelo';
+import type { MotivoMeia, RecursoPedido } from './vocabularioDaInscricao';
 import type { FiltrosEventos } from './filtrosDaVitrine';
 import type { Metodo } from './pagamento';
 

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Botao, CampoTexto, Chip, MensagemErro, Secao } from '@acessa-evento/ui';
 import { MolduraDoPasso } from './MolduraDoPasso';
 import type { PropsPasso } from './MolduraDoPasso';
-import { mascaraData } from './modelo';
+import { mascaraData } from './campos';
 import { NOME_TIPO_EVENTO, TIPOS_EVENTO } from '../../shared/vitrine/vocabulario';
 
 export function EtapaEvento({ rascunho, erros, mudar, onVoltar, onContinuar }: PropsPasso) {

@@ -10,7 +10,7 @@ import type { Cofre } from '../../shared/armazenamento/cofre';
 import { useEscolhaGuardada } from '../../shared/hooks/useEscolhaGuardada';
 import { usePacoteDoPortao } from '../../shared/portao/usePacoteDoPortao';
 import { FilaCheckins } from './fila';
-import { avaliarIngresso, avaliarLeitura, primeiroCheckin } from './modelo';
+import { avaliarIngresso, avaliarLeitura, primeiroCheckin } from './leitura';
 import type { Pacote, Resultado } from './modelo';
 import { verificadorNoble } from '../../shared/portao/verificador';
 import type { ConexaoDoPortao } from '../../shared/portao/fila';

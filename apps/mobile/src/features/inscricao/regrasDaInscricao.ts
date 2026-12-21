@@ -2,7 +2,8 @@
 import { ErroApi } from '../../shared/api/cliente';
 import type { PedidoInscricao } from './api';
 import type { Metodo } from './pagamento';
-import type { MotivoMeia, RecursoPedido, TipoIngresso } from './modelo';
+import type { MotivoMeia, RecursoPedido } from './vocabularioDaInscricao';
+import type { TipoIngresso } from './modelo';
 
 export type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 

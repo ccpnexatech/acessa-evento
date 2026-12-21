@@ -1,5 +1,5 @@
 /** Foto da capa do evento: conferência e o formato que vai para a API. Regras puras. */
-import type { Erros } from './modelo';
+import type { Erros } from './validacao';
 
 const HTTPS = /^https:\/\/[^\s/]+\.[^\s]+$/;
 
