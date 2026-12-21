@@ -1,51 +1,48 @@
 /** Rotas da feira (organização), do portal do expositor, dos contratos e da lista pública de expositores. */
 import type { Roteador } from '../../../../shared/http/roteador.ts';
-import { PRIVADO, parametro, traduzirDominio } from '../../../../shared/http/dominio.ts';
-import type { Requisicao, Resposta } from '../../../../shared/http/tipos.ts';
+import { parametro, traduzirDominio } from '../../../../shared/http/dominio.ts';
+import { rotaDaPessoa, semConteudo } from '../../../../shared/http/rota-da-pessoa.ts';
+import type { Requisicao } from '../../../../shared/http/tipos.ts';
 import type { FeiraServico } from '../../application/feira.ts';
 import type { Identificacao } from '../../../programacao/adapters/http/rotas-programacao.ts';
 
-export function registrarRotasFeira(roteador: Roteador, s: FeiraServico, id: Identificacao): void {
-  const rota = (m: (pessoaId: string, requisicao: Requisicao) => Promise<[number, unknown?]>) => traduzirDominio(async (requisicao): Promise<Resposta> => {
-    const { pessoaId } = await id.exigir(requisicao);
-    const [status, corpo] = await m(pessoaId, requisicao);
-    return corpo === undefined ? { status } : { status, cabecalhos: PRIVADO, corpo };
-  });
-  const sem = (trabalho: Promise<unknown>): Promise<[number]> => trabalho.then(() => [204]);
-  const p = parametro;
-  const EV = '/organizador/eventos/:slug';
+const ORGANIZADOR = '/organizador/eventos/:slug';
+const slug = (requisicao: Requisicao): string => parametro(requisicao, 'slug');
+
+export function registrarRotasFeira(roteador: Roteador, servico: FeiraServico, identificacao: Identificacao): void {
+  const rota = rotaDaPessoa(identificacao);
   roteador
     // Organização
-    .registrar('GET', `${EV}/feira`, rota(async (q, requisicao) => [200, await s.feira(q, p(requisicao, 'slug'))]))
-    .registrar('POST', `${EV}/montagens/:parceiroEventoId/analisar`, rota((q, requisicao) => sem(s.analisarMontagem(q, p(requisicao, 'slug'), p(requisicao, 'parceiroEventoId'), requisicao.corpo))))
-    .registrar('PATCH', `${EV}/pedidos-servico/:id`, rota((q, requisicao) => sem(s.situacaoDoPedido(q, p(requisicao, 'slug'), p(requisicao, 'id'), requisicao.corpo))))
-    .registrar('GET', `${EV}/contratos`, rota(async (q, requisicao) => [200, await s.contratos(q, p(requisicao, 'slug'))]))
-    .registrar('POST', `${EV}/contratos`, rota(async (q, requisicao) => [201, await s.criarContrato(q, p(requisicao, 'slug'), requisicao.corpo)]))
-    .registrar('PATCH', `${EV}/contratos/:id`, rota((q, requisicao) => sem(s.alterarContrato(q, p(requisicao, 'slug'), p(requisicao, 'id'), requisicao.corpo))))
-    .registrar('POST', '/organizador/contratos/:id/enviar', rota((q, requisicao) => sem(s.enviarContrato(q, p(requisicao, 'id')))))
-    .registrar('POST', '/organizador/contratos/:id/cancelar', rota((q, requisicao) => sem(s.cancelarContrato(q, p(requisicao, 'id')))))
-    .registrar('POST', '/organizador/contratos/:id/registrar-assinatura', rota((q, requisicao) => sem(s.assinarContrato(q, p(requisicao, 'id'), requisicao.corpo, true))))
+    .registrar('GET', `${ORGANIZADOR}/feira`, rota(async (pessoaId, requisicao) => [200, await servico.feira(pessoaId, slug(requisicao))]))
+    .registrar('POST', `${ORGANIZADOR}/montagens/:parceiroEventoId/analisar`, rota((pessoaId, requisicao) => semConteudo(servico.analisarMontagem(pessoaId, slug(requisicao), parametro(requisicao, 'parceiroEventoId'), requisicao.corpo))))
+    .registrar('PATCH', `${ORGANIZADOR}/pedidos-servico/:id`, rota((pessoaId, requisicao) => semConteudo(servico.situacaoDoPedido(pessoaId, slug(requisicao), parametro(requisicao, 'id'), requisicao.corpo))))
+    .registrar('GET', `${ORGANIZADOR}/contratos`, rota(async (pessoaId, requisicao) => [200, await servico.contratos(pessoaId, slug(requisicao))]))
+    .registrar('POST', `${ORGANIZADOR}/contratos`, rota(async (pessoaId, requisicao) => [201, await servico.criarContrato(pessoaId, slug(requisicao), requisicao.corpo)]))
+    .registrar('PATCH', `${ORGANIZADOR}/contratos/:id`, rota((pessoaId, requisicao) => semConteudo(servico.alterarContrato(pessoaId, slug(requisicao), parametro(requisicao, 'id'), requisicao.corpo))))
+    .registrar('POST', '/organizador/contratos/:id/enviar', rota((pessoaId, requisicao) => semConteudo(servico.enviarContrato(pessoaId, parametro(requisicao, 'id')))))
+    .registrar('POST', '/organizador/contratos/:id/cancelar', rota((pessoaId, requisicao) => semConteudo(servico.cancelarContrato(pessoaId, parametro(requisicao, 'id')))))
+    .registrar('POST', '/organizador/contratos/:id/registrar-assinatura', rota((pessoaId, requisicao) => semConteudo(servico.assinarContrato(pessoaId, parametro(requisicao, 'id'), requisicao.corpo, true))))
     // Portal do parceiro (a organização também usa, em nome do parceiro)
-    .registrar('GET', '/portal', rota(async (q) => [200, { participacoes: await s.portal(q) }]))
-    .registrar('GET', '/portal/:id', rota(async (q, requisicao) => [200, await s.participacao(q, p(requisicao, 'id'))]))
-    .registrar('PUT', '/portal/:id/estandes/:estandeId', rota((q, requisicao) => sem(s.reservar(q, p(requisicao, 'id'), p(requisicao, 'estandeId')))))
-    .registrar('DELETE', '/portal/:id/estandes/:estandeId', rota((q, requisicao) => sem(s.liberar(q, p(requisicao, 'id'), p(requisicao, 'estandeId')))))
-    .registrar('PUT', '/portal/:id/perfil', rota((q, requisicao) => sem(s.salvarPerfil(q, p(requisicao, 'id'), requisicao.corpo))))
-    .registrar('PUT', '/portal/:id/servicos/:servicoId', rota(async (q, requisicao) => [200, await s.pedirServico(q, p(requisicao, 'id'), p(requisicao, 'servicoId'), requisicao.corpo)]))
-    .registrar('DELETE', '/portal/:id/servicos/:servicoId', rota((q, requisicao) => sem(s.cancelarPedido(q, p(requisicao, 'id'), p(requisicao, 'servicoId')))))
-    .registrar('PUT', '/portal/:id/montagem', rota(async (q, requisicao) => [200, await s.salvarMontagem(q, p(requisicao, 'id'), requisicao.corpo)]))
-    .registrar('POST', '/portal/:id/convites', rota(async (q, requisicao) => [201, await s.convidar(q, p(requisicao, 'id'), requisicao.corpo)]))
-    .registrar('POST', '/portal/:id/credenciais', rota(async (q, requisicao) => [201, await s.emitirCredencial(q, p(requisicao, 'id'), requisicao.corpo)]))
+    .registrar('GET', '/portal', rota(async (pessoaId) => [200, { participacoes: await servico.portal(pessoaId) }]))
+    .registrar('GET', '/portal/:id', rota(async (pessoaId, requisicao) => [200, await servico.participacao(pessoaId, parametro(requisicao, 'id'))]))
+    .registrar('PUT', '/portal/:id/estandes/:estandeId', rota((pessoaId, requisicao) => semConteudo(servico.reservar(pessoaId, parametro(requisicao, 'id'), parametro(requisicao, 'estandeId')))))
+    .registrar('DELETE', '/portal/:id/estandes/:estandeId', rota((pessoaId, requisicao) => semConteudo(servico.liberar(pessoaId, parametro(requisicao, 'id'), parametro(requisicao, 'estandeId')))))
+    .registrar('PUT', '/portal/:id/perfil', rota((pessoaId, requisicao) => semConteudo(servico.salvarPerfil(pessoaId, parametro(requisicao, 'id'), requisicao.corpo))))
+    .registrar('PUT', '/portal/:id/servicos/:servicoId', rota(async (pessoaId, requisicao) => [200, await servico.pedirServico(pessoaId, parametro(requisicao, 'id'), parametro(requisicao, 'servicoId'), requisicao.corpo)]))
+    .registrar('DELETE', '/portal/:id/servicos/:servicoId', rota((pessoaId, requisicao) => semConteudo(servico.cancelarPedido(pessoaId, parametro(requisicao, 'id'), parametro(requisicao, 'servicoId')))))
+    .registrar('PUT', '/portal/:id/montagem', rota(async (pessoaId, requisicao) => [200, await servico.salvarMontagem(pessoaId, parametro(requisicao, 'id'), requisicao.corpo)]))
+    .registrar('POST', '/portal/:id/convites', rota(async (pessoaId, requisicao) => [201, await servico.convidar(pessoaId, parametro(requisicao, 'id'), requisicao.corpo)]))
+    .registrar('POST', '/portal/:id/credenciais', rota(async (pessoaId, requisicao) => [201, await servico.emitirCredencial(pessoaId, parametro(requisicao, 'id'), requisicao.corpo)]))
     // Contratos de quem é contratado
-    .registrar('GET', '/contratos', rota(async (q) => [200, await s.meusContratos(q)]))
-    .registrar('POST', '/contratos/:id/assinar', rota((q, requisicao) => sem(s.assinarContrato(q, p(requisicao, 'id'), requisicao.corpo, false))))
+    .registrar('GET', '/contratos', rota(async (pessoaId) => [200, await servico.meusContratos(pessoaId)]))
+    .registrar('POST', '/contratos/:id/assinar', rota((pessoaId, requisicao) => semConteudo(servico.assinarContrato(pessoaId, parametro(requisicao, 'id'), requisicao.corpo, false))))
     // Público: lista de expositores e mapa da feira
     .registrar('GET', '/eventos/:slug/expositores', traduzirDominio(async (requisicao) => {
-      const pessoa = await id.opcional(requisicao);
+      const pessoa = await identificacao.opcional(requisicao);
       return {
         status: 200,
         cabecalhos: { 'cache-control': pessoa ? 'private, no-cache' : 'public, max-age=60' },
-        corpo: await s.expositores(pessoa?.pessoaId ?? null, p(requisicao, 'slug')),
+        corpo: await servico.expositores(pessoa?.pessoaId ?? null, slug(requisicao)),
       };
     }));
 }
