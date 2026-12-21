@@ -1,4 +1,4 @@
-import { diaInicial, diaLocal, dias, filtrar, hora, secoes } from './modelo';
+import { acontecendoAgora, diaInicial, diaLocal, dias, duracao, filtrar, hora, secoes } from './modelo';
 import type { Atividade } from './modelo';
 
 const FUSO = 'America/Fortaleza';
@@ -54,5 +54,20 @@ describe('secoes', () => {
     const r = secoes(lista.slice(0, 2), new Date('2026-07-01T12:30:00Z'));
     expect(r.map((s) => [s.titulo, s.atividades.map((a) => a.id)])).toEqual([['Agora', ['1']], ['A seguir', ['2']]]);
     expect(secoes(lista.slice(0, 1), new Date('2026-07-01T13:00:00Z')).map((s) => s.titulo)).toEqual(['Já passou']);
+  });
+});
+
+describe('duração e "ao vivo" da sessão', () => {
+  it('escreve a duração como no design', () => {
+    expect(duracao('2026-07-01T12:00:00Z', '2026-07-01T12:45:00Z')).toBe('45 min');
+    expect(duracao('2026-07-01T12:00:00Z', '2026-07-01T14:00:00Z')).toBe('2 h');
+    expect(duracao('2026-07-01T12:00:00Z', '2026-07-01T13:30:00Z')).toBe('1 h 30');
+  });
+
+  it('está ao vivo entre o começo e o fim, sem contar o fim', () => {
+    const sessao = { inicio: '2026-07-01T12:00:00Z', fim: '2026-07-01T13:00:00Z' };
+    expect(acontecendoAgora(sessao, new Date('2026-07-01T12:30:00Z'))).toBe(true);
+    expect(acontecendoAgora(sessao, new Date('2026-07-01T13:00:00Z'))).toBe(false);
+    expect(acontecendoAgora(sessao, new Date('2026-07-01T11:59:00Z'))).toBe(false);
   });
 });

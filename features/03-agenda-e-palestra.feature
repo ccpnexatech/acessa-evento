@@ -59,6 +59,13 @@ Funcionalidade: Agenda como tela inicial e detalhe da palestra
     Então vejo quando, onde, palestrantes, recursos de acessibilidade e o resumo
     E vejo como chegar à sala por um caminho sem degraus
 
+  Cenário: Sessão com a cara do design
+    Quando abro uma sessão que está acontecendo
+    Então vejo o selo "Ao vivo" junto dos recursos de acessibilidade
+    E vejo quem fala com o rosto e o cargo
+    E vejo três números lado a lado: quando começa, quanto dura e onde é
+    E a sala e a acessibilidade ficam num cartão, cada uma com o seu ícone
+
   Cenário: Agenda mudou enquanto eu estava offline
     Dado que a organização mudou a sala de uma sessão favorita
     Quando a internet volta

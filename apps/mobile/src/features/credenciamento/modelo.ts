@@ -66,3 +66,25 @@ export function buscarPorNome(pacote: Pacote, termo: string): Participante[] {
   return pacote.participantes.filter((p) => sem(p.nome).includes(t)).slice(0, 30);
 }
 
+
+export interface EntradaRecente {
+  readonly ingressoId: string;
+  readonly nome: string;
+  readonly tipo: string;
+  readonly em: string;
+  readonly portao: string;
+}
+
+/** Quantas pessoas já entraram e as últimas entradas, da mais nova para a mais antiga. */
+export function entradasDoEvento(
+  participantes: readonly Participante[],
+  primeiraEntrada: (ingressoId: string) => { readonly em: string; readonly portao: string } | null,
+  limite = 5,
+): { readonly total: number; readonly ultimas: readonly EntradaRecente[] } {
+  const entradas = participantes.flatMap((participante) => {
+    const entrada = primeiraEntrada(participante.ingressoId);
+    return entrada ? [{ ingressoId: participante.ingressoId, nome: participante.nome, tipo: participante.tipo, ...entrada }] : [];
+  });
+  const ultimas = [...entradas].sort((a, b) => Date.parse(b.em) - Date.parse(a.em)).slice(0, limite);
+  return { total: entradas.length, ultimas };
+}
