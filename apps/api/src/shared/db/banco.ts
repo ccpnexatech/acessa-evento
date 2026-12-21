@@ -4,17 +4,10 @@
  * políticas de RLS (ADR 0002). Sem contexto, as políticas não liberam nada.
  */
 import pg from 'pg';
-import type { PoolClient, QueryResultRow } from 'pg';
+import { conferirContexto, executor } from './executor.ts';
+import type { ContextoAcesso, Executor } from './executor.ts';
 
-export interface ContextoAcesso {
-  readonly pessoaId?: string;
-  readonly eventoId?: string;
-}
-
-/** Porta mínima que os repositórios recebem: só consulta parametrizada. */
-export interface Executor {
-  consultar<L extends QueryResultRow>(sql: string, parametros?: readonly unknown[]): Promise<L[]>;
-}
+export type { ContextoAcesso, Executor } from './executor.ts';
 
 export interface OpcoesBanco {
   readonly url: string;
@@ -23,7 +16,7 @@ export interface OpcoesBanco {
   readonly papel?: string;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DEFINIR_CONTEXTO = "select set_config('app.pessoa_id', $1, true), set_config('app.evento_id', $2, true)";
 
 export class Banco {
   readonly #pool: pg.Pool;
@@ -42,18 +35,13 @@ export class Banco {
     this.#papel = opcoes.papel;
   }
 
-  async transacao<T>(contexto: ContextoAcesso, trabalho: (tx: Executor) => Promise<T>): Promise<T> {
-    for (const id of [contexto.pessoaId, contexto.eventoId]) {
-      if (id !== undefined && !UUID.test(id)) throw new Error('Contexto de acesso com id inválido.');
-    }
+  async transacao<T>(contexto: ContextoAcesso, trabalho: (transacao: Executor) => Promise<T>): Promise<T> {
+    conferirContexto(contexto);
     const cliente = await this.#pool.connect();
     try {
       await cliente.query('begin');
       if (this.#papel) await cliente.query(`set local role ${this.#papel}`);
-      await cliente.query("select set_config('app.pessoa_id', $1, true), set_config('app.evento_id', $2, true)", [
-        contexto.pessoaId ?? '',
-        contexto.eventoId ?? '',
-      ]);
+      await cliente.query(DEFINIR_CONTEXTO, [contexto.pessoaId ?? '', contexto.eventoId ?? '']);
       const resultado = await trabalho(executor(cliente));
       await cliente.query('commit');
       return resultado;
@@ -73,13 +61,4 @@ export class Banco {
   async fechar(): Promise<void> {
     await this.#pool.end();
   }
-}
-
-function executor(cliente: PoolClient): Executor {
-  return {
-    async consultar<L extends QueryResultRow>(sql: string, parametros: readonly unknown[] = []): Promise<L[]> {
-      const r = await cliente.query<L>(sql, [...parametros]);
-      return r.rows;
-    },
-  };
 }

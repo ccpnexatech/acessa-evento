@@ -78,7 +78,7 @@ test('ETag por versão: 304 enquanto não muda; a organização publica a versã
   const r = await publicar(org, { grafo: atual.grafo, canais: atual.canais });
   assert.deepEqual(await r.json(), { versao: 2 });
   assert.equal((await fetch(`${base}/eventos/cocal-2026/assistente`, { headers: { 'if-none-match': '"v1"' } })).status, 200);
-  await assert.rejects(banco.transacao({}, (tx) => tx.consultar("update assistente_versao set canais = '[]'")), /permission denied/);
+  await assert.rejects(banco.transacao({}, (executor) => executor.consultar("update assistente_versao set canais = '[]'")), /permission denied/);
 });
 
 test('avaliação anônima: grava só evento, versão, resposta, útil e o dia', async () => {
@@ -88,6 +88,6 @@ test('avaliação anônima: grava só evento, versão, resposta, útil e o dia',
   const { rows } = await b.dono.query("select * from assistente_avaliacao");
   assert.equal(rows.length, 1);
   assert.deepEqual(Object.keys(rows[0]).sort(), ['dia', 'evento_id', 'id', 'resposta_id', 'util', 'versao']);
-  const lidas = await banco.transacao({}, (tx) => tx.consultar('select 1 from assistente_avaliacao'));
+  const lidas = await banco.transacao({}, (executor) => executor.consultar('select 1 from assistente_avaliacao'));
   assert.deepEqual(lidas, []);
 });

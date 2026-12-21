@@ -25,11 +25,11 @@ before(async () => {
   });
   const r = new Roteador();
   registrarRotasProgramacao(r, servico, {
-    exigir: async (req) => {
-      if (req.cabecalhos['authorization'] !== 'Bearer ok') throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
+    exigir: async (requisicao) => {
+      if (requisicao.cabecalhos['authorization'] !== 'Bearer ok') throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
       return { pessoaId: 'p1' };
     },
-    opcional: async (req) => (req.cabecalhos['authorization'] ? { pessoaId: 'p1' } : null),
+    opcional: async (requisicao) => (requisicao.cabecalhos['authorization'] ? { pessoaId: 'p1' } : null),
   });
   servidor = criarServidor({ roteador: r, logger: loggerSilencioso, corsOrigens: [], producao: false });
   await new Promise<void>((ok) => servidor.listen(0, ok));

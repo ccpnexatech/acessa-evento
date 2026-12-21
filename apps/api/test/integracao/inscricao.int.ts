@@ -128,13 +128,13 @@ test('RLS: ninguém lê pedido, ingresso ou acessibilidade de outra pessoa nem m
   const outra = await entrar('curiosa@exemplo.com.br');
   const r = await fetch(`${base}/ingressos`, { headers: { authorization: `Bearer ${outra}` } });
   assert.deepEqual(((await r.json()) as { ingressos: unknown[] }).ingressos, []);
-  const visto = await banco.transacao({ pessoaId: randomUUID() }, async (tx) => ({
-    pedidos: await tx.consultar('select 1 from pedido'),
-    ingressos: await tx.consultar('select 1 from ingresso'),
-    acessibilidade: await tx.consultar('select 1 from pedido_acessibilidade'),
+  const visto = await banco.transacao({ pessoaId: randomUUID() }, async (executor) => ({
+    pedidos: await executor.consultar('select 1 from pedido'),
+    ingressos: await executor.consultar('select 1 from ingresso'),
+    acessibilidade: await executor.consultar('select 1 from pedido_acessibilidade'),
   }));
   assert.deepEqual(visto, { pedidos: [], ingressos: [], acessibilidade: [] });
-  await assert.rejects(banco.transacao({}, (tx) => tx.consultar("update tipo_ingresso set ocupadas = 0")), /permission denied/);
+  await assert.rejects(banco.transacao({}, (executor) => executor.consultar("update tipo_ingresso set ocupadas = 0")), /permission denied/);
 });
 
 test('exportação traz pedidos, ingresso e acessibilidade; excluir a conta guarda o pedido fiscal sem vínculo', async () => {
@@ -156,6 +156,6 @@ test('exportação traz pedidos, ingresso e acessibilidade; excluir a conta guar
 
 test('expurgo apaga pedidos de acessibilidade vencidos e mantém os outros', async () => {
   await b.dono.query("update pedido_acessibilidade set apagar_apos = current_date - 1 where recursos @> '{acompanhante}'");
-  const [r] = await banco.transacao({}, (tx) => tx.consultar<{ n: number }>('select expurgar_acessibilidade() as n'));
+  const [r] = await banco.transacao({}, (executor) => executor.consultar<{ n: number }>('select expurgar_acessibilidade() as n'));
   assert.equal(r?.n, 1);
 });

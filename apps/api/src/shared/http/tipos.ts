@@ -22,7 +22,7 @@ export interface Resposta {
   readonly cabecalhos?: Readonly<Record<string, string>>;
 }
 
-export type Manipulador = (req: Requisicao) => Promise<Resposta>;
+export type Manipulador = (requisicao: Requisicao) => Promise<Resposta>;
 
 /** Erro com status HTTP e um código estável que o app sabe traduzir. */
 export class ErroHttp extends Error {

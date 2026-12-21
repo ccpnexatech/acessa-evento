@@ -109,8 +109,8 @@ test('o leitor decide sem internet: QR conferido pela chave do pacote e regra ap
   assert.deepEqual(d(credCaio, zona(ids.vip)), { entra: false, motivo: 'sem_regra' });
   assert.deepEqual(d(credDuda, zona(ids.vip)), { entra: false, motivo: 'sem_regra' });
   // A mesma pergunta ao banco dá a mesma resposta.
-  const [noBanco] = await app.banco.transacao({ pessoaId: await app.pessoaDe('gil@exemplo.com.br') }, (tx) =>
-    tx.consultar<{ a: boolean; b: boolean }>('select pode_entrar($1, $2) as a, pode_entrar($1, $3) as b', [ids.credCaio, ids.vip, ids.geral]));
+  const [noBanco] = await app.banco.transacao({ pessoaId: await app.pessoaDe('gil@exemplo.com.br') }, (executor) =>
+    executor.consultar<{ a: boolean; b: boolean }>('select pode_entrar($1, $2) as a, pode_entrar($1, $3) as b', [ids.credCaio, ids.vip, ids.geral]));
   assert.deepEqual(noBanco, { a: false, b: true });
   assert.deepEqual(pacote.meias.map((m) => [m.credencialId, m.documento, m.resultado]), [[ids.credCaio, 'carteira de estudante', null]]);
   assert.deepEqual(pacote.pontos.map((p) => p.nome), ['Porta VIP', 'Portão 1']);

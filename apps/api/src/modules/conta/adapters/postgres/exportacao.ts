@@ -1,0 +1,34 @@
+/** Tudo o que o sistema guarda da pessoa, para a exportação (LGPD). */
+import type { Executor } from '../../../../shared/db/executor.ts';
+
+export const dadosDaPessoa = async (executor: Executor, id: string): Promise<Record<string, unknown>> => ({
+  consentimentos: await executor.consultar('select versao_termos as "versaoTermos", aceito_em as "aceitoEm" from consentimento where pessoa_id = $1 order by aceito_em', [id]),
+  sessoes: await executor.consultar(
+    'select criada_em as "criadaEm", ultimo_uso_em as "ultimoUsoEm", expira_em as "expiraEm", revogada_em as "revogadaEm" from sessao where pessoa_id = $1 order by criada_em', [id]),
+  organizacao: await executor.consultar(
+    'select e.nome as evento, m.papel, m.criado_em as "desde" from membro_organizacao m join evento e on e.id = m.evento_id where m.pessoa_id = $1', [id]),
+  pedidos: await executor.consultar(
+    `select e.nome as evento, t.nome as ingresso, p.valor_centavos as "valorCentavos", p.metodo, p.status,
+            p.cartao_final as "cartaoFinal", p.criado_em as "criadoEm"
+     from pedido p join evento e on e.id = p.evento_id join tipo_ingresso t on t.id = p.tipo_ingresso_id
+     where p.pessoa_id = $1 order by p.criado_em`, [id]),
+  ingressos: await executor.consultar(
+    'select e.nome as evento, i.emitido_em as "emitidoEm", i.cancelado_em as "canceladoEm" from ingresso i join evento e on e.id = i.evento_id where i.pessoa_id = $1', [id]),
+  acessibilidade: await executor.consultar(
+    'select e.nome as evento, a.recursos, a.apagar_apos as "apagarApos" from pedido_acessibilidade a join evento e on e.id = a.evento_id where a.pessoa_id = $1', [id]),
+  // Área do organizador (ADRs 0025 a 0028): o que passou a existir sobre a pessoa também sai na exportação.
+  organizacoes: await executor.consultar(
+    'select o.nome as organizacao, m.papel, m.criado_em as "desde" from organizacao_membro m join organizacao o on o.id = m.organizacao_id where m.pessoa_id = $1', [id]),
+  credenciais: await executor.consultar(
+    `select e.nome as evento, c.categoria::text as categoria, c.emitida_em as "emitidaEm", c.revogada_em as "revogadaEm", c.motivo
+     from credencial c join evento e on e.id = c.evento_id where c.pessoa_id = $1 order by c.emitida_em`, [id]),
+  meiaEntrada: await executor.consultar(
+    `select e.nome as evento, m.motivo, m.declarada_em as "declaradaEm", m.resultado, m.apagar_apos as "apagarApos"
+     from elegibilidade_meia m join evento e on e.id = m.evento_id where m.pessoa_id = $1`, [id]),
+  parceiros: await executor.consultar(
+    `select e.nome as evento, coalesce(pa.nome_fantasia, pa.razao_social) as parceiro, m.papel, m.criado_em as "desde"
+     from membro_parceiro m join parceiro_evento pe on pe.id = m.parceiro_evento_id join parceiro pa on pa.id = pe.parceiro_id
+     join evento e on e.id = m.evento_id where m.pessoa_id = $1`, [id]),
+  favoritos: await executor.consultar(
+    'select a.titulo from favorito f join atividade a on a.id = f.atividade_id where f.pessoa_id = $1', [id]),
+      });

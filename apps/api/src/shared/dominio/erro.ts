@@ -14,6 +14,9 @@ export class ErroDominio extends Error {
   }
 }
 
+/** Dado recusado na validação; a mensagem diz o campo e o que corrigir. */
+export const dadosInvalidos = (mensagem: string): ErroDominio => new ErroDominio('dados_invalidos', mensagem);
+
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Id vindo da URL: se não é UUID, a coisa não existe (evita erro de tipo no banco). */
@@ -24,5 +27,5 @@ export function exigirUuid(valor: string, oQue: string): string {
 
 /** Porta de auditoria usada pelos casos de uso do organizador. */
 export interface Auditoria {
-  registrar(e: { atorId: string | null; acao: string; dados?: Record<string, unknown> }): Promise<void>;
+  registrar(evento: { atorId: string | null; acao: string; dados?: Record<string, unknown> }): Promise<void>;
 }

@@ -4,65 +4,44 @@
  * mesmo resultado (200) em vez de criar outra cobrança (201).
  */
 import type { Roteador } from '../../../../shared/http/roteador.ts';
-import { ErroHttp } from '../../../../shared/http/tipos.ts';
-import type { Requisicao, Resposta } from '../../../../shared/http/tipos.ts';
 import { ErroInscricao } from '../../domain/inscricao.ts';
-import type { CodigoErroInscricao } from '../../domain/inscricao.ts';
 import type { InscricaoServico } from '../../application/casos-de-uso.ts';
 import type { Identificacao } from '../../../programacao/adapters/http/rotas-programacao.ts';
 import { paginaDoEvento, paginaSemEvento } from './pagina-evento.ts';
+import { traduzir } from './traducao.ts';
 
-const STATUS: Readonly<Record<CodigoErroInscricao, number>> = {
-  evento_inexistente: 404,
-  tipo_inexistente: 422,
-  dados_invalidos: 422,
-  chave_invalida: 400,
-  inscricoes_fechadas: 409,
-  esgotado: 409,
-  ja_inscrito: 409,
-  pagamento_recusado: 402,
-};
+const consultaDaVitrine = (consulta: URLSearchParams) =>
+  ({ recurso: consulta.get('recurso'), tipo: consulta.get('tipo'), busca: consulta.get('q') });
 
-function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
-    try {
-      return await m(req);
-    } catch (erro) {
-      if (erro instanceof ErroInscricao) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
-      throw erro;
-    }
-  };
-}
-
-export function registrarRotasInscricao(roteador: Roteador, servico: InscricaoServico, id: Identificacao): void {
+export function registrarRotasInscricao(roteador: Roteador, servico: InscricaoServico, identificacao: Identificacao): void {
   roteador
-    .registrar('GET', '/eventos', traduzir(async (req) => ({
+    .registrar('GET', '/eventos', traduzir(async (requisicao) => ({
       status: 200,
       cabecalhos: { 'cache-control': 'public, max-age=60' },
-      corpo: { eventos: await servico.eventos({ recurso: req.consulta.get('recurso'), tipo: req.consulta.get('tipo'), busca: req.consulta.get('q') }) },
+      corpo: { eventos: await servico.eventos(consultaDaVitrine(requisicao.consulta)) },
     })))
-    .registrar('GET', '/eventos/:slug', traduzir(async (req) => {
-      const pessoa = await id.opcional(req);
+    .registrar('GET', '/eventos/:slug', traduzir(async (requisicao) => {
+      const pessoa = await identificacao.opcional(requisicao);
       // Vagas mudam a todo momento: nada de cache aqui.
-      return { status: 200, cabecalhos: { 'cache-control': 'no-store' }, corpo: await servico.evento(req.parametros['slug'] ?? '', pessoa?.pessoaId ?? null) };
+      return { status: 200, cabecalhos: { 'cache-control': 'no-store' }, corpo: await servico.evento(requisicao.parametros['slug'] ?? '', pessoa?.pessoaId ?? null) };
     }))
     // Link de compartilhar (ADR 0047): página para gente e para a prévia do WhatsApp.
-    .registrar('GET', '/e/:slug', async (req) => {
+    .registrar('GET', '/e/:slug', async (requisicao) => {
       try {
-        const e = await servico.evento(req.parametros['slug'] ?? '', null);
-        return { status: 200, cabecalhos: { 'cache-control': 'public, max-age=300' }, html: paginaDoEvento(e) };
+        const evento = await servico.evento(requisicao.parametros['slug'] ?? '', null);
+        return { status: 200, cabecalhos: { 'cache-control': 'public, max-age=300' }, html: paginaDoEvento(evento) };
       } catch (erro) {
         if (erro instanceof ErroInscricao) return { status: 404, html: paginaSemEvento() };
         throw erro;
       }
     })
-    .registrar('POST', '/eventos/:slug/inscricoes', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      const r = await servico.inscrever(pessoaId, req.parametros['slug'] ?? '', req.cabecalhos['idempotency-key'], req.corpo);
-      return { status: r.novo ? 201 : 200, corpo: { pedido: r.pedido, ingresso: r.ingresso } };
+    .registrar('POST', '/eventos/:slug/inscricoes', traduzir(async (requisicao) => {
+      const { pessoaId } = await identificacao.exigir(requisicao);
+      const resultado = await servico.inscrever(pessoaId, requisicao.parametros['slug'] ?? '', requisicao.cabecalhos['idempotency-key'], requisicao.corpo);
+      return { status: resultado.novo ? 201 : 200, corpo: { pedido: resultado.pedido, ingresso: resultado.ingresso } };
     }))
-    .registrar('GET', '/ingressos', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
+    .registrar('GET', '/ingressos', traduzir(async (requisicao) => {
+      const { pessoaId } = await identificacao.exigir(requisicao);
       return { status: 200, cabecalhos: { 'cache-control': 'private, no-store' }, corpo: { ingressos: await servico.ingressos(pessoaId) } };
     }));
 }

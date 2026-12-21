@@ -21,7 +21,7 @@ const um = <T>(linhas: readonly T[]): T => {
   return linha;
 };
 const como = <T extends pg.QueryResultRow>(pessoaId: string, sql: string, valores: unknown[] = []) =>
-  api.transacao({ pessoaId }, (tx) => tx.consultar<T>(sql, valores));
+  api.transacao({ pessoaId }, (executor) => executor.consultar<T>(sql, valores));
 
 before(async () => {
   b = await criarBancoDeTeste();
@@ -48,7 +48,7 @@ test('quem cria a organização vira dono e só ela enxerga', async () => {
   const papeis = await como<{ papel: string }>(ids.ana, 'select papel from organizacao_membro');
   assert.deepEqual(papeis, [{ papel: 'dono' }]);
   assert.deepEqual(await como(ids.caio, 'select 1 from organizacao'), []);
-  await assert.rejects(api.transacao({}, (tx) => tx.consultar("select criar_organizacao('Sem dono')")), /sem pessoa no contexto/);
+  await assert.rejects(api.transacao({}, (executor) => executor.consultar("select criar_organizacao('Sem dono')")), /sem pessoa no contexto/);
 });
 
 test('dono cria evento na própria organização e nunca na dos outros', async () => {
@@ -145,7 +145,7 @@ test('convite de organização: só o dono convida; o admin aceito enxerga todos
 test('evento de demonstração fica fora da vitrine mesmo publicado', async () => {
   await b.dono.query('update evento set publicado = true where id = any ($1)', [[ids.eventoA, ids.eventoB]]);
   await b.dono.query('update evento set demonstracao = true where id = $1', [ids.eventoB]);
-  const anonimo = await api.transacao({}, (tx) => tx.consultar<{ slug: string }>('select slug from evento'));
+  const anonimo = await api.transacao({}, (executor) => executor.consultar<{ slug: string }>('select slug from evento'));
   assert.deepEqual(anonimo, [{ slug: 'evento-a' }]);
   assert.deepEqual(await como(ids.bia, "select slug from evento where slug = 'evento-b'"), [{ slug: 'evento-b' }]);
 });

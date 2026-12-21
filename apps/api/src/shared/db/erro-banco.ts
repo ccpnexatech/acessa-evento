@@ -12,19 +12,19 @@ interface ErroPg {
 }
 
 const frase = (texto: string): string => {
-  const t = texto.trim();
-  return `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? '' : '.'}`;
+  const limpo = texto.trim();
+  return `${limpo.charAt(0).toUpperCase()}${limpo.slice(1)}${/[.!?]$/.test(limpo) ? '' : '.'}`;
 };
 
 /** Mensagens para restrições conhecidas; o resto recebe uma frase genérica. */
 export type MensagensDeRestricao = Readonly<Record<string, string>>;
 
 export function traduzirErroDeBanco(erro: unknown, mensagens: MensagensDeRestricao = {}): unknown {
-  const e = erro as ErroPg | null;
-  if (!e || typeof e.code !== 'string') return erro;
-  const conhecida = e.constraint ? mensagens[e.constraint] : undefined;
-  const texto = e.message ?? '';
-  switch (e.code) {
+  const doBanco = erro as ErroPg | null;
+  if (!doBanco || typeof doBanco.code !== 'string') return erro;
+  const conhecida = doBanco.constraint ? mensagens[doBanco.constraint] : undefined;
+  const texto = doBanco.message ?? '';
+  switch (doBanco.code) {
     case '42501': // RLS, privilégio de coluna ou "raise" das funções
       return new ErroDominio('sem_permissao', /row-level security|permission denied/.test(texto)
         ? 'Você não tem permissão para fazer isso.' : frase(texto));
@@ -36,7 +36,7 @@ export function traduzirErroDeBanco(erro: unknown, mensagens: MensagensDeRestric
         ? new ErroDominio('conflito', conhecida ?? 'Não dá para apagar: há outros registros ligados a este.')
         : new ErroDominio('dados_invalidos', conhecida ?? 'Um dos itens escolhidos não existe neste evento.');
     case '23514': // check de tabela (com nome) ou "raise" de função (sem nome)
-      return e.constraint
+      return doBanco.constraint
         ? new ErroDominio('dados_invalidos', conhecida ?? 'Confira os dados: algum valor não é aceito.')
         : new ErroDominio('regra', frase(texto));
     case '23502':

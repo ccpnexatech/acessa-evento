@@ -29,8 +29,8 @@ before(async () => {
   });
   const r = new Roteador();
   registrarRotasAssistente(r, servico, {
-    exigir: async (req) => {
-      if (req.cabecalhos['authorization'] === 'Bearer org') return { pessoaId: 'org' };
+    exigir: async (requisicao) => {
+      if (requisicao.cabecalhos['authorization'] === 'Bearer org') return { pessoaId: 'org' };
       throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
     },
     opcional: async () => null,

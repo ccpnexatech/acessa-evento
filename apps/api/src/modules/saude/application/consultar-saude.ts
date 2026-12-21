@@ -25,7 +25,7 @@ export class ConsultarSaude {
   }
 
   async executar(): Promise<RelatorioSaude> {
-    const dependencias = await Promise.all(this.#verificadores.map((v) => this.#medir(v)));
+    const dependencias = await Promise.all(this.#verificadores.map((verificador) => this.#medir(verificador)));
     return {
       estado: estadoGeral(dependencias),
       versao: this.#config.versao,
@@ -34,15 +34,15 @@ export class ConsultarSaude {
     };
   }
 
-  async #medir(v: VerificadorDependencia): Promise<EstadoDependencia> {
+  async #medir(verificador: VerificadorDependencia): Promise<EstadoDependencia> {
     const inicio = this.#relogio.agoraMs();
     let estado: EstadoDependencia['estado'];
     try {
-      estado = await comLimite(v.verificar(), this.#config.limiteMs);
+      estado = await comLimite(verificador.verificar(), this.#config.limiteMs);
     } catch {
       estado = 'falha';
     }
-    return { nome: v.nome, estado, latenciaMs: this.#relogio.agoraMs() - inicio };
+    return { nome: verificador.nome, estado, latenciaMs: this.#relogio.agoraMs() - inicio };
   }
 }
 

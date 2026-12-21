@@ -34,8 +34,8 @@ before(async () => {
   });
   const r = new Roteador();
   registrarRotasCadastros(r, servico, {
-    exigir: async (req) => {
-      const [, quem] = (req.cabecalhos['authorization'] ?? '').split(' ');
+    exigir: async (requisicao) => {
+      const [, quem] = (requisicao.cabecalhos['authorization'] ?? '').split(' ');
       if (!quem) throw new ErroHttp(401, 'sessao_invalida', 'Entre de novo.');
       return { pessoaId: quem };
     },

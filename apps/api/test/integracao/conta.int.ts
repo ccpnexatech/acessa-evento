@@ -161,13 +161,13 @@ test('Marco Civil: entrar deixa data, hora e IP; a API não lê, o expurgo leva 
   assert.equal(r.status, 200);
   const dono = new Banco({ url: b.url });
   try {
-    const linhas = await dono.transacao({}, (tx) => tx.consultar<{ ip: string; evento: string }>(
+    const linhas = await dono.transacao({}, (executor) => executor.consultar<{ ip: string; evento: string }>(
       "select host(ip) as ip, evento from registro_acesso where em > now() - interval '1 minute' order by em desc limit 1"));
     assert.equal(linhas[0]?.evento, 'entrada');
     assert.equal(linhas[0]?.ip, '127.0.0.1');
-    await assert.rejects(banco.transacao({}, (tx) => tx.consultar('select * from registro_acesso')));
-    await dono.transacao({}, (tx) => tx.consultar("update registro_acesso set em = now() - interval '7 months' where evento = 'entrada'"));
-    const [ex] = await banco.transacao({}, (tx) => tx.consultar<{ n: number }>('select expurgar_registros_acesso() as n'));
+    await assert.rejects(banco.transacao({}, (executor) => executor.consultar('select * from registro_acesso')));
+    await dono.transacao({}, (executor) => executor.consultar("update registro_acesso set em = now() - interval '7 months' where evento = 'entrada'"));
+    const [ex] = await banco.transacao({}, (executor) => executor.consultar<{ n: number }>('select expurgar_registros_acesso() as n'));
     assert.ok((ex?.n ?? 0) >= 1);
   } finally {
     await dono.fechar();

@@ -11,10 +11,10 @@ import type { Identificacao } from '../../../programacao/adapters/http/rotas-pro
 
 const STATUS: Readonly<Record<CodigoErroAssistente, number>> = { evento_inexistente: 404, sem_assistente: 404, sem_papel: 403, dados_invalidos: 422 };
 
-function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
-  return async (req: Requisicao): Promise<Resposta> => {
+function traduzir(manipular: (requisicao: Requisicao) => Promise<Resposta>) {
+  return async (requisicao: Requisicao): Promise<Resposta> => {
     try {
-      return await m(req);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroAssistente) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -24,20 +24,20 @@ function traduzir(m: (req: Requisicao) => Promise<Resposta>) {
 
 export function registrarRotasAssistente(roteador: Roteador, servico: AssistenteServico, id: Identificacao): void {
   roteador
-    .registrar('GET', '/eventos/:slug/assistente', traduzir(async (req) => {
-      const pessoa = await id.opcional(req);
-      const a = await servico.atual(req.parametros['slug'] ?? '', pessoa?.pessoaId ?? null);
-      const etag = `"v${a.versao}"`;
+    .registrar('GET', '/eventos/:slug/assistente', traduzir(async (requisicao) => {
+      const pessoa = await id.opcional(requisicao);
+      const assistente = await servico.atual(requisicao.parametros['slug'] ?? '', pessoa?.pessoaId ?? null);
+      const etag = `"v${assistente.versao}"`;
       const cabecalhos = { etag, 'cache-control': 'no-cache' };
-      if (req.cabecalhos['if-none-match'] === etag) return { status: 304, cabecalhos };
-      return { status: 200, cabecalhos, corpo: a };
+      if (requisicao.cabecalhos['if-none-match'] === etag) return { status: 304, cabecalhos };
+      return { status: 200, cabecalhos, corpo: assistente };
     }))
-    .registrar('PUT', '/eventos/:slug/assistente', traduzir(async (req) => {
-      const { pessoaId } = await id.exigir(req);
-      return { status: 201, corpo: { versao: await servico.publicar(pessoaId, req.parametros['slug'] ?? '', req.corpo) } };
+    .registrar('PUT', '/eventos/:slug/assistente', traduzir(async (requisicao) => {
+      const { pessoaId } = await id.exigir(requisicao);
+      return { status: 201, corpo: { versao: await servico.publicar(pessoaId, requisicao.parametros['slug'] ?? '', requisicao.corpo) } };
     }))
-    .registrar('POST', '/eventos/:slug/assistente/avaliacoes', traduzir(async (req) => {
-      await servico.avaliar(req.parametros['slug'] ?? '', req.corpo);
+    .registrar('POST', '/eventos/:slug/assistente/avaliacoes', traduzir(async (requisicao) => {
+      await servico.avaliar(requisicao.parametros['slug'] ?? '', requisicao.corpo);
       return { status: 204 };
     }));
 }

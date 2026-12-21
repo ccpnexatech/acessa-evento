@@ -1,0 +1,20 @@
+/** Rotas de quem vai ao evento: programação, inscrição, credenciamento e assistente. Cada uma só sobe com a porta ligada. */
+import type { Roteador } from '../shared/http/roteador.ts';
+import { registrarRotasAssistente } from '../modules/assistente/adapters/http/rotas-assistente.ts';
+import { AssistenteServico } from '../modules/assistente/application/casos-de-uso.ts';
+import { registrarRotasCredenciamento } from '../modules/credenciamento/adapters/http/rotas-credenciamento.ts';
+import { CredenciamentoServico } from '../modules/credenciamento/application/casos-de-uso.ts';
+import { registrarRotasInscricao } from '../modules/inscricao/adapters/http/rotas-inscricao.ts';
+import { InscricaoServico } from '../modules/inscricao/application/casos-de-uso.ts';
+import { registrarRotasProgramacao } from '../modules/programacao/adapters/http/rotas-programacao.ts';
+import type { Identificacao } from '../modules/programacao/adapters/http/rotas-programacao.ts';
+import { ProgramacaoServico } from '../modules/programacao/application/casos-de-uso.ts';
+import type { Dependencias } from './dependencias.ts';
+
+export function registrarRotasDaPessoa(roteador: Roteador, dependencias: Dependencias, quem: Identificacao): void {
+  const { programacao, inscricao, credenciamento, assistente } = dependencias;
+  if (programacao) registrarRotasProgramacao(roteador, new ProgramacaoServico(programacao), quem);
+  if (inscricao) registrarRotasInscricao(roteador, new InscricaoServico(inscricao), quem);
+  if (credenciamento) registrarRotasCredenciamento(roteador, new CredenciamentoServico(credenciamento), quem);
+  if (assistente) registrarRotasAssistente(roteador, new AssistenteServico(assistente), quem);
+}

@@ -12,7 +12,7 @@ const EVENTO = { id: 'e1', slug: 'cocal-2026', nome: 'COCAL 2026', inicio: '2026
 function montar() {
   const gravados: CheckinEnviado[] = [];
   const auditoria: { acao: string; dados?: Record<string, unknown> }[] = [];
-  const repo: RepositorioCredenciamento = {
+  const repositorio: RepositorioCredenciamento = {
     evento: async (_p, slug) => (slug === EVENTO.slug ? EVENTO : null),
     eDaEquipe: async (p) => p === EQUIPE,
     eventosDaEquipe: async (p) => (p === EQUIPE ? [EVENTO] : []),
@@ -24,7 +24,7 @@ function montar() {
     },
   };
   const s = new CredenciamentoServico({
-    repositorio: repo,
+    repositorio: repositorio,
     auditoria: { registrar: async (e) => void auditoria.push(e) },
     chaves: [{ kid: 'k1', publica: 'abc' }],
     agoraMs: () => Date.parse('2026-07-01T12:00:00Z'),

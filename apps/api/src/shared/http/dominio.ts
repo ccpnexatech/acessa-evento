@@ -12,10 +12,10 @@ const STATUS: Readonly<Record<CodigoDominio, number>> = {
   regra: 409,
 };
 
-export function traduzirDominio(m: (req: Requisicao) => Promise<Resposta>): Manipulador {
-  return async (req) => {
+export function traduzirDominio(manipular: (requisicao: Requisicao) => Promise<Resposta>): Manipulador {
+  return async (requisicao) => {
     try {
-      return await m(req);
+      return await manipular(requisicao);
     } catch (erro) {
       if (erro instanceof ErroDominio) throw new ErroHttp(STATUS[erro.codigo], erro.codigo, erro.message);
       throw erro;
@@ -26,4 +26,4 @@ export function traduzirDominio(m: (req: Requisicao) => Promise<Resposta>): Mani
 /** Dados da organização nunca vão para cache compartilhado. */
 export const PRIVADO = { 'cache-control': 'private, no-store' } as const;
 
-export const param = (req: Requisicao, nome: string): string => req.parametros[nome] ?? '';
+export const parametro = (requisicao: Requisicao, nome: string): string => requisicao.parametros[nome] ?? '';

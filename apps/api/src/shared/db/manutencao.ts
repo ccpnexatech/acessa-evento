@@ -14,7 +14,7 @@ export interface ResultadoManutencao {
 }
 
 export async function rodarManutencao(banco: Banco): Promise<ResultadoManutencao> {
-  const [linha] = await banco.transacao({}, (tx) => tx.consultar<ResultadoManutencao>(
+  const [linha] = await banco.transacao({}, (executor) => executor.consultar<ResultadoManutencao>(
     'select expurgar_acessibilidade() as acessibilidade, expurgar_meia() as meia, liberar_reservas_vencidas() as reservas, expurgar_registros_acesso() as "registrosAcesso"'));
   return linha ?? { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0 };
 }
