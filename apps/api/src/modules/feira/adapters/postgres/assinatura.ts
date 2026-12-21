@@ -13,6 +13,6 @@ export const repositorioDeAssinatura = (ler: Ler, confirma: Confirma): Pick<Repo
      from contrato c join evento e on e.id = c.evento_id
      where c.situacao <> 'rascunho' and (
        (c.parceiro_evento_id is not null and e_do_parceiro(c.parceiro_evento_id, array['responsavel']))
-       or exists (select 1 from palestrante p where participacao.id = c.palestrante_id and p.pessoa_id = $1))
+       or exists (select 1 from palestrante p where p.id = c.palestrante_id and p.pessoa_id = $1))
      order by c.enviado_em desc`, [pessoaId]),
 });

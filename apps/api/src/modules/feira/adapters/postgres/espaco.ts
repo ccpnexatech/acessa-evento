@@ -16,7 +16,7 @@ export const repositorioDoEspaco = (ler: Ler): Pick<RepositorioFeira, 'estandesD
     return linha ?? null;
   },
   pedidos: (pessoaId, id) => ler(pessoaId,
-    `select participacao.id, p.servico_feira_id as "servicoId", s.nome as servico, s.unidade, p.quantidade, p.valor_centavos as "valorCentavos", p.situacao
+    `select p.id, p.servico_feira_id as "servicoId", s.nome as servico, s.unidade, p.quantidade, p.valor_centavos as "valorCentavos", p.situacao
      from pedido_servico p join servico_feira s on s.id = p.servico_feira_id where p.parceiro_evento_id = $1 order by s.nome`, [id]),
   async montagem(pessoaId, id) {
     const [linha] = await ler(pessoaId,

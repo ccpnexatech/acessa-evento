@@ -9,7 +9,7 @@ export const repositorioDeContratos = (banco: Banco, ler: Ler): Pick<Repositorio
   contratos: (pessoaId, eventoId) => ler(pessoaId,
     `select ${CONTRATO}, coalesce(
               (select coalesce(pa.nome_fantasia, pa.razao_social) from parceiro_evento pe join parceiro pa on pa.id = pe.parceiro_id where pe.id = c.parceiro_evento_id),
-              (select p.nome from palestrante p where participacao.id = c.palestrante_id)) as contratado
+              (select p.nome from palestrante p where p.id = c.palestrante_id)) as contratado
      from contrato c where c.evento_id = $1 order by c.criado_em desc`, [eventoId]),
   criarContrato: (pessoaId, eventoId, contrato) => comErroDeBanco(() => banco.transacao({ pessoaId }, async (executor) => {
     let corpo = contrato.corpo;
