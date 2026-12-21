@@ -14,14 +14,14 @@ export function pagamentoSimulado(): ProvedorPagamento & { readonly cobrancas: n
     get cobrancas() {
       return cobrancas;
     },
-    async cobrar(c: Cobranca) {
-      const anterior = resultados.get(c.chave);
+    async cobrar(cobranca: Cobranca) {
+      const anterior = resultados.get(cobranca.chave);
       if (anterior) return anterior;
       cobrancas++;
-      const aprovado = c.metodo === 'pix' || !c.cartao?.numero.endsWith(CARTAO_RECUSADO_FINAL);
-      const r = { aprovado, referencia: `sim_${c.chave.slice(0, 24)}` };
-      resultados.set(c.chave, r);
-      return r;
+      const aprovado = cobranca.metodo === 'pix' || !cobranca.cartao?.numero.endsWith(CARTAO_RECUSADO_FINAL);
+      const resultado = { aprovado, referencia: `sim_${cobranca.chave.slice(0, 24)}` };
+      resultados.set(cobranca.chave, resultado);
+      return resultado;
     },
   };
 }

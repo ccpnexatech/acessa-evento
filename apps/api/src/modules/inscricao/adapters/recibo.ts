@@ -9,15 +9,15 @@ export interface Correio {
 export const reais = (centavos: number): string =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
 
-export function textoRecibo(r: Recibo): { assunto: string; texto: string } {
+export function textoRecibo(recibo: Recibo): { assunto: string; texto: string } {
   return {
-    assunto: `Você está no ${r.evento}`,
+    assunto: `Você está no ${recibo.evento}`,
     texto: [
-      `Sua inscrição no ${r.evento} está confirmada.`,
+      `Sua inscrição no ${recibo.evento} está confirmada.`,
       '',
-      `Ingresso: ${r.tipo}`,
-      `Valor: ${reais(r.valorCentavos)} (${r.metodo === 'pix' ? 'Pix' : 'cartão'})`,
-      `Pedido: ${r.pedidoId}`,
+      `Ingresso: ${recibo.tipo}`,
+      `Valor: ${reais(recibo.valorCentavos)} (${recibo.metodo === 'pix' ? 'Pix' : 'cartão'})`,
+      `Pedido: ${recibo.pedidoId}`,
       '',
       'Ambiente de teste: nenhum dinheiro foi cobrado.',
       'Seu ingresso está no app, na aba Ingresso, e funciona sem internet.',
@@ -27,10 +27,10 @@ export function textoRecibo(r: Recibo): { assunto: string; texto: string } {
 
 export function notificadorPorEmail(correio: Correio): NotificadorInscricao {
   return {
-    async recibo(pessoaId, r) {
+    async recibo(pessoaId, recibo) {
       const para = await correio.emailDe(pessoaId);
       if (!para) return;
-      const { assunto, texto } = textoRecibo(r);
+      const { assunto, texto } = textoRecibo(recibo);
       await correio.enviar(para, assunto, texto);
     },
   };
