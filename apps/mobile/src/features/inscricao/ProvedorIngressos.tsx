@@ -1,16 +1,10 @@
-/**
- * Ingressos da pessoa, guardados no aparelho: a aba Ingresso abre sem internet.
- * Sincroniza ao abrir e ao voltar para o app; uma inscrição nova entra na hora.
- */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+/** Contexto dos ingressos da pessoa; o estado mora em useEstadoDosIngressos. */
+import { createContext, useContext, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { AppState } from 'react-native';
-import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiInscricao } from './api';
 import type { Ingresso } from './modelo';
-
-export const CHAVE_INGRESSOS = 'ingressos';
+import { useEstadoDosIngressos } from './useEstadoDosIngressos';
 
 export interface ValorIngressos {
   readonly ingressos: readonly Ingresso[];
@@ -23,53 +17,7 @@ export interface ValorIngressos {
 const Contexto = createContext<ValorIngressos | null>(null);
 
 export function ProvedorIngressos({ api, cofre, children }: { api: ApiInscricao; cofre: Cofre; children: ReactNode }) {
-  const [ingressos, setIngressos] = useState<readonly Ingresso[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [offline, setOffline] = useState(false);
-
-  const guardar = useCallback((lista: readonly Ingresso[]) => {
-    setIngressos(lista);
-    void cofre.gravar(CHAVE_INGRESSOS, JSON.stringify(lista)).catch(() => undefined);
-  }, [cofre]);
-
-  const atualizar = useCallback(async () => {
-    try {
-      guardar(await api.ingressos());
-      setOffline(false);
-    } catch {
-      setOffline(true);
-    } finally {
-      setCarregando(false);
-    }
-  }, [api, guardar]);
-
-  useEffect(() => {
-    let vivo = true;
-    void (async () => {
-      const salvos = await lerJson<Ingresso[]>(cofre, CHAVE_INGRESSOS);
-      if (vivo && salvos) {
-        setIngressos(salvos);
-        setCarregando(false);
-      }
-      if (vivo) await atualizar();
-    })();
-    const app = AppState.addEventListener('change', (estadoDoApp) => {
-      if (estadoDoApp === 'active') void atualizar();
-    });
-    return () => {
-      vivo = false;
-      app.remove();
-    };
-  }, [cofre, atualizar]);
-
-  const adicionar = useCallback((ingresso: Ingresso) => {
-    setIngressos((atual) => {
-      const lista = [...atual.filter((guardado) => guardado.id !== ingresso.id), ingresso];
-      void cofre.gravar(CHAVE_INGRESSOS, JSON.stringify(lista)).catch(() => undefined);
-      return lista;
-    });
-  }, [cofre]);
-
+  const { ingressos, carregando, offline, adicionar, atualizar } = useEstadoDosIngressos(api, cofre);
   const valor = useMemo(() => ({ ingressos, carregando, offline, adicionar, atualizar }), [ingressos, carregando, offline, adicionar, atualizar]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
