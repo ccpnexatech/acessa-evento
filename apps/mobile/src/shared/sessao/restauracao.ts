@@ -2,7 +2,7 @@
  * Como a sessão volta quando o app abre, e o que sai do aparelho quando a
  * pessoa sai. Funções sem React: o provedor só guarda o resultado.
  */
-import { ErroApi } from '../api/cliente';
+import { falhaTemporaria } from '../api/cliente';
 import { lerJson } from '../armazenamento/cofre';
 import type { Cofre } from '../armazenamento/cofre';
 import { EVENTO_SLUG } from '../config';
@@ -30,8 +30,8 @@ export async function restaurarSessao(api: Pick<ApiAcesso, 'obterConta'>, sessao
     await cofre.gravar(CHAVE_CONTA, JSON.stringify(conta));
     return { tipo: 'logado', conta };
   } catch (falha) {
-    // Sem internet, quem já entrou continua entrando: a agenda e o ingresso funcionam offline.
-    if (falha instanceof ErroApi && falha.status === 0) {
+    // Sem internet ou com o servidor ocupado, quem já entrou continua: a agenda e o ingresso funcionam offline.
+    if (falhaTemporaria(falha)) {
       const salva = await lerJson<Conta>(cofre, CHAVE_CONTA);
       return salva ? { tipo: 'logado', conta: salva } : ANONIMO;
     }

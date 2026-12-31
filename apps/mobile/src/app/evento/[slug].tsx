@@ -31,7 +31,7 @@ export function PaginaDoEvento({ slug, onVoltar, rotuloVoltar }: { slug: string;
           router.push('/entrar');
         }
       }}
-      onVerIngresso={() => router.navigate('/ingresso')}
+      onVerIngresso={() => router.navigate({ pathname: '/ingresso', params: { evento: slug } })}
       onVoltar={onVoltar}
       participacao={estado.tipo === 'logado' ? participacao : null}
       onPedirEntrada={() => { lembrarDestino(`/evento/${slug}`); router.push('/entrar'); }}

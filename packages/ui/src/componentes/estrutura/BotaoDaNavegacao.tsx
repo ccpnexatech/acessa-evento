@@ -24,7 +24,7 @@ export interface ItemDaNavegacao {
 const MOLA_FIRME = LinearTransition.springify().stiffness(300).damping(24);
 
 export function BotaoDaNavegacao({ item }: { readonly item: ItemDaNavegacao }) {
-  const { cartela, reduzirMovimento } = useTema();
+  const { cartela, tema, reduzirMovimento } = useTema();
   const corDoIcone = item.central ? cartela.sobreDestaque : item.ativo ? cartela.fundo : cartela.texto;
   const forma = item.central
     ? 'h-14 w-14 items-center justify-center rounded-pilula bg-destaque'
@@ -41,7 +41,8 @@ export function BotaoDaNavegacao({ item }: { readonly item: ItemDaNavegacao }) {
       onPress={item.aoTocar}
     >
       <Animated.View layout={reduzirMovimento ? undefined : MOLA_FIRME}>
-        <View className={forma}>
+        {/* A chave refaz a pílula ao trocar o contraste: no Android, ela perdia os cantos redondos. */}
+        <View key={`${tema}-${String(item.ativo)}`} className={forma}>
           <Icone nome={item.icone} cor={corDoIcone} />
           {item.ativo && !item.central ? <Texto variante="rotulo" tom="fundo">{item.rotulo}</Texto> : null}
         </View>

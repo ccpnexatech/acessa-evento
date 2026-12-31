@@ -23,7 +23,7 @@ export function CartaoDoIngresso({ ingresso }: { readonly ingresso: Ingresso }) 
       {mudanca ? <Aviso tom={evento.situacao === 'cancelado' ? 'erro' : 'aviso'} titulo={mudanca}>{evento.situacao === 'cancelado' ? 'Este evento não vai mais acontecer.' : 'O ingresso já vale para o novo dia.'}</Aviso> : null}
       <View className="items-center gap-3 rounded-cartao bg-superficie px-5 py-6 shadow-cartao">
         <Texto variante="titulo" accessibilityRole="header" centro>{evento.nome}</Texto>
-        {checkin ? <View accessibilityLiveRegion="polite"><Selo tom="sucesso" icone="sucesso" rotulo={`Você entrou às ${horaCurta(checkin.em)}, no ${checkin.portao}`} /></View> : null}
+        {checkin ? <View accessibilityLiveRegion="polite"><Selo tom="sucesso" icone="sucesso" rotulo={`Você entrou às ${horaCurta(checkin.em)}. Entrada: ${checkin.portao}`} /></View> : null}
         <Texto tom="suave">Funciona sem internet</Texto>
         <View className="rounded-bloco p-2" style={{ backgroundColor: QR.fundo }}>
           <DesenhoQr valor={ingresso.qr} tamanho={lado} rotulo={`QR do ingresso de ${ingresso.nome ?? 'participante'}. Mostre na entrada.`} />

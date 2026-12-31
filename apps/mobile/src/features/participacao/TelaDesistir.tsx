@@ -35,6 +35,7 @@ export function TelaDesistir({ evento, api, onDesistiu, onVoltar }: Props) {
       <Bilhete {...bilheteDoEvento(evento)} descricao={fraseDoEvento(evento)} />
       {carga.carregando ? <Carregando rotulo="Conferindo o ingresso" /> : null}
       <MensagemErro texto={carga.erro ?? envio.erro} />
+      {carga.erro ? <Botao variante="secundario" rotulo="Tentar de novo" onPress={carga.recarregar} /> : null}
       {carga.dados ? consequencias(ingresso ?? null).map((frase) => <Paragrafo key={frase}>{frase}</Paragrafo>) : null}
     </Tela>
   );

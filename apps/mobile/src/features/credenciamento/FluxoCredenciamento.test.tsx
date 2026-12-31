@@ -70,7 +70,7 @@ describe('FluxoCredenciamento', () => {
     const { vibrar } = await montar();
     await ler(token(ANA));
     expect(await screen.findByRole('header', { name: 'Já entrou hoje' })).toBeTruthy();
-    expect(screen.getByText('Primeiro check-in hoje às 08:12, no Portão 2.')).toBeTruthy();
+    expect(screen.getByText('Primeiro check-in hoje às 08:12. Entrada: Portão 2.')).toBeTruthy();
     expect(vibrar).toHaveBeenCalledWith('repetido');
   });
 

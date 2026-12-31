@@ -15,10 +15,10 @@ export class ErroApi extends Error {
 export const semRede = (erro: unknown): boolean => erro instanceof ErroApi && erro.status === 0;
 
 /**
- * Falha que passa sozinha: sem rede ou servidor fora (5xx). Quem tem fila
+ * Falha que passa sozinha: sem rede, servidor fora (5xx) ou pedidos demais (429). Quem tem fila
  * offline guarda o pedido e tenta de novo; qualquer outro erro é definitivo.
  */
-export const falhaTemporaria = (erro: unknown): boolean => semRede(erro) || (erro instanceof ErroApi && erro.status >= 500);
+export const falhaTemporaria = (erro: unknown): boolean => semRede(erro) || (erro instanceof ErroApi && (erro.status === 429 || erro.status >= 500));
 
 export const erroSemConexao = (): ErroApi =>
   new ErroApi(0, 'sem_conexao', 'Não foi possível falar com o servidor. Confira a internet e tente de novo.');

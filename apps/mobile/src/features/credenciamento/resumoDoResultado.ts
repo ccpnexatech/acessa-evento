@@ -29,7 +29,7 @@ function tituloELinhas(resultado: Resultado, agora: number): { titulo: string; l
   if (resultado.tipo === 'valido') return { titulo: 'Pode entrar', linhas: foraDaLista };
   const momento = quando(resultado.anterior.em, agora);
   const titulo = momento.startsWith('hoje') ? 'Já entrou hoje' : 'Já entrou';
-  return { titulo, linhas: [`Primeiro check-in ${momento}, no ${resultado.anterior.portao}.`, ...foraDaLista] };
+  return { titulo, linhas: [`Primeiro check-in ${momento}. Entrada: ${resultado.anterior.portao}.`, ...foraDaLista] };
 }
 
 export function resumoDoResultado(resultado: Resultado, agora: number): ResumoDoResultado {

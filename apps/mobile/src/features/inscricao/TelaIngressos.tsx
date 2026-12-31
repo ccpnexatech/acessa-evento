@@ -19,13 +19,18 @@ interface Props {
   readonly onVerEventos: () => void;
   readonly aumentarBrilho?: AumentarBrilho;
   readonly caminhos?: CaminhosDoIngresso;
+  /** Evento cujo ingresso a pessoa pediu para ver; sem ele, abre o próximo. */
+  readonly evento?: string;
 }
 
-export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos }: Props) {
+export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos, evento }: Props) {
   const { ingressos, carregando, offline } = useIngressos();
   const temQr = ingressos.length > 0;
   // Com vários ingressos, um QR por vez: o escolhido nas abas, grande e fácil de ler no portão.
   const [escolhido, setEscolhido] = useState<string | undefined>();
+
+  // Outro "Ver meu ingresso" vale mais do que a aba escolhida antes.
+  useEffect(() => setEscolhido(undefined), [evento]);
 
   useEffect(() => {
     if (!temQr || !aumentarBrilho) return undefined;
@@ -42,7 +47,7 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos }: Props)
   if (!temQr) {
     return <SemIngressos offline={offline} onVerEventos={onVerEventos} />;
   }
-  const mostrado = ingressos.find((ingresso) => ingresso.id === escolhido) ?? ingressos[0];
+  const mostrado = ingressos.find((ingresso) => ingresso.id === escolhido) ?? ingressos.find((ingresso) => ingresso.evento.slug === evento) ?? ingressos[0];
   return (
     <Tela titulo="Ingressos">
       {offline ? <MensagemErro tom="info" texto="Sem internet. Seu ingresso continua valendo." /> : null}
