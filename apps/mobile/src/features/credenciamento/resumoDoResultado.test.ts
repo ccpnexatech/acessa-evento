@@ -16,7 +16,7 @@ describe('resumoDoResultado do credenciamento', () => {
   it('repetido: âmbar, com hora e portão do primeiro check-in', () => {
     const resumo = resumoDoResultado({ tipo: 'repetido', ingressoId: 'i1', participante: PESSOA, anterior: { em: '2026-07-01T12:00:00Z', portao: 'Portão 2' } }, AGORA);
     expect(resumo).toMatchObject({ tom: 'aviso', titulo: 'Já entrou hoje' });
-    expect(resumo.linhas[0]).toMatch(/Entrada: Portão 2\.$/);
+    expect(resumo.linhas[0]).toMatch(/· Portão 2\.$/);
   });
 
   it('inválido: vermelho, explica o motivo e pede para tentar de novo', () => {

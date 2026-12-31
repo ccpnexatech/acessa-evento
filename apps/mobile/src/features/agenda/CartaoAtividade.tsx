@@ -30,7 +30,7 @@ export function CartaoAtividade({ atividade, fuso, agora, favorita, aoAbrir, aoF
       <View className="flex-1">
       <Tocavel accessibilityRole="button" accessibilityState={{ selected: selecionado }} accessibilityLabel={rotulo} accessibilityHint="Abre os detalhes" onPress={aoAbrir}>
         <View className="flex-row items-start gap-3 px-4 py-3">
-          <View className={`h-11 w-14 items-center justify-center rounded-[14px] ${agora ? 'bg-vivo-suave' : 'bg-marca-suave'}`}>
+          <View className={`h-11 min-w-[60px] items-center justify-center rounded-[14px] px-2 ${agora ? 'bg-vivo-suave' : 'bg-marca-suave'}`}>
             <Texto variante="corpoForte" tom={agora ? 'vivo' : 'sobreMarcaSuave'}>{hora(atividade.inicio, fuso)}</Texto>
           </View>
           <View className="flex-1 gap-1">

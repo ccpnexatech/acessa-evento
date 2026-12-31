@@ -38,7 +38,7 @@ describe('TelaIngressos', () => {
   it('mostra "Você entrou" com hora e portão', async () => {
     const api = apiFalsa(undefined, { ingressos: jest.fn(async () => [{ ...INGRESSO, checkin: { em: '2026-07-01T11:12:00.000Z', portao: 'Portão 1' } }]) }).api;
     await montar(api);
-    expect(await tela.findByText('Você entrou às 08:12. Entrada: Portão 1')).toBeTruthy();
+    expect(await tela.findByText('Você entrou às 08:12 · Portão 1')).toBeTruthy();
   });
 
   it('sem internet, abre o ingresso salvo e avisa', async () => {
