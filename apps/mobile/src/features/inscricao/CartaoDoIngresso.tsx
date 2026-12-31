@@ -3,7 +3,7 @@
  * grande num quadro branco (o leitor do portão precisa do contraste) e o nome.
  */
 import { useWindowDimensions, View } from 'react-native';
-import { Aviso, Bilhete, Paragrafo, QR, Selo, Texto } from '@acessa-evento/ui';
+import { Aviso, Bilhete, QR, Selo, Texto } from '@acessa-evento/ui';
 import { avisoDaSituacao, bilheteDoEvento } from '../../shared/evento/bilhete';
 import { horaCurta, periodo } from '../../shared/formato';
 import { DesenhoQr } from '../../shared/qr/DesenhoQr';
@@ -24,13 +24,13 @@ export function CartaoDoIngresso({ ingresso }: { readonly ingresso: Ingresso }) 
       <View className="items-center gap-3 rounded-cartao bg-superficie px-5 py-6 shadow-cartao">
         <Texto variante="titulo" accessibilityRole="header" centro>{evento.nome}</Texto>
         {checkin ? <View accessibilityLiveRegion="polite"><Selo tom="sucesso" icone="sucesso" rotulo={`Você entrou às ${horaCurta(checkin.em)}, no ${checkin.portao}`} /></View> : null}
+        <Texto tom="suave">Funciona sem internet</Texto>
         <View className="rounded-bloco p-2" style={{ backgroundColor: QR.fundo }}>
           <DesenhoQr valor={ingresso.qr} tamanho={lado} rotulo={`QR do ingresso de ${ingresso.nome ?? 'participante'}. Mostre na entrada.`} />
         </View>
         <Texto variante="tituloGrande" centro>{ingresso.nome ?? 'Complete seu nome no crachá'}</Texto>
         <Texto tom="suave">{ingresso.tipo}</Texto>
         <Texto tom="suave" centro>{`${periodo(evento.inicio, evento.fim)}, ${evento.local}`}</Texto>
-        <Paragrafo secundario>Funciona sem internet</Paragrafo>
       </View>
     </View>
   );
