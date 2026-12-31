@@ -39,3 +39,15 @@ Funcionalidade: Participar do evento
     Dado que entrei no evento e ele já acabou
     Então posso dar a minha opinião
     E posso abrir o certificado, se o evento oferece
+
+  Cenário: O evento já passou
+    Dado que um evento acabou ontem e a organização esqueceu as inscrições abertas
+    Quando abro a página dele
+    Então leio que as inscrições estão fechadas
+    E o servidor também recusa a inscrição
+
+  Cenário: Tenho vários ingressos
+    Dado que tenho ingressos de eventos que já foram e de eventos que vêm aí
+    Quando abro os meus ingressos
+    Então vejo primeiro o do próximo evento
+    E "Ver meu ingresso", na página de um evento, abre o ingresso daquele evento

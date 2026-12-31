@@ -26,6 +26,8 @@ let eventoId: string;
 before(async () => {
   b = await criarBancoDeTeste();
   await semear(b.dono, fileURLToPath(new URL('../../db/sementes', import.meta.url)));
+  // A semente é de julho de 2026, e evento que já passou não aceita inscrição: aqui ele volta para a frente.
+  await b.dono.query("update evento set inicio = current_date + 5, fim = current_date + 8 where slug = 'cocal-2026'");
   banco = new Banco({ url: b.url, papel: 'app_api' });
   const config = { url: b.url, chaves: { cifra: new Map([[1, randomBytes(32)]]), atual: 1, indice: randomBytes(32) }, email: { provedor: 'dev' as const } };
   const conta = { ...dependenciasConta(banco, config, loggerSilencioso), email: { enviarCodigo: async (email: string, codigo: string) => void caixa.push({ email, codigo }) } };

@@ -3,7 +3,7 @@ import type { Executor } from '../../../../shared/db/banco.ts';
 import type { IngressoSalvo } from '../../domain/inscricao.ts';
 
 export const CAMPOS_EVENTO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-DD') as inicio, to_char(e.fim, 'YYYY-MM-DD') as fim,
-  e.local, e.recursos_oferecidos as "recursosOferecidos", e.inscricoes_abertas as "inscricoesAbertas", e.tipo, e.termos,
+  e.local, e.recursos_oferecidos as "recursosOferecidos", (e.inscricoes_abertas and e.fim >= (now() at time zone e.fuso)::date) as "inscricoesAbertas", e.tipo, e.termos,
   e.capa_url as "capaUrl", e.capa_descricao as "capaDescricao", e.arte, e.situacao,
   to_char(e.inicio_anterior, 'YYYY-MM-DD') as "inicioAnterior",
   (select min(t.preco_centavos) from tipo_ingresso t where t.evento_id = e.id) as "menorPrecoCentavos",
