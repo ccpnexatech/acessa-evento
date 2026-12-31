@@ -22,7 +22,7 @@ export function TelaMudar({ evento, api, onMudou, onVoltar }: Props) {
   if (avisados !== null) {
     return (
       <Tela titulo={acao === 'adiar' ? 'O dia mudou' : 'Evento cancelado'} rodape={<Botao rotulo="Concluir" onPress={onVoltar} />}>
-        <EstadoTela tipo="sucesso" titulo="Todo mundo foi avisado" texto={`${quantasPessoas(evento.confirmados ?? 0)} e receberam o aviso no app. ${avisados === 1 ? '1 e-mail enviado' : `${avisados} e-mails enviados`}.`} />
+        <EstadoTela tipo="sucesso" titulo="Todo mundo foi avisado" texto={`O aviso está no app de quem tem ingresso. ${avisados === 1 ? '1 e-mail enviado' : `${avisados} e-mails enviados`}.`} />
       </Tela>
     );
   }
@@ -36,7 +36,7 @@ export function TelaMudar({ evento, api, onMudou, onVoltar }: Props) {
       {acao === 'adiar' ? <CampoTexto rotulo="Novo dia" dica="dia/mês/ano" keyboardType="number-pad" value={mudanca.dia} onChangeText={mudanca.setDia} /> : null}
       <CampoTexto rotulo="Motivo" dica="As pessoas vão ler" value={mudanca.motivo} onChangeText={mudanca.setMotivo} maxLength={200} />
       <MensagemErro texto={mudanca.erro} />
-      <Aviso titulo={quantasPessoas(evento.confirmados ?? 0)}>{acao === 'adiar' ? 'Elas recebem um aviso agora. O ingresso já vale para o novo dia, e quem não puder ir devolve.' : 'Elas recebem um aviso agora, e o evento sai da lista.'}</Aviso>
+      <Aviso titulo={quantasPessoas(evento.confirmados ?? 0)}>{acao === 'adiar' ? 'Quem tem ingresso recebe um aviso agora. O ingresso já vale para o novo dia, e quem não puder ir devolve.' : 'Quem tem ingresso recebe um aviso agora, e o evento sai da lista.'}</Aviso>
       <ConfirmacaoDestrutiva visivel={confirmar} titulo={`${verbo}?`} mensagem={acao === 'adiar' ? 'O aviso sai na hora.' : 'O aviso sai na hora. Não dá para desfazer.'} rotuloConfirmar={verbo} rotuloCancelar="Voltar" onCancelar={() => setConfirmar(false)} onConfirmar={() => { setConfirmar(false); mudanca.enviar(); }} />
     </Tela>
   );

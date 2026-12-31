@@ -37,7 +37,7 @@ const tocar = async (nome: string | RegExp) => {
 describe('FluxoAcesso', () => {
   it('primeiro acesso: e-mail, código, nome e aceite levam até o fim e guardam a sessão', async () => {
     const { api, sessao, onPronto } = await montar();
-    expect(screen.getByRole('header', { name: 'Entre para ver seu ingresso e a agenda' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Qual é o seu e-mail?' })).toBeOnTheScreen();
 
     await digitar('E-mail', ' novo@exemplo.com.br ');
     await tocar('Receber código');
@@ -114,7 +114,7 @@ describe('FluxoAcesso', () => {
     expect(await screen.findByText('Enviamos um novo código.')).toBeOnTheScreen();
     expect(api.pedirCodigo).toHaveBeenCalledTimes(2);
     await tocar('Voltar e trocar o e-mail');
-    expect(await screen.findByRole('header', { name: 'Entre para ver seu ingresso e a agenda' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Qual é o seu e-mail?' })).toBeOnTheScreen();
   });
 
   it('primeiro acesso não continua sem nome válido e sem o aceite', async () => {

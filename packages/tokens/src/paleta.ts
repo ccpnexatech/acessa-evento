@@ -54,7 +54,7 @@ export const paleta: Readonly<Record<Tema, Readonly<Record<NomeDaPaleta, CorDaPa
 };
 
 /** Cor da paleta pelo nome guardado na API; nome desconhecido (ou ausente) cai no padrão do app. */
-export function corDaPaleta(tema: Tema, nome: unknown, padrao: NomeDaPaleta = 'petroleo'): CorDaPaleta {
+export function corDaPaleta(tema: Tema, nome: unknown, padrao: NomeDaPaleta = 'tinta'): CorDaPaleta {
   const chave = (nomesDaPaleta as readonly unknown[]).includes(nome) ? (nome as NomeDaPaleta) : padrao;
   return paleta[tema][chave];
 }

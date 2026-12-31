@@ -24,7 +24,7 @@ describe('conduzir o evento', () => {
   it('meus eventos: abre na aba que tem evento e diz quantas pessoas vão', async () => {
     const onAbrir = jest.fn();
     await render(<ProvedorKit><TelaMeusEventos api={conducaoFalsa()} hoje={HOJE} onAbrir={onAbrir} onCriar={nada} onVoltar={nada} /></ProvedorKit>);
-    await fireEvent.press(await screen.findByRole('button', { name: /^Roda de Libras.*Rascunho.*0 pessoas vão\. Cabem mais 80$/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Roda de Libras.*Rascunho.*Ninguém confirmou ainda\. Cabem mais 80$/ }));
     expect(onAbrir).toHaveBeenCalledWith('roda-de-libras');
     expect(screen.getByRole('tab', { name: 'Rascunhos', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('tab', { name: 'Abertos' }));

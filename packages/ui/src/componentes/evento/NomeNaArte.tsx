@@ -20,7 +20,7 @@ export function NomeNaArte({ arte, nome, onde }: { readonly arte: Arte; readonly
   const { fontes } = useTema();
   return (
     <View className="flex-1 justify-between gap-3 p-4">
-      <Texto variante="titulo" peso="800" maxFontSizeMultiplier={LETRA_MAXIMA} style={[letraDaArte(arte, fontes, escalaDoNome(nome)), { maxWidth: arte.largura + 24 }]}>{nome}</Texto>
+      <Texto variante="titulo" peso="800" maxFontSizeMultiplier={LETRA_MAXIMA} style={[letraDaArte(arte, fontes, escalaDoNome(nome)), { maxWidth: arte.largura + 8, marginTop: arte.topo }]}>{nome}</Texto>
       <Texto variante="legenda" peso="500" maxFontSizeMultiplier={LETRA_MAXIMA} style={{ color: arte.texto, maxWidth: 124 }}>{onde}</Texto>
     </View>
   );

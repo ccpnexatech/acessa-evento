@@ -31,7 +31,7 @@ export function Bilhete({ nome, onde, arte, tipo, canhoto, detalhe, descricao, r
     ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: descricao }
     : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
   return (
-    <View {...acesso} testID="bilhete" className="shadow-cartao w-full" style={{ minHeight: 164 }}>
+    <View {...acesso} testID="bilhete" className="rounded-bloco shadow-cartao w-full" style={{ minHeight: 164 }}>
       <View className="rounded-bloco flex-1 flex-row overflow-hidden" style={{ backgroundColor: desenho.fundo }}>
         <ArteDeFundo imagem={desenho.imagem} />
         <NomeNaArte arte={desenho} nome={nome} onde={onde} />

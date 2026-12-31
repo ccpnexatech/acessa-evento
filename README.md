@@ -1,10 +1,12 @@
-# Acessa Evento
+# Picote
 
-**Um app de eventos em que acessibilidade é regra de engenharia, não etapa final.**
+**Um app para muitos eventos, em que acessibilidade é regra de engenharia, não etapa final.**
 Inscrição, agenda, ingresso que funciona sem internet, check-in por QR e um assistente de dúvidas, pensados primeiro para quem usa leitor de tela, Libras, cadeira de rodas ou fonte grande.
 
 [![verificar](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml)
 [![e2e-android](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml)
+
+O repositório ainda se chama `acessa-evento`, o nome antigo do projeto ([ADR 0056](docs/adr/0056-picote-marca-artes-e-ciclo-do-evento.md)).
 
 **Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/acessa-evento/releases).
 

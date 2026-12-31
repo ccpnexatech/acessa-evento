@@ -38,8 +38,8 @@ export const controle = (texto: string | RegExp) =>
 /** `it` que só roda no Android; no iOS aparece como pulado no relatório. */
 export const soAndroid = (nome: string, fn: () => Promise<void>) =>
   (android() ? it : it.skip)(nome, fn);
-/** Aba inferior (Agenda, Explorar, Ingresso, Perfil). */
-export const aba = (nome: 'agenda' | 'explorar' | 'ingresso' | 'perfil') => element(by.id(`aba-${nome}`));
+/** Aba inferior (Hoje, Eventos, Ingressos, Perfil). */
+export const aba = (nome: 'hoje' | 'eventos' | 'ingressos' | 'perfil') => element(by.id(`aba-${nome}`));
 
 export async function verTexto(texto: string | RegExp, ms = ESPERA): Promise<void> {
   await waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms);
@@ -90,8 +90,8 @@ export async function abrirAppNovo(): Promise<void> {
 
 /** Entra pelo fluxo real: e-mail, código do log, nome no crachá e aceite. */
 export async function entrarComoNovo(email: string, nome: string): Promise<void> {
-  await tocar('Entrar ou criar conta');
-  await verTexto('Entre para ver seu ingresso e a agenda');
+  await tocar('Já tenho conta');
+  await verTexto('Qual é o seu e-mail?');
   await campo('E-mail').replaceText(email);
   await tocar('Receber código');
 
@@ -103,7 +103,7 @@ export async function entrarComoNovo(email: string, nome: string): Promise<void>
   await campo('Nome no crachá').replaceText(nome);
   await controle('Li e aceito os Termos de uso e a Política de privacidade').tap();
   await tocar('Continuar');
-  await waitFor(aba('agenda')).toBeVisible().withTimeout(ESPERA);
+  await waitFor(aba('hoje')).toBeVisible().withTimeout(ESPERA);
 }
 
 /**

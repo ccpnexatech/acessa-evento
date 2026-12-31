@@ -127,7 +127,7 @@ describe('FluxoInscricao', () => {
   it('de graça: sem pagamento, o último passo já garante o ingresso (ADR 0056)', async () => {
     const GRATIS = { id: 't9', nome: 'Entrada', descricao: null, precoCentavos: 0, esgotado: false };
     const { chamadas } = await montar(undefined, { ...EVENTO, tipos: [GRATIS] });
-    await fireEvent.press(screen.getByRole('radio', { name: 'Entrada, De graça' }));
+    expect(screen.getByRole('radio', { name: 'Entrada, De graça', checked: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Garantir meu ingresso' }));
     expect(await screen.findByRole('header', { name: 'Caio, você vai!' })).toBeTruthy();

@@ -7,7 +7,7 @@ Funcionalidade: Boas-vindas para quem chega e Perfil
 
   Cenário: Boas-vindas na primeira vez
     Dado que abri o app pela primeira vez
-    Então vejo a abertura com "Começar", "Entrar ou criar conta" e "Ver eventos sem entrar"
+    Então vejo a abertura com "Começar", "Já tenho conta" e "Ver eventos sem entrar"
     E nenhuma permissão do aparelho é pedida
 
   Cenário: Deixar o app do meu jeito em 4 passos
@@ -31,10 +31,9 @@ Funcionalidade: Boas-vindas para quem chega e Perfil
 
   Cenário: Quatro abas
     Dado que entrei no app
-    Então o rodapé tem "Agenda", "Explorar", "Ingresso" e "Perfil"
+    Então o rodapé tem "Hoje", "Eventos", "Ingressos" e "Perfil"
     E a aba aberta é uma pílula escura com o ícone e o nome escrito
     E as outras mostram só o ícone, com o nome para o leitor de tela
-    E o "Ingresso" é um círculo na cor de destaque, a ação principal do app
 
   Cenário: Perfil reúne conta, ajuda e preferências
     Quando abro a aba "Perfil"

@@ -39,7 +39,7 @@ export type Aba = (typeof ABAS)[number]['valor'];
 export const abaDo = (evento: MeuEvento, hoje: string): Aba =>
   ({ rascunho: 'rascunhos', conferencia: 'rascunhos', aberto: 'abertos', fechado: 'abertos', foi: 'foram', cancelado: 'foram' } as const)[momentoDo(evento, hoje)];
 
-export const quantasPessoas = (total: number): string => (total === 1 ? '1 pessoa vai' : `${total} pessoas vão`);
+export const quantasPessoas = (total: number): string => (total === 0 ? 'Ninguém confirmou ainda' : total === 1 ? '1 pessoa vai' : `${total} pessoas vão`);
 export const quantasCabem = (confirmados: number, vagas: number): string => (vagas <= confirmados ? 'Lotou' : `Cabem mais ${vagas - confirmados}`);
 
 /** Uma frase sobre a semana, com o que dá para fazer. Sem previsão quando ainda há pouco para dizer. */

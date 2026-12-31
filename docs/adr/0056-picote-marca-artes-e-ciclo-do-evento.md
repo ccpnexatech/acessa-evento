@@ -11,13 +11,15 @@ O app nasceu para um congresso e passou a atender muitos eventos. O nome "Acessa
 ## Decisão
 
 1. **O produto se chama Picote.** O nome exibido, os ícones, os e-mails e as páginas públicas mudam. O pacote das lojas (`br.com.ccpnexatech.acessaevento`) e o esquema `acessaevento://` ficam, para não quebrar quem já instalou nem os links já enviados.
-2. **A chave padrão do kit passa a ser `poente`:** fundo rosado claro, vinho escuro na marca e laranja no destaque. As outras chaves continuam disponíveis para os eventos.
-3. **Cada evento tem uma arte de ingresso,** escolhida numa lista fechada (`evento.arte`) e desenhada em código pelo app. Sem escolha, vale a arte do tipo do evento.
+2. **O app é neutro e a cor vem do evento.** A chave padrão do kit passa a ser `tinta` (fundo cinza claro, texto e botões quase pretos). As cores da marca ("Poente": vinho, papel rosado e laranja) aparecem só na abertura e nos ícones. As outras chaves continuam disponíveis para as marcas de um evento só.
+3. **Cada evento tem uma arte de ingresso,** escolhida numa lista fechada (`evento.arte`) e desenhada pela equipe em SVG e levada no app como imagem (`packages/ui/artes`), sem IA. Sem escolha, vale a arte do tipo do evento.
 4. **O primeiro evento de cada organização é conferido por uma pessoa** antes de entrar na vitrine. Depois dele, a organização abre sozinha. A aprovação é a função `conferir_evento(endereco)`, que só o dono do banco executa.
 5. **Só eventos de graça abrem, por enquanto.** O pagamento continua simulado (ADR 0007), e vender de verdade com cobrança de mentira prejudicaria quem organiza.
 6. **Desistir devolve a vaga.** O ingresso de graça pode ser devolvido até o evento acabar; o pago, até 7 dias depois da compra ou do adiamento. A vaga vai para a primeira pessoa da lista de espera, que tem um dia para aceitar.
-7. **Adiar e cancelar são ações próprias,** com motivo, aviso no app e e-mail. Quem tem ingresso não precisa fazer nada.
-8. **Grupo com menos de cinco pessoas não vira número** nos pedidos de acessibilidade, e as opiniões só aparecem a partir de cinco respostas.
+7. **As abas viram Hoje, Eventos, Ingressos e Perfil.** Hoje acompanha o evento do próximo ingresso, e não mais o evento fixo do build, que fica só para marcas de um evento.
+8. **Adiar e cancelar são ações próprias,** com motivo, aviso no app e e-mail. Quem tem ingresso não precisa fazer nada.
+9. **Grupo com menos de cinco pessoas não vira número** nos pedidos de acessibilidade, e as opiniões só aparecem a partir de cinco respostas.
+10. **Criar evento são quatro perguntas** (nome, dia, lugar e vagas). O resto são peças opcionais no painel, todas desenhadas pela mesma tela a partir de `features/conducao/pecas.ts`.
 
 ## Consequências
 

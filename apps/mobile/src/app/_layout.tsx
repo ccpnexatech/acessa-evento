@@ -27,7 +27,7 @@ function AgendaDaVez({ children }: { readonly children: ReactNode }) {
   const { requisitar, cofre } = useSessao();
   const { ingressos } = useIngressos();
   const slug = ingressoDaVez(ingressos, hojeEmFortaleza())?.evento.slug ?? EVENTO_SLUG;
-  return <ProvedorAgenda key={slug} slug={slug} requisitar={requisitar} cofre={cofre}>{children}</ProvedorAgenda>;
+  return <ProvedorAgenda slug={slug} requisitar={requisitar} cofre={cofre}>{children}</ProvedorAgenda>;
 }
 
 function Rotas() {

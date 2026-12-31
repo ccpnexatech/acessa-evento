@@ -16,17 +16,17 @@ const montar = async (index: number, navigateToTab = jest.fn()) => {
 
 it('mostra as quatro abas com os ids que o E2E procura', async () => {
   await montar(0);
-  for (const id of ['aba-agenda', 'aba-explorar', 'aba-ingresso', 'aba-perfil']) expect(screen.getByTestId(id)).toBeTruthy();
+  for (const id of ['aba-hoje', 'aba-eventos', 'aba-ingressos', 'aba-perfil']) expect(screen.getByTestId(id)).toBeTruthy();
 });
 
 it('marca como selecionada só a aba da rota aberta', async () => {
   await montar(3);
   expect(screen.getByRole('tab', { name: 'Perfil' }).props.accessibilityState).toEqual({ selected: true });
-  expect(screen.getByRole('tab', { name: 'Agenda' }).props.accessibilityState).toEqual({ selected: false });
+  expect(screen.getByRole('tab', { name: 'Hoje' }).props.accessibilityState).toEqual({ selected: false });
 });
 
 it('tocar no ingresso, a ação central, abre a aba dele', async () => {
   const navegar = await montar(0);
-  await fireEvent.press(screen.getByRole('tab', { name: 'Ingresso' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Ingressos' }));
   expect(navegar).toHaveBeenCalledWith('ingresso-chave');
 });

@@ -13,6 +13,9 @@ const PASSOS: readonly { readonly id: Passo; readonly nome: string }[] = [
   { id: 'pagamento', nome: 'Pagamento' },
 ];
 
+/** Com um tipo de ingresso só, ele já vem escolhido. */
+export const unicoTipo = (tipos: readonly TipoIngresso[]): TipoIngresso | undefined => (tipos.length === 1 && !tipos[0]?.esgotado ? tipos[0] : undefined);
+
 /** Ingresso de graça pula o pagamento. */
 export const passosDe = (tipo: TipoIngresso | null): typeof PASSOS => (tipo?.precoCentavos === 0 ? PASSOS.slice(0, 2) : PASSOS);
 

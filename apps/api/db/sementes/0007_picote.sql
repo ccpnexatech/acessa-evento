@@ -18,3 +18,5 @@ insert into percurso (evento_id, nome, largada, chegada, caminho)
 select e.id, v.nome, 'Aterro da Praia de Iracema', 'Aterro da Praia de Iracema', 'plano'
 from evento e, (values ('3 km'), ('5 km')) as v (nome)
 where e.slug = 'corrida-todos-2027' and not exists (select 1 from percurso p where p.evento_id = e.id and p.nome = v.nome);
+
+update evento set nome = 'Simulação Picote', arte = 'aneis' where slug = 'simulacao-2026' and nome <> 'Simulação Picote';

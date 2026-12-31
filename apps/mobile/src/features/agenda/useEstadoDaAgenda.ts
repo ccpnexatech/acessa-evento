@@ -2,7 +2,7 @@
  * Estado da agenda: abre com o que está salvo, sincroniza ao abrir, ao voltar
  * para o app e, sem rede, tenta de novo a cada 30 s.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Requisitor } from '../../shared/api/cliente';
 import { semRede } from '../../shared/api/cliente';
 import type { Cofre } from '../../shared/armazenamento/cofre';
@@ -10,6 +10,7 @@ import { useTentarDeNovo } from '../../shared/hooks/useTentarDeNovo';
 import type { Agenda, Conexao } from './modelo';
 import { AgendaOffline } from './sincronizacao';
 import { useFavoritas } from './useFavoritas';
+import { useValidade } from './useValidade';
 
 export function useEstadoDaAgenda(slug: string, requisitar: Requisitor, cofre: Cofre) {
   const agendaOffline = useMemo(() => new AgendaOffline(requisitar, cofre), [requisitar, cofre]);
@@ -18,40 +19,38 @@ export function useEstadoDaAgenda(slug: string, requisitar: Requisitor, cofre: C
   const [conexao, setConexao] = useState<Conexao>('sincronizando');
   const [erro, setErro] = useState<string | null>(null);
   const { favoritas, pendentes, carregar, sincronizar, alternar } = useFavoritas(requisitar, cofre, slug, setConexao);
-  const vivo = useRef(true);
+  const vale = useValidade(slug);
 
   const atualizar = useCallback(async () => {
     setConexao('sincronizando');
     try {
       const nova = await agendaOffline.sincronizar(slug);
-      if (!vivo.current) return;
+      if (!vale()) return;
       setAgenda(nova.agenda);
       setErro(null);
       setConexao((await sincronizar()) ? 'offline' : 'online');
     } catch (falha) {
-      if (!vivo.current) return;
+      if (!vale()) return;
       setConexao('offline');
       if (!semRede(falha)) setErro(falha instanceof Error ? falha.message : 'Não foi possível atualizar a agenda.');
     } finally {
-      if (vivo.current) setCarregando(false);
+      if (vale()) setCarregando(false);
     }
-  }, [agendaOffline, sincronizar, slug]);
+  }, [agendaOffline, sincronizar, slug, vale]);
 
   useEffect(() => {
-    vivo.current = true;
+    setAgenda(null);
+    setCarregando(true);
     void (async () => {
       const [salva] = await Promise.all([agendaOffline.salva(slug), carregar()]);
-      if (!vivo.current) return;
+      if (!vale()) return;
       if (salva) {
         setAgenda(salva.agenda);
         setCarregando(false);
       }
       await atualizar();
     })();
-    return () => {
-      vivo.current = false;
-    };
-  }, [agendaOffline, carregar, slug, atualizar]);
+  }, [agendaOffline, carregar, slug, atualizar, vale]);
 
   useTentarDeNovo(atualizar, conexao === 'offline');
 

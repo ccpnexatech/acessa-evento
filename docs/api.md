@@ -20,6 +20,20 @@ Todas as rotas, em ordem de fluxo. A API é Node 22 nativo (`node:http`), sem fr
 | `GET /eventos/:slug` | Página do evento: tipos de ingresso (com esgotado), acessibilidade, destaques, `organizacao` e `mesa` (quem a equipe marcou para aparecer) |
 | `GET /e/:slug` | Página pública do evento em HTML, para compartilhar: Open Graph para a prévia, sem script, botão que abre o app (`acessaevento://evento/<slug>`); 404 em HTML se o evento não existe (ADR 0047) |
 | `POST /eventos/:slug/inscricoes` | Inscrição e pagamento simulado; exige `Idempotency-Key` (a mesma chave nunca cobra duas vezes). Ingresso de meia-entrada exige `motivoMeia`; o documento é conferido na entrada, nunca enviado |
+| `GET /eventos/:slug/eu` | O que já existe entre a pessoa e o evento: salvo, lugar na espera, se entrou, opinião e ingresso (com até quando dá para desistir) |
+| `GET /salvos`, `PUT` e `DELETE /eventos/:slug/salvo` | Eventos salvos |
+| `PUT` e `DELETE /eventos/:slug/espera` | Entrar e sair da lista de espera; a vaga que abre fica presa um dia para quem é chamado |
+| `POST /ingressos/:id/desistir` | Devolve o ingresso e passa a vaga |
+| `POST /eventos/:slug/denuncias` | Denúncia com motivo de lista fechada; a organização não vê quem fez |
+| `PUT /eventos/:slug/opiniao` | Nota de 1 a 5 e texto, só de quem entrou |
+| `GET /avisos`, `POST /avisos/lidos` | Avisos de todos os eventos da pessoa |
+| `GET /c/:id` | Certificado em HTML, público, com endereço impossível de adivinhar |
+| `POST /organizador/eventos/:slug/abrir` | Abre as inscrições, ou pede a conferência do primeiro evento (`em_conferencia`) |
+| `POST /organizador/eventos/:slug/adiar` e `/cancelar` | Muda o dia ou cancela, com motivo, aviso e e-mail para quem tem ingresso |
+| `GET /organizador/eventos/:slug/pessoas` | Quem vai (`?q=` busca pelo nome); `POST .../pessoas/:id/reenviar` manda o caminho do ingresso |
+| `POST /organizador/ingressos/:id/devolver` | A equipe devolve o ingresso de alguém |
+| `GET /organizador/eventos/:slug/semana` | Ingressos por dia, recursos pedidos (menos de 5 vem sem número) e opiniões (a partir de 5) |
+| `/organizador/eventos/:slug/patrocinadores`, `percursos` e `retiradas` | Peças opcionais da página do evento |
 | `GET /ingressos` | Ingressos da pessoa, com o QR assinado e o primeiro check-in |
 | `GET /credenciamento/eventos` | Eventos em que a pessoa é da equipe |
 | `GET /credenciamento/:slug/pacote` | Lista do evento e chaves públicas para o leitor offline (só equipe) |
