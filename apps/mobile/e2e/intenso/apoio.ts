@@ -12,7 +12,7 @@ import { aba, campo } from '../apoio';
 
 export const PERFIL = process.env.E2E_PERFIL ?? '';
 export const CODIGO = process.env.E2E_CODIGO ?? '';
-const API = process.env.EXPO_PUBLIC_API_URL ?? '';
+const API = process.env.E2E_API ?? '';
 const REGISTRO = process.env.E2E_REGISTRO ?? join(tmpdir(), `intenso-${PERFIL}.log`);
 const PACOTE = 'br.com.ccpnexatech.acessaevento';
 const ESPERA = 20_000;

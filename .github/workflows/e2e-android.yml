@@ -319,7 +319,7 @@ jobs:
 
       - name: Combina a hora em que as cinco pessoas começam
         id: inicio
-        run: echo "inicio=$(( ($(date +%s) + 540) * 1000 ))" >> "$GITHUB_OUTPUT"
+        run: echo "inicio=$(( ($(date +%s) + 270) * 1000 ))" >> "$GITHUB_OUTPUT"
 
   intenso:
     name: ${{ matrix.perfil }}
@@ -331,7 +331,7 @@ jobs:
       matrix:
         perfil: [visitante, participante, portaria, equipe, organizacao]
     env:
-      EXPO_PUBLIC_API_URL: https://picote-api-teste.onrender.com
+      E2E_API: https://picote-api-teste.onrender.com
       E2E_PERFIL: ${{ matrix.perfil }}
       E2E_INICIO: ${{ needs.app-de-teste.outputs.inicio }}
       E2E_REGISTRO: ${{ github.workspace }}/.dev/intenso.log
@@ -378,7 +378,7 @@ jobs:
         run: |
           mkdir -p .dev && touch "$E2E_REGISTRO"
           command -v convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
-          curl -sf --retry 10 --retry-all-errors --retry-delay 10 "$EXPO_PUBLIC_API_URL/saude"
+          curl -sf --retry 10 --retry-all-errors --retry-delay 10 "$E2E_API/saude"
 
       - name: Cache do emulador (AVD e snapshot)
         id: cache-avd
