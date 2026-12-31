@@ -7,16 +7,28 @@ import { CAMPOS_EVENTO } from './consultas.ts';
 export const eventosDaVitrine = (executor: Executor, filtros: FiltrosEventos): Promise<ResumoEvento[]> =>
   executor.consultar<ResumoEvento>(
     `select ${CAMPOS_EVENTO} from evento e
-     where e.publicado and not e.demonstracao
+     where e.publicado and not e.demonstracao and e.situacao <> 'cancelado'
        and ($1::text is null or $1 = any (e.recursos_oferecidos))
        and ($2::text is null or e.tipo = $2)
        and ($3::text is null or sem_acento(e.nome || ' ' || e.local || ' ' || array_to_string(e.termos, ' '))
                                 like '%' || sem_acento($3) || '%')
      order by e.fim < current_date, e.inicio, e.nome`, [filtros.recurso, filtros.tipo, filtros.busca?.replace(/[%_\\]/g, '') ?? null]);
 
+/** Patrocinadores, percursos e retirada do kit: só aparecem quando o organizador preencheu. */
+async function pecasDoEvento(executor: Executor, eventoId: string): Promise<Pick<DetalheEvento, 'patrocinadores' | 'percursos' | 'retiradas'>> {
+  const patrocinadores = await executor.consultar<NonNullable<DetalheEvento['patrocinadores']>[number]>(
+    'select nome, nivel, site from patrocinador where evento_id = $1 order by nivel desc, nome', [eventoId]);
+  const percursos = await executor.consultar<NonNullable<DetalheEvento['percursos']>[number]>(
+    'select nome, largada, chegada, caminho from percurso where evento_id = $1 order by nome', [eventoId]);
+  const retiradas = await executor.consultar<NonNullable<DetalheEvento['retiradas']>[number]>(
+    'select lugar, quando, sem_degraus as "semDegraus" from retirada_kit where evento_id = $1 order by lugar', [eventoId]);
+  return { patrocinadores, percursos, retiradas };
+}
+
 export async function detalheDoEvento(executor: Executor, slug: string): Promise<DetalheEvento | null> {
-  const [evento] = await executor.consultar<Omit<DetalheEvento, 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
-    `select ${CAMPOS_EVENTO}, e.descricao, e.fuso from evento e where e.slug = $1`, [slug]);
+  const [evento] = await executor.consultar<Omit<DetalheEvento, 'patrocinadores' | 'percursos' | 'retiradas' | 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
+    `select ${CAMPOS_EVENTO}, e.descricao, e.fuso, e.situacao_motivo as "situacaoMotivo",
+            e.idade_minima as "idadeMinima", e.menor_com_responsavel as "menorComResponsavel" from evento e where e.slug = $1`, [slug]);
   if (!evento) return null;
   const tipos = await executor.consultar<DetalheEvento['tipos'][number]>(
     `select id, nome, descricao, preco_centavos as "precoCentavos", ocupadas >= vagas as esgotado, modalidade,
@@ -26,5 +38,6 @@ export async function detalheDoEvento(executor: Executor, slug: string): Promise
     'select titulo, inicio from atividade where evento_id = $1 and publicada order by inicio, titulo limit 4', [evento.id]);
   const [organizacao] = await executor.consultar<{ nome: string | null }>('select organizacao_do_evento($1) as nome', [evento.id]);
   const mesa = await executor.consultar<DetalheEvento['mesa'][number]>('select nome, cargo from mesa_organizadora($1)', [evento.id]);
-  return { ...evento, tipos, destaques, organizacao: organizacao?.nome ?? null, mesa };
+  const pecas = await pecasDoEvento(executor, evento.id);
+  return { ...evento, ...pecas, tipos, destaques, organizacao: organizacao?.nome ?? null, mesa };
 }

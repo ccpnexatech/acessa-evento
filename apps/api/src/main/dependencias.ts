@@ -1,4 +1,6 @@
 /** O que a raiz de composição recebe: configuração, logger e as portas de cada módulo ligado. */
+import type { DependenciasConducao } from '../modules/conducao/application/conducao.ts';
+import type { DependenciasParticipacao } from '../modules/participacao/application/participacao.ts';
 import type { Logger } from '../shared/logger.ts';
 import type { Relogio, VerificadorDependencia } from '../modules/saude/application/ports.ts';
 import type { DependenciasConta } from '../modules/conta/application/portas.ts';
@@ -37,6 +39,10 @@ export interface Dependencias {
   readonly acessos?: DependenciasAcessos;
   /** Feira, portal do expositor e contratos (ADR 0028). */
   readonly feira?: DependenciasFeira;
+  /** Salvos, espera, desistência, opinião e avisos de quem participa (ADR 0056). */
+  readonly participacao?: DependenciasParticipacao;
+  /** Abrir, adiar, cancelar e quem vai (ADR 0056). */
+  readonly conducao?: DependenciasConducao;
   /** Para testes; em produção vem de SENTRY_DSN. */
   readonly relator?: RelatorErros;
 }

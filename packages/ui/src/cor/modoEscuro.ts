@@ -11,8 +11,10 @@ export function escuro(nome: NomeChave): Cartela {
   const fundo = lch(0.16, 0.008, h);
   const superficie = lch(0.21, 0.01, h);
   const superficieSuave = lch(0.27, 0.012, h);
-  const marcaSuave = lch(0.32, 0.05, h);
-  const sobreMarcaSuave = ateContraste(0.85, 0.06, h, marcaSuave, 7, 1);
+  // A chave sem cor (tinta) vira botão quase branco no escuro (ADR 0056).
+  const neutra = c0 < 0.01;
+  const marcaSuave = lch(0.32, neutra ? c0 : 0.05, h);
+  const sobreMarcaSuave = ateContraste(0.85, neutra ? c0 : 0.06, h, marcaSuave, 7, 1);
   const status = (hs: number): readonly [string, string] => {
     const matiz = puxar(h, hs);
     const suave = lch(0.28, 0.05, matiz);
@@ -25,9 +27,9 @@ export function escuro(nome: NomeChave): Cartela {
     textoSuave: ateTodos(0.7, 0.01, h, [fundo, superficie, superficieSuave], 4.6, 1),
     borda: lch(0.33, 0.012, h),
     bordaControle: ateTodos(0.55, 0.015, h, [fundo, superficie], 3, 1),
-    marca: ateTodos(0.78, Math.min(c0, 0.14), h, [fundo, superficie, superficieSuave], 4.6, 1),
+    marca: ateTodos(neutra ? 0.94 : 0.78, Math.min(c0, 0.14), h, [fundo, superficie, superficieSuave], 4.6, 1),
     sobreMarca: fundo,
-    marcaClara: lch(0.24, 0.03, h),
+    marcaClara: lch(0.24, neutra ? c0 : 0.03, h),
     marcaSuave, sobreMarcaSuave,
     marcaForte: sobreMarcaSuave,
     destaque: lch(0.84, 0.14, matizDoDestaque(h)),

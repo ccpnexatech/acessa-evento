@@ -15,7 +15,7 @@ export function etiquetasOpenGraph(nome: string, resumo: string, capa: Capa | nu
   return [
     `<meta property="og:type" content="website">`,
     `<meta property="og:locale" content="pt_BR">`,
-    `<meta property="og:site_name" content="Acessa Evento">`,
+    `<meta property="og:site_name" content="Picote">`,
     `<meta property="og:title" content="${nome}">`,
     `<meta property="og:description" content="${resumo}">`,
     ...(capa ? [`<meta property="og:image" content="${capa.url}">`, `<meta property="og:image:alt" content="${capa.alt}">`] : []),

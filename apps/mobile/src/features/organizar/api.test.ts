@@ -22,10 +22,13 @@ describe('apiOrganizar', () => {
     expect(await servidor.api.criarOrganizacao('Coletivo')).toBe('o2');
     expect(await servidor.api.criarEvento('o2', EVENTO)).toBe('forro-2027');
     await servidor.api.completar('forro-2027', { recursosOferecidos: ['libras'] });
+    await servidor.api.criarVagas('forro-2027', 80);
     expect(servidor.chamadas.map((chamada) => `${chamada.metodo} ${chamada.caminho}`)).toEqual([
       'GET /organizador/inicio', 'POST /organizador/organizacoes', 'POST /organizador/organizacoes/o2/eventos', 'PATCH /organizador/eventos/forro-2027',
+      'POST /organizador/eventos/forro-2027/tipos-ingresso',
     ]);
     expect(servidor.chamadas[2]?.corpo).toEqual(EVENTO);
+    expect(servidor.chamadas[4]?.corpo).toEqual({ nome: 'Entrada', precoCentavos: 0, vagas: 80 });
   });
 
   it('endereço repetido tenta de novo uma vez com outro final', async () => {

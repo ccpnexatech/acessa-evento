@@ -4,7 +4,6 @@ import { Aviso, Botao, EstadoTela, Texto } from '@acessa-evento/ui';
 import { EsqueletoDaLista } from './EsqueletoDaLista';
 import { contagemDeEventos } from './vitrine';
 import { quando } from '../../shared/formato';
-import { Xilo } from '../../shared/xilo/Xilo';
 
 interface Props {
   readonly total: number | null;
@@ -17,7 +16,7 @@ interface Props {
 }
 
 export function EstadoDaVitrine({ total, salvaEm, carregando, erro, filtrando, aoLimpar, aoTentarDeNovo }: Props) {
-  if (erro) return <EstadoTela tipo="erro" titulo="Não deu para carregar" texto={erro} rotuloAcao="Tentar de novo" onAcao={aoTentarDeNovo} ilustracao={<Xilo nome="semInternet" largura={120} />} />;
+  if (erro) return <EstadoTela tipo="erro" titulo="Não deu para carregar" texto={erro} rotuloAcao="Tentar de novo" onAcao={aoTentarDeNovo} />;
   if (total === null) return carregando ? <EsqueletoDaLista /> : null;
   return (
     <>
@@ -29,7 +28,7 @@ export function EstadoDaVitrine({ total, salvaEm, carregando, erro, filtrando, a
       {total === 0 ? (
         <EstadoTela tipo="vazio" titulo={filtrando ? 'Nenhum evento com esses filtros.' : 'Nenhum evento publicado por enquanto.'}
           texto={filtrando ? 'Tire um filtro ou busque por outra palavra.' : 'Volte daqui a pouco: eventos novos aparecem aqui.'}
-          {...(filtrando ? { rotuloAcao: 'Limpar filtros', onAcao: aoLimpar } : {})} ilustracao={<Xilo nome="nadaPorAqui" largura={120} />} />
+          {...(filtrando ? { rotuloAcao: 'Limpar filtros', onAcao: aoLimpar } : {})} />
       ) : null}
     </>
   );

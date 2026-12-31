@@ -19,6 +19,7 @@ export type { Dependencias } from './dependencias.ts';
 export { identificacao } from './identificacao.ts';
 export { dependenciasConta, enviadorDeTexto } from './ligacoes/conta.ts';
 export { assinadorQr, dependenciasInscricao } from './ligacoes/inscricao.ts';
+export { dependenciasConducao, dependenciasParticipacao } from './ligacoes/picote.ts';
 export { dependenciasAcessos, dependenciasCredenciamento } from './ligacoes/portao.ts';
 export { dependenciasAssistente, dependenciasCadastros, dependenciasFeira, dependenciasOrganizacao, dependenciasProgramacao, verificadoresPadrao } from './ligacoes/modulos.ts';
 

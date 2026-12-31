@@ -4,6 +4,8 @@ export interface OrganizacaoResumo { readonly id: string; readonly nome: string;
 export interface EventoResumo {
   readonly id: string; readonly slug: string; readonly nome: string; readonly inicio: string; readonly fim: string;
   readonly publicado: boolean; readonly demonstracao: boolean; readonly organizacaoId: string; readonly papeis: readonly string[];
+  readonly tipo?: string; readonly arte?: string | null; readonly situacao?: string; readonly emConferencia?: boolean;
+  readonly confirmados?: number; readonly vagas?: number;
 }
 export interface EventoDetalhe extends EventoResumo {
   readonly local: string; readonly localId: string | null; readonly descricao: string | null; readonly fuso: string;
@@ -11,6 +13,7 @@ export interface EventoDetalhe extends EventoResumo {
   readonly feiraM2PorCredencial: number; readonly organizacao: string;
   /** Foto da capa e a descrição dela, juntas ou nenhuma (ADR 0045). */
   readonly capaUrl: string | null; readonly capaDescricao: string | null;
+  readonly idadeMinima?: number | null; readonly menorComResponsavel?: boolean; readonly horasCertificado?: number | null;
 }
 export interface ItemProntidao { readonly item: string; readonly feito: boolean; readonly quantidade: number }
 export interface ConvitePendente {

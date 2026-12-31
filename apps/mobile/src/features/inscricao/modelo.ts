@@ -1,4 +1,5 @@
 /** Tipos da inscrição (feature 02), iguais aos da API. Pedidos e motivos de meia em `vocabularioDaInscricao.ts`. */
+import type { SituacaoDoEvento } from '../../shared/evento/bilhete';
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
 
 export { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo } from '../../shared/vitrine/vocabulario';
@@ -19,6 +20,12 @@ export interface ResumoEvento {
   /** Foto da capa e o que ela mostra; vêm juntas ou nenhuma (ADR 0045). */
   readonly capaUrl?: string | null;
   readonly capaDescricao?: string | null;
+  /** A arte do ingresso e o que mudou no evento (ADR 0056). Ausentes numa API antiga. */
+  readonly arte?: string | null;
+  readonly situacao?: SituacaoDoEvento;
+  readonly inicioAnterior?: string | null;
+  readonly menorPrecoCentavos?: number | null;
+  readonly esgotado?: boolean;
 }
 
 /** A capa só aparece com descrição: quem não enxerga ouve o que a foto mostra. */
@@ -33,35 +40,5 @@ export function situacao(evento: Pick<ResumoEvento, 'inicio' | 'fim'>, hoje: str
   return 'futuro';
 }
 
-export interface TipoIngresso {
-  readonly id: string;
-  readonly nome: string;
-  readonly descricao: string | null;
-  readonly precoCentavos: number;
-  readonly esgotado: boolean;
-  /** Ausente nos eventos da v1.0.0: vale como inteira (ADR 0027). */
-  readonly modalidade?: 'inteira' | 'meia' | 'acompanhante' | 'cortesia';
-}
-
-export interface DetalheEvento extends ResumoEvento {
-  readonly descricao: string | null;
-  readonly fuso: string;
-  readonly tipos: readonly TipoIngresso[];
-  readonly destaques: readonly { readonly titulo: string; readonly inicio: string }[];
-  /** Quem organiza e quem responde por ele (A3 do design). Ausentes numa API antiga. */
-  readonly organizacao?: string | null;
-  readonly mesa?: readonly { readonly nome: string; readonly cargo: string | null }[];
-}
-
-export interface Ingresso {
-  readonly id: string;
-  readonly evento: { readonly slug: string; readonly nome: string; readonly inicio: string; readonly fim: string; readonly local: string };
-  readonly tipo: string;
-  /** Nome do crachá; null enquanto o primeiro acesso não foi concluído. */
-  readonly nome: string | null;
-  readonly emitidoEm: string;
-  /** Token assinado (ADR 0006): o QR vale sem internet. */
-  readonly qr: string;
-  /** Primeiro check-in, quando já entrou. */
-  readonly checkin: { readonly em: string; readonly portao: string } | null;
-}
+export type { DetalheEvento, TipoIngresso } from './detalheDoEvento';
+export type { Ingresso } from './ingresso';

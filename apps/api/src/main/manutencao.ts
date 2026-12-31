@@ -3,9 +3,11 @@ import type { Banco } from '../shared/db/banco.ts';
 import { rodarManutencao } from '../shared/db/manutencao.ts';
 import type { Logger } from '../shared/logger.ts';
 
-export function agendarManutencao(banco: Banco, logger: Logger): void {
+/** `avisarEspera` escreve para quem foi chamado na lista de espera desde a última hora. */
+export function agendarManutencao(banco: Banco, logger: Logger, avisarEspera: () => Promise<unknown> = () => Promise.resolve()): void {
   const manutencao = (): void => {
     rodarManutencao(banco)
+      .then(async (resultado) => { await avisarEspera(); return resultado; })
       .then((resultado) => logger.log('info', 'manutencao', { ...resultado }))
       .catch((erro: unknown) => logger.log('warn', 'manutencao_falhou', { erro: erro instanceof Error ? erro.message : String(erro) }));
   };

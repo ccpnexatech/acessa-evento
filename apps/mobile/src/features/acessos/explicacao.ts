@@ -14,7 +14,7 @@ export function explicar(resultado: Exclude<ResultadoLeitura, { tipo: 'liberado'
   if (resultado.motivo === 'vencido') return { titulo: 'QR vencido', oQueFazer: 'Peça para a pessoa abrir o app com internet e mostrar o QR de novo.' };
   if (resultado.motivo === 'outro_evento') return { titulo: 'QR de outro evento', oQueFazer: 'Confira se a pessoa abriu o ingresso deste evento.' };
   if (resultado.motivo === 'desconhecida') return { titulo: 'Fora da lista deste aparelho', oQueFazer: 'Sincronize com internet e leia de novo, ou busque pelo nome.' };
-  return { titulo: 'QR não reconhecido', oQueFazer: 'Peça o QR do Acessa Evento, ou busque a pessoa pelo nome.' };
+  return { titulo: 'QR não reconhecido', oQueFazer: 'Peça o QR do Picote, ou busque a pessoa pelo nome.' };
 }
 
 /** Busca por nome, sem acento, a partir de 2 letras; no máximo 30 resultados. */

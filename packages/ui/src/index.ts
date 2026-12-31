@@ -1,5 +1,5 @@
 /**
- * Acessa UI: o kit de interface do Acessa Evento (ADR 0039).
+ * Acessa UI: o kit de interface do Picote (ADR 0039).
  * Única fonte de cor, tipo, ícone e componente. O app não importa
  * primitivas de texto e toque do React Native: usa as peças daqui.
  *
@@ -10,6 +10,7 @@
  *   formulario/  CampoTexto, CampoBusca, CaixaMarcar, OpcaoRadio, MensagemErro
  *   estrutura/   Tela, Secao, Cartao, Linha, Divisor, Duas, NavegacaoFlutuante
  *   feedback/    Aviso, Selo, Carregando, EstadoTela, ConfirmacaoDestrutiva
+ *   evento/      Bilhete, CapaComArte (as artes do ingresso, ADR 0056)
  *   pessoas/     Avatar, Foto
  */
 
@@ -31,6 +32,7 @@ export { Tocavel, type PropsTocavel } from './componentes/base/Tocavel.tsx';
 
 // acoes/
 export { Botao, type PropsBotao } from './componentes/acoes/Botao.tsx';
+export { BotaoRedondo } from './componentes/acoes/BotaoRedondo.tsx';
 export { Chip, type PropsChip } from './componentes/acoes/Chip.tsx';
 
 // formulario/
@@ -45,6 +47,7 @@ export { Tela, type PropsTela } from './componentes/estrutura/Tela.tsx';
 export { BarraDeStatus, useMargensSeguras } from './componentes/estrutura/MargensSeguras.tsx';
 export { Secao } from './componentes/estrutura/Secao.tsx';
 export { Cartao } from './componentes/estrutura/Cartao.tsx';
+export { Bloco } from './componentes/estrutura/Bloco.tsx';
 export { Linha } from './componentes/estrutura/Linha.tsx';
 export { Divisor } from './componentes/estrutura/Divisor.tsx';
 export { Duas } from './componentes/estrutura/Duas.tsx';
@@ -60,6 +63,17 @@ export { Selo, type TomSelo } from './componentes/feedback/Selo.tsx';
 export { Carregando } from './componentes/feedback/Carregando.tsx';
 export { EstadoTela, type TipoEstado } from './componentes/feedback/EstadoTela.tsx';
 export { ConfirmacaoDestrutiva, type PropsConfirmacao } from './componentes/feedback/ConfirmacaoDestrutiva.tsx';
+
+// marca/
+export { AberturaDaMarca } from './componentes/marca/AberturaDaMarca.tsx';
+export { BotaoDaAbertura } from './componentes/marca/BotaoDaAbertura.tsx';
+
+// evento/
+export { arteDoEvento, ARTES, NOMES_DAS_ARTES, type Arte, type NomeDaArte } from './artes/artes.ts';
+export { Bilhete, type PropsBilhete } from './componentes/evento/Bilhete.tsx';
+export { Conquista } from './componentes/evento/Conquista.tsx';
+export { lugaresOcupados, Plateia } from './componentes/evento/Plateia.tsx';
+export { CapaComArte } from './componentes/evento/CapaComArte.tsx';
 
 // pessoas/
 export { Avatar, iniciais, tintaDoNome } from './componentes/pessoas/Avatar.tsx';

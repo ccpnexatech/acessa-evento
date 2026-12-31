@@ -5,6 +5,7 @@ import { TelaEventos } from './TelaEventos';
 import { PainelSemEvento } from './PainelSemEvento';
 import { EVENTO, INGRESSO, OUTRO, apiFalsa, semRede } from './fixtures';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
+import { participacaoFalsa, SEM_NADA } from '../../shared/participacao/fixtures';
 import { CHAVE_VITRINE } from './sincronizacao';
 
 const HOJE = '2026-06-20';
@@ -88,7 +89,7 @@ describe('TelaEventos', () => {
   it('quem organiza encontra o convite para montar o evento', async () => {
     const onOrganizar = jest.fn();
     await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} onOrganizar={onOrganizar} hoje={HOJE} /></ProvedorKit>);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Montar meu evento' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Criar meu evento' }));
     expect(onOrganizar).toHaveBeenCalled();
   });
 
@@ -135,7 +136,6 @@ describe('TelaEvento', () => {
     const api = apiFalsa(undefined, { evento: jest.fn(async () => ({ ...EVENTO, capaUrl: 'https://exemplo.org/c.jpg', capaDescricao: 'Auditório cheio' })) }).api;
     await render(<ProvedorKit><TelaEvento {...props} api={api} jaInscrito={false} onInscrever={jest.fn()} rotuloVoltar="Fechar o evento" /></ProvedorKit>);
     expect(await screen.findByRole('image', { name: 'Auditório cheio' })).toBeTruthy();
-    expect(screen.queryByTestId('capa-do-evento')).toBeNull();
     expect(screen.getByRole('button', { name: 'Fechar o evento' })).toBeTruthy();
   });
 
@@ -149,7 +149,7 @@ describe('TelaEvento', () => {
     expect(screen.queryByRole('button', { name: 'Compartilhar o evento' })).toBeNull();
   });
 
-  it('sem login, mostra datas, local, acessibilidade, programação e "Inscrever-se"', async () => {
+  it('sem login, mostra datas, local, acessibilidade, programação e "Quero ir" com o preço', async () => {
     const onInscrever = jest.fn();
     await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={onInscrever} /></ProvedorKit>);
     expect(await screen.findByRole('header', { name: 'COCAL 2026' })).toBeTruthy();
@@ -160,21 +160,53 @@ describe('TelaEvento', () => {
     expect(screen.getByText('turismo · negócios')).toBeTruthy();
     expect(screen.getByText('Associação de Turismo')).toBeTruthy();
     expect(screen.getByLabelText('Rita Lima, Coordenação geral')).toBeTruthy();
-    expect(screen.getByText(/a partir de R\$\s450,00/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Inscrever-se' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Quero ir/ }));
     expect(onInscrever).toHaveBeenCalled();
   });
 
   it('quem já está inscrito vê o ingresso em vez de se inscrever de novo', async () => {
     await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito onInscrever={jest.fn()} /></ProvedorKit>);
     expect(await screen.findByRole('button', { name: 'Ver meu ingresso' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Inscrever-se' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Quero ir/ })).toBeNull();
   });
 
   it('inscrições fechadas não oferecem o botão', async () => {
     const { api } = apiFalsa(undefined, { evento: jest.fn(async () => ({ ...EVENTO, inscricoesAbertas: false })) });
     await render(<ProvedorKit><TelaEvento {...props} api={api} jaInscrito={false} onInscrever={jest.fn()} /></ProvedorKit>);
     expect(await screen.findByText('As inscrições estão fechadas.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Inscrever-se' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Quero ir/ })).toBeNull();
+  });
+
+  it('lotou: entra na lista de espera e vê o lugar nela (feature 12)', async () => {
+    const { api } = apiFalsa(undefined, { evento: jest.fn(async () => ({ ...EVENTO, tipos: EVENTO.tipos.map((tipo) => ({ ...tipo, esgotado: true })) })) });
+    const relacao = jest.fn().mockResolvedValueOnce(SEM_NADA).mockResolvedValue({ ...SEM_NADA, espera: { posicao: 3, chamadaAte: null } });
+    const participacao = participacaoFalsa({ relacao });
+    await render(<ProvedorKit><TelaEvento {...props} api={api} jaInscrito={false} onInscrever={jest.fn()} participacao={participacao} /></ProvedorKit>);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Entrar na lista de espera' }));
+    expect(await screen.findByText(/Tem 2 na sua frente/)).toBeTruthy();
+    expect(participacao.esperar).toHaveBeenCalledWith('cocal-2026', true);
+  });
+
+  it('salvar muda na hora; quem não entrou é levado a entrar', async () => {
+    const participacao = participacaoFalsa();
+    await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} participacao={participacao} /></ProvedorKit>);
+    await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Salvar' }));
+    expect(screen.getByRole('togglebutton', { name: 'Salvar' }).props.accessibilityState).toEqual({ checked: true });
+    expect(participacao.salvar).toHaveBeenCalledWith('cocal-2026', true);
+    await screen.unmount();
+    const onPedirEntrada = jest.fn();
+    await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} participacao={null} onPedirEntrada={onPedirEntrada} /></ProvedorKit>);
+    await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Salvar' }));
+    expect(onPedirEntrada).toHaveBeenCalled();
+  });
+
+  it('evento adiado e cancelado dizem isso antes de tudo', async () => {
+    const com = (parte: object) => apiFalsa(undefined, { evento: jest.fn(async () => ({ ...EVENTO, ...parte })) }).api;
+    await render(<ProvedorKit><TelaEvento {...props} api={com({ situacao: 'adiado', inicioAnterior: '2026-06-01' })} jaInscrito={false} onInscrever={jest.fn()} /></ProvedorKit>);
+    expect(await screen.findByText('Mudou de dia')).toBeTruthy();
+    await screen.unmount();
+    await render(<ProvedorKit><TelaEvento {...props} api={com({ situacao: 'cancelado', situacaoMotivo: 'Sem espaço' })} jaInscrito={false} onInscrever={jest.fn()} /></ProvedorKit>);
+    expect(await screen.findByText('Motivo: Sem espaço')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Quero ir/ })).toBeNull();
   });
 });

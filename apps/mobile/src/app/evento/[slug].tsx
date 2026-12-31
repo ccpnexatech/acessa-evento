@@ -4,6 +4,7 @@ import { TelaEvento } from '../../features/inscricao/TelaEvento';
 import { apiInscricao } from '../../features/inscricao/api';
 import { useIngressosOpcional } from '../../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
+import { useParticipacao } from '../../shared/participacao/useParticipacao';
 import { compartilharEvento } from '../../shared/compartilhar/evento';
 
 /**
@@ -14,6 +15,7 @@ export function PaginaDoEvento({ slug, onVoltar, rotuloVoltar }: { slug: string;
   const { estado, requisitar, lembrarDestino } = useSessao();
   const ingressos = useIngressosOpcional();
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
+  const participacao = useParticipacao();
   const router = useRouter();
   return (
     <TelaEvento
@@ -31,6 +33,9 @@ export function PaginaDoEvento({ slug, onVoltar, rotuloVoltar }: { slug: string;
       }}
       onVerIngresso={() => router.navigate('/ingresso')}
       onVoltar={onVoltar}
+      participacao={estado.tipo === 'logado' ? participacao : null}
+      onPedirEntrada={() => { lembrarDestino(`/evento/${slug}`); router.push('/entrar'); }}
+      onDenunciar={() => (estado.tipo === 'logado' ? router.push({ pathname: '/denunciar/[slug]', params: { slug } }) : router.push('/entrar'))}
       onCompartilhar={(evento) => void compartilharEvento(evento)}
       {...(rotuloVoltar ? { rotuloVoltar } : {})}
     />

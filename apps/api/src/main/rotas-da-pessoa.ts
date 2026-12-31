@@ -6,15 +6,18 @@ import { registrarRotasCredenciamento } from '../modules/credenciamento/adapters
 import { CredenciamentoServico } from '../modules/credenciamento/application/casos-de-uso.ts';
 import { registrarRotasInscricao } from '../modules/inscricao/adapters/http/rotas-inscricao.ts';
 import { InscricaoServico } from '../modules/inscricao/application/casos-de-uso.ts';
+import { registrarRotasParticipacao } from '../modules/participacao/adapters/http/rotas-participacao.ts';
+import { ParticipacaoServico } from '../modules/participacao/application/participacao.ts';
 import { registrarRotasProgramacao } from '../modules/programacao/adapters/http/rotas-programacao.ts';
 import type { Identificacao } from '../modules/programacao/adapters/http/rotas-programacao.ts';
 import { ProgramacaoServico } from '../modules/programacao/application/casos-de-uso.ts';
 import type { Dependencias } from './dependencias.ts';
 
 export function registrarRotasDaPessoa(roteador: Roteador, dependencias: Dependencias, quem: Identificacao): void {
-  const { programacao, inscricao, credenciamento, assistente } = dependencias;
+  const { programacao, inscricao, credenciamento, assistente, participacao } = dependencias;
   if (programacao) registrarRotasProgramacao(roteador, new ProgramacaoServico(programacao), quem);
   if (inscricao) registrarRotasInscricao(roteador, new InscricaoServico(inscricao), quem);
+  if (participacao) registrarRotasParticipacao(roteador, new ParticipacaoServico(participacao), quem);
   if (credenciamento) registrarRotasCredenciamento(roteador, new CredenciamentoServico(credenciamento), quem);
   if (assistente) registrarRotasAssistente(roteador, new AssistenteServico(assistente), quem);
 }

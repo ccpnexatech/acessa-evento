@@ -4,8 +4,11 @@
  * máximo e volta ao sair; a porta `aumentarBrilho` vem da rota.
  */
 import { useEffect, useState } from 'react';
-import { AbasEmPilula, Botao, Carregando, EstadoTela, MensagemErro, Tela } from '@acessa-evento/ui';
+import { AbasEmPilula, Carregando, MensagemErro, Tela } from '@acessa-evento/ui';
+import { AcoesDoIngresso } from './AcoesDoIngresso';
+import type { CaminhosDoIngresso } from './AcoesDoIngresso';
 import { CartaoDoIngresso } from './CartaoDoIngresso';
+import { SemIngressos } from './SemIngressos';
 import { useIngressos } from './ProvedorIngressos';
 
 /** Devolve a função que restaura o brilho anterior. */
@@ -15,9 +18,10 @@ export type AumentarBrilho = () => () => void;
 interface Props {
   readonly onVerEventos: () => void;
   readonly aumentarBrilho?: AumentarBrilho;
+  readonly caminhos?: CaminhosDoIngresso;
 }
 
-export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
+export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos }: Props) {
   const { ingressos, carregando, offline } = useIngressos();
   const temQr = ingressos.length > 0;
   // Com vários ingressos, um QR por vez: o escolhido nas abas, grande e fácil de ler no portão.
@@ -30,23 +34,17 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
 
   if (carregando && !temQr) {
     return (
-      <Tela titulo="Ingresso">
+      <Tela titulo="Ingressos">
         <Carregando rotulo="Carregando seus ingressos" />
       </Tela>
     );
   }
   if (!temQr) {
-    return (
-      <Tela titulo="Ingresso">
-        {offline ? <MensagemErro tom="info" texto="Sem internet. Não conseguimos conferir seus ingressos agora." /> : null}
-        <EstadoTela tipo="vazio" titulo="Você ainda não tem ingresso." texto="Escolha um evento para se inscrever. O ingresso aparece aqui e funciona sem internet." />
-        <Botao rotulo="Ver eventos" onPress={onVerEventos} />
-      </Tela>
-    );
+    return <SemIngressos offline={offline} onVerEventos={onVerEventos} />;
   }
   const mostrado = ingressos.find((ingresso) => ingresso.id === escolhido) ?? ingressos[0];
   return (
-    <Tela titulo={ingressos.length === 1 ? 'Ingresso' : 'Ingressos'}>
+    <Tela titulo="Ingressos">
       {offline ? <MensagemErro tom="info" texto="Sem internet. Seu ingresso continua valendo." /> : null}
       {ingressos.length > 1 ? (
         <AbasEmPilula
@@ -57,6 +55,7 @@ export function TelaIngressos({ onVerEventos, aumentarBrilho }: Props) {
         />
       ) : null}
       {mostrado ? <CartaoDoIngresso key={mostrado.id} ingresso={mostrado} /> : null}
+      {mostrado && caminhos ? <AcoesDoIngresso key={`acoes-${mostrado.id}`} ingresso={mostrado} {...caminhos} /> : null}
     </Tela>
   );
 }

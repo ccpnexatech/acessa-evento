@@ -2,9 +2,9 @@
 import { Aviso } from '@acessa-evento/ui';
 import type { SituacaoDaInscricao } from './paginaDoEvento';
 
-export function AvisoDaInscricao({ situacao, nome }: { readonly situacao: SituacaoDaInscricao; readonly nome: string }) {
-  if (situacao === 'inscrito') return <Aviso tom="sucesso" titulo={`Inscrição confirmada: ${nome}`} />;
+export function AvisoDaInscricao({ situacao, nome, motivo }: { readonly situacao: SituacaoDaInscricao; readonly nome: string; readonly motivo?: string | null | undefined }) {
+  if (situacao === 'inscrito') return <Aviso tom="sucesso" titulo={`Você vai: ${nome}`} />;
+  if (situacao === 'cancelada') return <Aviso tom="erro" titulo="Este evento foi cancelado">{motivo ? `Motivo: ${motivo}` : 'Ele não vai mais acontecer.'}</Aviso>;
   if (situacao === 'fechada') return <Aviso titulo="As inscrições estão fechadas." />;
-  if (situacao === 'esgotada') return <Aviso tom="aviso" titulo="Os ingressos esgotaram." />;
   return null;
 }

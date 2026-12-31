@@ -1,6 +1,6 @@
 /** Seus dados (LGPD): baixar tudo, ler termos e privacidade, excluir a conta. */
 import { useState } from 'react';
-import { Linha, MensagemErro, Secao } from '@acessa-evento/ui';
+import { Bloco, Linha, MensagemErro, Secao } from '@acessa-evento/ui';
 import { ExclusaoDaConta } from './ExclusaoDaConta';
 import { mensagemDoErro } from './modelo';
 
@@ -30,10 +30,12 @@ export function SeusDados({ onBaixarDados, onExcluirConta, onTermos, onPrivacida
   };
   return (
     <Secao titulo="Seus dados">
-      {onBaixarDados ? <Linha icone="baixar" titulo={baixando ? 'Preparando seus dados…' : 'Baixar meus dados'} descricao="Um arquivo com tudo o que guardamos sobre você" onPress={() => void baixar()} /> : null}
-      {onTermos ? <Linha icone="documento" titulo="Termos de uso" onPress={onTermos} /> : null}
-      {onPrivacidade ? <Linha icone="cadeado" titulo="Política de privacidade" onPress={onPrivacidade} /> : null}
-      {onExcluirConta ? <Linha icone="excluir" titulo="Excluir minha conta" descricao="Apaga sua conta e seus ingressos" onPress={() => setExcluir(true)} /> : null}
+      <Bloco>
+        {onBaixarDados ? <Linha icone="baixar" titulo={baixando ? 'Preparando seus dados…' : 'Baixar meus dados'} descricao="Um arquivo com tudo o que guardamos sobre você" onPress={() => void baixar()} /> : null}
+        {onTermos ? <Linha icone="documento" titulo="Termos de uso" onPress={onTermos} /> : null}
+        {onPrivacidade ? <Linha icone="cadeado" titulo="Política de privacidade" onPress={onPrivacidade} /> : null}
+        {onExcluirConta ? <Linha icone="excluir" titulo="Excluir minha conta" descricao="Apaga sua conta e seus ingressos" onPress={() => setExcluir(true)} /> : null}
+      </Bloco>
       <MensagemErro texto={erro} />
       {onExcluirConta ? <ExclusaoDaConta visivel={excluir} onExcluirConta={onExcluirConta} aoFechar={() => setExcluir(false)} /> : null}
     </Secao>

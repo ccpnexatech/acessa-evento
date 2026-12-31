@@ -50,6 +50,6 @@ for (const tema of temas) {
 
 test('paleta: nome desconhecido cai no padrão do app', () => {
   assert.equal(corDaPaleta('light', 'azul').fundo, '#1d4ed8');
-  assert.deepEqual(corDaPaleta('light', '#ff0000'), paleta.light.petroleo);
+  assert.deepEqual(corDaPaleta('light', '#ff0000'), paleta.light.tinta);
   assert.deepEqual(corDaPaleta('dark', undefined, 'grafite'), paleta.dark.grafite);
 });

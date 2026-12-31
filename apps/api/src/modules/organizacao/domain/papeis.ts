@@ -34,7 +34,7 @@ export function textoDoConvite(convite: Convite): { assunto: string; texto: stri
       `Você foi convidado para a equipe de ${onde}.`,
       `Papéis: ${convite.papeis.map((papel) => NOMES_DOS_PAPEIS[papel] ?? papel).join(', ')}.`,
       '',
-      'Para aceitar, entre no Acessa Evento com este mesmo e-mail. O convite aparece assim que você entrar e vale por 14 dias.',
+      'Para aceitar, entre no Picote com este mesmo e-mail. O convite aparece assim que você entrar e vale por 14 dias.',
       'Se você não esperava este convite, ignore este e-mail. Nada acontece sem o seu aceite.',
     ].join('\n'),
   };

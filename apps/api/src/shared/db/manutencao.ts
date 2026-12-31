@@ -11,10 +11,11 @@ export interface ResultadoManutencao {
   readonly meia: number;
   readonly reservas: number;
   readonly registrosAcesso: number;
+  readonly esperas: number;
 }
 
 export async function rodarManutencao(banco: Banco): Promise<ResultadoManutencao> {
   const [linha] = await banco.transacao({}, (executor) => executor.consultar<ResultadoManutencao>(
-    'select expurgar_acessibilidade() as acessibilidade, expurgar_meia() as meia, liberar_reservas_vencidas() as reservas, expurgar_registros_acesso() as "registrosAcesso"'));
-  return linha ?? { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0 };
+    'select expurgar_acessibilidade() as acessibilidade, expurgar_meia() as meia, liberar_reservas_vencidas() as reservas, expurgar_registros_acesso() as "registrosAcesso", vencer_esperas() as esperas'));
+  return linha ?? { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0, esperas: 0 };
 }

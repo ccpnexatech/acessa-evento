@@ -32,7 +32,7 @@ describe('termos e privacidade', () => {
   });
 
   it('a versão é a mesma que a API exige', () => {
-    expect(VERSAO_TERMOS).toBe('2026-12-20');
+    expect(VERSAO_TERMOS).toBe('2026-12-31');
   });
 
   it('a página web repete os textos do app', () => {

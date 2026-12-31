@@ -15,7 +15,7 @@ export function assuntoECorpo(codigo: string): { assunto: string; texto: string;
   const codigoEscapado = escapar(codigo);
   const soletrado = escapar(codigo.split('').join(' '));
   return {
-    assunto: `${codigo} é o seu código de verificação do Acessa Evento`,
+    assunto: `${codigo} é o seu código de verificação do Picote`,
     texto: [
       `Seu código de verificação é: ${codigo}`,
       '',

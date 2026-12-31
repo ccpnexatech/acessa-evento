@@ -36,9 +36,8 @@ jobs:
     permissions:
       contents: read
     env:
-      # Embutidas no bundle no build. Sem a variável do repositório, o APK abre,
-      # mas não fala com API nenhuma (o resumo do job avisa).
-      EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA }}
+      # Embutidas no bundle no build. Sem a variável do repositório, vale a API de produção.
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL_PUBLICA || 'https://acessa-evento-api-06r3.onrender.com' }}
       EXPO_PUBLIC_EVENTO: ${{ vars.EVENTO_PUBLICO || 'simulacao-2026' }}
       EXPO_PUBLIC_CONTROLADOR: ${{ vars.CONTROLADOR }}
       EXPO_PUBLIC_CONTATO_PRIVACIDADE: ${{ vars.CONTATO_PRIVACIDADE }}
@@ -137,4 +136,4 @@ jobs:
         run: |
           gh release create "$TAG" ./*.apk ./*.sha256 \
             --repo "$REPO" --verify-tag --prerelease --generate-notes \
-            --title "Acessa Evento $TAG (preview)"
+            --title "Picote $TAG (preview)"

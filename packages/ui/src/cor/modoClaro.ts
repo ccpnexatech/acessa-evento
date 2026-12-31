@@ -8,26 +8,28 @@ import { hexParaLch, lch } from './oklch.ts';
 
 export function claro(nome: NomeChave): Cartela {
   const { l: l0, c: c0, h } = hexParaLch(chaves[nome]);
-  const fundo = lch(0.975, 0.004, h);
+  // Chave quase sem cor (tinta) não ganha fundo colorido: a cor da tela vem da arte do evento (ADR 0056).
+  const neutra = c0 < 0.01;
+  const fundo = neutra ? '#f4f4f6' : lch(0.975, 0.004, h);
   const superficie = '#ffffff';
-  const superficieSuave = lch(0.935, 0.008, h);
-  const marcaSuave = lch(0.93, 0.04, h);
+  const superficieSuave = neutra ? '#e9e9ed' : lch(0.935, 0.008, h);
+  const marcaSuave = neutra ? superficieSuave : lch(0.93, 0.04, h);
   const sobreMarcaSuave = ateContraste(0.38, Math.min(c0, 0.08), h, marcaSuave, 7);
   const status = (hs: number): readonly [string, string] => {
     const matiz = puxar(h, hs);
     const suave = lch(0.95, 0.04, matiz);
     return [ateTodos(0.55, 0.14, matiz, [superficieSuave, suave], 4.6, -1), suave];
   };
-  const texto = lch(0.18, 0.012, h);
+  const texto = neutra ? chaves[nome] : lch(0.18, 0.012, h);
   return {
     chave: nome, modo: 'claro',
     fundo, superficie, superficieSuave, texto,
     textoSuave: ateTodos(0.5, 0.012, h, [superficieSuave, fundo], 4.6, -1),
-    borda: lch(0.9, 0.01, h),
+    borda: neutra ? '#dcdce1' : lch(0.9, 0.01, h),
     bordaControle: ateTodos(0.6, 0.015, h, [fundo, superficie], 3, -1),
     marca: ateTodos(l0, c0, h, [fundo, superficie, superficieSuave], 4.6, -1),
     sobreMarca: '#ffffff',
-    marcaClara: lch(0.965, 0.02, h),
+    marcaClara: neutra ? fundo : lch(0.965, 0.02, h),
     marcaSuave, sobreMarcaSuave,
     marcaForte: ateTodos(Math.min(l0, 0.4) - 0.04, c0, h, ['#ffffff', marcaSuave], 7, -1),
     destaque: lch(0.8, 0.16, matizDoDestaque(h)),

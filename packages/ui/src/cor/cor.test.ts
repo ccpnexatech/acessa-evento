@@ -38,7 +38,7 @@ for (const modo of modos) {
   // No alto contraste toda marca fica quase preta (10:1 no branco): a legibilidade
   // vence a identidade, então ali basta não serem idênticas.
   const minimo = modo === 'alto-contraste' ? 0.02 : 0.05;
-  test(`${modo}: as 8 marcas não se confundem entre si`, () => {
+  test(`${modo}: as 9 marcas não se confundem entre si`, () => {
     for (const a of nomesDasChaves) {
       for (const b of nomesDasChaves) {
         if (a >= b) continue;

@@ -87,7 +87,7 @@ describe('ProvedorKit', () => {
   it('chave fora da paleta cai na padrão', async () => {
     const Mostra = () => <Texto>{useTema().chave}</Texto>;
     await com(<Mostra />, 'light', { chave: '#FF00FF' });
-    expect(screen.getByText('petroleo')).toBeTruthy();
+    expect(screen.getByText('tinta')).toBeTruthy();
   });
 });
 
@@ -230,7 +230,7 @@ describe('peças de escolha e estado', () => {
 
   it('selo de tinta usa a cor própria da tinta', async () => {
     await com(<Selo rotulo="Trilha 2" tom={2} />);
-    expect(estilo(screen.getByText('Trilha 2')).color).toBe(gerarCartela('petroleo', 'claro').tintas[1].texto);
+    expect(estilo(screen.getByText('Trilha 2')).color).toBe(gerarCartela('tinta', 'claro').tintas[1].texto);
   });
 });
 

@@ -33,13 +33,9 @@ from (select (now() at time zone 'America/Fortaleza')::date as hoje) h, (values
 ) as v (slug, nome, de, ate, local, tipo, descricao, recursos, termos)
 on conflict (slug) do update set inicio = excluded.inicio, fim = excluded.fim, tipo = excluded.tipo, termos = excluded.termos;
 
-insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ocupadas, ordem, modalidade)
-select e.id, t.nome, t.descricao, t.preco, 500, 0, t.ordem, t.modalidade
-from evento e, (values
-  ('Inteira', 'Entrada para todos os dias.', 4000, 1, 'inteira'),
-  ('Meia-entrada', 'Para quem tem direito por lei. O documento é conferido na entrada.', 2000, 2, 'meia')
-) as t (nome, descricao, preco, ordem, modalidade)
-where e.slug in ('forro-acessivel-2027', 'feira-inclusao-2027', 'festival-cinema-acessivel', 'dev-nordeste-2027')
+insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ocupadas, ordem)
+select e.id, 'Entrada', 'Entrada para todos os dias.', 0, 500, 0, 1
+from evento e where e.slug in ('forro-acessivel-2027', 'feira-inclusao-2027', 'festival-cinema-acessivel', 'dev-nordeste-2027')
 on conflict (evento_id, nome) do nothing;
 
 insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ocupadas, ordem)

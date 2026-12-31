@@ -6,10 +6,12 @@ import { dependenciasConta } from './conta.ts';
 import { assinadorQr, dependenciasInscricao } from './inscricao.ts';
 import { dependenciasAssistente, dependenciasCadastros, dependenciasFeira, dependenciasOrganizacao, dependenciasProgramacao } from './modulos.ts';
 import { dependenciasAcessos, dependenciasCredenciamento } from './portao.ts';
+import { dependenciasConducao, dependenciasParticipacao } from './picote.ts';
 
 export function modulosDoBanco(banco: Banco, config: ConfigBanco, logger: Logger) {
   const conta = dependenciasConta(banco, config, logger);
   const assinador = assinadorQr(config, logger);
+  const participacao = dependenciasParticipacao(banco, conta, config, logger);
   return {
     conta,
     programacao: dependenciasProgramacao(banco),
@@ -19,6 +21,8 @@ export function modulosDoBanco(banco: Banco, config: ConfigBanco, logger: Logger
     cadastros: dependenciasCadastros(banco, conta),
     feira: dependenciasFeira(banco, conta, config, logger),
     acessos: dependenciasAcessos(banco, conta, assinador),
+    participacao,
+    conducao: dependenciasConducao(banco, participacao),
     organizacao: dependenciasOrganizacao(banco, conta, config, logger),
   };
 }

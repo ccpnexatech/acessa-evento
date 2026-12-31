@@ -121,7 +121,7 @@ test('link de compartilhar: página pública com prévia, botão para o app e 40
   assert.match(html, /<meta property="og:title" content="COCAL 2026">/);
   assert.match(html, /og:description" content="1 a 3 de julho de 2026 · F · Com intérprete de libras"/);
   assert.doesNotMatch(html, /og:image/);
-  assert.match(html, /href="acessaevento:\/\/evento\/cocal-2026">Abrir no app Acessa Evento</);
+  assert.match(html, /href="acessaevento:\/\/evento\/cocal-2026">Abrir no app Picote</);
   assert.doesNotMatch(html, /<script/i);
   for (const caminho of ['/e/nao-existe', '/e/SLUG%20RUIM']) {
     const n = await fetch(`${base}${caminho}`);

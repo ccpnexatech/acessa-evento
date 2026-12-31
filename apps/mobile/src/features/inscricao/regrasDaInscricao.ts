@@ -7,11 +7,20 @@ import type { TipoIngresso } from './modelo';
 
 export type Passo = 'ingresso' | 'acessibilidade' | 'pagamento';
 
-export const PASSOS: readonly { readonly id: Passo; readonly nome: string }[] = [
+const PASSOS: readonly { readonly id: Passo; readonly nome: string }[] = [
   { id: 'ingresso', nome: 'Ingresso' },
   { id: 'acessibilidade', nome: 'Acessibilidade' },
   { id: 'pagamento', nome: 'Pagamento' },
 ];
+
+/** Com um tipo de ingresso só, ele já vem escolhido. */
+export const unicoTipo = (tipos: readonly TipoIngresso[]): TipoIngresso | undefined => (tipos.length === 1 && !tipos[0]?.esgotado ? tipos[0] : undefined);
+
+/** Ingresso de graça pula o pagamento. */
+export const passosDe = (tipo: TipoIngresso | null): typeof PASSOS => (tipo?.precoCentavos === 0 ? PASSOS.slice(0, 2) : PASSOS);
+
+/** "Marina, você vai!": só o primeiro nome, como quem chama. */
+export const fraseDaConquista = (nome: string | null): string => (nome?.trim() ? `${nome.trim().split(/\s+/)[0]}, você vai!` : 'Você vai!');
 
 export const ehMeia = (tipo: TipoIngresso | null): boolean => tipo?.modalidade === 'meia';
 

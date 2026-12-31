@@ -43,6 +43,15 @@ import { TelaHoje } from '../features/areas/TelaHoje';
 import { TelaPortal } from '../features/areas/TelaPortal';
 import { apiFalsaAreas } from '../features/areas/fixtures';
 import { FluxoBoasVindas } from '../features/abertura/FluxoBoasVindas';
+import { conducaoFalsa, RODA } from '../features/conducao/fixtures';
+import { TelaDaConducao } from '../features/conducao/TelaDaConducao';
+import { TelaMeusEventos } from '../features/conducao/TelaMeusEventos';
+import { TelaPainel } from '../features/conducao/TelaPainel';
+import { TelaInscricaoConfirmada } from '../features/inscricao/TelaInscricaoConfirmada';
+import { TelaAvisos } from '../features/participacao/TelaAvisos';
+import { TelaDenunciar } from '../features/participacao/TelaDenunciar';
+import { TelaDesistir } from '../features/participacao/TelaDesistir';
+import { participacaoFalsa, SEM_NADA } from '../shared/participacao/fixtures';
 import { FluxoOrganizar } from '../features/organizar/FluxoOrganizar';
 import { TelaCapa } from '../features/organizar/TelaCapa';
 import type { ApiMontar } from '../features/organizar/api';
@@ -54,7 +63,7 @@ const apiOrganizarFalsa: ApiMontar = {
   organizacoes: async () => [],
   criarOrganizacao: async () => 'o1',
   criarEvento: async (_organizacaoId, novoEvento) => novoEvento.slug,
-  completar: async () => undefined,
+  completar: async () => undefined, criarVagas: async () => undefined,
 };
 
 const AGENDA: Agenda = {
@@ -142,7 +151,7 @@ const CASOS: readonly Caso[] = [
     montar: () => <TelaEventos api={apiFalsa(undefined, { eventos: jest.fn(async () => []) }).api} onAbrir={jest.fn()} hoje="2026-06-20" />,
     preparar: () => screen.findByText('Nenhum evento publicado por enquanto.'),
   },
-  { tela: 'Página do evento', montar: () => <TelaEvento slug="cocal-2026" api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} onVerIngresso={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Inscrever-se' }) },
+  { tela: 'Página do evento', montar: () => <TelaEvento slug="cocal-2026" api={apiFalsa().api} jaInscrito={false} onInscrever={jest.fn()} onVerIngresso={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: /^Quero ir/ }) },
   {
     tela: 'Escolha do ingresso',
     montar: () => <FluxoInscricao evento={EVENTO} api={apiFalsa().api} gerarChave={() => 'chave'} onConcluido={jest.fn()} onVerIngresso={jest.fn()} onCancelar={jest.fn()} />,
@@ -218,14 +227,23 @@ const CASOS: readonly Caso[] = [
       await screen.findByRole('header', { name: 'O que o app pede, e por quê' });
     },
   },
+  { tela: 'Avisos', montar: () => <TelaAvisos api={participacaoFalsa({ avisos: jest.fn(async () => [{ id: 'a1', titulo: 'Mudou de dia', corpo: 'Agora é 31/01.', urgente: true, publicadoEm: '2027-01-02T12:00:00Z', lido: false, evento: { slug: 'sarau', nome: 'Sarau' } }]) })} onAbrir={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: /^Novo/ }) },
+  { tela: 'Não posso ir', montar: () => <TelaDesistir evento={INGRESSO.evento} api={participacaoFalsa({ relacao: jest.fn(async () => ({ ...SEM_NADA, ingresso: { id: 'i1', desistirAte: '2026-07-03', valorCentavos: 0, certificado: false } })) })} onDesistiu={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Devolver o ingresso' }) },
+  { tela: 'Denunciar', montar: () => <TelaDenunciar slug="sarau" api={participacaoFalsa()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('radio', { name: 'É ofensivo' }) },
+  { tela: 'Você vai', montar: () => <TelaInscricaoConfirmada ingresso={INGRESSO} onVerIngresso={jest.fn()} />, preparar: () => screen.findByRole('header', { name: 'Caio, você vai!' }) },
+  { tela: 'Meus eventos', montar: () => <TelaMeusEventos api={conducaoFalsa()} hoje="2027-01-10" onAbrir={jest.fn()} onCriar={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: /^Roda de Libras/ }) },
+  { tela: 'Painel do evento', montar: () => <TelaPainel evento={RODA} api={conducaoFalsa()} hoje="2027-01-10" onMudou={jest.fn()} onIr={jest.fn()} onVerPagina={jest.fn()} onChegouODia={jest.fn()} onFoto={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Abrir inscrições' }) },
+  ...(['pecas', 'pessoas', 'numeros', 'mudar', 'arte', 'avisos', 'idade'] as const).map((tela): Caso => ({
+    tela: `Painel: ${tela}`,
+    montar: () => <TelaDaConducao tela={tela} evento={RODA} api={conducaoFalsa()} onMudou={jest.fn()} onIr={jest.fn()} onCompartilhar={jest.fn()} onVoltar={jest.fn()} />,
+    preparar: async () => (tela === 'numeros' ? screen.findByText('Menos de 5') : tela === 'pessoas' ? screen.findByRole('button', { name: /^Bia/ }) : screen.findAllByRole('header')),
+  })),
   {
     tela: 'Montar meu evento',
     montar: () => <FluxoOrganizar api={apiOrganizarFalsa} onPainel={jest.fn()} onSair={jest.fn()} hoje="2026-12-20" />,
     preparar: async () => {
-      await fireEvent.changeText(await screen.findByLabelText('Nome da organização'), 'Coletivo');
-      await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-      await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-      await screen.findByText('Escolha uma categoria.');
+      await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
+      await screen.findByText('Escolha que tipo de evento é.');
     },
   },
   {

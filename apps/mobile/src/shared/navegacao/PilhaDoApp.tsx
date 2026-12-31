@@ -19,6 +19,14 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="portal/[id]" />
         <Stack.Screen name="organizar" />
         <Stack.Screen name="boas-vindas" />
+        <Stack.Screen name="avisos" />
+        <Stack.Screen name="salvos" />
+        <Stack.Screen name="desistir/[slug]" />
+        <Stack.Screen name="denunciar/[slug]" />
+        <Stack.Screen name="opiniao/[slug]" />
+        <Stack.Screen name="meus-eventos" />
+        <Stack.Screen name="conduzir/[slug]/index" />
+        <Stack.Screen name="conduzir/[slug]/[tela]" />
       </Stack.Protected>
       <Stack.Protected guard={!logado}>
         <Stack.Screen name="entrar" />

@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { xilos } from '@acessa-evento/xilos';
 import { ProvedorKit } from '@acessa-evento/ui';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { lerInteresses } from '../../shared/vitrine/interesses';
@@ -16,10 +15,10 @@ const montar = async (extra: { rever?: boolean } = {}) => {
 };
 
 describe('FluxoBoasVindas', () => {
-  it('abre com a gravura descrita e deixa entrar ou explorar direto', async () => {
+  it('abre com a marca na página inteira e deixa entrar ou explorar direto', async () => {
     const { onEntrar, onExplorar } = await montar();
-    expect(screen.getByRole('image', { name: xilos.boasVindas.alt })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Entrar ou criar conta' }));
+    expect(screen.getByRole('image', { name: 'Picote' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Já tenho conta' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ver eventos sem entrar' }));
     expect([onEntrar.mock.calls.length, onExplorar.mock.calls.length]).toEqual([1, 1]);
   });

@@ -1,19 +1,18 @@
 import { render, screen } from '@testing-library/react-native';
-import { cores } from '@acessa-evento/tokens';
 import { xilos } from '@acessa-evento/xilos';
-import { ProvedorKit } from '@acessa-evento/ui';
+import { gerarCartela, ProvedorKit } from '@acessa-evento/ui';
 import { NOMES_DE_XILO, Xilo } from './Xilo';
 
 describe('Xilo', () => {
   it('peça que informa leva o texto alternativo do manifesto e a tinta do tema', async () => {
     await render(<ProvedorKit><Xilo nome="boasVindas" largura={240} /></ProvedorKit>);
     const imagem = screen.getByRole('image', { name: xilos.boasVindas.alt });
-    expect(imagem).toHaveStyle({ width: 240, height: 240, tintColor: cores.light.primary600 });
+    expect(imagem).toHaveStyle({ width: 240, height: 240, tintColor: gerarCartela('tinta', 'claro').marca });
   });
 
   it('muda de tinta com o tema e aceita uma cor própria', async () => {
     const tela = await render(<ProvedorKit altoContraste><Xilo nome="semInternet" largura={100} /></ProvedorKit>);
-    expect(screen.getByRole('image')).toHaveStyle({ tintColor: cores['alto-contraste'].primary600 });
+    expect(screen.getByRole('image')).toHaveStyle({ tintColor: gerarCartela('tinta', 'alto-contraste').marca });
     await tela.unmount();
     await render(<ProvedorKit><Xilo nome="simboloAviso" largura={24} cor="#123456" /></ProvedorKit>);
     expect(screen.getByRole('image')).toHaveStyle({ tintColor: '#123456' });

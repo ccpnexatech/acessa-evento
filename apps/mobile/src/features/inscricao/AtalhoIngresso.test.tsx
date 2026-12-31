@@ -6,8 +6,8 @@ import { INGRESSO } from './fixtures';
 it('ingresso no topo com "Mostrar QR"', async () => {
   const onMostrar = jest.fn();
   await render(<ProvedorKit><AtalhoIngresso ingresso={INGRESSO} onMostrar={onMostrar} /></ProvedorKit>);
-  expect(screen.getByText('Seu ingresso')).toBeTruthy();
-  expect(screen.getByText('Congressista')).toBeTruthy();
+  expect(screen.getByRole('image', { name: /^COCAL 2026/ })).toBeTruthy();
+  expect(screen.getByText(/^Congressista/)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Mostrar QR' }));
   expect(onMostrar).toHaveBeenCalled();
 });

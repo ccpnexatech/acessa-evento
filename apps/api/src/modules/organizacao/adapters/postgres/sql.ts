@@ -7,13 +7,16 @@ export const MENSAGENS = {
 } as const;
 
 export const RESUMO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-DD') as inicio, to_char(e.fim, 'YYYY-MM-DD') as fim,
-  e.publicado, e.demonstracao, e.organizacao_id as "organizacaoId", meus_papeis(e.id) as papeis`;
+  e.publicado, e.demonstracao, e.tipo, e.arte, e.situacao, e.conferencia_pedida_em is not null and e.conferido_em is null as "emConferencia",
+  (select count(*)::int from ingresso i where i.evento_id = e.id and i.cancelado_em is null) as confirmados,
+  (select coalesce(sum(t.vagas), 0)::int from tipo_ingresso t where t.evento_id = e.id) as vagas, e.organizacao_id as "organizacaoId", meus_papeis(e.id) as papeis`;
 
 export const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
   nome: 'nome', inicio: 'inicio', fim: 'fim', local: 'local', localId: 'local_id', descricao: 'descricao',
   inscricoesAbertas: 'inscricoes_abertas', recursosOferecidos: 'recursos_oferecidos', publicado: 'publicado',
   feiraM2PorCredencial: 'feira_m2_por_credencial', slug: 'slug', demonstracao: 'demonstracao',
   tipo: 'tipo', termos: 'termos', capaUrl: 'capa_url', capaDescricao: 'capa_descricao',
+  arte: 'arte', idadeMinima: 'idade_minima', menorComResponsavel: 'menor_com_responsavel', horasCertificado: 'horas_certificado',
 };
 
 /** O tema como o banco guarda, em snake_case. */

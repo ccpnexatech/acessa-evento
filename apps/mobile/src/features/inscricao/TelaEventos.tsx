@@ -2,8 +2,9 @@
  * Explorar (A2 do design): busca, categorias, filtros de acessibilidade e os
  * eventos em seções. Aberta sem login; a navegação chega por callback.
  */
+import type { ReactNode } from 'react';
 import { Keyboard } from 'react-native';
-import { Paragrafo, Tela } from '@acessa-evento/ui';
+import { Tela } from '@acessa-evento/ui';
 import type { ApiInscricao } from './api';
 import { ChamadaParaOrganizar } from './ChamadaParaOrganizar';
 import { EstadoDaVitrine } from './EstadoDaVitrine';
@@ -29,11 +30,13 @@ interface Props {
   /** Evento aberto ao lado da lista, no dobrável aberto (ADR 0045): o cartão fica marcado. */
   readonly selecionado?: string;
   readonly cofre?: Cofre;
+  /** Ação no canto do topo (salvos). */
+  readonly acao?: ReactNode;
   /** Eventos em que a pessoa já tem ingresso: aparecem primeiro, em "Seus eventos". */
   readonly seusEventos?: readonly Ingresso['evento'][];
 }
 
-export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre, seusEventos = [] }: Props) {
+export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre, acao, seusEventos = [] }: Props) {
   const vitrine = useVitrine(api, cofre);
   const puxar = usePuxar(vitrine.recarregar, vitrine.carregando);
   const onAbrir = (slug: string) => {
@@ -42,8 +45,7 @@ export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses
   };
   const eventos = vitrine.erro ? null : vitrine.eventos;
   return (
-    <Tela titulo="Eventos" sobretitulo="Explorar" {...(vitrine.eventos ? puxar : {})}>
-      <Paragrafo secundario>Shows, cursos, feiras e congressos com a acessibilidade dita antes de você chegar.</Paragrafo>
+    <Tela titulo="Eventos" acao={acao} {...(vitrine.eventos ? puxar : {})}>
       {vitrine.filtrando ? null : <SeusEventos eventos={seusEventos} aoAbrir={onAbrir} />}
       <FiltrosDaVitrine texto={vitrine.texto} tipo={vitrine.tipo} recurso={vitrine.recurso} aoBuscar={vitrine.setTexto} aoEscolherTipo={vitrine.setTipo} aoEscolherRecurso={vitrine.setRecurso} />
       <EstadoDaVitrine total={eventos?.length ?? null} salvaEm={vitrine.salvaEm} carregando={vitrine.carregando} erro={vitrine.erro} filtrando={vitrine.filtrando} aoLimpar={vitrine.limpar} aoTentarDeNovo={vitrine.recarregar} />

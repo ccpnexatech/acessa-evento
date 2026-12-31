@@ -8,24 +8,18 @@ Funcionalidade: Organização, equipe e convites
     Dado que a "Sociedade Cearense de Anestesiologia" é uma organização
     E eu sou dona dessa organização
 
-  Cenário: Criar a organização no primeiro acesso
-    Dado que acabei de entrar e não faço parte de nenhuma organização
-    Quando escolho "Montar meu evento" e informo o nome da organização
-    Então a organização é criada e eu sou a dona
-    E vejo o começo de "Montar meu evento"
+  Cenário: Criar um evento em quatro perguntas
+    Dado que entrei no app e nunca organizei um evento
+    Quando toco em "Criar meu evento"
+    E respondo o nome, o dia, o lugar e quantas pessoas cabem
+    Então o ingresso do evento se preenche a cada resposta
+    E o evento é criado em rascunho, no nome de quem organiza, e só a equipe vê
 
-  Cenário: Montar meu evento em 3 passos pelo app
-    Dado que entrei no app
-    Quando toco em "Montar meu evento" no Perfil ou em "Explorar"
-    E informo quem organiza, o nome, a categoria, as datas, o local, a acessibilidade e os termos-chave
-    Então o evento é criado em rascunho, só a equipe vê
-    E posso abrir o painel do evento
-
-  Cenário: Montar meu evento sem ter entrado
+  Cenário: Criar um evento sem ter entrado
     Dado que não estou logado
-    Quando toco em "Montar meu evento" em "Explorar"
+    Quando toco em "Criar meu evento" em "Eventos"
     Então entro com o código por e-mail
-    E volto direto para "Montar meu evento"
+    E volto direto para "Meus eventos"
 
   Cenário: Datas erradas não passam
     Quando informo o último dia antes do primeiro
@@ -93,14 +87,6 @@ Funcionalidade: Organização, equipe e convites
     Quando abro "Convidar pessoa"
     Então cada papel é uma caixa de seleção com nome e uma frase dizendo o que ele permite
     E, ao enviar, ouço "Convite enviado para bia@exemplo.com.br"
-
-  Cenário: Pôr a foto da capa ao montar o evento
-    Dado que estou no passo 3 de "Montar meu evento"
-    Quando colo o endereço https de uma foto sem dizer o que ela mostra
-    Então vejo "Diga o que a foto mostra" e o evento ainda não é criado
-    Quando escrevo "Poeta lendo cordel no palco" em "O que a foto mostra"
-    Então vejo a prévia da foto
-    E ao criar o evento, a foto e a descrição vão juntas
 
   Cenário: Trocar a foto da capa de um evento já criado
     Dado que administro um evento

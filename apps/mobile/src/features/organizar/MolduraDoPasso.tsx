@@ -1,29 +1,36 @@
-/** Moldura dos passos de "Montar meu evento": título, "passo N de 3", voltar e rodapé. */
+/** Uma pergunta por vez, com o ingresso se preenchendo em cima (ADR 0056). */
 import type { ReactNode } from 'react';
-import { Tela } from '@acessa-evento/ui';
-import type { Erros } from './validacao';
+import { Bilhete, Botao, MensagemErro, Tela } from '@acessa-evento/ui';
+import { bilheteDoRascunho } from './bilheteDoRascunho';
 import type { RascunhoEvento } from './modelo';
+import type { Erros } from './validacao';
 
 export interface PropsPasso {
   readonly rascunho: RascunhoEvento;
   readonly erros: Erros;
   readonly mudar: (parte: Partial<RascunhoEvento>) => void;
-  readonly onVoltar: () => void;
-  readonly onContinuar: () => void;
 }
 
 interface Props {
-  readonly titulo: string;
+  readonly pergunta: string;
   readonly passo: number;
+  readonly total: number;
+  readonly rascunho: RascunhoEvento;
+  readonly acao: string;
+  readonly enviando: boolean;
+  readonly erro: string | null;
+  readonly onContinuar: () => void;
   readonly onVoltar: () => void;
-  readonly rodape: ReactNode;
   readonly children: ReactNode;
 }
 
-export function MolduraDoPasso({ titulo, passo, onVoltar, rodape, children }: Props) {
+export function MolduraDoPasso({ pergunta, passo, total, rascunho, acao, enviando, erro, onContinuar, onVoltar, children }: Props) {
+  const rodape = <Botao rotulo={acao} rotuloCarregando="Criando…" carregando={enviando} onPress={onContinuar} />;
   return (
-    <Tela titulo={titulo} sobretitulo={`Montar meu evento, passo ${passo} de 3`} largura="formulario" voltar={onVoltar} rodape={rodape}>
+    <Tela titulo={pergunta} sobretitulo={`Pergunta ${passo} de ${total}`} largura="formulario" voltar={onVoltar} {...(passo === 1 ? { rotuloVoltar: 'Fechar' } : {})} rodape={rodape}>
+      <Bilhete {...bilheteDoRascunho(rascunho)} />
       {children}
+      <MensagemErro texto={erro} />
     </Tela>
   );
 }

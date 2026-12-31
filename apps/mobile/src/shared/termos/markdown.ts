@@ -7,7 +7,7 @@ export function paraMarkdown(doc: Documento): string {
   return `## ${doc.titulo}\n\nVersão de ${dia}/${mes}/${ano}.\n\n${corpo}`;
 }
 
-export const CABECALHO_WEB = `# Termos de uso e Política de privacidade do Acessa Evento
+export const CABECALHO_WEB = `# Termos de uso e Política de privacidade do Picote
 
 Esta página repete, palavra por palavra, os textos que o app mostra. Ela é gerada pelo teste \`apps/mobile/src/shared/termos/textos.test.ts\`; não edite à mão.
 

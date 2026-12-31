@@ -38,6 +38,7 @@ before(async () => {
   const { corpo: evento } = await app.pedir<{ id: string }>('POST', `/organizador/organizacoes/${org.id}/eventos`, ana,
     { nome: 'Jornada 2027', slug: 'jornada-2027', inicio: '2027-03-01', fim: '2027-03-03', local: 'Fortaleza' });
   eventoId = evento.id;
+  await app.dono("update evento set conferido_em = now() where slug = 'jornada-2027'");
   await app.pedir('PATCH', EV, ana, { publicado: true, inscricoesAbertas: true });
   const convite = await app.pedir<{ id: string }>('POST', `${EV}/convites`, ana, { email: 'gil@exemplo.com.br', papeis: ['credenciamento'] });
   await app.pedir('POST', `/convites/${convite.corpo.id}/aceitar`, gil);
@@ -194,9 +195,9 @@ test('avisos chegam a quem tem credencial da categoria, na hora marcada; a expor
 
 test('manutenção: libera reserva vencida e apaga declaração de meia fora do prazo', async () => {
   const { rodarManutencao } = await import('../../src/shared/db/manutencao.ts');
-  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0 });
+  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 0, reservas: 0, registrosAcesso: 0, esperas: 0 });
   await app.dono('update elegibilidade_meia set apagar_apos = current_date - 1');
-  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 1, reservas: 0, registrosAcesso: 0 });
+  assert.deepEqual(await rodarManutencao(app.banco), { acessibilidade: 0, meia: 1, reservas: 0, registrosAcesso: 0, esperas: 0 });
 });
 
 test('auditoria do controle de acesso não guarda e-mail nem motivo de meia-entrada', async () => {

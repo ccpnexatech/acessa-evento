@@ -13,7 +13,7 @@
 insert into evento (slug, nome, inicio, fim, local, fuso, publicado, tema, descricao, inscricoes_abertas, recursos_oferecidos)
 select
   'simulacao-2026',
-  'Simulação Acessa Evento',
+  'Simulação Picote',
   (now() at time zone 'America/Fortaleza')::date - 30,
   (now() at time zone 'America/Fortaleza')::date + 60,
   'Espaço de testes, Fortaleza',

@@ -1,5 +1,5 @@
 /** Passo 3: resumo, forma de pagamento e, no cartão, o número. Ambiente de teste. */
-import type { ReactNode } from 'react';
+import type { TopoDoPasso } from './topoDoPasso';
 import { View } from 'react-native';
 import { Botao, CampoTexto, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
 import { ResumoDoPedido } from './ResumoDoPedido';
@@ -8,7 +8,7 @@ import type { TipoIngresso } from './modelo';
 import { reais } from '../../shared/formato';
 
 interface Props {
-  readonly cabecalho: ReactNode;
+  readonly topo: TopoDoPasso;
   readonly tipo: TipoIngresso | null;
   readonly recursos: number;
   readonly metodo: Metodo;
@@ -20,11 +20,10 @@ interface Props {
   readonly aoPagar: () => void;
 }
 
-export function EtapaPagamento({ cabecalho, tipo, recursos, metodo, cartao, erro, enviando, aoTrocarMetodo, aoDigitarCartao, aoPagar }: Props) {
+export function EtapaPagamento({ topo, tipo, recursos, metodo, cartao, erro, enviando, aoTrocarMetodo, aoDigitarCartao, aoPagar }: Props) {
   const rotulo = metodo === 'pix' ? 'Gerar código Pix' : `Pagar ${tipo ? reais(tipo.precoCentavos) : ''}`;
   return (
-    <Tela titulo="Pagamento" rodape={<Botao rotulo={rotulo} rotuloCarregando="Processando…" carregando={enviando} onPress={aoPagar} />}>
-      {cabecalho}
+    <Tela {...topo} titulo="Pagamento" rodape={<Botao rotulo={rotulo} rotuloCarregando="Processando…" carregando={enviando} onPress={aoPagar} />}>
       <MensagemErro tom="info" texto="Ambiente de teste. Nenhum dinheiro é cobrado." />
       <ResumoDoPedido tipo={tipo} recursos={recursos} />
       <View accessibilityRole="radiogroup" accessibilityLabel="Forma de pagamento" className="gap-2">

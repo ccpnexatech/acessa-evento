@@ -52,6 +52,7 @@ test('início do evento: checklist de prontidão começa vazio e acompanha o que
   const local = await app.pedir<{ id: string }>('POST', `/organizador/organizacoes/${orgA}/locais`, ana, { nome: 'Centro de Eventos' });
   await app.pedir('POST', `${EV}/zonas`, ana, { nome: 'Área geral', aberta: true });
   await app.pedir('POST', `${EV}/pontos-leitura`, ana, { nome: 'Portão 1' });
+  await app.dono("update evento set conferido_em = now() where slug = 'jornada-2027'");
   const alterar = await app.pedir('PATCH', EV, ana, {
     localId: local.corpo.id, recursosOferecidos: ['libras', 'acesso_sem_degraus'], publicado: true,
     tema: { corPrimaria: 'petroleo', corDestaque: 'laranja', fonte: 'legivel', arredondamento: 'suave' },

@@ -11,7 +11,7 @@ describe('TelaPerfil', () => {
     expect(vibrar.props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(vibrar);
     expect(screen.getByRole('checkbox', { name: 'Vibrar de leve ao tocar' }).props.accessibilityState).toMatchObject({ checked: false });
-    await fireEvent.press(screen.getByRole('button', { name: 'Montar meu evento' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Meus eventos' }));
     await fireEvent.press(screen.getByRole('button', { name: /^Rever as boas-vindas/ }));
     expect([onOrganizar.mock.calls.length, onBoasVindas.mock.calls.length]).toEqual([1, 1]);
   });

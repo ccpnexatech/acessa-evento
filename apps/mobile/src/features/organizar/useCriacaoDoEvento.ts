@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import type { ApiMontar } from './api';
 import type { OrganizacaoMinha, RascunhoEvento } from './modelo';
-import { complementoDoEvento, mensagemDaFalhaAoCriar, novoEvento } from './pedido';
+import { mensagemDaFalhaAoCriar, novoEvento } from './pedido';
 
 interface Ganchos {
   /** A organização nova já existe mesmo se o evento falhar: entra na lista para a próxima tentativa. */
@@ -26,8 +26,11 @@ export function useCriacaoDoEvento(api: ApiMontar, { aoCriarOrganizacao, aoCriar
       const organizacaoId = rascunho.organizacaoId ?? await api.criarOrganizacao(nomeOrganizacao);
       if (!rascunho.organizacaoId) aoCriarOrganizacao({ id: organizacaoId, nome: nomeOrganizacao, papeis: ['dono'] });
       const slug = await api.criarEvento(organizacaoId, evento);
-      const complemento = complementoDoEvento(rascunho);
-      if (complemento) await api.completar(slug, complemento);
+      // O evento já existe: se uma destas falhar, tentar tudo de novo criaria outro. O painel mostra o que faltou.
+      await Promise.allSettled([
+        rascunho.recursos.length ? api.completar(slug, { recursosOferecidos: rascunho.recursos }) : undefined,
+        api.criarVagas(slug, Number(rascunho.vagas)),
+      ]);
       aoCriar(slug);
     } catch (falha) {
       setErroEnvio(mensagemDaFalhaAoCriar(falha));

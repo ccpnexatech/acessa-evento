@@ -5,7 +5,7 @@ import type { IngressoSalvo, Pedido, StatusPedido } from '../../domain/inscricao
 import { CAMPOS_PEDIDO, ingressoDoPedido } from './consultas.ts';
 
 export async function reservarPedido(executor: Executor, pessoaId: string, reserva: NovaReserva): Promise<Pedido | 'esgotado'> {
-  const [{ reservou } = { reservou: false }] = await executor.consultar<{ reservou: boolean }>('select reservar_vaga($1) as reservou', [reserva.tipoIngressoId]);
+  const [{ reservou } = { reservou: false }] = await executor.consultar<{ reservou: boolean }>('select usar_chamada($1) or reservar_vaga($1) as reservou', [reserva.tipoIngressoId]);
   if (!reservou) return 'esgotado' as const;
   const [pedido] = await executor.consultar<Pedido>(
     `insert into pedido (pessoa_id, evento_id, tipo_ingresso_id, valor_centavos, metodo, chave_idempotencia, cartao_final)
