@@ -48,7 +48,7 @@ export async function dia(volta: number): Promise<void> {
   await acao('ver o ingresso sem internet', async () => {
     try {
       rede(false); await device.launchApp({ newInstance: true }); await irParaAba('ingressos');
-      await ver('Funciona sem internet', 40_000); await ver(/^Sem internet\..*/);
+      await ver('Funciona sem internet', 40_000); await aoTopo(); await ver(/^Sem internet\..*/);
     } finally { rede(true); await pausa(8_000); }
   });
   await acao('devolver o ingresso', async () => { await abrir(`desistir/${CORRIDA}`); await tocar('Devolver o ingresso'); await ver('A sua vaga vai para outra pessoa'); await tocar('Concluir'); });

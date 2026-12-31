@@ -1,6 +1,6 @@
 /** Davi trabalha na entrada: procura gente, confere documento, libera, perde a internet e envia depois. */
 import { rede } from '../apoio';
-import { abrir, acao, entrar, escrever, existe, naoVer, pausa, permitirCamera, marcar, tocar, ver } from './apoio';
+import { abrir, acao, aoTopo, entrar, escrever, existe, naoVer, pausa, permitirCamera, marcar, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
 const NOMES = ['ana', 'silva', 'bruno', 'lima', 'carlos', 'costa', 'daniela', 'rocha', 'elisa', 'melo', 'felipe', 'maia', 'gabriela', 'dias', 'hugo', 'gomes', 'ivan', 'torres', 'jose', 'viana', 'karine', 'pinheiro', 'leandro', 'ramos', 'marcos', 'sousa', 'natalia', 'barros', 'paulo', 'freitas', 'renata', 'alencar', 'samuel', 'brito', 'tiago', 'cruz', 'vicente', 'leite', 'wesley', 'moura'];
@@ -16,6 +16,7 @@ const jaDentro = /^[^,]+, Entrada, já entrou.*/;
 async function escolher(quem: RegExp, partida: number): Promise<void> {
   await tocar('Buscar pelo nome');
   for (let tentativa = 0; tentativa < NOMES.length; tentativa += 1) {
+    await aoTopo();
     await escrever('Nome do participante', NOMES[(partida + tentativa) % NOMES.length] ?? 'silva');
     if (await ver(quem, 2_500).then(() => true, () => false)) return marcar(quem);
   }
