@@ -22,7 +22,7 @@ export interface Protecao {
 }
 
 export interface Aleatorio {
-  codigoSeisDigitos(): string;
+  codigoSeisDigitos(email: string): string;
   /** Token de sessão com pelo menos 256 bits de entropia. */
   token(): string;
   uuid(): string;

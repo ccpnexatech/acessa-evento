@@ -6,7 +6,7 @@ import type { DependenciasConta } from '../../modules/conta/application/portas.t
 import { auditoriaPostgres, registrosAcessoPostgres, repositorioCodigos, repositorioPessoas, repositorioSessoes } from '../../modules/conta/adapters/postgres/repositorios.ts';
 import { enviadorDeCodigo, enviadorDesenvolvimento, enviarPeloBrevo, enviarPelaResend } from '../../modules/conta/adapters/email.ts';
 import type { EnviarTexto } from '../../modules/conta/adapters/email.ts';
-import { aleatorioSeguro } from '../../modules/conta/adapters/aleatorio.ts';
+import { aleatorioComCodigoDeTeste, aleatorioSeguro } from '../../modules/conta/adapters/aleatorio.ts';
 import type { ConfigBanco } from '../config.ts';
 
 /** Liga as portas do módulo conta às implementações reais (Postgres, e-mail, node:crypto). */
@@ -18,7 +18,7 @@ export function dependenciasConta(banco: Banco, config: ConfigBanco, logger: Log
     auditoria: auditoriaPostgres(banco),
     email: config.email.provedor === 'dev' ? enviadorDesenvolvimento(logger) : enviadorDeCodigo(enviadorDeTexto(config, logger)),
     protecao: new CifradorAesGcm(config.chaves),
-    aleatorio: aleatorioSeguro,
+    aleatorio: config.codigoDeTeste ? aleatorioComCodigoDeTeste(config.codigoDeTeste) : aleatorioSeguro,
     relogio: { agora: () => new Date() },
     registros: registrosAcessoPostgres(banco),
   };

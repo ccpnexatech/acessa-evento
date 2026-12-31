@@ -13,6 +13,7 @@ Para testar telas e casos de uso com volume é preciso ter muitos eventos, ingre
 - O comando exige `AMBIENTE=teste` e recusa um banco que tenha qualquer conta que não seja de exemplo.
 - O banco de teste é uma cópia separada, com chaves próprias. As chaves de produção não são usadas nele.
 - Nomes, organizações, números e opiniões são inventados. Os e-mails usam o domínio reservado `exemplo.invalid`, que não recebe mensagem.
+- As contas de exemplo entram com o código fixo de `CODIGO_DE_TESTE`, já que não recebem e-mail. A API não sobe com essa variável fora de `AMBIENTE=teste`, e o código só vale para o domínio `exemplo.invalid`.
 
 ## Consequências
 

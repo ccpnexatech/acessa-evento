@@ -16,6 +16,8 @@ export interface ConfigBanco {
   readonly url: string;
   readonly chaves: Chaves;
   readonly email: ConfigEmail;
+  /** Código de entrada das contas de exemplo; só existe com AMBIENTE=teste (ADR 0057). */
+  readonly codigoDeTeste?: string;
   /** Chave Ed25519 que assina o QR dos ingressos. Fora de produção, sem ela, a API gera uma temporária. */
   readonly qr?: ConfigQr;
 }

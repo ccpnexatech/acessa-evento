@@ -1,6 +1,7 @@
 /** O banco e o que vem com ele (chaves de cifra, e-mail e QR), e as origens de CORS. */
 import { lerChaves } from '../shared/cripto/aes-gcm.ts';
 import type { Chaves } from '../shared/cripto/aes-gcm.ts';
+import { lerCodigoDeTeste } from './config-codigo-de-teste.ts';
 import { lerEmail } from './config-email.ts';
 import { lerQr } from './config-protecao.ts';
 import type { Ambiente, ConfigBanco, Variaveis } from './config-tipos.ts';
@@ -31,5 +32,6 @@ export function lerBanco(env: Variaveis, ambiente: Ambiente, erros: string[]): C
   const email = lerEmail(env, ambiente, erros);
   const qr = lerQr(env, ambiente, erros);
   if (!chaves || !email) return undefined;
-  return qr ? { url, chaves, email, qr } : { url, chaves, email };
+  const codigoDeTeste = lerCodigoDeTeste(env, ambiente, erros);
+  return { url, chaves, email, ...(qr ? { qr } : {}), ...(codigoDeTeste ? { codigoDeTeste } : {}) };
 }

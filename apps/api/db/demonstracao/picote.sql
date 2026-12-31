@@ -1,7 +1,7 @@
 -- Banco de TESTE do Picote: 30 eventos fictícios de 2025 a 2027, com gente, entradas,
 -- opiniões, avisos e lista de espera. Nunca rodar em produção: quem chama confere
 -- (src/main/demonstracao.ts). Nomes, organizações e números são inventados.
--- Contas para entrar: 1 = organiza, 2 = participa, 3 = portaria (e-mails em demonstracao.ts).
+-- Contas para entrar: 1 = organiza, 2 = participa, 3 = portaria, 4 = equipe de programação e avisos (e-mails em demonstracao.ts).
 do $$
 declare
   nomes text[] := string_to_array('Ana,Antônio,Aline,André,Beatriz,Bruno,Camila,Carlos,Cícera,Cláudio,Daniela,Diego,Edilene,Eduardo,Elisa,Emanuel,Fabiana,Felipe,Francisca,Francisco,Gabriela,Geovane,Helena,Hugo,Ingrid,Ivan,Janaína,João,Jéssica,José,Karine,Kauã,Larissa,Leandro,Letícia,Lucas,Luciana,Luiz,Maria,Marcos,Mariana,Mateus,Natália,Nilton,Patrícia,Paulo,Raíssa,Rafael,Renata,Rodrigo,Sabrina,Samuel,Sílvia,Tiago,Vanessa,Vicente,Vitória,Wesley,Yasmin,Zilda', ',');
@@ -17,7 +17,7 @@ begin
 
   insert into pessoa (id, email_cifrado, email_hash, nome_cracha, criada_em)
   select md5('demo-pessoa-' || n)::uuid, '\x00', sha256(convert_to('demonstracao:' || n, 'UTF8')),
-         case n when 1 then 'Rita Alencar' when 2 then 'Marina Alves' when 3 then 'Davi Moura'
+         case n when 1 then 'Rita Alencar' when 2 then 'Marina Alves' when 3 then 'Davi Moura' when 4 then 'Lia Torres'
            else nomes[1 + floor(random() * array_length(nomes, 1))] || ' ' || sobrenomes[1 + floor(random() * array_length(sobrenomes, 1))] end,
          timestamptz '2025-01-10' + random() * interval '700 days'
   from generate_series(1, 2400) n;
@@ -74,7 +74,8 @@ begin
             case when ev.slug like 'maratona%' then 16 end, ev.slug like 'maratona%', least(now(), ev.inicio) - interval '70 days')
     returning id into alvo;
     insert into membro_organizacao (evento_id, pessoa_id, papel) values
-      (alvo, md5('demo-pessoa-1')::uuid, 'admin'), (alvo, md5('demo-pessoa-3')::uuid, 'credenciamento') on conflict do nothing;
+      (alvo, md5('demo-pessoa-1')::uuid, 'admin'), (alvo, md5('demo-pessoa-3')::uuid, 'credenciamento'),
+      (alvo, md5('demo-pessoa-4')::uuid, 'conteudo'), (alvo, md5('demo-pessoa-4')::uuid, 'comunicacao') on conflict do nothing;
 
     -- Ingressos: a meia existe onde há preço; no resto, um tipo só.
     insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ordem) values

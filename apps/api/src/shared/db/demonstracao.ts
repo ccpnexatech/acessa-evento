@@ -7,7 +7,7 @@ import type { CifradorAesGcm } from '../cripto/aes-gcm.ts';
 const CONTEXTO_EMAIL = 'pessoa.email';
 const ARQUIVO = fileURLToPath(new URL('../../../db/demonstracao/picote.sql', import.meta.url));
 /** A posição na lista é o número da pessoa no arquivo .sql. */
-export const CONTAS_DE_EXEMPLO = ['organiza@exemplo.invalid', 'participa@exemplo.invalid', 'portaria@exemplo.invalid'] as const;
+export const CONTAS_DE_EXEMPLO = ['organiza@exemplo.invalid', 'participa@exemplo.invalid', 'portaria@exemplo.invalid', 'equipe@exemplo.invalid'] as const;
 
 async function recusarGenteDeVerdade(cliente: ClientBase): Promise<void> {
   const { rows: [conta] } = await cliente.query<{ total: number }>(

@@ -64,7 +64,7 @@ test('em desenvolvimento, o código vai para o log com o e-mail mascarado', asyn
 });
 
 test('o aleatório seguro gera códigos de 6 dígitos e tokens de 256 bits', () => {
-  assert.match(aleatorioSeguro.codigoSeisDigitos(), /^\d{6}$/);
+  assert.match(aleatorioSeguro.codigoSeisDigitos('p@x.com.br'), /^\d{6}$/);
   assert.equal(Buffer.from(aleatorioSeguro.token(), 'base64url').length, 32);
   assert.notEqual(aleatorioSeguro.uuid(), aleatorioSeguro.uuid());
 });
