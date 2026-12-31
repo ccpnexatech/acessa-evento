@@ -13,17 +13,12 @@ export interface RascunhoEvento {
   readonly fim: string;
   readonly local: string;
   readonly recursos: readonly RecursoEvento[];
-  /** Separados por vírgula, como a pessoa digita. */
-  readonly termos: string;
-  readonly descricao: string;
-  /** Foto da capa (opcional): endereço https e o que ela mostra, sempre juntos (ADR 0045). */
-  readonly capaUrl: string;
-  readonly capaDescricao: string;
+  /** Só dígitos, como a pessoa digita. */
+  readonly vagas: string;
 }
 
 export const RASCUNHO_VAZIO: RascunhoEvento = {
-  organizacaoId: null, nomeOrganizacao: '', nome: '', tipo: null, inicio: '', fim: '', local: '', recursos: [], termos: '', descricao: '',
-  capaUrl: '', capaDescricao: '',
+  organizacaoId: null, nomeOrganizacao: '', nome: '', tipo: null, inicio: '', fim: '', local: '', recursos: [], vagas: '',
 };
 
 /** Só quem é dono ou admin cria evento na organização. */

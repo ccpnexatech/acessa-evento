@@ -1,6 +1,6 @@
 import { RASCUNHO_VAZIO, podeCriarEm } from './modelo';
-import { dataIso, mascaraData, slugDoNome, termosDoTexto } from './campos';
-import { errosDaOrganizacao, errosDoEvento } from './validacao';
+import { dataIso, mascaraData, slugDoNome } from './campos';
+import { errosDaOrganizacao, errosDasVagas, errosDoEvento } from './validacao';
 import { capaDoRascunho, errosDaCapa } from './capa';
 
 describe('montar meu evento', () => {
@@ -18,11 +18,6 @@ describe('montar meu evento', () => {
     expect(slugDoNome('***', '2027')).toBe('evento-2027');
   });
 
-  it('termos seguem as regras da API', () => {
-    expect(termosDoTexto('Forró, forró, a, pé de serra ,  xote')).toEqual(['forró', 'pé de serra', 'xote']);
-    expect(termosDoTexto('a1,b2,c3,d4,e5,f6,g7,h8,i9')).toHaveLength(8);
-  });
-
   it('só dono ou admin cria evento na organização', () => {
     expect(podeCriarEm({ id: 'o', nome: 'X', papeis: ['admin'] })).toBe(true);
     expect(podeCriarEm({ id: 'o', nome: 'X', papeis: ['credenciamento'] })).toBe(false);
@@ -30,8 +25,9 @@ describe('montar meu evento', () => {
 
   it('diz o que falta em texto, campo a campo', () => {
     expect(errosDaOrganizacao(RASCUNHO_VAZIO)).toEqual({ nomeOrganizacao: expect.any(String) });
+    expect(errosDasVagas({ ...RASCUNHO_VAZIO, vagas: '0' }).vagas).toMatch(/quantas pessoas/);
     expect(errosDaOrganizacao({ ...RASCUNHO_VAZIO, organizacaoId: 'o1' })).toEqual({});
-    expect(Object.keys(errosDoEvento(RASCUNHO_VAZIO, '2026-12-20')).sort()).toEqual(['fim', 'inicio', 'local', 'nome', 'tipo']);
+    expect(Object.keys(errosDoEvento(RASCUNHO_VAZIO, '2026-12-20')).sort()).toEqual(['inicio', 'local', 'nome', 'tipo']);
     const ok = { ...RASCUNHO_VAZIO, nome: 'Forró', tipo: 'show' as const, inicio: '10/01/2027', fim: '11/01/2027', local: 'Fortaleza' };
     expect(errosDoEvento(ok, '2026-12-20')).toEqual({});
     expect(errosDoEvento({ ...ok, fim: '09/01/2027' }, '2026-12-20').fim).toMatch(/depois/);
@@ -39,11 +35,11 @@ describe('montar meu evento', () => {
   });
 
   it('capa: endereço https e descrição sempre juntos, como a API (ADR 0045)', () => {
-    const rascunho = { ...RASCUNHO_VAZIO, capaUrl: ' https://exemplo.org/capa.jpg ', capaDescricao: ' Palco com bandeirolas ' };
-    expect(errosDaCapa(RASCUNHO_VAZIO)).toEqual({});
+    const rascunho = { capaUrl: ' https://exemplo.org/capa.jpg ', capaDescricao: ' Palco com bandeirolas ' };
+    expect(errosDaCapa({ capaUrl: '', capaDescricao: '' })).toEqual({});
     expect(errosDaCapa(rascunho)).toEqual({});
     expect(capaDoRascunho(rascunho)).toEqual({ capaUrl: 'https://exemplo.org/capa.jpg', capaDescricao: 'Palco com bandeirolas' });
-    expect(capaDoRascunho(RASCUNHO_VAZIO)).toBeNull();
+    expect(capaDoRascunho({ capaUrl: '', capaDescricao: '' })).toBeNull();
     expect(errosDaCapa({ ...rascunho, capaUrl: 'http://exemplo.org/a.jpg' }).capaUrl).toMatch(/https/);
     expect(errosDaCapa({ ...rascunho, capaUrl: '' }).capaUrl).toMatch(/apague a descrição/);
     expect(errosDaCapa({ ...rascunho, capaDescricao: 'foto' }).capaDescricao).toMatch(/Quem não enxerga/);

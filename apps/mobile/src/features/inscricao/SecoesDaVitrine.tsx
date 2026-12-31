@@ -4,6 +4,7 @@ import { Texto, Titulo } from '@acessa-evento/ui';
 import { CartaoEvento } from './CartaoEvento';
 import { GrupoDoMes } from './GrupoDoMes';
 import { agruparPorMes } from './agrupamentoPorMes';
+import { situacao } from './modelo';
 import type { SecoesDaVitrine as Secoes } from './vitrine';
 
 interface Props {
@@ -18,7 +19,7 @@ export function SecoesDaVitrine({ secoes: { destaque, paraVoce, resto }, hoje, s
     <>
       {destaque ? (
         <View className="gap-3">
-          <Titulo nivel="secao">Em destaque</Titulo>
+          <Titulo nivel="secao">{situacao(destaque, hoje) === 'agora' ? 'Hoje' : 'Em destaque'}</Titulo>
           <CartaoEvento evento={destaque} hoje={hoje} destaque selecionado={selecionado === destaque.slug} onAbrir={() => aoAbrir(destaque.slug)} />
         </View>
       ) : null}

@@ -39,7 +39,7 @@ export const MARCA_PADRAO = 'acessa-evento';
 export const MARCAS: Readonly<Record<string, Marca>> = {
   'acessa-evento': {
     id: 'acessa-evento',
-    nome: 'Acessa Evento',
+    nome: 'Picote',
     pacote: 'br.com.ccpnexatech.acessaevento',
     esquema: 'acessaevento',
     // A marca original usa os ícones que já estavam em assets/.
@@ -48,7 +48,7 @@ export const MARCAS: Readonly<Record<string, Marca>> = {
       frente: './assets/android-icon-foreground.png',
       fundo: './assets/android-icon-background.png',
       monocromatico: './assets/android-icon-monochrome.png',
-      corFundo: '#E6F4FE',
+      corFundo: '#4A0F2E',
     },
   },
   'feira-viva': {

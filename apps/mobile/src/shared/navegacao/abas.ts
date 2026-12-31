@@ -7,11 +7,11 @@ export interface Aba {
   readonly central?: boolean;
 }
 
-/** As abas do app, na ordem do rodapé. O Ingresso é a ação central (ADR 0049). */
+/** As abas do app, na ordem do rodapé: o dia, a procura, o que é da pessoa e ela (ADR 0056). */
 export const abas: readonly Aba[] = [
-  { rota: 'index', rotulo: 'Agenda', icone: 'agenda' },
-  { rota: 'explorar', rotulo: 'Explorar', icone: 'explorar' },
-  { rota: 'ingresso', rotulo: 'Ingresso', icone: 'ingresso', central: true },
+  { rota: 'index', rotulo: 'Hoje', icone: 'hora' },
+  { rota: 'explorar', rotulo: 'Eventos', icone: 'agenda' },
+  { rota: 'ingresso', rotulo: 'Ingressos', icone: 'ingresso' },
   { rota: 'perfil', rotulo: 'Perfil', icone: 'pessoa' },
 ];
 

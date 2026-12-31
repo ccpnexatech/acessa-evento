@@ -22,13 +22,3 @@ export function slugDoNome(nome: string, ano: string): string {
   const base = semAcento(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
   return base.includes(ano) ? base : `${base || 'evento'}-${ano}`;
 }
-
-/** Mesmas regras da API (organizacao.ts): até 8 termos, de 2 a 30 letras, sem repetir. */
-export function termosDoTexto(texto: string): string[] {
-  const vistos = new Set<string>();
-  for (const parte of texto.split(',')) {
-    const limpo = parte.trim().toLocaleLowerCase('pt-BR');
-    if (limpo.length >= 2 && limpo.length <= 30) vistos.add(limpo);
-  }
-  return [...vistos].slice(0, 8);
-}

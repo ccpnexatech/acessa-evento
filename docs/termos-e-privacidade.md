@@ -1,4 +1,4 @@
-# Termos de uso e Política de privacidade do Acessa Evento
+# Termos de uso e Política de privacidade do Picote
 
 Esta página repete, palavra por palavra, os textos que o app mostra. Ela é gerada pelo teste `apps/mobile/src/shared/termos/textos.test.ts`; não edite à mão.
 
@@ -11,11 +11,11 @@ Saem a conta, os ingressos, as inscrições e os pedidos de acessibilidade. Os r
 
 ## Termos de uso
 
-Versão de 20/12/2026.
+Versão de 31/12/2026.
 
 ### Quem somos
 
-O Acessa Evento é operado pela empresa que publica o app na loja. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.
+O Picote é operado pela empresa que publica o app na loja. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.
 
 Cada evento tem uma organização própria. Ela é quem vende o ingresso e responde pela programação, pelos preços e pelos recursos oferecidos.
 
@@ -32,6 +32,8 @@ Para criar uma conta é preciso ter 18 anos ou a autorização de quem é respon
 Antes de pagar você vê o preço final, que é o valor cobrado.
 
 Comprou pelo app, pode desistir em até 7 dias depois da compra e recebe todo o valor de volta, pela mesma forma de pagamento (Código de Defesa do Consumidor, art. 49).
+
+Ingresso de graça você devolve no próprio app, em "Não posso ir", até o evento acabar. A vaga passa para outra pessoa.
 
 Depois desse prazo, vale a política de cancelamento do evento. Para desistir ou pedir reembolso, escreva pelo e-mail de contato da página do app na loja.
 
@@ -55,7 +57,7 @@ Se algo importante mudar, o app mostra a versão nova e pede o seu aceite antes 
 
 ## Política de privacidade
 
-Versão de 20/12/2026.
+Versão de 31/12/2026.
 
 ### Quem cuida dos seus dados
 
@@ -70,6 +72,8 @@ O encarregado de dados atende pelo e-mail de contato da página do app na loja. 
 Conta: e-mail e nome do crachá, para você entrar e ser reconhecido no evento. Base legal: execução do contrato.
 
 Ingressos, compras e entradas no evento (portão e horário), para emitir e conferir o ingresso. Base legal: execução do contrato e obrigação legal fiscal.
+
+O que você faz com os eventos: salvar, entrar na lista de espera, devolver o ingresso, ler avisos e dar opinião. Base legal: execução do contrato. Denúncias, para a nossa equipe conferir, sem dizer a quem organiza quem denunciou. Base legal: legítimo interesse.
 
 Erros técnicos do app, sem e-mail nem token, para corrigir falhas. Base legal: legítimo interesse.
 
@@ -89,7 +93,7 @@ Quem trabalha na divulgação do evento não vê pedidos de acessibilidade nem m
 
 ### Com quem compartilhamos
 
-Com a organização do evento em que você se inscreveu.
+Com a organização do evento em que você se inscreveu: ela vê o seu nome, o seu ingresso e se você entrou. A opinião chega a ela sem o seu nome. O certificado é uma página com endereço secreto: só abre para quem recebe o endereço de você.
 
 Com os serviços que mantêm o app no ar: Render (servidor), Neon sobre a Amazon Web Services (banco de dados), Brevo (envio do código por e-mail) e Sentry (erros técnicos).
 
@@ -107,7 +111,7 @@ O resto sai quando você exclui a conta.
 
 ### Seus direitos
 
-Em Ajuda, a qualquer momento: baixar todos os seus dados e excluir a sua conta.
+No Perfil, a qualquer momento: baixar todos os seus dados e excluir a sua conta.
 
 Também pelo e-mail de contato da página do app na loja: confirmar o que guardamos, corrigir um dado, saber com quem compartilhamos, retirar o consentimento de um pedido de acessibilidade e pedir que ele seja apagado antes do prazo.
 

@@ -7,8 +7,8 @@ export function ChamadaParaOrganizar({ onOrganizar }: { readonly onOrganizar: ()
     <Cartao>
       <Xilo nome="faixaBandeirolas" largura="cheia" maxima={280} decorativa />
       <Titulo nivel="cartao">Vai organizar um evento?</Titulo>
-      <Paragrafo secundario>Monte o seu em poucos passos, com inscrição, ingresso que funciona sem internet e acessibilidade desde o começo.</Paragrafo>
-      <Botao variante="secundario" icone="organizar" rotulo="Montar meu evento" onPress={onOrganizar} />
+      <Paragrafo secundario>São quatro perguntas, e o ingresso já nasce pronto.</Paragrafo>
+      <Botao variante="secundario" icone="organizar" rotulo="Criar meu evento" onPress={onOrganizar} />
     </Cartao>
   );
 }

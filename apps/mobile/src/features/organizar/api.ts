@@ -1,29 +1,12 @@
 /** Chamadas de "Montar meu evento" (docs/api.md, área do organizador). A capa fica em `apiDaCapa.ts`. */
 import { ErroApi } from '../../shared/api/cliente';
 import type { Requisitor } from '../../shared/api/cliente';
-import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
 import { apiDaCapa } from './apiDaCapa';
 import type { ApiDaCapa } from './apiDaCapa';
 import type { OrganizacaoMinha } from './modelo';
+import type { ApiMontar } from './portas';
 
-export interface NovoEvento {
-  readonly nome: string;
-  readonly slug: string;
-  readonly inicio: string;
-  readonly fim: string;
-  readonly local: string;
-  readonly tipo: TipoEvento;
-  readonly termos: readonly string[];
-}
-
-/** O que "Montar meu evento" usa. */
-export interface ApiMontar {
-  organizacoes(): Promise<OrganizacaoMinha[]>;
-  criarOrganizacao(nome: string): Promise<string>;
-  /** Cria em rascunho. Se o endereço já existir, tenta uma vez com um final diferente. */
-  criarEvento(organizacaoId: string, evento: NovoEvento): Promise<string>;
-  completar(slug: string, dados: { recursosOferecidos: readonly RecursoEvento[]; descricao?: string; capaUrl?: string; capaDescricao?: string }): Promise<void>;
-}
+export type { ApiMontar, NovoEvento } from './portas';
 
 export type ApiOrganizar = ApiMontar & ApiDaCapa;
 
@@ -51,6 +34,9 @@ export function apiOrganizar(requisitar: Requisitor, sufixo: () => string = sufi
     },
     async completar(slug, dados) {
       await requisitar('PATCH', `/organizador/eventos/${encodeURIComponent(slug)}`, { corpo: dados });
+    },
+    async criarVagas(slug, vagas) {
+      await requisitar('POST', `/organizador/eventos/${encodeURIComponent(slug)}/tipos-ingresso`, { corpo: { nome: 'Entrada', precoCentavos: 0, vagas } });
     },
     ...apiDaCapa(requisitar),
   };

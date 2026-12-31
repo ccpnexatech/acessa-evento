@@ -33,7 +33,7 @@ export interface Responsavel {
   readonly contato?: string | undefined;
 }
 
-export const VERSAO_TERMOS = '2026-12-20';
+export const VERSAO_TERMOS = '2026-12-31';
 
 export const operadoPor = (empresa: Responsavel) => (empresa.controlador ? `por ${empresa.controlador}` : 'pela empresa que publica o app na loja');
 export const canal = (empresa: Responsavel) => (empresa.contato ? `pelo e-mail ${empresa.contato}` : 'pelo e-mail de contato da página do app na loja');

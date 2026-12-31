@@ -3,10 +3,10 @@ import { Botao, Cartao, Texto } from '@acessa-evento/ui';
 
 export function ConviteParaOrganizar({ onOrganizar }: { readonly onOrganizar: () => void }) {
   return (
-    <Cartao destaque>
-      <Texto variante="subtitulo">Vai organizar um evento?</Texto>
-      <Texto tom="suave">Crie em 3 passos, com inscrição, ingresso sem internet e acessibilidade desde o começo.</Texto>
-      <Botao variante="secundario" icone="organizar" rotulo="Montar meu evento" onPress={onOrganizar} />
+    <Cartao>
+      <Texto variante="subtitulo">Você organiza eventos?</Texto>
+      <Texto tom="suave">Crie em quatro perguntas e veja quem vai, tudo pelo celular.</Texto>
+      <Botao variante="secundario" icone="organizar" rotulo="Meus eventos" onPress={onOrganizar} />
     </Cartao>
   );
 }

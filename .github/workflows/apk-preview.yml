@@ -137,4 +137,4 @@ jobs:
         run: |
           gh release create "$TAG" ./*.apk ./*.sha256 \
             --repo "$REPO" --verify-tag --prerelease --generate-notes \
-            --title "Acessa Evento $TAG (preview)"
+            --title "Picote $TAG (preview)"

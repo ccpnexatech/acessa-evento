@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Duas, useFaixa } from '@acessa-evento/ui';
+import { BotaoRedondo, Duas, useFaixa } from '@acessa-evento/ui';
 import { TelaEventos } from '../features/inscricao/TelaEventos';
 import { PainelSemEvento } from '../features/inscricao/PainelSemEvento';
 import { apiInscricao } from '../features/inscricao/api';
@@ -33,8 +33,8 @@ export default function Eventos() {
 
   const organizar = () => {
     // Quem ainda não entrou volta direto para montar o evento depois do código por e-mail.
-    if (estado.tipo !== 'logado') lembrarDestino('/organizar');
-    router.push(estado.tipo === 'logado' ? '/organizar' : '/entrar');
+    if (estado.tipo !== 'logado') lembrarDestino('/meus-eventos');
+    router.push(estado.tipo === 'logado' ? '/meus-eventos' : '/entrar');
   };
   const lista = (
     <TelaEventos
@@ -42,6 +42,7 @@ export default function Eventos() {
       {...(interesses ? { interesses } : {})}
       {...(aberto ? { selecionado: aberto } : {})}
       onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}
+      {...(estado.tipo === 'logado' ? { acao: <BotaoRedondo icone="salvar" rotulo="Salvos" onPress={() => router.push('/salvos')} /> } : {})}
       onOrganizar={organizar}
     />
   );

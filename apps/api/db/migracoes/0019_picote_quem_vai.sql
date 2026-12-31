@@ -184,6 +184,18 @@ begin
   return cancelar_ingresso(alvo);
 end $$;
 
+-- Quem exclui a conta com uma vaga guardada na espera devolve a vaga para a fila.
+create or replace function soltar_vaga_da_espera() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare presa record;
+begin
+  for presa in delete from lista_espera l where l.pessoa_id = old.id returning l.tipo_ingresso_id loop
+    if presa.tipo_ingresso_id is not null then perform passar_vaga(presa.tipo_ingresso_id); end if;
+  end loop;
+  return old;
+end $$;
+create trigger pessoa_solta_vaga before delete on pessoa for each row execute function soltar_vaga_da_espera();
+
 create table denuncia (
   id            uuid primary key default uuid_v7(),
   evento_id     uuid not null references evento (id) on delete cascade,
@@ -199,6 +211,12 @@ alter table denuncia enable row level security;
 create policy denuncia_criar on denuncia for insert to app_api with check (pessoa_id = app_pessoa_id() and evento_visivel(evento_id));
 revoke all on denuncia from public;
 grant insert (evento_id, pessoa_id, motivo, detalhe) on denuncia to app_api;
+
+-- Só a própria pessoa vê o que denunciou, na exportação dos dados dela (LGPD).
+create or replace function minhas_denuncias() returns table (evento text, motivo text, detalhe text, criada_em timestamptz)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select e.nome, d.motivo, d.detalhe, d.criada_em from denuncia d join evento e on e.id = d.evento_id where d.pessoa_id = app_pessoa_id()
+$$;
 
 create table aviso_lido (
   pessoa_id  uuid not null references pessoa (id) on delete cascade,
@@ -257,8 +275,8 @@ language sql stable security definer set search_path = public, pg_temp as $$
     and exists (select 1 from checkin c join credencial cr on cr.id = c.credencial_id where cr.ingresso_id = i.id and c.resultado = 'liberado')
 $$;
 
-revoke all on function vencer_esperas(), passar_vaga(uuid), vencer_chamadas(uuid), cancelar_ingresso(uuid), minha_espera(uuid), entrar_na_espera(uuid),
+revoke all on function minhas_denuncias(), vencer_esperas(), passar_vaga(uuid), vencer_chamadas(uuid), cancelar_ingresso(uuid), minha_espera(uuid), entrar_na_espera(uuid),
   sair_da_espera(uuid), usar_chamada(uuid), chamadas_a_avisar(), desistir_ate(uuid), desistir_do_ingresso(uuid), fui_ao_evento(uuid),
   opinioes_do_evento(uuid), certificado(uuid) from public;
-grant execute on function vencer_esperas(), minha_espera(uuid), entrar_na_espera(uuid), sair_da_espera(uuid), usar_chamada(uuid), chamadas_a_avisar(),
+grant execute on function minhas_denuncias(), vencer_esperas(), minha_espera(uuid), entrar_na_espera(uuid), sair_da_espera(uuid), usar_chamada(uuid), chamadas_a_avisar(),
   desistir_ate(uuid), desistir_do_ingresso(uuid), fui_ao_evento(uuid), opinioes_do_evento(uuid), certificado(uuid) to app_api;

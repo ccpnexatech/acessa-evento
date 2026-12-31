@@ -1,19 +1,18 @@
 /**
- * Cartão do evento: capa no topo quando há foto, folhinha grande e no máximo
- * três informações (nome, quando e onde). Categoria e situação viram selos; a
- * acessibilidade vira uma fileira de ícones.
+ * O evento na lista é o próprio ingresso, com a arte dele (ADR 0056). Embaixo
+ * só aparece o que muda a decisão: já acabou, lotou, mudou de dia. Quem usa
+ * letra grande recebe nome, dia e lugar também em texto, fora do desenho.
  */
-import { View } from 'react-native';
-import { Cartao, Foto, Texto, Tocavel } from '@acessa-evento/ui';
-import { CapaDoEvento } from './CapaDoEvento';
-import { Dado } from './Dado';
-import { Folhinha } from './Folhinha';
-import { IconesDeAcesso } from './IconesDeAcesso';
-import { SelosDoEvento } from './SelosDoEvento';
+import { useWindowDimensions, View } from 'react-native';
+import { Bilhete, Foto, Texto, Tocavel } from '@acessa-evento/ui';
+import { bilheteDoEvento } from '../../shared/evento/bilhete';
+import { periodoCurto } from '../../shared/formato';
 import { rotuloDoCartao } from './cartaoDoEvento';
 import { capaDoEvento, situacao } from './modelo';
 import type { ResumoEvento } from './modelo';
-import { periodoCurto } from '../../shared/formato';
+import { SelosDoEvento } from './SelosDoEvento';
+
+const LETRA_GRANDE = 1.3;
 
 interface Props {
   readonly evento: ResumoEvento;
@@ -24,26 +23,17 @@ interface Props {
 }
 
 export function CartaoEvento({ evento, hoje, destaque = false, selecionado = false, onAbrir }: Props) {
-  const capa = capaDoEvento(evento);
-  const encerrado = situacao(evento, hoje) === 'encerrado';
+  const { fontScale } = useWindowDimensions();
+  const capa = destaque ? capaDoEvento(evento) : null;
   return (
-    <View className={encerrado ? 'opacity-70' : ''}>
+    <View className={situacao(evento, hoje) === 'encerrado' ? 'opacity-70' : ''}>
       <Tocavel accessibilityRole="button" accessibilityLabel={rotuloDoCartao(evento, hoje)} accessibilityHint="Abre a página do evento" accessibilityState={{ selected: selecionado }} onPress={onAbrir}>
-        <Cartao destaque={destaque || selecionado}>
-          <View className="gap-3" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={destaque ? 4 / 3 : 16 / 9} /> : destaque ? <CapaDoEvento /> : null}
-            <View className="flex-row gap-3">
-              <Folhinha inicio={evento.inicio} />
-              <View className="flex-1 gap-2">
-                <SelosDoEvento evento={evento} hoje={hoje} />
-                <Texto variante={destaque ? 'tituloGrande' : 'titulo'}>{evento.nome}</Texto>
-                <Dado icone="agenda">{periodoCurto(evento.inicio, evento.fim)}</Dado>
-                <Dado icone="local">{evento.local}</Dado>
-              </View>
-            </View>
-            <IconesDeAcesso recursos={evento.recursosOferecidos} />
-          </View>
-        </Cartao>
+        <View className={`gap-2 rounded-cartao ${selecionado ? 'border-2 border-marca p-1' : ''}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Bilhete {...bilheteDoEvento(evento, hoje)} />
+          {fontScale > LETRA_GRANDE ? <><Texto variante="titulo">{evento.nome}</Texto><Texto tom="suave">{`${periodoCurto(evento.inicio, evento.fim)}, ${evento.local}`}</Texto></> : null}
+          <SelosDoEvento evento={evento} hoje={hoje} />
+          {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={16 / 9} /> : null}
+        </View>
       </Tocavel>
     </View>
   );

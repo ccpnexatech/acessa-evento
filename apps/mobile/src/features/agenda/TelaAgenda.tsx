@@ -21,27 +21,30 @@ interface PropsAgenda {
   readonly agora?: () => Date;
   /** Conteúdo acima dos filtros, como o atalho do ingresso. */
   readonly topo?: ReactNode;
+  /** Ação no canto do topo (avisos). */
+  readonly acao?: ReactNode;
   /** Palestra aberta ao lado, no dobrável aberto (ADR 0047). */
   readonly selecionada?: string;
 }
 
-export function TelaAgenda({ onAbrir, agora = agoraDoRelogio, topo, selecionada }: PropsAgenda) {
+export function TelaAgenda({ onAbrir, agora = agoraDoRelogio, topo, acao, selecionada }: PropsAgenda) {
   const { agenda, carregando, conexao, erro, favoritas, pendentes, alternarFavorita, atualizar } = useAgenda();
   const fuso = agenda?.evento.fuso ?? 'America/Fortaleza';
   const filtros = useFiltrosDaAgenda({ atividades: agenda?.atividades ?? SEM_ATIVIDADES, fuso, favoritas, agora });
   // A agenda já se atualiza sozinha ao voltar para o app; puxar é o atalho de quem quer agora.
   const puxar = usePuxar(atualizar);
-  if (carregando && !agenda) return <Tela titulo="Agenda"><EsqueletoDaAgenda /></Tela>;
+  if (carregando && !agenda) return <Tela titulo="Hoje" {...(acao ? { acao } : {})}><EsqueletoDaAgenda /></Tela>;
   if (!agenda) {
     return (
-      <Tela titulo="Agenda">
+      <Tela titulo="Hoje" {...(acao ? { acao } : {})}>
+        {topo}
         <EstadoTela tipo="semInternet" titulo="Agenda indisponível" texto={erro ?? 'Precisamos de internet uma vez para baixar a agenda. Depois ela funciona sem conexão.'}
           rotuloAcao="Tentar de novo" onAcao={() => void atualizar()} />
       </Tela>
     );
   }
   return (
-    <Tela titulo="Agenda" sobretitulo={agenda.evento.nome} {...puxar}>
+    <Tela titulo="Hoje" {...(acao ? { acao } : {})} sobretitulo={agenda.evento.nome} {...puxar}>
       {topo}
       <AvisoConexao conexao={conexao} pendentes={pendentes} salvaHaTempo={conexao === 'offline'} />
       <MensagemErro texto={erro} />

@@ -31,4 +31,10 @@ export const dadosDaPessoa = async (executor: Executor, id: string): Promise<Rec
      join evento e on e.id = m.evento_id where m.pessoa_id = $1`, [id]),
   favoritos: await executor.consultar(
     'select a.titulo from favorito f join atividade a on a.id = f.atividade_id where f.pessoa_id = $1', [id]),
-      });
+  // Participação (ADR 0056).
+  salvos: await executor.consultar('select e.nome as evento, s.criado_em as "salvoEm" from evento_salvo s join evento e on e.id = s.evento_id where s.pessoa_id = $1', [id]),
+  listaDeEspera: await executor.consultar('select e.nome as evento, l.criada_em as "entrouEm", l.chamada_ate as "chamadaAte" from lista_espera l join evento e on e.id = l.evento_id where l.pessoa_id = $1', [id]),
+  opinioes: await executor.consultar('select e.nome as evento, o.nota, o.texto, o.criada_em as "criadaEm" from opiniao o join evento e on e.id = o.evento_id where o.pessoa_id = $1', [id]),
+  denuncias: await executor.consultar('select evento, motivo, detalhe, criada_em as "criadaEm" from minhas_denuncias()'),
+  avisosLidos: await executor.consultar('select a.titulo, l.lido_em as "lidoEm" from aviso_lido l join aviso a on a.id = l.aviso_id where l.pessoa_id = $1', [id]),
+});

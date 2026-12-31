@@ -84,7 +84,7 @@ export async function subirApp(extras: (banco: Banco, base: Pick<Dependencias, '
       await pedir('POST', '/acesso/codigo', null, { email });
       const codigo = caixa.filter((c) => c.email === email).at(-1)?.codigo;
       const { corpo } = await pedir<{ token: string }>('POST', '/acesso/entrar', null, { email, codigo });
-      await pedir('PUT', '/conta/primeiro-acesso', corpo.token, { nomeCracha: nome, aceitaTermos: true, versaoTermos: '2026-12-20' });
+      await pedir('PUT', '/conta/primeiro-acesso', corpo.token, { nomeCracha: nome, aceitaTermos: true, versaoTermos: '2026-12-31' });
       return corpo.token;
     },
     async pessoaDe(email) {

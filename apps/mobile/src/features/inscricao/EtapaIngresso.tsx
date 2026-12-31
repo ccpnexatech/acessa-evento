@@ -26,7 +26,7 @@ export function EtapaIngresso({ cabecalho, tipos, tipo, motivo, erro, aoEscolher
       <MensagemErro texto={erro} />
       <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de ingresso" className="gap-2">
         {tipos.map((opcao) => (
-          <OpcaoRadio key={opcao.id} rotulo={opcao.nome} dica={opcao.descricao} valor={reais(opcao.precoCentavos)} marcado={opcao.id === tipo?.id}
+          <OpcaoRadio key={opcao.id} rotulo={opcao.nome} dica={opcao.descricao} valor={opcao.precoCentavos ? reais(opcao.precoCentavos) : 'De graça'} marcado={opcao.id === tipo?.id}
             desabilitado={opcao.esgotado} motivo="Esgotado" onPress={() => aoEscolherTipo(opcao.id)} />
         ))}
       </View>

@@ -12,7 +12,7 @@ import { EtapaPagamento } from './EtapaPagamento';
 import { TelaInscricaoConfirmada } from './TelaInscricaoConfirmada';
 import type { DetalheEvento, Ingresso } from './modelo';
 import type { MotivoMeia, RecursoPedido } from './vocabularioDaInscricao';
-import { PASSOS, erroDoIngresso, pedidoDeInscricao } from './regrasDaInscricao';
+import { passosDe, fraseDaConquista, erroDoIngresso, pedidoDeInscricao } from './regrasDaInscricao';
 import { usePagamento } from './usePagamento';
 import { useAnunciarAoMudar } from '../../shared/hooks/useAnunciarAoMudar';
 
@@ -32,10 +32,12 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const [recursos, setRecursos] = useState<RecursoPedido[]>([]);
   const [pronto, setPronto] = useState<Ingresso | null>(null);
   const tipo = evento.tipos.find((opcao) => opcao.id === tipoId) ?? null;
+  // De graça não tem pagamento: o pedido sai no próprio passo da acessibilidade (ADR 0056).
+  const passos = passosDe(tipo);
   const aoConcluir = (ingresso: Ingresso) => { setPronto(ingresso); onConcluido(ingresso); };
   const pagamento = usePagamento({ slug: evento.slug, api, gerarChave, aoEsgotar: () => setTipoId(null), aoConcluir });
   // Mudar de passo não muda de tela: o leitor de tela precisa ouvir onde a pessoa está.
-  useAnunciarAoMudar(pronto ? `Inscrição confirmada: ${evento.nome}` : `Passo ${indice + 1} de 3, ${PASSOS[indice]?.nome}`);
+  useAnunciarAoMudar(pronto ? `${fraseDaConquista(pronto.nome)} ${evento.nome}` : `Passo ${indice + 1} de ${passos.length}, ${passos[indice]?.nome}`);
 
   const ir = (destino: number) => { pagamento.setErro(null); setIndice(destino); };
   const escolher = <T,>(definir: (valor: T) => void) => (valor: T) => { definir(valor); pagamento.setErro(null); };
@@ -43,12 +45,12 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const pagar = () => (tipo ? void pagamento.pagar(pedidoDeInscricao({ tipo, motivo, recursos, metodo: pagamento.metodo, cartao: pagamento.cartao })) : ir(0));
   const marcarRecurso = (recurso: RecursoPedido, marcado: boolean) => setRecursos((atual) => (marcado ? [...atual, recurso] : atual.filter((item) => item !== recurso)));
 
-  if (pronto) return <TelaInscricaoConfirmada evento={evento.nome} ingresso={pronto} onVerIngresso={onVerIngresso} />;
-  const cabecalho = <CabecalhoDoPasso indice={indice} total={PASSOS.length} evento={evento.nome} aoVoltar={() => (indice === 0 ? onCancelar() : ir(indice - 1))} />;
+  if (pronto) return <TelaInscricaoConfirmada ingresso={pronto} onVerIngresso={onVerIngresso} />;
+  const cabecalho = <CabecalhoDoPasso indice={indice} total={passos.length} evento={evento.nome} aoVoltar={() => (indice === 0 ? onCancelar() : ir(indice - 1))} />;
   if (indice === 0) {
     return <EtapaIngresso cabecalho={cabecalho} tipos={evento.tipos} tipo={tipo} motivo={motivo} erro={pagamento.erro} aoEscolherTipo={escolher(setTipoId)} aoEscolherMotivo={escolher(setMotivo)} aoContinuar={continuarDoIngresso} />;
   }
-  if (indice === 1) return <EtapaAcessibilidade cabecalho={cabecalho} recursos={recursos} aoMarcar={marcarRecurso} aoContinuar={() => ir(2)} />;
+  if (indice === 1) return <EtapaAcessibilidade cabecalho={cabecalho} recursos={recursos} aoMarcar={marcarRecurso} ultimo={passos.length === 2} enviando={pagamento.enviando} erro={pagamento.erro} aoContinuar={() => (passos.length === 2 ? pagar() : ir(2))} />;
   return <EtapaPagamento cabecalho={cabecalho} tipo={tipo} recursos={recursos.length} metodo={pagamento.metodo} cartao={pagamento.cartao} erro={pagamento.erro} enviando={pagamento.enviando}
     aoTrocarMetodo={pagamento.trocarMetodo} aoDigitarCartao={pagamento.digitarCartao} aoPagar={pagar} />;
 }

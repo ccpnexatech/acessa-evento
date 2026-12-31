@@ -8,7 +8,7 @@ import type { Campos } from '../../cadastros/domain/campos.ts';
  * da paleta já foi conferida contra os três temas, então nenhuma escolha do
  * organizador consegue quebrar contraste.
  */
-export const PALETA = ['azul', 'verde', 'vinho', 'laranja', 'roxo', 'grafite', 'petroleo', 'terracota'] as const;
+export const PALETA = ['azul', 'verde', 'vinho', 'laranja', 'roxo', 'grafite', 'petroleo', 'terracota', 'tinta'] as const;
 export const FONTES = ['padrao', 'serifada', 'legivel'] as const;
 export const ARREDONDAMENTOS = ['reto', 'suave', 'redondo'] as const;
 

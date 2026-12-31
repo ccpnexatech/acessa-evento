@@ -8,7 +8,7 @@ export function termos(empresa: Responsavel = {}): Documento {
     versao: VERSAO_TERMOS,
     secoes: [
       secao('Quem somos',
-        `O Acessa Evento é operado ${operadoPor(empresa)}. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.`,
+        `O Picote é operado ${operadoPor(empresa)}. Ele mostra a agenda do evento, guarda o seu ingresso e ajuda a pedir recursos de acessibilidade.`,
         'Cada evento tem uma organização própria. Ela é quem vende o ingresso e responde pela programação, pelos preços e pelos recursos oferecidos.',
       ),
       secao('Sua conta',
@@ -19,6 +19,7 @@ export function termos(empresa: Responsavel = {}): Documento {
       secao('Compra e desistência',
         'Antes de pagar você vê o preço final, que é o valor cobrado.',
         'Comprou pelo app, pode desistir em até 7 dias depois da compra e recebe todo o valor de volta, pela mesma forma de pagamento (Código de Defesa do Consumidor, art. 49).',
+        'Ingresso de graça você devolve no próprio app, em "Não posso ir", até o evento acabar. A vaga passa para outra pessoa.',
         `Depois desse prazo, vale a política de cancelamento do evento. Para desistir ou pedir reembolso, escreva ${canal(empresa)}.`,
       ),
       secao('Meia-entrada',

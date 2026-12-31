@@ -49,6 +49,9 @@ export async function restaurarSessao(api: Pick<ApiAcesso, 'obterConta'>, sessao
  */
 export async function limparAparelho(sessao: ArmazenamentoSessao, cofre: Cofre): Promise<void> {
   await sessao.apagar();
-  for (const chave of [CHAVE_CONTA, `favoritos-${EVENTO_SLUG}`, 'ingressos', 'credenciais']) await cofre.apagar(chave);
+  // A pessoa pode ter favoritos em cada evento com ingresso: todos saem do aparelho junto com ela.
+  const ingressos = await lerJson<{ evento?: { slug?: string } }[]>(cofre, 'ingressos');
+  const eventos = Array.isArray(ingressos) ? ingressos.flatMap((ingresso) => ingresso.evento?.slug ?? []) : [];
+  for (const chave of [CHAVE_CONTA, ...[EVENTO_SLUG, ...eventos].map((slug) => `favoritos-${slug}`), 'ingressos', 'credenciais']) await cofre.apagar(chave);
   await apagarDadosDaEquipe(cofre);
 }

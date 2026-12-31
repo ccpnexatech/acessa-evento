@@ -30,6 +30,8 @@ export interface PropsTela {
   readonly titulo: string;
   /** Texto pequeno acima do título (nome do evento, passo 2 de 3). */
   readonly sobretitulo?: string;
+  /** No lugar do título: uma capa que já traz o título como cabeçalho (página do evento). */
+  readonly capa?: ReactNode;
   readonly rodape?: ReactNode;
   /** Mostra "Voltar" no topo. Sem ele, a tela é raiz (aba). */
   readonly voltar?: () => void;
@@ -47,7 +49,7 @@ export interface PropsTela {
 
 const MAXIMA = { leitura: { maxWidth: LARGURA_LEITURA }, formulario: { maxWidth: LARGURA_FORMULARIO }, cheia: {} } as const;
 
-export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', aoAtualizar, atualizando = false, children }: PropsTela) {
+export function Tela({ titulo, capa, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', aoAtualizar, atualizando = false, children }: PropsTela) {
   const { cartela } = useTema();
   const margens = useMargensSeguras();
   const lados = { paddingLeft: margens.left, paddingRight: margens.right };
@@ -61,7 +63,7 @@ export function Tela({ titulo, sobretitulo, rodape, voltar, rotuloVoltar = 'Volt
           ? { refreshControl: <RefreshControl testID="tela-atualizar" refreshing={atualizando} onRefresh={aoAtualizar} tintColor={cartela.marca} colors={[cartela.marca]} progressBackgroundColor={cartela.superficie} /> }
           : {})}
       >
-        <CabecalhoDaTela titulo={titulo} sobretitulo={sobretitulo} raiz={!voltar} />
+        {capa ?? <CabecalhoDaTela titulo={titulo} sobretitulo={sobretitulo} raiz={!voltar} />}
         {children}
       </ScrollView>
       {rodape ? <RodapeDaTela coluna={coluna}>{rodape}</RodapeDaTela> : null}

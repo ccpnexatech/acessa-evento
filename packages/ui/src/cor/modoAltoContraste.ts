@@ -18,7 +18,7 @@ export function altoContraste(nome: NomeChave): Cartela {
     textoSuave: ateTodos(0.3, 0, h, [branco, superficieSuave], 10, -1),
     borda: '#000000',
     bordaControle: '#000000',
-    marca: ateTodos(0.35, c0, h, [branco, superficieSuave, marcaSuave], 10, -1),
+    marca: ateTodos(c0 < 0.01 ? 0.1 : 0.35, c0, h, [branco, superficieSuave, marcaSuave], 10, -1),
     sobreMarca: branco,
     marcaClara: branco,
     marcaSuave,

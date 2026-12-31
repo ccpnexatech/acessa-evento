@@ -1,6 +1,7 @@
 /** A paleta fechada de chaves do evento e os 3 modos (ADR 0039). */
 /** A paleta fechada: só estes nomes existem. Não há como acrescentar cor pelo app ou pela API. */
 export const chaves = {
+  tinta: '#101312',
   petroleo: '#0a5c69',
   azul: '#1d4ed8',
   verde: '#17663a',
@@ -12,7 +13,7 @@ export const chaves = {
 } as const;
 export type NomeChave = keyof typeof chaves;
 export const nomesDasChaves = Object.keys(chaves) as NomeChave[];
-export const CHAVE_PADRAO: NomeChave = 'petroleo';
+export const CHAVE_PADRAO: NomeChave = 'tinta';
 
 export const modos = ['claro', 'escuro', 'alto-contraste'] as const;
 export type Modo = (typeof modos)[number];

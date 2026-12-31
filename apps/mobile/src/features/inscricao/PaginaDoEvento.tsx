@@ -1,15 +1,15 @@
-/** O evento carregado: capa, resumo, situação da inscrição, acessibilidade, programação e quem organiza. */
-import { Botao, Foto, Paragrafo, Secao, Tela } from '@acessa-evento/ui';
+/** O evento carregado: a arte com o nome, quando e onde, o que ajuda a participar, a programação e quem organiza. */
+import { Aviso, Botao, CapaComArte, Tela } from '@acessa-evento/ui';
+import { periodo } from '../../shared/formato';
+import type { ApiParticipacao } from '../../shared/participacao/api';
+import { AcaoDaPagina } from './AcaoDaPagina';
+import { AcoesDoTopo } from './AcoesDoTopo';
 import { AvisoDaInscricao } from './AvisoDaInscricao';
-import { CapaDoEvento } from './CapaDoEvento';
-import { capaDoEvento } from './modelo';
+import { ListaDeEspera } from './ListaDeEspera';
 import type { DetalheEvento } from './modelo';
-import { precoAPartirDe, situacaoDaInscricao } from './paginaDoEvento';
-import { ProgramacaoDoEvento } from './ProgramacaoDoEvento';
-import { QuemOrganiza } from './QuemOrganiza';
-import { ResumoDoEvento } from './ResumoDoEvento';
-import { SelosRecursos } from './SelosRecursos';
-import { TermosDoEvento } from './TermosDoEvento';
+import { situacaoDaInscricao } from './paginaDoEvento';
+import { SobreOEvento } from './SobreOEvento';
+import { useRelacao } from './useRelacao';
 
 export interface AcoesDaPagina {
   readonly jaInscrito: boolean;
@@ -20,29 +20,25 @@ export interface AcoesDaPagina {
   readonly rotuloVoltar?: string;
   /** Abre o menu de compartilhar do celular com o link do evento (ADR 0047). */
   readonly onCompartilhar?: (evento: DetalheEvento) => void;
+  /** Salvar e lista de espera; nula para quem não entrou, que é levado a entrar. */
+  readonly participacao?: ApiParticipacao | null;
+  readonly onPedirEntrada?: () => void;
+  readonly onDenunciar?: () => void;
 }
 
-export function PaginaDoEvento({ evento, jaInscrito, onInscrever, onVerIngresso, onVoltar, rotuloVoltar, onCompartilhar }: AcoesDaPagina & { readonly evento: DetalheEvento }) {
-  const situacao = situacaoDaInscricao(evento, jaInscrito);
-  const capa = capaDoEvento(evento);
-  const acao = situacao === 'inscrito'
-    ? <Botao icone="ingresso" rotulo="Ver meu ingresso" onPress={onVerIngresso} />
-    : situacao === 'aberta' ? <Botao rotulo="Inscrever-se" onPress={onInscrever} /> : null;
+export function PaginaDoEvento({ evento, participacao, onPedirEntrada, onDenunciar, ...acoes }: AcoesDaPagina & { readonly evento: DetalheEvento }) {
+  const relacao = useRelacao(evento.slug, participacao ?? null, onPedirEntrada ?? acoes.onInscrever);
+  const situacao = situacaoDaInscricao(evento, acoes.jaInscrito);
+  const { onCompartilhar } = acoes;
+  const topo = <AcoesDoTopo salvo={relacao.salvo} {...(participacao !== undefined ? { onSalvar: relacao.salvar } : {})} {...(onCompartilhar ? { onCompartilhar: () => onCompartilhar(evento) } : {})} />;
   return (
-    <Tela titulo={evento.nome} voltar={onVoltar} {...(rotuloVoltar ? { rotuloVoltar } : {})} rodape={acao}>
-      {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={4 / 3} /> : <CapaDoEvento />}
-      <ResumoDoEvento evento={evento} aPartirDe={situacao === 'aberta' ? precoAPartirDe(evento) : null} />
-      {onCompartilhar ? <Botao variante="secundario" icone="compartilhar" rotulo="Compartilhar o evento" onPress={() => onCompartilhar(evento)} /> : null}
-      <AvisoDaInscricao situacao={situacao} nome={evento.nome} />
-      {evento.descricao ? <Paragrafo secundario>{evento.descricao}</Paragrafo> : null}
-      <TermosDoEvento termos={evento.termos ?? []} />
-      <Secao titulo="Acessibilidade oferecida">
-        {evento.recursosOferecidos.length
-          ? <SelosRecursos recursos={evento.recursosOferecidos} />
-          : <Paragrafo secundario>A organização ainda não informou.</Paragrafo>}
-      </Secao>
-      <ProgramacaoDoEvento destaques={evento.destaques} fuso={evento.fuso} />
-      <QuemOrganiza organizacao={evento.organizacao} mesa={evento.mesa} />
+    <Tela titulo={evento.nome} capa={<CapaComArte nome={evento.nome} arte={evento.arte} tipo={evento.tipo} />} voltar={acoes.onVoltar} acao={topo} {...(acoes.rotuloVoltar ? { rotuloVoltar: acoes.rotuloVoltar } : {})}
+      rodape={<AcaoDaPagina evento={evento} situacao={situacao} relacao={relacao} onInscrever={acoes.onInscrever} onVerIngresso={acoes.onVerIngresso} />}>
+      {evento.situacao === 'adiado' ? <Aviso tom="aviso" titulo="Mudou de dia">{`${evento.inicioAnterior ? `Antes era ${periodo(evento.inicioAnterior, evento.inicioAnterior)}. ` : ''}Quem já tem ingresso não precisa fazer nada.`}</Aviso> : null}
+      <AvisoDaInscricao situacao={situacao} nome={evento.nome} motivo={evento.situacaoMotivo} />
+      {situacao === 'esgotada' ? <ListaDeEspera {...relacao} /> : null}
+      <SobreOEvento evento={evento} />
+      {onDenunciar ? <Botao variante="texto" icone="denunciar" rotulo="Tem algo errado com este evento" onPress={onDenunciar} /> : null}
     </Tela>
   );
 }
