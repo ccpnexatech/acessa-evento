@@ -16,6 +16,18 @@ on:
         description: Ignora o cache e faz o build nativo completo
         type: boolean
         default: false
+      intenso:
+        description: Em vez do teste comum, cinco pessoas usam o app ao mesmo tempo no servidor de teste (ADR 0057)
+        type: boolean
+        default: false
+      codigo:
+        description: Código de entrada das contas de exemplo (só no teste intenso)
+        type: string
+        default: ''
+      minutos:
+        description: Quantos minutos cada pessoa usa o app
+        type: string
+        default: '30'
 
 permissions:
   contents: read
@@ -39,6 +51,7 @@ env:
 jobs:
   detox:
     name: detox (android)
+    if: ${{ !inputs.intenso }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -199,3 +212,212 @@ jobs:
             apps/mobile/e2e/artefatos
             .dev/api.log
           retention-days: 7
+
+  # ---- Teste intenso: cinco simuladores ao mesmo tempo (ADR 0057) --------------
+
+  app-de-teste:
+    name: app ligado ao servidor de teste
+    if: ${{ inputs.intenso }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_API_URL: https://picote-api-teste.onrender.com
+      EXPO_PUBLIC_EVENTO: corrida-da-serra-2027
+    outputs:
+      inicio: ${{ steps.inicio.outputs.inicio }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: npm ci
+        working-directory: .
+        run: npm ci
+
+      # ---- Nativo: reaproveitar ou buildar -----------------------------------
+
+      - name: Impressão digital do nativo
+        id: digital
+        run: |
+          hash=$(npx fingerprint fingerprint:generate --platform android | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).hash))')
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "Impressão digital do nativo: $hash"
+
+      - name: Procura o APK desse nativo no cache
+        id: cache-nativo
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.build_completo)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/mobile/.nativo-e2e
+          key: nativo-e2e-android-${{ steps.digital.outputs.hash }}
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        with:
+          # Só a master grava o cache do Gradle; PR lê.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      - name: Build completo (prebuild + Gradle, release x86_64)
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        run: |
+          npm run detox:build
+          mkdir -p .nativo-e2e
+          cp android/app/build/outputs/apk/release/app-release.apk .nativo-e2e/
+          cp android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk .nativo-e2e/
+          cp android/app/debug.keystore .nativo-e2e/
+
+      - name: Guarda o APK desse nativo no cache
+        if: steps.cache-nativo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true # a chave já existe quando a master rebuilda o mesmo nativo
+        with:
+          path: apps/mobile/.nativo-e2e
+          key: nativo-e2e-android-${{ steps.digital.outputs.hash }}
+
+      - name: Reaproveita o nativo e troca só o JavaScript (repack)
+        if: steps.cache-nativo.outputs.cache-hit == 'true'
+        run: |
+          ferramentas="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p android/app/build/outputs/apk/release android/app/build/outputs/apk/androidTest/release
+          npx repack-app -p android \
+            --source-app .nativo-e2e/app-release.apk \
+            --output android/app/build/outputs/apk/release/app-release.apk \
+            --ks .nativo-e2e/debug.keystore --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --ks-key-pass pass:android \
+            --android-build-tools-dir "$ferramentas" \
+            --js-bundle-only \
+            .
+          cp .nativo-e2e/app-release-androidTest.apk android/app/build/outputs/apk/androidTest/release/
+
+      - name: Resumo do build
+        env:
+          HASH: ${{ steps.digital.outputs.hash }}
+          ACERTO: ${{ steps.cache-nativo.outputs.cache-hit }}
+        run: |
+          if [ "$ACERTO" = "true" ]; then
+            echo "### Build nativo: reaproveitado (hash \`${HASH:0:12}\`), só o JavaScript foi trocado" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Build nativo: completo (hash \`${HASH:0:12}\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-de-teste
+          path: apps/mobile/android/app/build/outputs/apk/
+          retention-days: 3
+
+      - name: Combina a hora em que as cinco pessoas começam
+        id: inicio
+        run: echo "inicio=$(( ($(date +%s) + 540) * 1000 ))" >> "$GITHUB_OUTPUT"
+
+  intenso:
+    name: ${{ matrix.perfil }}
+    needs: app-de-teste
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [visitante, participante, portaria, equipe, organizacao]
+    env:
+      EXPO_PUBLIC_API_URL: https://picote-api-teste.onrender.com
+      E2E_PERFIL: ${{ matrix.perfil }}
+      E2E_INICIO: ${{ needs.app-de-teste.outputs.inicio }}
+      E2E_REGISTRO: ${{ github.workspace }}/.dev/intenso.log
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # O repositório é público: o código entra pelo arquivo do disparo e some do registro.
+      - name: Guarda o código das contas de exemplo sem mostrar
+        working-directory: .
+        run: |
+          codigo=$(jq -r '.inputs.codigo' "$GITHUB_EVENT_PATH")
+          minutos=$(jq -r '.inputs.minutos | tonumber | floor' "$GITHUB_EVENT_PATH")
+          [[ "$codigo" =~ ^[0-9]{6}$ ]] || { echo 'Informe o código de 6 números.'; exit 1; }
+          echo "::add-mask::$codigo"
+          echo "E2E_CODIGO=$codigo" >> "$GITHUB_ENV"
+          echo "E2E_MINUTOS=$minutos" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Liga o KVM (emulador acelerado)
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: npm ci
+        working-directory: .
+        run: npm ci
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app-de-teste
+          path: apps/mobile/android/app/build/outputs/apk/
+
+      - name: Prepara as fotos e acorda o servidor
+        working-directory: .
+        run: |
+          mkdir -p .dev && touch "$E2E_REGISTRO"
+          command -v convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          curl -sf --retry 10 --retry-all-errors --retry-delay 10 "$EXPO_PUBLIC_API_URL/saude"
+
+      - name: Cache do emulador (AVD e snapshot)
+        id: cache-avd
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64-pixel_6
+
+      - name: Cria o AVD e o snapshot (só sem cache)
+        if: steps.cache-avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Snapshot do emulador gerado para o cache."
+
+      - name: ${{ matrix.perfil }} usa o app
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          disable-animations: true
+          working-directory: apps/mobile
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            npx detox test -c android.conectado --cleanup e2e/intenso || (adb logcat -d -b crash; exit 1)
+
+      - name: Registro com tempos, falhas e fotos
+        if: always()
+        working-directory: .
+        run: cat "$E2E_REGISTRO"

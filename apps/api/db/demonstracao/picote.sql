@@ -77,6 +77,8 @@ begin
       (alvo, md5('demo-pessoa-1')::uuid, 'admin'), (alvo, md5('demo-pessoa-3')::uuid, 'credenciamento'),
       (alvo, md5('demo-pessoa-4')::uuid, 'conteudo'), (alvo, md5('demo-pessoa-4')::uuid, 'comunicacao') on conflict do nothing;
 
+    insert into ponto_leitura (evento_id, nome) values (alvo, 'Entrada principal'), (alvo, 'Entrada lateral');
+
     -- Ingressos: a meia existe onde há preço; no resto, um tipo só.
     insert into tipo_ingresso (evento_id, nome, descricao, preco_centavos, vagas, ordem) values
       (alvo, case when ev.preco > 0 then 'Inteira' else 'Entrada' end, 'Vale para todos os dias.', ev.preco, case when ev.preco > 0 then ceil(ev.vagas * 0.6) else ev.vagas end, 1) returning id into tipo1;
