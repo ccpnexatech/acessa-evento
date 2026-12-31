@@ -28,9 +28,9 @@ module.exports = {
     // (errSecMissingEntitlement), o que quebra o expo-secure-store.
     'ios.release': {
       type: 'ios.app',
-      binaryPath: 'ios/build/Build/Products/Release-iphonesimulator/AcessaEvento.app',
+      binaryPath: 'ios/build/Build/Products/Release-iphonesimulator/Picote.app',
       build:
-        'xcodebuild -workspace ios/AcessaEvento.xcworkspace -scheme AcessaEvento -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath ios/build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet',
+        'xcodebuild -workspace ios/Picote.xcworkspace -scheme Picote -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath ios/build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet',
     },
   },
   devices: {
