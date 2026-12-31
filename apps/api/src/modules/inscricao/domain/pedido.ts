@@ -13,7 +13,8 @@ export interface Pedido {
 export interface IngressoSalvo {
   readonly id: string;
   readonly eventoId: string;
-  readonly evento: { readonly slug: string; readonly nome: string; readonly inicio: string; readonly fim: string; readonly local: string };
+  readonly evento: { readonly slug: string; readonly nome: string; readonly inicio: string; readonly fim: string; readonly local: string;
+    readonly tipo?: string; readonly arte?: string | null; readonly situacao?: 'confirmado' | 'adiado' | 'cancelado' };
   readonly tipo: string;
   readonly nome: string | null;
   readonly emitidoEm: string;

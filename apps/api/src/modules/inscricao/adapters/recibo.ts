@@ -9,6 +9,12 @@ export interface Correio {
 export const reais = (centavos: number): string =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
 
+/** Enquanto o pagamento é simulado (ADR 0007), o recibo diz que nada foi cobrado. */
+const valorDo = (recibo: Recibo): string[] => (recibo.valorCentavos === 0 ? ['Valor: de graça'] : [
+  `Valor: ${reais(recibo.valorCentavos)} (${recibo.metodo === 'pix' ? 'Pix' : 'cartão'})`,
+  'Ambiente de teste: nenhum dinheiro foi cobrado.',
+]);
+
 export function textoRecibo(recibo: Recibo): { assunto: string; texto: string } {
   return {
     assunto: `Você está no ${recibo.evento}`,
@@ -16,11 +22,11 @@ export function textoRecibo(recibo: Recibo): { assunto: string; texto: string } 
       `Sua inscrição no ${recibo.evento} está confirmada.`,
       '',
       `Ingresso: ${recibo.tipo}`,
-      `Valor: ${reais(recibo.valorCentavos)} (${recibo.metodo === 'pix' ? 'Pix' : 'cartão'})`,
+      ...valorDo(recibo),
       `Pedido: ${recibo.pedidoId}`,
       '',
-      'Ambiente de teste: nenhum dinheiro foi cobrado.',
-      'Seu ingresso está no app, na aba Ingresso, e funciona sem internet.',
+      'Seu ingresso está no Picote, na aba Ingressos, e funciona sem internet.',
+      'Se não puder ir, abra o ingresso e toque em "Não posso ir": a vaga passa para outra pessoa.',
     ].join('\n'),
   };
 }

@@ -1,8 +1,8 @@
-/** CSS da página pública do evento, com as cores da cartela do kit. */
+/** CSS das páginas públicas (evento e certificado), com as cores da cartela do kit. */
 export const ESTILO = [
-  // Cartela padrão do kit (chave "petroleo"), claro e escuro, gerada por packages/ui/src/cor/gerar.ts.
-  ':root{color-scheme:light dark;--fundo:#f4f7f8;--texto:#0b1315;--suave:#5c6567;--marca:#0a5c69;--sobre:#ffffff}',
-  '@media (prefers-color-scheme:dark){:root{--fundo:#090e0f;--texto:#edf3f4;--suave:#98a0a2;--marca:#7ec4d3;--sobre:#090e0f}}',
+  // Cartela "poente" do kit, claro e escuro (packages/ui/src/cor/poente.ts).
+  ':root{color-scheme:light dark;--fundo:#fdeef0;--texto:#24060f;--suave:#6f4451;--marca:#4a0f2e;--sobre:#ffffff}',
+  '@media (prefers-color-scheme:dark){:root{--fundo:#1c0711;--texto:#fdeef0;--suave:#d3abb6;--marca:#f7c9d3;--sobre:#2b0719}}',
   '*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
   'main{max-width:560px;margin:0 auto;padding:24px 20px 48px}',
   'img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}',

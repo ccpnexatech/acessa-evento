@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { LoggerJson } from '../shared/logger.ts';
 import { Banco } from '../shared/db/banco.ts';
+import { avisarChamados } from '../modules/participacao/application/espera.ts';
 import { criarApp, verificadoresPadrao } from './app.ts';
 import { lerConfig } from './config.ts';
 import { modulosDoBanco } from './ligacoes/todas.ts';
@@ -29,6 +30,7 @@ process.on('unhandledRejection', (erro) => {
 });
 
 const banco = config.banco ? new Banco({ url: config.banco.url }) : undefined;
+const modulos = banco && config.banco ? modulosDoBanco(banco, config.banco, logger) : undefined;
 const servidor = criarApp({
   config,
   logger,
@@ -36,10 +38,10 @@ const servidor = criarApp({
   relogio: { agoraMs: () => Date.now() },
   versao,
   verificadores: verificadoresPadrao(banco),
-  ...(banco && config.banco ? modulosDoBanco(banco, config.banco, logger) : {}),
+  ...modulos,
 });
 
-if (banco) agendarManutencao(banco, logger);
+if (banco) agendarManutencao(banco, logger, () => (modulos ? avisarChamados(modulos.participacao) : Promise.resolve()));
 
 servidor.listen(config.porta, () => {
   const { port } = servidor.address() as AddressInfo;

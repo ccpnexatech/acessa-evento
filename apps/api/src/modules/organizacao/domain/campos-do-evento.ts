@@ -4,6 +4,10 @@ import type { Campos } from '../../cadastros/domain/campos.ts';
 /** Mesma lista da migração 0017 e da vitrine (ADR 0042). */
 export const TIPOS_DE_EVENTO = ['congresso', 'feira', 'festival', 'show', 'curso', 'esporte', 'cultura', 'encontro'] as const;
 
+/** Artes do ingresso que o app sabe desenhar; mesma lista da migração 0019 (ADR 0056). */
+export const ARTES = ['libras', 'cinema', 'feira', 'pixel', 'cordel', 'corrida', 'forro', 'arcos',
+  'livros', 'conversa', 'quadros', 'barras', 'bola', 'aneis'] as const;
+
 export const CAMPOS_ORGANIZACAO: Campos = {
   nome: { tipo: 'texto', rotulo: 'Nome da organização', min: 2, max: 120, obrigatorio: true },
   cnpj: { tipo: 'cnpj', rotulo: 'CNPJ' },
@@ -19,6 +23,7 @@ export const CAMPOS_EVENTO: Campos = {
   tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO },
   capaUrl: { tipo: 'url', rotulo: 'Foto da capa' },
   capaDescricao: { tipo: 'texto', rotulo: 'Descrição da foto da capa', min: 5, max: 200 },
+  arte: { tipo: 'opcao', rotulo: 'Arte do ingresso', opcoes: ARTES },
 };
 
 export const CAMPOS_ALTERAR_EVENTO: Campos = {
@@ -35,4 +40,8 @@ export const CAMPOS_ALTERAR_EVENTO: Campos = {
   tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO, obrigatorio: true },
   capaUrl: { tipo: 'url', rotulo: 'Foto da capa' },
   capaDescricao: { tipo: 'texto', rotulo: 'Descrição da foto da capa', min: 5, max: 200 },
+  arte: { tipo: 'opcao', rotulo: 'Arte do ingresso', opcoes: ARTES },
+  idadeMinima: { tipo: 'inteiro', rotulo: 'Idade mínima', min: 1, max: 21 },
+  menorComResponsavel: { tipo: 'booleano', rotulo: 'Menor entra com responsável', obrigatorio: true },
+  horasCertificado: { tipo: 'inteiro', rotulo: 'Horas do certificado', min: 1, max: 999 },
 };

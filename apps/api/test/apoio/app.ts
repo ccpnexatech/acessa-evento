@@ -10,7 +10,7 @@ import { criarBancoDeTeste } from './banco.ts';
 import type { BancoDeTeste } from './banco.ts';
 import { Banco } from '../../src/shared/db/banco.ts';
 import { loggerSilencioso } from '../../src/shared/logger.ts';
-import { criarApp, dependenciasAcessos, dependenciasCadastros, dependenciasConta, dependenciasCredenciamento, dependenciasFeira, dependenciasInscricao, dependenciasOrganizacao } from '../../src/main/app.ts';
+import { criarApp, dependenciasAcessos, dependenciasCadastros, dependenciasConducao, dependenciasConta, dependenciasCredenciamento, dependenciasFeira, dependenciasInscricao, dependenciasOrganizacao, dependenciasParticipacao } from '../../src/main/app.ts';
 import type { Dependencias } from '../../src/main/app.ts';
 import { assinadorEd25519, novaChavePrivada } from '../../src/shared/qr/ed25519.ts';
 
@@ -44,6 +44,7 @@ export async function subirApp(extras: (banco: Banco, base: Pick<Dependencias, '
   const assinador = assinadorEd25519('qr-teste', novaChavePrivada());
   const emails: AppDeTeste['emails'] = [];
   const enviarEmail = async (para: string, assunto: string, texto: string) => void emails.push({ para, assunto, texto });
+  const participacao = { ...dependenciasParticipacao(banco, conta, config, loggerSilencioso), enviarEmail };
   const app: Server = criarApp({
     config: { porta: 0, ambiente: 'teste', corsOrigens: [] },
     logger: loggerSilencioso,
@@ -56,6 +57,8 @@ export async function subirApp(extras: (banco: Banco, base: Pick<Dependencias, '
     acessos: dependenciasAcessos(banco, conta, assinador),
     organizacao: { ...dependenciasOrganizacao(banco, conta, config, loggerSilencioso), enviarEmail },
     feira: { ...dependenciasFeira(banco, conta, config, loggerSilencioso), enviarEmail },
+    participacao,
+    conducao: dependenciasConducao(banco, participacao),
     ...extras(banco, { conta }),
   });
   await new Promise<void>((ok) => app.listen(0, ok));
@@ -68,7 +71,7 @@ export async function subirApp(extras: (banco: Banco, base: Pick<Dependencias, '
       ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
     });
     const texto = await r.text();
-    return { status: r.status, corpo: (texto ? JSON.parse(texto) : null) as never };
+    return { status: r.status, corpo: (texto ? (r.headers.get('content-type')?.includes('json') ? JSON.parse(texto) : texto) : null) as never };
   };
 
   return {

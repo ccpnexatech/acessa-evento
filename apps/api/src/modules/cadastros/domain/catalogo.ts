@@ -7,6 +7,7 @@ import type { Cadastro } from './cadastro.ts';
 import { CADASTROS_DA_FEIRA } from './cadastros-da-feira.ts';
 import { CADASTROS_DA_ORGANIZACAO } from './cadastros-da-organizacao.ts';
 import { CADASTROS_DA_PROGRAMACAO } from './cadastros-da-programacao.ts';
+import { CADASTROS_DAS_PECAS } from './cadastros-das-pecas.ts';
 import { CADASTROS_DO_ESPACO } from './cadastros-do-espaco.ts';
 
 export type { Cadastro } from './cadastro.ts';
@@ -18,6 +19,7 @@ export const CADASTROS = {
   ...CADASTROS_DO_ESPACO,
   ...CADASTROS_DA_PROGRAMACAO,
   ...CADASTROS_DA_FEIRA,
+  ...CADASTROS_DAS_PECAS,
 } as const satisfies Record<string, Cadastro>;
 
 export type NomeCadastro = keyof typeof CADASTROS;

@@ -167,6 +167,7 @@ test('visão da organização e lista pública: nível é rótulo, a ordem é al
     { ...corpo.parceiros[1], parceiro: 'Ypsilon Farma S.A.', nivel: null, estandes: 0, credenciaisEmitidas: 0, montagem: null, contrato: 'assinado', servicosCentavos: 0 },
   ]);
   await app.pedir('PUT', `/portal/${ids.peY}/perfil`, sol, { nomeExibicao: 'Alfa Ypsilon', publicado: true });
+  await app.dono("update evento set conferido_em = now() where slug = 'jornada-2027'");
   await app.pedir('PATCH', EV, ana, { publicado: true });
   const publico = await app.pedir<{ expositores: { nomeExibicao: string; nivel: string | null; estandes: string[]; logoDescricao: string | null }[]; estandes: Record<string, unknown>[] }>('GET', '/eventos/jornada-2027/expositores');
   assert.deepEqual(publico.corpo.expositores.map((e) => [e.nomeExibicao, e.nivel, e.estandes, e.logoDescricao]), [

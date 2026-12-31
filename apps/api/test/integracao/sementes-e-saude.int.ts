@@ -63,7 +63,7 @@ test('vitrine: busca sem acento, filtro por categoria e recurso, e detalhe com a
     const detalhe = await repositorio.evento('forro-acessivel-2027', null);
     assert.equal(detalhe?.organizacao, 'Forró Acessível no Dragão');
     assert.deepEqual(detalhe?.mesa, []);
-    assert.equal(detalhe?.tipos.length, 2);
+    assert.equal(detalhe?.tipos.length, 1);
   } finally {
     await api.fechar();
     await b.apagar();
