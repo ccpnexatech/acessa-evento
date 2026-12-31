@@ -1,5 +1,5 @@
 /** Rita é dona dos eventos: cria, abre, avisa, muda o dia, cancela e acompanha os números enquanto os outros usam. */
-import { abrir, acao, entrar, escrever, irParaAba, marcar, naoVer, tocar, ver } from './apoio';
+import { abrir, acao, aoTopo, confirmar, entrar, escrever, irParaAba, marcar, naoVer, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
 export async function comecar(): Promise<void> {
@@ -9,8 +9,8 @@ export async function comecar(): Promise<void> {
 export async function dia(volta: number): Promise<void> {
   const nome = `Sarau de Teste ${volta}-${Date.now().toString(36).slice(-4)}`;
   await acao('ver meus eventos nas três abas', async () => {
-    await abrir('meus-eventos'); await ver(/^Férias no Museu.*/, 40_000); await tocar('Rascunhos'); await ver(/^Arraiá do Quintal 2027.*/);
-    await tocar('Já foram'); await ver(/^(Luau Acessível|Semana do Livro|Corrida da Serra).*/); await tocar('Abertos');
+    await abrir('meus-eventos'); await ver(/^Férias no Museu.*/, 40_000); await aoTopo(); await tocar('Rascunhos'); await ver(/^Arraiá do Quintal 2027.*/);
+    await aoTopo(); await tocar('Já foram'); await ver(/^(Luau Acessível|Semana do Livro|Corrida da Serra).*/); await aoTopo(); await tocar('Abertos');
   });
   await acao('acompanhar os números', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Quem vai', 30_000); await tocar('Números'); await ver('Nos últimos sete dias'); await tocar('Voltar'); });
   await acao('números de um evento que já foi', async () => { await abrir('conduzir/mare-dev-2026/numeros'); await ver('O que acharam', 40_000); });
@@ -31,12 +31,18 @@ export async function dia(volta: number): Promise<void> {
   await acao('mudar o dia e avisar', async () => {
     await irParaAba('perfil'); await tocar('Meus eventos'); await tocar(new RegExp(`^${nome}.*`)); await tocar('Mudar o dia ou cancelar');
     await escrever('Novo dia', '17/04/2027'); await escrever('Motivo', 'Choque com outro evento'); await tocar('Mudar o dia'); await ver('Mudar o dia?');
+    await confirmar('Mudar o dia'); await ver('Todo mundo foi avisado'); await tocar('Concluir');
+  });
+  await acao('cancelar o evento criado', async () => {
+    await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar('Mudar o dia ou cancelar');
+    await marcar('Cancelar'); await escrever('Motivo', 'Fim do teste'); await tocar('Cancelar o evento'); await ver('Cancelar o evento?');
+    await confirmar('Cancelar o evento'); await ver('Todo mundo foi avisado'); await tocar('Concluir');
   });
   await acao('mandar aviso para quem vai', async () => {
     await abrir(`conduzir/${CORRIDA}/avisos`); await tocar('Novo aviso'); await escrever('Assunto', `Treino aberto ${volta}`); await escrever('Recado', 'Sábado, às 6h, na praça. Todo mundo no mesmo ritmo.'); await tocar('Salvar'); await ver(`Treino aberto ${volta}`);
   });
   await acao('mudar vagas para menos do que já tem', async () => {
-    await abrir(`conduzir/${CORRIDA}/vagas`); await tocar('Entrada'); await escrever('Vagas', '10'); await tocar('Salvar'); await naoVer('Criar outro tipo de entrada');
+    await abrir(`conduzir/${CORRIDA}/vagas`); await tocar('Entrada'); await escrever('Vagas', '10'); await tocar('Salvar'); await ver(/.*(205|já tem|pessoas).*/i, 6_000); await naoVer('Criar outro tipo de entrada');
   });
   await acao('evento de outra organização fechado', async () => { await abrir('conduzir/cocal-2026'); await ver(/^(Não deu para abrir o evento|Só a administração.*)/); });
 }

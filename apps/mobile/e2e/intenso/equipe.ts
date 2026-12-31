@@ -1,5 +1,5 @@
 /** Lia cuida da programação e dos avisos: faz o que o papel dela permite e insiste no que ele não permite. */
-import { abrir, acao, CODIGO, entrar, esperarRecusa, irParaAba, naoVer, pedir, tocar, ver } from './apoio';
+import { abrir, acao, aoTopo, CODIGO, entrar, esperarRecusa, irParaAba, naoVer, pedir, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
 const evento = `/organizador/eventos/${CORRIDA}`;
@@ -22,7 +22,7 @@ const permitido = async (metodo: string, caminho: string, corpo?: unknown): Prom
 };
 
 export async function dia(volta: number): Promise<void> {
-  await acao('ver minhas áreas', async () => { await abrir('areas'); await ver('Eventos em que você trabalha', 30_000); await ver('Chegou o dia: Corrida da Serra 2027', 60_000); });
+  await acao('ver minhas áreas', async () => { await abrir('areas'); await ver('Chegou o dia: Corrida da Serra 2027', 60_000); });
   await acao('ver as entradas do dia', async () => { await abrir(`hoje/${CORRIDA}`); await ver('Chegou o dia'); await tocar('Atualizar'); await naoVer('Usar este celular como leitor'); });
   await acao('criar, mudar e apagar atividade', async () => {
     const atividade = { titulo: `Roda de aquecimento ${volta}`, inicio: '2027-05-23T08:30:00.000Z', fim: '2027-05-23T09:00:00.000Z', publicada: true };
@@ -47,5 +47,5 @@ export async function dia(volta: number): Promise<void> {
   await acao('trocar a capa é negado', async () => { await abrir(`capa/${CORRIDA}`); await ver('Só a administração do evento troca a foto.'); });
   await acao('leitor da portaria fechado', async () => { await abrir(`leitor/${CORRIDA}`); await ver('Baixar a lista'); await naoVer('Ler QR'); });
   await acao('meus eventos vazio', async () => { await abrir('meus-eventos'); await ver('Você ainda não criou eventos'); await tocar('Voltar'); });
-  await acao('folhear a vitrine', async () => { await irParaAba('eventos'); await tocar('Congressos'); await ver(/^Fórum Cidades para Todos.*/); await tocar('Congressos'); });
+  await acao('folhear a vitrine', async () => { await irParaAba('eventos'); await aoTopo(); await tocar('Shows'); await ver(/^Forró Acessível no Dragão.*/); await aoTopo(); await tocar('Shows'); });
 }

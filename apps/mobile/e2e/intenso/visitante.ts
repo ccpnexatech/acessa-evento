@@ -1,7 +1,7 @@
 /** Quem chega pela primeira vez: olha sem conta, cria a conta, pega ingresso, desiste, espera vaga e paga. */
 import { device } from 'detox';
 import { rede } from '../apoio';
-import { abrir, acao, CODIGO, entrar, escrever, existe, irParaAba, marcar, naoVer, sair, tocar, ver } from './apoio';
+import { abrir, acao, aoTopo, CODIGO, entrar, escrever, existe, irParaAba, marcar, naoVer, pausa, sair, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
 const email = `novata-${Date.now().toString(36)}@exemplo.invalid`;
@@ -40,7 +40,7 @@ const pegarIngresso = async (): Promise<void> => {
 
 export async function dia(volta: number): Promise<void> {
   await acao('buscar sem acento e filtrar', async () => {
-    await irParaAba('eventos'); await escrever('Buscar eventos', 'inclusao'); await ver(/^Feira Nordeste de Inclusão.*/);
+    await irParaAba('eventos'); await aoTopo(); await escrever('Buscar eventos', 'inclusao'); await ver(/^Feira Nordeste de Inclusão.*/);
     await escrever('Buscar eventos', 'zzzz'); await ver(/^(Nenhum|Nada).*/); await escrever('Buscar eventos', '');
     await tocar('Com Libras'); await tocar('Com Libras');
   });
@@ -49,7 +49,7 @@ export async function dia(volta: number): Promise<void> {
     try {
       rede(false); await device.launchApp({ newInstance: true }); await irParaAba('ingressos');
       await ver('Funciona sem internet', 40_000); await ver(/^Sem internet\..*/);
-    } finally { rede(true); }
+    } finally { rede(true); await pausa(8_000); }
   });
   await acao('devolver o ingresso', async () => { await abrir(`desistir/${CORRIDA}`); await tocar('Devolver o ingresso'); await ver('A sua vaga vai para outra pessoa'); await tocar('Concluir'); });
   await acao('entrar e sair da lista de espera', async () => {
@@ -74,5 +74,5 @@ export async function dia(volta: number): Promise<void> {
       await escrever('Número do cartão', '4242 4242 4242 4242'); await tocar(/^Pagar.*/); await ver(/.*você vai!$/, 40_000);
     });
   }
-  if (volta === 3) await acao('sair e entrar de novo', async () => { await sair(); await entrar(email); });
+  if (volta % 8 === 3) await acao('sair e entrar de novo', async () => { await sair(); await entrar(email); });
 }

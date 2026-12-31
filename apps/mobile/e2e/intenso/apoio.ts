@@ -75,6 +75,18 @@ export async function tocar(nome: string | RegExp, ms = ESPERA): Promise<void> {
 export async function naoVer(nome: string | RegExp): Promise<void> {
   if (await existe(nome)) throw new Error(`não devia aparecer: ${String(nome)}`);
 }
+/** Volta ao começo da tela, onde ficam as abas, a busca e os filtros. */
+export async function aoTopo(): Promise<void> {
+  const tela = await aVista([by.id('tela-rolagem')]);
+  await tela?.scrollTo('top').catch(() => undefined);
+}
+/** Confirma na janela de cima, cujo botão repete o nome do que abriu a janela. */
+export async function confirmar(nome: string): Promise<void> {
+  for (const indice of [3, 2, 1, 0]) {
+    try { await element(by.text(nome)).atIndex(indice).tap(); return; } catch { /* o da janela é o último da lista */ }
+  }
+  throw new Error(`não deu para confirmar: ${nome}`);
+}
 /** Marca caixa ou opção pelo nome que o leitor de tela lê. */
 export async function marcar(nome: string | RegExp): Promise<void> {
   await ver(nome);
@@ -162,10 +174,7 @@ export async function sair(): Promise<void> {
   await irParaAba('perfil');
   await tocar('Sair');
   await ver('Cancelar');
-  const botoes = [2, 1, 0];
-  for (const indice of botoes) {
-    try { await element(by.text('Sair')).atIndex(indice).tap(); break; } catch { /* o da janela é o último */ }
-  }
+  await confirmar('Sair');
   await ver('E-mail');
 }
 
