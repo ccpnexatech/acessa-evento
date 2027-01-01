@@ -51,9 +51,17 @@ test('primeiro evento passa pela conferência; o segundo da mesma organização 
   await app.dono("select conferir_evento('roda-de-libras')");
   const vitrine = (await app.pedir<{ eventos: { slug: string; arte: string; menorPrecoCentavos: number; esgotado: boolean }[] }>('GET', '/eventos')).corpo.eventos[0];
   assert.deepEqual([vitrine?.slug, vitrine?.arte, vitrine?.menorPrecoCentavos, vitrine?.esgotado], ['roda-de-libras', 'libras', 0, false]);
-  await app.pedir('POST', `/organizador/organizacoes/${org}/eventos`, ana, { nome: 'Segunda roda', slug: 'segunda-roda', inicio: dia(20), fim: dia(20), local: 'Praça' });
+  await app.pedir('POST', `/organizador/organizacoes/${org}/eventos`, ana, { nome: 'Segunda roda', slug: 'segunda-roda', inicio: dia(20), fim: dia(20), local: 'Praça', abre: '15:00' });
   await app.pedir('POST', '/organizador/eventos/segunda-roda/tipos-ingresso', ana, { nome: 'Entrada', precoCentavos: 0, vagas: 5 });
   assert.deepEqual((await app.pedir('POST', '/organizador/eventos/segunda-roda/abrir', ana)).corpo, { situacao: 'aberto' });
+});
+
+test('hora, endereço e como é cada recurso chegam à página do evento (ADR 0058)', async () => {
+  assert.equal((await app.pedir('PATCH', EV, ana, { abre: '9 da manhã' })).status, 422);
+  assert.equal((await app.pedir('PATCH', EV, ana, { abre: '09:00', fecha: '18:30', endereco: 'Rua das Flores, 10', portao: 'Portão B, sem degraus', detalheLibras: 'Em todas as rodas' })).status, 204);
+  const pagina = (await app.pedir<Record<string, unknown>>('GET', '/eventos/roda-de-libras')).corpo;
+  assert.deepEqual([pagina['abre'], pagina['fecha'], pagina['endereco'], pagina['portao']], ['09:00', '18:30', 'Rua das Flores, 10', 'Portão B, sem degraus']);
+  assert.equal((pagina['detalhes'] as { libras: string }).libras, 'Em todas as rodas');
 });
 
 test('salvar e tirar dos salvos é só de quem salvou', async () => {
