@@ -1,5 +1,7 @@
 # Guia de estudo
 
+O [curso Picote 101](curso/README.md) ensina o projeto em 12 aulas, com exercícios e um plano para sala de aula. Este guia é a parte de pesquisa.
+
 Para quem quer aprender com o projeto, usá-lo em disciplina ou partir dele num TCC, iniciação científica ou proposta nova.
 
 ## Trilha de leitura
@@ -18,7 +20,7 @@ Uma ordem que vai do problema ao código, com cerca de 1 hora por etapa:
 | Conceito | Onde ver |
 | --- | --- |
 | Clean architecture e portas/adaptadores | `apps/api/src/modules/*/{domain,application,adapters}` |
-| Offline-first e sincronização | `apps/mobile/src/features/agenda/sincronizacao.ts`, `credenciamento/fila.ts` |
+| Offline-first e sincronização | `apps/mobile/src/features/agenda/sincronizacao.ts`, `apps/mobile/src/shared/portao` |
 | Idempotência em pagamentos | `inscricao/application/casos-de-uso.ts`, ADR 0021 |
 | Assinatura digital (Ed25519) e verificação offline | `apps/api/src/shared/qr/`, `apps/mobile/src/features/credenciamento/` |
 | Segurança no banco (RLS, funções `security definer`) | `apps/api/db/migracoes/` |
@@ -45,7 +47,7 @@ Ideias que o projeto já preparou ou deixou espaço para:
 - **Audiodescrição e legenda ao vivo pelo celular**, com tradução para outros idiomas. Exige um serviço de mídia atrás de uma porta e muito cuidado com latência.
 - **Libras no app.** Vídeos curtos em Libras nas respostas do assistente, gravados por intérpretes; evitar avatares automáticos sem validação da comunidade surda.
 - **Gamificação inclusiva.** Desafios que não dependam de enxergar, correr ou ouvir.
-- **Painel da organização.** Pedidos de acessibilidade por sessão, avaliações do assistente, relatório de check-ins repetidos.
+- **Painel da organização.** O app já mostra quem vai, os recursos pedidos e os números. Faltam os pedidos por sessão e as avaliações do assistente.
 - **Mapa acessível do local.** Rotas sem degraus, banheiros, balcões; descrito por texto, não só por imagem.
 
 ## Pesquisa com pessoas

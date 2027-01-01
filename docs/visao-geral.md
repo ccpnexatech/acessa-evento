@@ -1,6 +1,6 @@
 # Visão geral
 
-Leitura de 5 minutos, sem código.
+Leitura de 5 minutos, sem código. Para ir além, faça o [curso Picote 101](curso/README.md).
 
 ## O problema
 
@@ -16,9 +16,9 @@ Um app que acompanha a pessoa do começo ao fim do evento e trata acessibilidade
 
 | Momento | O que o app faz | Para quem ajuda mais |
 | --- | --- | --- |
-| Descobrir | Lista de eventos com filtro "Com Libras" e o que cada um oferece | Quem precisa saber antes de comprar |
+| Descobrir | Eventos separados por dia, com assuntos, busca e os recursos de cada um | Quem precisa saber antes de comprar |
 | Inscrever-se | Pergunta, de forma opcional, que recurso a pessoa precisa (Libras, legenda, audiodescrição, acesso sem degraus, acompanhante) | Quem hoje precisa ligar ou mandar e-mail para pedir |
-| Agenda | Selos de Libras, legenda e audiodescrição em cada sessão; filtros; "Agora" e "A seguir" | Quem só quer ver as sessões que consegue acompanhar |
+| Hoje e programação | O que fazer neste momento (chegar, entrar, agora) e os recursos de cada atividade | Quem só quer ver as sessões que consegue acompanhar |
 | Entrada | Ingresso com QR que funciona sem internet; brilho no máximo para a leitura | Todo mundo, principalmente quando a rede cai |
 | Credenciamento | A equipe lê o QR sem internet e já vê "Precisa de intérprete de Libras" e onde indicar | A equipe, que passa a saber antes de a pessoa precisar explicar |
 | Dúvidas | Assistente com respostas revisadas pela organização, uma pergunta por tela, funciona offline | Quem não quer ou não consegue enfrentar uma fila de atendimento |
@@ -34,16 +34,18 @@ As decisões partem de pessoas, não de telas:
 - **Carla, cadeirante.** Precisa saber se a sala tem rampa ou elevador antes de atravessar o pavilhão.
 - **Dora, baixa visão.** Usa fonte grande e alto contraste; nenhum texto pode ser cortado.
 - **Equipe do credenciamento.** Precisa de uma resposta em menos de um segundo, mesmo sem internet, e de saber quem pediu qual recurso.
-- **Organização.** Precisa cumprir a lei, publicar respostas oficiais e medir o que funcionou.
+- **Organização.** Precisa criar o evento sem complicação, cumprir a lei, avisar o público e medir o que funcionou.
+
+Essas pessoas são personagens inventados para orientar decisões. As partes interessadas estão na [aula 2](curso/02-pessoas.md).
 
 ## O que este repositório entrega
 
 - Um app (Expo/React Native) e uma API (Node) completos para a jornada acima, com dados de exemplo.
 - Testes automáticos que provam acessibilidade, segurança e funcionamento sem internet.
-- Cada decisão importante escrita, com o motivo e o que se perdeu ao escolher ([24 ADRs](adr/README.md)).
+- Cada decisão importante escrita, com o motivo e o que se perdeu ao escolher ([59 ADRs](adr/README.md)).
 - Um [guia de estudo](estudo.md) com perguntas de pesquisa e propostas de extensão para trabalhos acadêmicos.
 
 ## O que ele ainda não é
 
 - **Validado com pessoas com deficiência.** A acessibilidade está verificada em código e por roteiro, mas o teste com usuários reais é o próximo passo ([como fazer](estudo.md#pesquisa-com-pessoas)).
-- **Um produto em produção.** O pagamento é simulado e os dados do evento são fictícios.
+- **Um negócio funcionando.** O servidor está no ar, mas o pagamento é simulado, os eventos da vitrine são de demonstração e nenhum evento aconteceu com o app.

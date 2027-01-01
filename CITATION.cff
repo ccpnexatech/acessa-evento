@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Se usar este projeto em trabalho acadêmico, cite-o assim."
-title: "Acessa Evento: app de eventos acessível, offline e verificado em código"
+title: "Picote: app de eventos acessível, offline e verificado em código"
 abstract: >-
   Aplicativo móvel (Expo/React Native) e API (Node.js nativo, PostgreSQL) para
   eventos presenciais com acessibilidade como requisito de engenharia:
@@ -15,8 +15,8 @@ authors:
     affiliation: "CCP NexaTech"
 license: MIT
 repository-code: "https://github.com/ccpnexatech/acessa-evento"
-version: "0.8.0"
-date-released: "2026-11-10"
+version: "2.0.0"
+date-released: "2027-01-01"
 keywords:
   - acessibilidade
   - eventos

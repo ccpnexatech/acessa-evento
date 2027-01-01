@@ -11,10 +11,10 @@ O repositório ainda se chama `acessa-evento`, o nome antigo do projeto ([ADR 00
 **Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/acessa-evento/releases).
 
 <p align="center">
-  <img src="docs/imagens/capa.png" width="720" alt="Três telas do app lado a lado. Agenda com o atalho do ingresso no topo, filtros de Libras, Legenda e Audiodescrição e a sessão de agora com selos de Libras e Legenda. Ingresso com o QR, o tipo Participante e o aviso Disponível sem internet. Credenciamento com o resultado Pode entrar e o aviso Precisa de intérprete de Libras, com a orientação de onde indicar o lugar.">
+  <img src="docs/imagens/capa.png" width="760" alt="Quatro telas do Picote: a abertura com o sol laranja, a lista de eventos por dia, um ingresso com QR e o aviso verde Pode entrar.">
 </p>
 
-<p align="center"><a href="docs/telas.md">Ver todas as telas e fluxos</a></p>
+<p align="center"><b><a href="docs/curso/README.md">Comece pelo curso Picote 101</a></b> · <a href="docs/telas.md">Ver as telas</a></p>
 
 ## Por que existe
 
@@ -24,17 +24,13 @@ Este projeto mostra, com código testado, como tirar essas barreiras do caminho.
 
 ## A jornada
 
-| | Participante | Equipe do evento |
+| | Quem vai | Quem recebe e organiza |
 | --- | --- | --- |
-| **Antes** | Encontra eventos "Com Libras", inscreve-se e diz, se quiser, que recurso precisa | Sabe quem pediu intérprete, legenda, audiodescrição ou acesso sem degraus |
-| **No dia** | Vê na agenda só as sessões que consegue acompanhar; mostra o QR mesmo sem internet | Lê o QR sem internet e ouve "Pode entrar, precisa de intérprete de Libras" |
-| **Dúvidas** | Assistente com respostas da organização, uma pergunta por tela, offline | Publica e corrige respostas; vê quais não ajudaram, sem saber quem perguntou |
+| **Antes** | Acha o evento pelo dia, vê os recursos, garante o lugar e conta, se quiser, do que precisa | Cria o evento começando pelo nome e vê o que falta para abrir |
+| **No dia** | Vê como chegar, por onde entrar e o que acontece agora. O ingresso abre sem internet | Lê o ingresso sem internet e vê "Pode entrar" ou "Já entrou hoje" |
+| **Depois** | Dá opinião e guarda o certificado | Vê quantas pessoas foram e o que acharam |
 
-<p align="center">
-  <img src="docs/imagens/fluxo-inscricao.gif" width="260" alt="Animação da inscrição: lista de eventos com filtro Com Libras, escolha do ingresso com um lote esgotado riscado, pedido de intérprete de Libras, pagamento em ambiente de teste e a confirmação Você está no evento.">
-  &nbsp;
-  <img src="docs/imagens/fluxo-assistente.gif" width="260" alt="Animação do assistente: pergunta 1 de 2, Acessibilidade, Intérprete de Libras, a resposta revisada pela organização e a pergunta Isso respondeu sua dúvida.">
-</p>
+Os eventos, as pessoas e os números das imagens são inventados.
 
 ## Como é feito
 
@@ -48,15 +44,15 @@ flowchart LR
 - **Nativo primeiro:** `node:http`, `node:test`, `node:crypto`. Terceiros só atrás de uma porta.
 - **Offline onde importa:** agenda, ingresso, check-in e assistente.
 - **Seguro no banco:** Row Level Security, dados sensíveis cifrados, auditoria encadeada.
-- **Acessibilidade provada:** contraste testado nos tokens, lint próprio e auditor automático em 14 telas × 3 temas.
+- **Acessibilidade provada:** contraste testado nos tokens, lint próprio e auditor automático em 53 telas e estados × 3 temas.
 - **Testado como o usuário usa:** Detox no app nativo de release, com API e PostgreSQL de verdade, a cada PR.
-- **Decisões escritas:** [34 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
+- **Decisões escritas:** [59 ADRs](docs/adr/README.md), cada uma com o que se ganha e o que se paga.
 
 Detalhes em [arquitetura](docs/arquitetura.md) e [acessibilidade](docs/acessibilidade.md).
 
 ## Caso de estudo: E2E nativo no Expo 58
 
-**Contexto.** O app tinha 248 testes de componente, mas nenhum provava que o binário de release abre, faz login, inscreve e mostra o ingresso sem internet. Expo 58, React Native 0.88, nova arquitetura, sem `android/` no git (CNG).
+**Contexto.** Na época, o app tinha 248 testes de componente, mas nenhum provava que o binário de release abre, faz login, inscreve e mostra o ingresso sem internet. Expo 58, React Native 0.88, nova arquitetura, sem `android/` no git (CNG).
 
 **Problema.** O Detox oficialmente cobre até o RN 0.84, e o plugin da comunidade (`@config-plugins/detox`) parou no Expo 53: procura `proguard-android.txt`, enquanto o Expo 58 gera `proguard-android-optimize.txt`. No CI, três falhas em sequência:
 
@@ -68,7 +64,7 @@ Detalhes em [arquitetura](docs/arquitetura.md) e [acessibilidade](docs/acessibil
 
 Depois, o CI passou a calcular a impressão digital do nativo (`@expo/fingerprint`). Se só o JavaScript mudou, ele reaproveita o APK em cache e troca apenas o bundle (`@expo/repack-app`), sem rodar o Gradle. A master sempre faz o build completo, como rede de segurança ([ADR 0034](docs/adr/0034-estrutura-do-ci-e-cache-do-nativo.md)).
 
-**Resultado.** 3 de 3 jornadas verdes no emulador a cada PR. O job caiu de 14m49s para 3m51s quando o nativo não muda; o repack leva 28 s. Junto, a API ganhou limite de requisições por IP (429 com `Retry-After`, mais rígido no login), o passo que faltava para publicá-la ([ADR 0033](docs/adr/0033-limite-de-requisicoes-por-ip.md)). No iOS, as mesmas jornadas rodam no simulador num runner macOS, sem conta Apple; a do ingresso offline fica só no Android, porque o simulador não desliga a rede.
+**Resultado.** 3 de 3 jornadas verdes no emulador a cada PR. O job caiu de 14m49s para 3m51s quando o nativo não muda; o repack leva 28 s. Junto, a API ganhou limite de requisições por IP (429 com `Retry-After`, mais rígido no login), o passo que faltava para publicá-la ([ADR 0033](docs/adr/0033-limite-de-requisicoes-por-ip.md)). Hoje o limite é por pessoa, com teto por rede ([ADR 0059](docs/adr/0059-limite-por-pessoa-e-teto-por-rede.md)). No iOS, as mesmas jornadas rodam no simulador num runner macOS, sem conta Apple; a do ingresso offline fica só no Android, porque o simulador não desliga a rede.
 
 ## Rodar
 
@@ -87,9 +83,9 @@ O `npm run dev` mostra um QR para abrir o app no celular, em qualquer rede. Rote
 | | |
 | --- | --- |
 | Decisão do check-in sem internet | **2 ms** de mediana, lista de 3.000 pessoas |
-| Auditoria de acessibilidade | **42 de 42** telas e temas sem violação |
+| Auditoria de acessibilidade | **159 de 159** combinações de tela e tema sem violação |
 | Recursos de acessibilidade | **8 de 8** implementados |
-| Testes | **248** no app, **307** na API (113 contra PostgreSQL real), **3** jornadas Detox no app nativo |
+| Testes | **550** no app, **352** na API (131 deles com PostgreSQL de verdade), **3** jornadas Detox no app instalado |
 | E2E no CI quando o PR só muda JavaScript | **4 min** (eram 15), reaproveitando o build nativo |
 
 Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impacto.md).
@@ -98,6 +94,7 @@ Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impac
 
 | Para | Leia |
 | --- | --- |
+| Aprender tudo, da ideia à publicação | **[Curso Picote 101](docs/curso/README.md)** |
 | Entender o problema e a proposta, sem código | [Visão geral](docs/visao-geral.md) · [Telas e fluxos](docs/telas.md) |
 | Ver como as peças se encaixam | [Arquitetura](docs/arquitetura.md) · [API](docs/api.md) · [ADRs](docs/adr/README.md) |
 | Saber o que o app garante em acessibilidade | [Acessibilidade](docs/acessibilidade.md) · [Revisão manual](docs/acessibilidade-revisao-manual.md) |
@@ -107,7 +104,7 @@ Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impac
 
 ## Estado
 
-As 8 fases do MVP estão no código. Faltam a revisão manual com leitores de tela, o primeiro build pelo EAS, a API publicada e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
+A versão 2.0.0 traz o nome Picote, as telas do quadro aprovado e a condução do evento por quem organiza. O servidor e o banco estão no ar. Só eventos de graça abrem: a cobrança ainda é simulada. Faltam a publicação nas lojas, a revisão manual com leitores de tela e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
 
 ## Como contribuir
 

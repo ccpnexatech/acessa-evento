@@ -28,7 +28,7 @@ Funciona em qualquer rede, inclusive Wi-Fi que isola os aparelhos, e sem descobr
 | `npm run dev -- --sem-app` | Só banco e API (com link público), para testar com curl ou Bruno. |
 | `npm run dev -- --resetar` | Começa do zero: apaga o banco e as chaves de desenvolvimento. |
 | `npm run dev -- --equipe voce@exemplo.com.br` | Dá ao e-mail o papel de credenciamento no evento do app: aparece "Credenciamento" em Ajuda. |
-| `npm run dev -- --evento cocal-2026` | Abre o app no COCAL 2026 de exemplo (julho). O padrão é `simulacao-2026`, vigente em novembro e dezembro de 2026, com sessões criadas para hoje, amanhã e depois. |
+| `npm run dev -- --evento cocal-2026` | Abre o app no COCAL 2026 de exemplo (julho). O padrão é `simulacao-2026`, que continua vigente a cada vez que as sementes rodam, com sessões criadas para hoje, amanhã e depois. |
 
 `Ctrl+C` encerra tudo; os dados continuam para a próxima vez.
 

@@ -1,6 +1,6 @@
 # Carteira de xilos
 
-As gravuras do Acessa Evento. Arte generativa inspirada na xilogravura nordestina, **escrita em código**: nada é entalhado à mão, nenhuma imagem de terceiros é lida e nenhuma IA geradora de imagem é usada.
+As gravuras do Picote. Arte generativa inspirada na xilogravura nordestina, **escrita em código**: nada é entalhado à mão, nenhuma imagem de terceiros é lida e nenhuma IA geradora de imagem é usada.
 
 Cada arquivo em `svg/` é um único traçado em `currentColor`. A gravura herda a cor do texto, então acompanha os temas claro, escuro e alto contraste sem versão extra.
 

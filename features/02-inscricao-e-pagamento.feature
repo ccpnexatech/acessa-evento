@@ -116,7 +116,7 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando toco em "Compartilhar o evento"
     Então o menu de compartilhar do celular abre com o nome, as datas, o local e o link do evento
     E quem recebe o link no WhatsApp vê a prévia com a foto da capa e a acessibilidade oferecida
-    E a página do link tem o botão "Abrir no app Acessa Evento"
+    E a página do link tem o botão "Abrir no app Picote"
 
   Cenário: Link de um evento que saiu do ar
     Quando alguém abre o link de um evento que não existe mais

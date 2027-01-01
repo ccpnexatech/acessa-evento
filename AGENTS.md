@@ -1,6 +1,8 @@
-# Guia para agentes de IA (e pessoas) no Acessa Evento
+# Guia para agentes de IA (e pessoas) no Picote
 
 Este arquivo vale para qualquer ferramenta de IA que abrir o repositório (Claude Code, Copilot, Cursor, Codex...). O `CLAUDE.md` aponta para cá. As regras abaixo não são sugestão: o lint e os testes recusam o que foge delas. Quando um erro de lint citar um ADR, leia o ADR antes de contornar.
+
+Não conhece o projeto? O [curso Picote 101](docs/curso/README.md) explica a ideia, as pessoas, a marca, o escopo e o código em 12 aulas.
 
 ## Antes de escrever código
 
@@ -92,6 +94,10 @@ O que a tela mostra segue o quadro aprovado ([ADR 0058](docs/adr/0058-telas-pelo
 - Cor só pela cartela: pelas classes do preset ou, onde a peça pede valor (ícone, ondulação), `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
 - Tipo só pelas variantes do `<Texto>`. Nada de `fontSize`, `fontWeight`, `fontFamily`, `lineHeight`.
 - Peça nova do kit: `packages/ui/src/componentes/<papel>/<Nome>.tsx` (`base`, `acoes`, `formulario`, `estrutura`, `feedback`, `pessoas`), exportada em `src/index.ts` e coberta em `kit.test.tsx`. Detalhes no [README do kit](packages/ui/README.md).
+
+## Banco
+
+Mudança no banco é uma migração **nova** em `apps/api/db/migracoes`, que só acrescenta. Coluna nova precisa de `grant` para `app_api`. Semente roda a cada publicação: tem de poder rodar duas vezes sem sobrar nada. Dado falso em quantidade vai só para o banco de teste ([ADR 0057](docs/adr/0057-banco-de-teste-separado-com-exemplos.md)).
 
 ## Acessibilidade não é opcional
 

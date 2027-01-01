@@ -1,6 +1,6 @@
 # Post: E2E nativo no Expo 58
 
-Rascunho para o LinkedIn. Cerca de 190 palavras.
+Rascunho para o LinkedIn. Cerca de 190 palavras. Escrito em novembro de 2026, com os números e o nome daquela época.
 
 ---
 

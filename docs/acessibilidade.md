@@ -9,11 +9,11 @@ Acessibilidade aqui é regra de engenharia, não etapa final. Este documento diz
 - **Manual de Acessibilidade em Eventos Presenciais** ([Ministério dos Direitos Humanos e da Cidadania, 2ª ed.](https://www.gov.br/mdh/pt-br/navegue-por-temas/pessoa-com-deficiencia/publicacoes/manual-de-acessibilidade-em-eventos-presenciais/1Manual_Acessibilidade_Eventos_defesoeleitoralv21.pdf)): perguntar na inscrição o recurso necessário, intérprete visível, lugares para quem usa Libras em frente ao intérprete, audiodescrição com receptor e fone. Várias telas do app nasceram dessas recomendações.
 
 <p align="center">
-  <img src="imagens/05-acessibilidade.png" width="230" alt="Passo da inscrição Precisa de algum recurso, com Intérprete de Libras marcado e as outras opções explicadas.">
+  <img src="imagens/06-o-que-ajuda.png" width="230" alt="O que ajuda você a participar, com Libras marcado e as opções Legenda, Audiodescrição e Sem degraus.">
   &nbsp;
-  <img src="imagens/14-pode-entrar.png" width="230" alt="Credenciamento: Pode entrar, com o aviso Precisa de intérprete de Libras e a orientação de onde indicar o lugar.">
+  <img src="imagens/12-contraste.png" width="230" alt="Letra e contraste com Contraste alto ligado, tamanhos de letra, menos movimento e vibração.">
 </p>
-<p align="center"><sub>O recurso pedido na inscrição chega à equipe no momento do check-in.</sub></p>
+<p align="center"><sub>Cada pessoa diz do que precisa e ajusta o app. O recurso pedido na inscrição chega à equipe na entrada.</sub></p>
 
 ## Os 8 recursos cobertos
 
@@ -23,12 +23,10 @@ Acessibilidade aqui é regra de engenharia, não etapa final. Este documento diz
 | Legenda | Selo, filtro e pedido na inscrição | Idem |
 | Audiodescrição | Selo, filtro, pedido e orientação à equipe (fone no balcão) | Idem |
 | Rota sem degraus | Acessibilidade de cada sala no detalhe da palestra; pedido "acesso sem degraus" | Teste do detalhe da palestra |
-| Alto contraste | Tema próprio; segue "Aumentar contraste" (iOS) e "Texto em alto contraste" (Android) ou a escolha em Ajuda | Testes do tema; auditoria nos 3 temas |
+| Alto contraste | Tema próprio; segue "Aumentar contraste" (iOS) e "Texto em alto contraste" (Android) ou a escolha em Perfil, Letra e contraste | Testes do tema; auditoria nos 3 temas |
 | Fonte em 200% | Nenhum texto com limite de linhas ou de escala; componentes com altura mínima, não fixa | Teste estático + revisão manual |
-| Reduzir movimento | O app não tem animações | Teste estático que impede `Animated` e `LayoutAnimation` |
+| Reduzir movimento | As animações param com a opção do celular ou com "Menos movimento", em Letra e contraste | Testes das peças animadas + revisão manual |
 | Leitor de tela | Papel, nome e estado em todo controle; anúncios de mudança (sem internet, passo da inscrição, resultado do check-in) | Auditoria automática + revisão manual |
-
-<img src="imagens/comparacao-contraste.png" width="520" alt="Agenda no tema padrão e no alto contraste, lado a lado.">
 
 ## Como é provado: quatro camadas
 
@@ -36,7 +34,7 @@ Acessibilidade aqui é regra de engenharia, não etapa final. Este documento diz
 flowchart TB
   T["1. Tokens<br/>contraste de cada par de cores testado nos 3 temas"]
   L["2. Lint próprio<br/>toque sem papel ou nome, campo sem rótulo,<br/>imagem sem descrição não passam do commit"]
-  A["3. Auditor nos testes<br/>14 telas × 3 temas: nome, papel, alvo 48 pt,<br/>contraste com o fundo real, texto cortado"]
+  A["3. Auditor nos testes<br/>53 telas e estados × 3 temas: nome, papel, alvo 48 pt,<br/>contraste com o fundo real, texto cortado"]
   M["4. Revisão manual<br/>VoiceOver, TalkBack, fonte 200%, teclado externo"]
   T --> L --> A --> M
 ```
