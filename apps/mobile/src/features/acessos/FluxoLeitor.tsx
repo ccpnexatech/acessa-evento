@@ -1,17 +1,16 @@
 /**
- * Leitor por ponto (protótipo "Chegou o dia", tela 3): escolher o ponto, ler o
- * QR, ver o resultado e, se preciso, buscar pelo nome. Este arquivo só decide
+ * Leitor por ponto (ADR 0058): com o ponto escolhido, abre direto na câmera;
+ * a busca pelo nome sobe por cima dela. Este arquivo só decide
  * qual tela aparece; cada tela mora no seu arquivo.
  */
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import { useLeitor } from './ProvedorLeitor';
-import { TelaBusca } from './TelaBusca';
+import { BuscaDoLeitor } from './BuscaDoLeitor';
 import { TelaManual } from './TelaManual';
 import { TelaPontos } from './TelaPontos';
 import { TelaResultado } from './TelaResultado';
 import type { Credencial, ResultadoLeitura } from './modelo';
-import { StatusDaFila } from '../../shared/portao/StatusDaFila';
 import { TelaCamera } from '../../shared/portao/TelaCamera';
 import { TelaSemLista } from '../../shared/portao/TelaSemLista';
 import type { PropsLeitor } from '../../shared/portao/LeitorCamera';
@@ -24,28 +23,28 @@ interface Props {
   readonly agora?: () => number;
 }
 
-type Modo = { readonly tela: 'pontos' | 'camera' | 'busca' }
+type Modo = { readonly tela: 'pontos' | 'camera' }
   | { readonly tela: 'manual'; readonly credencial: Credencial }
-  | { readonly tela: 'resultado'; readonly resultado: ResultadoLeitura; readonly voltarPara: 'camera' | 'busca' };
+  | { readonly tela: 'resultado'; readonly resultado: ResultadoLeitura };
 
 const VIBRACAO: Readonly<Record<ResultadoLeitura['tipo'], SinalDeLeitura>> = { liberado: 'valido', repetido: 'repetido', negado: 'invalido', invalido: 'invalido' };
 
 export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props) {
   const leitor = useLeitor();
-  const [modo, setModo] = useState<Modo>({ tela: 'pontos' });
-  const ir = (tela: 'pontos' | 'camera' | 'busca') => () => setModo({ tela });
-  const mostrar = (resultado: ResultadoLeitura, voltarPara: 'camera' | 'busca') => {
+  const [modo, setModo] = useState<Modo>({ tela: 'camera' });
+  const ir = (tela: 'pontos' | 'camera') => () => setModo({ tela });
+  const mostrar = (resultado: ResultadoLeitura) => {
     vibrar(VIBRACAO[resultado.tipo]);
-    setModo({ tela: 'resultado', resultado, voltarPara });
+    setModo({ tela: 'resultado', resultado });
   };
 
   if (!leitor.pacote) return <TelaSemLista titulo="Leitor" carregando={leitor.carregando} erro={leitor.erro} onBaixar={() => void leitor.atualizar()} onSair={onSair} />;
-  if (modo.tela === 'camera') {
-    const status = <StatusDaFila naFila={leitor.naFila} conexao={leitor.conexao} />;
-    return <TelaCamera Leitor={Leitor} onde={leitor.ponto?.nome} status={status} onLer={async (texto) => mostrar(await leitor.ler(texto), 'camera')} onVoltar={ir('pontos')} />;
-  }
-  if (modo.tela === 'resultado') return <TelaResultado resultado={modo.resultado} agora={agora()} onProximo={ir(modo.voltarPara)} onInicio={ir('pontos')} />;
-  if (modo.tela === 'busca') return <TelaBusca onEscolher={(credencial) => setModo({ tela: 'manual', credencial })} onVoltar={ir('pontos')} />;
-  if (modo.tela === 'manual') return <TelaManual credencial={modo.credencial} onConfirmar={async () => mostrar(await leitor.liberarManual(modo.credencial), 'busca')} onVoltar={ir('busca')} />;
-  return <TelaPontos onLer={ir('camera')} onBuscar={ir('busca')} onSair={onSair} />;
+  if (modo.tela === 'resultado') return <TelaResultado resultado={modo.resultado} agora={agora()} onProximo={ir('camera')} />;
+  if (modo.tela === 'manual') return <TelaManual credencial={modo.credencial} onConfirmar={async () => mostrar(await leitor.liberarManual(modo.credencial))} onVoltar={ir('camera')} />;
+  // Sem ponto escolhido não há o que decidir: primeiro a lista de pontos.
+  if (modo.tela === 'pontos' || !leitor.ponto) return <TelaPontos onEscolher={ir('pontos')} onLer={ir('camera')} onSair={onSair} />;
+  return (
+    <TelaCamera Leitor={Leitor} onde={leitor.ponto.nome} entraram={leitor.entraram} fila={leitor} onLer={async (texto) => mostrar(await leitor.ler(texto))}
+      onOnde={ir('pontos')} onVoltar={onSair} busca={<BuscaDoLeitor onEscolher={(credencial) => setModo({ tela: 'manual', credencial })} />} />
+  );
 }

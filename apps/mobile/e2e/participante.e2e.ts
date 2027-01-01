@@ -31,6 +31,7 @@ describe('Participante', () => {
 
     await verTexto('Eventos');
     // A vitrine tem vários eventos: a busca (sem acento) traz o da simulação para o topo.
+    await tocar('Buscar eventos');
     await campo('Buscar eventos').replaceText('simulacao');
     // No iPhone o teclado cobre o cartão logo abaixo dos filtros; no Android a tela encolhe sozinha.
     if (device.getPlatform() === 'ios') await campo('Buscar eventos').tapReturnKey();
@@ -38,7 +39,7 @@ describe('Participante', () => {
     await rotulo(new RegExp(`^${EVENTO}\\..*`)).tap();
     await tocar(/^Quero ir.*/);
 
-    await verTexto('Escolha o ingresso');
+    await verTexto('Qual ingresso?');
     await controle(/^Cortesia, .*/).tap();
     await tocar('Continuar');
 
@@ -59,6 +60,8 @@ describe('Participante', () => {
     await device.launchApp({ newInstance: true });
     await waitFor(aba('ingressos')).toBeVisible().withTimeout(30_000);
     await aba('ingressos').tap();
+    // O bilhete fica fechado na lista; tocar abre o código (ADR 0058).
+    await rotulo(/^Usar ingresso: .*/).tap();
 
     await verRotulo(/^QR do ingresso de Ana Participante\..*/);
     await verTexto('Funciona sem internet');

@@ -107,11 +107,13 @@ describe('FluxoInscricao', () => {
     const { chamadas } = await montar();
     await fireEvent.press(screen.getByRole('radio', { name: /^Meia-entrada/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByRole('header', { name: 'Por que meia?' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Continuar, R\$/ }));
     expect(screen.getByText('Diga por que você tem direito à meia-entrada.')).toBeTruthy();
     expect(screen.queryByLabelText(/documento|foto/i)).toBeNull();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Estudante' }));
-    expect(screen.getByText('Leve a carteira de estudante. Ela será conferida na entrada.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Estudo' }));
+    expect(screen.getByText('Leve a carteira de estudante')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Continuar, R\$/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     await screen.findByRole('header', { name: 'Caio, você vai!' });

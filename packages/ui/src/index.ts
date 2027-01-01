@@ -58,6 +58,12 @@ export { Carregando } from './componentes/feedback/Carregando.tsx';
 export { EstadoTela, type TipoEstado } from './componentes/feedback/EstadoTela.tsx';
 export { ConfirmacaoDestrutiva, type PropsConfirmacao } from './componentes/feedback/ConfirmacaoDestrutiva.tsx';
 
+// entrada/
+export * from './componentes/entrada/index.ts';
+
+// portaria/
+export * from './componentes/portaria/index.ts';
+
 // marca/
 export { AberturaDaMarca } from './componentes/marca/AberturaDaMarca.tsx';
 export { BotaoDaAbertura } from './componentes/marca/BotaoDaAbertura.tsx';

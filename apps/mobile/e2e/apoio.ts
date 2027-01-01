@@ -91,6 +91,7 @@ export async function abrirAppNovo(): Promise<void> {
 /** Entra pelo fluxo real: e-mail, código do log, nome no crachá e aceite. */
 export async function entrarComoNovo(email: string, nome: string): Promise<void> {
   await tocar('Já tenho conta');
+  await tocar('Usar meu e-mail');
   await verTexto('Qual é o seu e-mail?');
   await campo('E-mail').replaceText(email);
   await tocar('Receber código');
@@ -99,10 +100,12 @@ export async function entrarComoNovo(email: string, nome: string): Promise<void>
   await campo('Código de 6 números').replaceText(await codigoDeAcesso(email));
   await tocar('Entrar');
 
-  await verTexto('Boas-vindas');
+  await verTexto('Para o ingresso sair no seu nome');
   await campo('Nome no crachá').replaceText(nome);
   await controle('Li e aceito os Termos de uso e a Política de privacidade').tap();
   await tocar('Continuar');
+  await verTexto('O que ajuda você a participar?');
+  await tocar('Não preciso de nada');
   await waitFor(aba('hoje')).toBeVisible().withTimeout(ESPERA);
 }
 

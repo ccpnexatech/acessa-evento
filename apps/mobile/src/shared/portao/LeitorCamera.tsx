@@ -11,14 +11,16 @@ import { Botao, Paragrafo } from '@acessa-evento/ui';
 export interface PropsLeitor {
   /** Chamado uma vez por QR lido. */
   readonly onLer: (texto: string) => void;
+  /** Luz do aparelho, para portão escuro. */
+  readonly luz?: boolean;
 }
 
-export function LeitorCamera({ onLer }: PropsLeitor) {
+export function LeitorCamera({ onLer, luz = false }: PropsLeitor) {
   const [permissao, pedir] = useCameraPermissions();
   if (!permissao) return null;
   if (!permissao.granted) {
     return (
-      <View className="flex-1 justify-center gap-3 p-4">
+      <View className="flex-1 justify-center gap-3 bg-fundo p-5">
         <Paragrafo>Para ler o QR dos ingressos, o app precisa da câmera.</Paragrafo>
         {permissao.canAskAgain
           ? <Botao rotulo="Permitir câmera" onPress={() => void pedir()} />
@@ -30,6 +32,7 @@ export function LeitorCamera({ onLer }: PropsLeitor) {
     <CameraView
       style={StyleSheet.absoluteFill}
       facing="back"
+      enableTorch={luz}
       barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
       onBarcodeScanned={({ data }) => onLer(data)}
       accessibilityLabel="Câmera lendo QR"

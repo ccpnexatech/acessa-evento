@@ -15,6 +15,8 @@ export interface ValorLeitor {
   readonly erro: string | null;
   readonly conexao: ConexaoDoPortao;
   readonly naFila: number;
+  /** Quantas pessoas já entraram, pelo que este aparelho sabe. */
+  readonly entraram: number;
   readonly ponto: Ponto | null;
   readonly escolherPonto: (id: string) => void;
   readonly atualizar: () => Promise<void>;

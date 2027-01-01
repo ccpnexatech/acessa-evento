@@ -27,16 +27,7 @@ export default function Entrar() {
 
   if (vista === null) return null;
   if (!vista) {
-    return (
-      <FluxoBoasVindas
-        cofre={cofre}
-        onEntrar={marcar}
-        onExplorar={() => {
-          marcar();
-          router.push('/eventos');
-        }}
-      />
-    );
+    return <FluxoBoasVindas onEntrar={marcar} />;
   }
-  return <FluxoAcesso api={api} sessao={sessao} onPronto={entrou} onExplorar={() => router.push('/eventos')} />;
+  return <FluxoAcesso api={api} sessao={sessao} cofre={cofre} onPronto={entrou} onExplorar={() => router.push('/eventos')} />;
 }

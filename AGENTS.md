@@ -46,13 +46,15 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
 | `shared/texto.ts` | `semAcento`, para buscas que acham "Ceará" digitando "ceara" |
 | `shared/armazenamento` | cofre local (arquivos) |
-| `shared/termos` | termos e privacidade (texto e tela) |
+| `shared/termos` | termos e privacidade (texto e tela) e `AssuntoQueAbre` |
 | `shared/erros` | relator de erros (Sentry sem SDK: `dsn.ts`, `envelope.ts`), `TelaErro` e `LimiteDeErro` (o `ErrorBoundary` das rotas) |
 | `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
 | `shared/aparelho` | brilho da tela |
 | `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho (`useInteresses`) |
-| `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
+| `shared/evento` | dias e horas como se fala (`datas.ts`), `quantoFalta`, `haQuantoTempo`, bilhete do evento, faixa de dias, mapa |
+| `shared/participacao` | salvar, desistir, opinar e avisos do participante, e para onde o dinheiro volta |
+| `shared/organizador` | a lista "Falta para abrir", igual ao criar e no rascunho |
 | `shared/navegacao` | as abas do app, o rodapé flutuante ligado às rotas (ADR 0049) e `PilhaDoApp` (as rotas e quem pode abrir cada uma) |
 | `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
 
@@ -81,6 +83,8 @@ Dentro de `features/<x>/`:
 A regra `arquitetura/uma-tela-por-arquivo` recusa um arquivo com duas telas ou com nome diferente da tela que exporta.
 
 ## Interface: só pelo kit
+
+O que a tela mostra segue o quadro aprovado ([ADR 0058](docs/adr/0058-telas-pelo-quadro-aprovado.md)). O que o servidor não faz não aparece.
 
 - Importe tudo de `@acessa-evento/ui`. Nunca de `packages/ui/src/...` nem de um atalho local.
 - Nada de `Text`, `Pressable`, `TextInput`, `Image`, `Modal`... do React Native: use `Texto`, `Tocavel`, `CampoTexto`, `Foto`, `ConfirmacaoDestrutiva`.

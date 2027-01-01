@@ -13,6 +13,7 @@ export { BotaoDaNavegacao, type ItemDaNavegacao } from './BotaoDaNavegacao.tsx';
 export { EntradaNaLista } from './EntradaNaLista.tsx';
 export { CartaoIlustrado } from './CartaoIlustrado.tsx';
 export type { CorDoCartao } from './CartaoIlustrado.tsx';
+export { FolhaQueSobe } from './FolhaQueSobe.tsx';
 export { Surge } from './Surge.tsx';
 export { AbasDeTexto } from './AbasDeTexto.tsx';
 export { BarraDoTopo } from './BarraDoTopo.tsx';

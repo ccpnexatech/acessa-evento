@@ -41,6 +41,6 @@ export const abaDo = (evento: MeuEvento, hoje: string): Aba =>
   ({ rascunho: 'rascunhos', conferencia: 'rascunhos', aberto: 'abertos', fechado: 'abertos', foi: 'foram', cancelado: 'foram' } as const)[momentoDo(evento, hoje)];
 
 export const quantasPessoas = (total: number): string => (total === 0 ? 'Ninguém confirmou ainda' : total === 1 ? '1 pessoa vai' : `${total} pessoas vão`);
-export const quantasCabem = (confirmados: number, vagas: number): string => (vagas <= confirmados ? 'Lotou' : `Cabem mais ${vagas - confirmados}`);
+export const quantasCabem = (confirmados: number, vagas: number): string => (vagas <= confirmados ? 'Lotou' : `Cabem mais ${(vagas - confirmados).toLocaleString('pt-BR')}`);
 
 export const podeConduzir = (evento: Pick<MeuEvento, 'papeis'>): boolean => evento.papeis.some((papel) => papel === 'dono' || papel === 'admin');

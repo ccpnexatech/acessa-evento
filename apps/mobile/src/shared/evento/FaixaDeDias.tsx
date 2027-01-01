@@ -20,12 +20,15 @@ interface Props {
 
 export function FaixaDeDias({ dias, escolhido, aoEscolher, passo = PASSO, contida = false }: Props) {
   const rolagem = useRef<ScrollViewInstance>(null);
+  // Dentro de outra linha cabem só uns três dias: o escolhido fica logo depois do primeiro.
+  const antes = contida ? 1 : 3;
   const indice = dias.findIndex((candidato) => candidato.dia === escolhido);
-  useEffect(() => { rolagem.current?.scrollTo({ x: Math.max(0, (indice - 3) * passo), animated: true }); }, [indice, passo]);
+  const mostrar = (animated: boolean) => rolagem.current?.scrollTo({ x: Math.max(0, (indice - antes) * passo), animated });
+  useEffect(() => { mostrar(true); }, [indice, antes, passo]);
   return (
     <View accessibilityLabel="Dias com evento" className={contida ? '' : '-mx-6'}>
-      <ScrollView ref={rolagem} horizontal showsHorizontalScrollIndicator={false}>
-        <View className={contida ? 'flex-row' : 'flex-row px-[18px]'} style={{ gap: passo - 56 }}>
+      <ScrollView ref={rolagem} horizontal onContentSizeChange={() => mostrar(false)} showsHorizontalScrollIndicator={false}>
+        <View className={contida ? 'flex-row pr-6' : 'flex-row px-[18px]'} style={{ gap: passo - 56 }}>
           {dias.map(({ dia, titulo, acima, numero }) => {
             const ativo = dia === escolhido;
             return (

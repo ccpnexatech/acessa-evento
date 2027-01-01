@@ -22,8 +22,8 @@ export function ConferenciaDeMeia({ meia }: { readonly meia: Meia }) {
     if (!falha) setFeita(conferencia);
   };
   return (
-    <View className="gap-2 rounded-cartao border-2 border-aviso bg-aviso-suave p-4">
-      <Texto variante="subtitulo" accessibilityRole="header" tom="aviso">{`Meia-entrada: conferir ${meia.documento}`}</Texto>
+    <View className="gap-2 rounded-bloco bg-superficie p-4">
+      <Texto variante="subtitulo" accessibilityRole="header">{`A pessoa mostrou ${meia.documento}?`}</Texto>
       {feita ? <Texto variante="corpoGrande" accessibilityLiveRegion="polite">{REGISTRO[feita]}</Texto> : (
         <>
           <Botao variante="secundario" rotulo="Conferido" onPress={() => void marcar('confirmada')} />

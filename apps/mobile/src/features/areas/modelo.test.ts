@@ -1,9 +1,19 @@
 import { CREDENCIAIS, INICIO, PARTICIPACAO } from './fixtures';
-import { contagemDeCredenciais, papeisPorExtenso, podeAdministrar, podeLer, semAreas, situacaoDoEvento, tituloDoConvite } from './modelo';
+import { contagemDeCredenciais, papeisPorExtenso, podeAdministrar, podeLer, semAreas, situacaoDoEvento, tituloDoConvite, portariaDireta } from './modelo';
 import type { Convite, EventoOrganizado } from './modelo';
 
 const convite: Convite = { id: 'c', organizacao: 'Organização Exemplo', evento: null, parceiro: null, papeis: ['equipe'], expiraEm: '2027-01-01T00:00:00Z' };
 const evento: EventoOrganizado = { slug: 'e', nome: 'Evento', inicio: '2027-03-01', fim: '2027-03-02', publicado: true, demonstracao: false, papeis: ['admin'] };
+
+describe('portaria direta', () => {
+  const evento = { slug: 'feira', nome: 'Feira', inicio: '2027-01-10', fim: '2027-01-10', publicado: true, demonstracao: false, papeis: ['credenciamento'] };
+  const so = { inicio: { eventos: [evento], convites: [] }, participacoes: [], credenciais: [] };
+  it('só quando a pessoa cuida da portaria de um evento e mais nada', () => {
+    expect(portariaDireta(so)).toBe('feira');
+    expect(portariaDireta({ ...so, inicio: { eventos: [evento, { ...evento, slug: 'b' }], convites: [] } })).toBeNull();
+    expect(portariaDireta({ ...so, inicio: { eventos: [{ ...evento, papeis: ['credenciamento', 'conteudo'] }], convites: [] } })).toBeNull();
+  });
+});
 
 describe('áreas da pessoa', () => {
   it('nomeia o convite pelo parceiro, pelo evento ou pela organização', () => {

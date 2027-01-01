@@ -9,7 +9,7 @@ import type { ApiInscricao, PedidoInscricao } from './api';
 import { formatarCartao, luhnValido } from './pagamento';
 import type { Ingresso } from './modelo';
 import type { Metodo } from './pagamento';
-import { desfechoDaFalha } from './regrasDaInscricao';
+import { desfechoDaFalha } from './desfechoDaFalha';
 
 interface Opcoes {
   readonly slug: string;

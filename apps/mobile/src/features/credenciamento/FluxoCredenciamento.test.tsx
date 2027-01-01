@@ -41,13 +41,14 @@ async function montar(servidor = rede(), cofre = cofreEmMemoria()) {
       </ProvedorCredenciamento>
     </ProvedorKit>,
   );
-  await screen.findByRole('button', { name: 'Ler QR' });
+  await screen.findByRole('button', { name: 'Procurar pelo nome' });
   return { ...servidor, vibrar };
 }
 
 async function ler(texto: string) {
   proximaLeitura = texto;
-  await fireEvent.press(screen.getByRole('button', { name: /^(Ler QR|Ler o próximo|Tentar de novo)$/ }));
+  const proximo = screen.queryByRole('button', { name: 'Próximo' });
+  if (proximo) await fireEvent.press(proximo);
   await fireEvent.press(screen.getByRole('button', { name: 'Simular leitura' }));
 }
 
@@ -86,9 +87,9 @@ describe('FluxoCredenciamento', () => {
     await montar();
     await ler(token(CAIO));
     await screen.findByRole('header', { name: 'Pode entrar' });
-    await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Buscar pelo nome' }));
-    await fireEvent.changeText(screen.getByLabelText('Nome do participante'), 'caio');
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Procurar pelo nome' }));
+    await fireEvent.changeText(screen.getByLabelText('Nome da pessoa'), 'caio');
     expect(await screen.findByRole('button', { name: /^Caio Ponte, .*já entrou hoje/ })).toBeTruthy();
   });
 
@@ -108,8 +109,9 @@ describe('FluxoCredenciamento', () => {
       await ler(token(`01900000-0000-7000-8000-0000000001${String(indice).padStart(2, '0')}`));
       await screen.findByRole('header', { name: 'Pode entrar' });
     }
-    await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
     expect(await screen.findByText('12 na fila. Enviamos quando a internet voltar.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Portão 1, / }));
     servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Atualizar a lista' }));
     expect(await screen.findByText('Tudo enviado.')).toBeTruthy();
@@ -118,8 +120,8 @@ describe('FluxoCredenciamento', () => {
 
   it('check-in manual: busca pelo nome, exige documento e vai para a fila como manual', async () => {
     const { estado } = await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Buscar pelo nome' }));
-    await fireEvent.changeText(screen.getByLabelText('Nome do participante'), 'Caio');
+    await fireEvent.press(screen.getByRole('button', { name: 'Procurar pelo nome' }));
+    await fireEvent.changeText(screen.getByLabelText('Nome da pessoa'), 'Caio');
     expect(screen.getByText('1 pessoa encontrada.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Caio Ponte, Congressista' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Fazer check-in manual' }));
@@ -132,7 +134,9 @@ describe('FluxoCredenciamento', () => {
 
   it('troca de portão fica guardada para as próximas leituras', async () => {
     const { estado } = await montar();
+    await fireEvent.press(screen.getByRole('button', { name: /^Portão 1, / }));
     await fireEvent.changeText(screen.getByLabelText('Portão'), 'Portão 3');
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir a câmera' }));
     await ler(token(CAIO));
     await waitFor(() => expect(estado.enviados[0]?.portao).toBe('Portão 3'));
   });
@@ -152,6 +156,6 @@ describe('sem lista no aparelho', () => {
     expect(await screen.findByRole('button', { name: 'Baixar a lista' })).toBeTruthy();
     servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Baixar a lista' }));
-    expect(await screen.findByRole('button', { name: 'Ler QR' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Procurar pelo nome' })).toBeTruthy();
   });
 });

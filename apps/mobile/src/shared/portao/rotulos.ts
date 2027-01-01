@@ -17,3 +17,13 @@ export const NOME_DA_CATEGORIA: Readonly<Record<string, string>> = {
   alimentacao: 'Alimentação', entretenimento: 'Entretenimento', limpeza: 'Limpeza', seguranca: 'Segurança', montagem: 'Montagem', marketing: 'Marketing',
 };
 
+
+/** "312 já entraram", no alto da câmera. */
+export const jaEntraram = (total: number): string => (total === 0 ? 'Ninguém entrou ainda' : total === 1 ? '1 já entrou' : `${total} já entraram`);
+
+/** O que a pessoa precisa, nas linhas do resultado: o recurso e para onde levar. */
+export const linhasDeAjuda = (recursos: readonly string[]) =>
+  recursos.flatMap((recurso) => {
+    const orientacao = ORIENTACAO_RECURSO[recurso];
+    return orientacao ? [{ rotulo: 'Ajuda', valor: orientacao.precisa, dica: orientacao.onde }] : [];
+  });

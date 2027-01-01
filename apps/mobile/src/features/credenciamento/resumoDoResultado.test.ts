@@ -20,6 +20,6 @@ describe('resumoDoResultado do credenciamento', () => {
   });
 
   it('inválido: vermelho, explica o motivo e pede para tentar de novo', () => {
-    expect(resumoDoResultado({ tipo: 'invalido', motivo: 'vencido' }, AGORA)).toMatchObject({ tom: 'erro', acao: 'Tentar de novo', linhas: ['Este ingresso está fora da validade.', expect.any(String)] });
+    expect(resumoDoResultado({ tipo: 'invalido', motivo: 'vencido' }, AGORA)).toMatchObject({ tom: 'erro', linhas: ['Este ingresso está fora da validade.', expect.any(String)] });
   });
 });

@@ -1,6 +1,6 @@
 /** Acesso sem senha, passo 3 (só na primeira vez): nome do crachá e aceite dos termos. */
 import { useState } from 'react';
-import { Botao, CaixaMarcar, CampoTexto, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
+import { BarraDePartes, Botao, CaixaMarcar, CampoTexto, CenaDoCracha, MensagemErro, PaginaComFolha } from '@acessa-evento/ui';
 import { erroDoNomeCracha } from './regras';
 import { useEnvio } from '../../shared/hooks/useEnvio';
 import { TelaTexto } from '../../shared/termos/TelaTexto';
@@ -33,13 +33,12 @@ export function EtapaPrimeiroAcesso({ nomeInicial, onConcluir }: Props) {
 
   if (lendo) return <TelaTexto documento={lendo} onVoltar={() => setLendo(null)} />;
   return (
-    <Tela titulo="Boas-vindas" largura="formulario" rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={envio.enviando} onPress={concluir} />}>
-      <Paragrafo secundario>Falta só confirmar duas coisas.</Paragrafo>
+    <PaginaComFolha cena={<CenaDoCracha />} fundo="violeta" folha={294} titulo="Para o ingresso sair no seu nome" centro={<BarraDePartes parte={1} total={2} />}
+      rodape={<Botao rotulo="Continuar" rotuloCarregando="Salvando…" carregando={envio.enviando} onPress={concluir} />}>
       <CampoTexto rotulo="Nome no crachá" dica="Como você quer ser chamado no evento" erro={erros.nome} value={nome} onChangeText={setNome} autoComplete="name" textContentType="name" />
       <CaixaMarcar rotulo="Li e aceito os Termos de uso e a Política de privacidade" dica="Menos de 18 anos: peça a quem é responsável por você para ler junto."
         marcado={aceite} onMudar={setAceite} erro={erros.aceite} extra={leituras} />
-      <Paragrafo secundario>Você pode baixar ou apagar seus dados a qualquer momento, no Perfil.</Paragrafo>
       <MensagemErro texto={envio.erro} />
-    </Tela>
+    </PaginaComFolha>
   );
 }

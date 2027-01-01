@@ -155,27 +155,29 @@ export async function acao(nome: string, fazer: () => Promise<void>): Promise<bo
 /** Pede o código e entra. Conta nova ainda confirma o nome e os termos. */
 export async function entrar(email: string, nomeNovo?: string): Promise<void> {
   if (await existe('Já tenho conta')) await tocar('Já tenho conta');
+  if (await existe('Usar meu e-mail')) await tocar('Usar meu e-mail');
   await escrever('E-mail', email);
   await tocar('Receber código');
   await ver('Digite o código');
   await escrever('Código de 6 números', CODIGO);
   await tocar('Entrar');
   if (nomeNovo) {
-    await ver('Boas-vindas');
+    await ver('Para o ingresso sair no seu nome');
     await escrever('Nome no crachá', nomeNovo);
     await tocar('Continuar');
     await ver('Para continuar, aceite os termos.');
     await marcar('Li e aceito os Termos de uso e a Política de privacidade');
     await tocar('Continuar');
+    await ver('O que ajuda você a participar?'); await marcar('Libras'); await tocar('Continuar');
   }
   await ver('Perfil', 30_000);
 }
 export async function sair(): Promise<void> {
   await irParaAba('perfil');
-  await tocar('Sair');
+  await tocar('Sair da conta');
   await ver('Cancelar');
   await confirmar('Sair');
-  await ver('E-mail');
+  await ver('Usar meu e-mail');
 }
 
 /** Pedido direto ao servidor, para tentar o que a tela nem oferece. */

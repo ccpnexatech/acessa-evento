@@ -10,13 +10,13 @@ const LETRAS: readonly { valor: TamanhoDaLetra; rotulo: string; tamanho: number 
 ];
 
 export function EscolhaDaLetra() {
-  const { cartela, letra, definirLetra } = useTema();
+  const { cartela, letra, modo, definirLetra } = useTema();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Tamanho da letra" style={estilos.fileira}>
       {LETRAS.map(({ valor, rotulo, tamanho }) => (
         <View key={valor} style={estilos.opcao}>
           <Tocavel accessibilityRole="radio" accessibilityLabel={rotulo} accessibilityState={{ checked: letra === valor }} vibracao="selecao" onPress={() => definirLetra(valor)}>
-            <View style={[estilos.caixa, { backgroundColor: letra === valor ? cartela.marca : cartela.superficie }]}>
+            <View style={[estilos.caixa, { backgroundColor: letra === valor ? cartela.marca : cartela.superficie }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}>
               <Texto peso="600" tom={letra === valor ? 'sobreMarca' : 'texto'} style={{ fontSize: tamanho, lineHeight: tamanho * 1.25 }}>Aa</Texto>
             </View>
           </Tocavel>

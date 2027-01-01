@@ -12,16 +12,16 @@ export async function dia(volta: number): Promise<void> {
     await abrir('meus-eventos'); await ver(/^Férias no Museu.*/, 40_000); await aoTopo(); await tocar('Rascunhos'); await ver(/^Arraiá do Quintal 2027.*/);
     await aoTopo(); await tocar('Já foram'); await ver(/^(Luau Acessível|Semana do Livro|Corrida da Serra).*/); await aoTopo(); await tocar('Abertos');
   });
-  await acao('acompanhar os números', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Quem vai', 30_000); await tocar('Números'); await ver('Nos últimos sete dias'); await tocar('Voltar'); });
+  await acao('acompanhar os números', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Quem vai', 30_000); await tocar('Números'); await ver(/^205 .*/); await tocar('Voltar'); });
   await acao('números de um evento que já foi', async () => { await abrir('conduzir/mare-dev-2026/numeros'); await ver('O que acharam', 40_000); });
   await acao('procurar uma pessoa e reenviar o ingresso', async () => {
     await abrir(`conduzir/${CORRIDA}/pessoas`); await escrever('Buscar pessoa', 'maria'); await tocar(/^Maria .*, Entrada.*/); await tocar('Mandar o ingresso de novo'); await ver('E-mail enviado');
   });
-  await acao('criar um evento em quatro perguntas', async () => {
-    await abrir('organizar'); await ver('Nome do evento'); await tocar('Continuar'); await escrever('Nome do evento', nome); await tocar('Cultura'); await tocar('Continuar');
-    await escrever('Dia', '10/04/2027'); await tocar('Continuar');
-    await escrever('Lugar', 'Casa da Vila, Fortaleza'); await tocar('Com Libras'); await tocar('Continuar');
-    await escrever('Vagas', '40'); await marcar(/^Coletivo Maré Alta.*/); await tocar('Criar evento'); await ver(nome, 40_000); await ver('Abrir inscrições');
+  await acao('criar um evento pela lista do que falta', async () => {
+    await abrir('organizar'); await ver('Nome do evento'); await tocar('Criar'); await escrever('Nome do evento', nome); await marcar('Festa ou show'); await tocar('Criar');
+    await tocar(/^Dia e hora.*/); await escrever('Dia', '10/04/2027'); await escrever('Abre às', '19h'); await tocar('Pronto');
+    await tocar(/^Lugar.*/); await escrever('Lugar', 'Casa da Vila, Fortaleza'); await tocar('Com Libras'); await tocar('Pronto');
+    await tocar('Continuar'); await escrever('Vagas', '40'); await marcar(/^Coletivo Maré Alta.*/); await tocar('Criar evento'); await ver(nome, 40_000); await ver('Abrir inscrições');
   });
   await acao('abrir as inscrições', async () => { await tocar('Abrir inscrições'); await ver('As inscrições estão abertas'); });
   await acao('montar a programação', async () => {
@@ -30,8 +30,8 @@ export async function dia(volta: number): Promise<void> {
   });
   await acao('mudar o dia e avisar', async () => {
     await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar('Mudar o dia ou cancelar');
-    await escrever('Novo dia', '17/04/2027'); await escrever('Motivo', 'Choque com outro evento'); await tocar('Mudar o dia'); await ver('Mudar o dia?');
-    await confirmar('Mudar o dia'); await ver('Todo mundo foi avisado'); await tocar('Concluir');
+    await escrever('Novo dia', '17/04/2027'); await escrever('Motivo', 'Choque com outro evento'); await tocar('Adiar o evento'); await ver('Adiar o evento?');
+    await confirmar('Adiar o evento'); await ver('Todo mundo foi avisado'); await tocar('Concluir');
   });
   await acao('cancelar o evento criado', async () => {
     await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar('Mudar o dia ou cancelar');
@@ -39,7 +39,7 @@ export async function dia(volta: number): Promise<void> {
     await confirmar('Cancelar o evento'); await ver('Todo mundo foi avisado'); await tocar('Concluir');
   });
   await acao('mandar aviso para quem vai', async () => {
-    await abrir(`conduzir/${CORRIDA}/avisos`); await tocar('Novo aviso'); await escrever('Assunto', `Treino aberto ${volta}`); await escrever('Recado', 'Sábado, às 6h, na praça. Todo mundo no mesmo ritmo.'); await tocar('Salvar'); await ver(`Treino aberto ${volta}`);
+    await abrir(`conduzir/${CORRIDA}/avisos`); await marcar('Outro'); await escrever('Assunto', `Treino aberto ${volta}`); await escrever('Recado', 'Sábado, às 6h, na praça. Todo mundo no mesmo ritmo.'); await tocar(/^Avisar \d+ pessoas$/); await ver('Aviso enviado'); await tocar('Concluir');
   });
   await acao('mudar vagas para menos do que já tem', async () => {
     await abrir(`conduzir/${CORRIDA}/vagas`); await tocar('Entrada'); await escrever('Vagas', '10'); await tocar('Salvar'); await ver('Já tem mais gente confirmada do que isso. Use um número maior.', 8_000); await naoVer('Criar outro tipo de entrada');

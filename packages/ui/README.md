@@ -24,7 +24,7 @@ O preset `@acessa-evento/ui/tailwind` leva o kit para as classes ([ADR 0049](../
 | Classe | De onde vem |
 | --- | --- |
 | `bg-<papel>`, `text-<papel>`, `border-<papel>` | os papéis da cartela, por variável CSS (`--cor-superficie`...). O `ProvedorKit` preenche as variáveis com o tema em uso. |
-| `font-regular` a `font-extranegrito` | Plus Jakarta Sans, nos pesos do design |
+| `font-regular` a `font-extranegrito` | Geist, nos pesos do design |
 | `rounded-bloco` (24), `rounded-cartao` (28), `rounded-pilula` | os raios do design |
 | `shadow-suave`, `shadow-cartao`, `shadow-flutuante` | as sombras longas e fracas do design |
 

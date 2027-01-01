@@ -10,27 +10,27 @@ Funcionalidade: Ingresso com QR offline e check-in na entrada
 
   Cenário: Mostrar o ingresso sem internet
     Dado que sou participante e estou sem internet
-    Quando abro a aba "Ingresso"
-    Então vejo o QR, meu nome, o tipo de ingresso e "Disponível sem internet"
+    Quando toco no bilhete, na aba "Ingressos"
+    Então o bilhete vira e mostra o QR, meu nome e "Funciona sem internet"
     E o brilho da tela aumenta enquanto o QR estiver aberto
 
   Cenário: Mais de um ingresso
-    Dado que tenho ingresso para "COCAL 2026" e para "Feira do Livro"
-    Quando abro a aba "Ingresso"
-    Então vejo abas com o nome de cada evento e um QR por vez, grande
-    E tocar em "Feira do Livro" mostra o QR desse evento
+    Dado que tenho ingresso para hoje, para outro dia e de um evento que já passou
+    Quando abro a aba "Ingressos"
+    Então vejo os bilhetes em "Hoje", "Depois" e "Já foi"
+    E tocar num deles mostra o QR desse evento
 
-  Cenário: Ingresso como um ticket
-    Quando abro a aba "Ingresso"
-    Então vejo uma faixa escura com o tipo do ingresso e o nome do evento
-    E o QR grande num quadro branco, meu nome e o selo "Disponível sem internet"
+  Cenário: Evento cancelado
+    Dado que tenho ingresso de um evento cancelado
+    Quando abro esse bilhete
+    Então vejo que foi cancelado e o que acontece com o dinheiro, e nenhum QR
 
-  Cenário: Portão da equipe com a cara do design
-    Dado que sou da equipe no "Portão A"
-    Quando abro o credenciamento
-    Então vejo em número grande quantas pessoas já entraram, de quantas inscritas
-    E vejo as últimas entradas com nome, tipo, portão e hora
-    E o botão "Ler QR" fica fixo embaixo
+  Cenário: A portaria abre na câmera
+    Dado que sou da equipe na "Entrada principal"
+    Quando abro a portaria
+    Então a câmera ocupa a tela, com o nome do ponto e quantas pessoas já entraram
+    E "Procurar pelo nome" abre a busca por cima da câmera
+    E tocar no nome do ponto mostra a lista e a fila deste aparelho
 
   Cenário: Check-in válido
     Dado que sou da equipe no "Portão 1"

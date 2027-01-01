@@ -6,10 +6,10 @@ export function TelaLetraContraste({ onVoltar }: { readonly onVoltar: () => void
   const { modo, definirContraste, reduzirMovimento, definirMenosMovimento, vibracaoLigada, definirVibracao } = useTema();
   return (
     <Tela titulo="Letra e contraste" voltar={onVoltar}>
-      <View className="justify-between gap-10 rounded-bloco bg-superficie p-[22px]" accessible accessibilityLabel="Exemplo de como o app fica">
+      <Bloco><View className="justify-between gap-10 p-[22px]" accessible accessibilityLabel="Exemplo de como o app fica">
         <View><Texto variante="display">Abre às 8h</Texto><Texto variante="corpoGrande" tom="suave">Portão B, sem degraus</Texto></View>
         <View pointerEvents="none"><Botao rotulo="Como chegar" onPress={() => undefined} /></View>
-      </View>
+      </View></Bloco>
       <Secao titulo="Tamanho da letra">
         <EscolhaDaLetra />
       </Secao>

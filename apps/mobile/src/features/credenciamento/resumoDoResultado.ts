@@ -1,20 +1,19 @@
 /** O que a tela mostra e anuncia depois de um check-in: regra pura, sem React. */
+import type { TomDoVeredito } from '@acessa-evento/ui';
 import { quando } from '../../shared/formato';
-import type { TomDaLeitura } from '../../shared/portao/CartaoDoResultado';
 import type { Participante, Resultado } from './modelo';
 
 export interface ResumoDoResultado {
-  readonly tom: TomDaLeitura;
+  readonly tom: TomDoVeredito;
   readonly titulo: string;
   readonly participante: Participante | null;
   readonly linhas: readonly string[];
-  readonly acao: string;
   readonly anuncio: string;
 }
 
 type Invalido = Extract<Resultado, { tipo: 'invalido' }>;
 
-const TOM: Readonly<Record<Resultado['tipo'], TomDaLeitura>> = { valido: 'sucesso', repetido: 'aviso', invalido: 'erro' };
+const TOM: Readonly<Record<Resultado['tipo'], TomDoVeredito>> = { valido: 'sucesso', repetido: 'aviso', invalido: 'erro' };
 
 const TEXTO_INVALIDO: Readonly<Record<Invalido['motivo'], string>> = {
   formato: 'O código lido não é um ingresso do app.',
@@ -35,7 +34,6 @@ function tituloELinhas(resultado: Resultado, agora: number): { titulo: string; l
 export function resumoDoResultado(resultado: Resultado, agora: number): ResumoDoResultado {
   const { titulo, linhas } = tituloELinhas(resultado, agora);
   const participante = resultado.tipo === 'invalido' ? null : resultado.participante;
-  const acao = resultado.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo';
   const anuncio = [titulo, participante?.nome, ...linhas].filter(Boolean).join('. ');
-  return { tom: TOM[resultado.tipo], titulo, participante, linhas, acao, anuncio };
+  return { tom: TOM[resultado.tipo], titulo, participante, linhas, anuncio };
 }

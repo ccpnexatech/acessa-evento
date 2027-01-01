@@ -1,6 +1,4 @@
-/**
- * Linha de lista tocável: ícone, título, descrição e seta.
- */
+/** Linha de lista tocável: ícone, título, descrição e seta. */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTema } from '../../tema/contexto.ts';
@@ -9,8 +7,10 @@ import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
 
-export function Linha({ titulo, descricao, icone, onPress, direita, destacada = false, selecionada, testID }: {
+export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, direita, destacada = false, selecionada, testID }: {
   readonly titulo: string;
+  /** Nome para o leitor de tela quando o título sozinho se repete na tela ("Abrir a portaria: Jornada"). */
+  readonly rotulo?: string;
   readonly descricao?: string;
   readonly icone?: NomeIcone;
   readonly onPress: () => void;
@@ -25,7 +25,7 @@ export function Linha({ titulo, descricao, icone, onPress, direita, destacada = 
   return (
     <Tocavel
       accessibilityRole="button"
-      accessibilityLabel={titulo}
+      accessibilityLabel={rotulo}
       {...(descricao ? { accessibilityHint: descricao } : {})}
       {...(selecionada === undefined ? {} : { accessibilityState: { selected: selecionada } })}
       onPress={onPress}
