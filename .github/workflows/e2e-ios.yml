@@ -4,12 +4,12 @@ name: e2e-ios
 # (ADR 0032, seção iOS), com a API e o PostgreSQL de verdade no runner.
 # Simulador não pede assinatura, então roda sem conta Apple.
 #
-# Minuto de macOS custa 10x o de Linux: em PR, só quando o app muda.
+# Minuto de macOS custa 10x o de Linux: em PR, só quando o app ou o kit muda.
 # A master roda sempre, como rede de segurança.
 
 on:
   pull_request:
-    paths: ['apps/mobile/**', '.github/workflows/e2e-ios.yml']
+    paths: ['apps/mobile/**', 'packages/ui/**', '.github/workflows/e2e-ios.yml']
   push:
     branches: [master]
   workflow_dispatch:
