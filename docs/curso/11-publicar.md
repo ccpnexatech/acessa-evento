@@ -37,7 +37,7 @@ Dado falso em quantidade vai só para o teste ([ADR 0057](../adr/0057-banco-de-t
 
 1. Junte o pedido de mudança na principal. O servidor publica sozinho.
 2. Veja o registro da publicação: a migração precisa aparecer como aplicada.
-3. Crie a etiqueta: `git tag v2.0.0 && git push origin v2.0.0`.
+3. Crie a etiqueta: `git tag v2.0.0 && git push origin v2.0.0`, ou crie a versão pelo site do GitHub, em **Releases**, com uma etiqueta nova na principal.
 4. O GitHub monta o app e cria a página de download.
 
 ## Depois
