@@ -190,3 +190,9 @@ begin
     from (select pessoa_id, min(em) as primeira from (select pessoa_id, criado_em as em from pedido union all select pessoa_id, criado_em from evento_salvo union all select pessoa_id, criada_em from lista_espera) y group by pessoa_id) x where x.pessoa_id = p.id;
   update consentimento c set aceito_em = p.criada_em from pessoa p where p.id = c.pessoa_id;
 end $$;
+
+-- A hora de cada exemplo que não diz (ADR 0058). Pode rodar de novo.
+update evento set
+  abre = case tipo when 'esporte' then '06:00' when 'show' then '19:00' when 'festival' then '16:00' when 'cultura' then '17:00' else '08:00' end::time,
+  fecha = case tipo when 'esporte' then '10:00' when 'show' then '23:00' when 'festival' then '22:00' when 'cultura' then '21:00' else '18:00' end::time
+where abre is null;

@@ -8,7 +8,9 @@
  * A única exceção são as abas, cujo texto se repete no título da tela.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { by, device, element, expect, waitFor } from 'detox';
 
 const ESPERA = 20_000;
@@ -41,16 +43,33 @@ export const soAndroid = (nome: string, fn: () => Promise<void>) =>
 /** Aba inferior (Hoje, Eventos, Ingressos, Perfil). */
 export const aba = (nome: 'hoje' | 'eventos' | 'ingressos' | 'perfil') => element(by.id(`aba-${nome}`));
 
+/** Quando um passo falha, o registro diz o que havia na tela e guarda uma foto pequena: é o que dá para ler depois, sem baixar nada. */
+async function comRelato(passo: string, fazer: () => Promise<void>): Promise<void> {
+  try { await fazer(); } catch (falha) {
+    const arvore = await device.generateViewHierarchyXml().catch(() => '');
+    const textos = [...arvore.matchAll(/\b(?:text|label)="([^"]{2,120})"/g)].map((achado) => achado[1]);
+    process.stdout.write(`FALHOU ${passo}\nNA TELA ${[...new Set(textos)].slice(0, 60).join(' | ') || '(nada)'}\n`);
+    if (android()) {
+      try {
+        const foto = join(tmpdir(), 'falha.png');
+        writeFileSync(foto, execFileSync('adb', ['-s', device.id, 'exec-out', 'screencap', '-p'], { maxBuffer: 30_000_000 }));
+        process.stdout.write(`FOTO ${execFileSync('convert', [foto, '-resize', '300x', '-quality', '50', 'jpg:-'], { maxBuffer: 9_000_000 }).toString('base64')}\n`);
+      } catch { /* sem foto, fica o texto */ }
+    }
+    throw falha;
+  }
+}
+
 export async function verTexto(texto: string | RegExp, ms = ESPERA): Promise<void> {
-  await waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms);
+  await comRelato(`ver ${String(texto)}`, () => waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms));
 }
 
 export async function verRotulo(texto: string | RegExp, ms = ESPERA): Promise<void> {
-  await waitFor(element(by.label(texto))).toBeVisible().withTimeout(ms);
+  await comRelato(`ver ${String(texto)}`, () => waitFor(element(by.label(texto))).toBeVisible().withTimeout(ms));
 }
 
 export async function tocar(texto: string | RegExp): Promise<void> {
-  await waitFor(botao(texto)).toBeVisible().withTimeout(ESPERA);
+  await comRelato(`tocar ${String(texto)}`, () => waitFor(botao(texto)).toBeVisible().withTimeout(ESPERA));
   await botao(texto).tap();
 }
 

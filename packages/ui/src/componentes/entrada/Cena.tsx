@@ -17,7 +17,7 @@ export function Cena({ altura, fundo, some, children }: Props) {
   const escala = useWindowDimensions().width / LARGURA_DO_DESENHO;
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: altura * escala, overflow: 'hidden', backgroundColor: fundo }}>
-      <View style={{ width: LARGURA_DO_DESENHO, height: altura, transform: [{ scale: escala }], transformOrigin: 'top left' }}>{children}</View>
+      <View style={{ width: LARGURA_DO_DESENHO, height: altura, transform: [{ scale: escala }], transformOrigin: [0, 0, 0] }}>{children}</View>
       {some ? <Esmaecer lado="base" altura={some * escala} cheio={0.82} /> : null}
     </View>
   );

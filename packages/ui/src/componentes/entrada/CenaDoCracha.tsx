@@ -14,6 +14,6 @@ export const CenaDoCracha = () => (
 
 const estilos = StyleSheet.create({
   fita: { position: 'absolute', left: 0, top: 0 },
-  lugar: { position: 'absolute', left: 79, top: 100, transformOrigin: '50% -104px' },
+  lugar: { position: 'absolute', left: 79, top: 100, transformOrigin: ['50%', -104, 0] },
   cracha: { width: 232, height: 187 },
 });
