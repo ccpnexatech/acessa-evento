@@ -89,7 +89,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           if [ "$EVENTO" = push ]; then versao="$REF"; else versao="${SHA:0:7}"; fi
-          nome="acessa-evento-${versao}.apk"
+          nome="picote-${versao}.apk"
           mkdir -p saida
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "saida/$nome"
           (cd saida && sha256sum "$nome" > "$nome.sha256")
@@ -134,6 +134,11 @@ jobs:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
-          gh release create "$TAG" ./*.apk ./*.sha256 \
-            --repo "$REPO" --verify-tag --prerelease --generate-notes \
-            --title "Picote $TAG (preview)"
+          # Versão criada pelo site do GitHub já existe aqui: só falta pôr o app nela.
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./*.apk ./*.sha256 --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" ./*.apk ./*.sha256 \
+              --repo "$REPO" --verify-tag --prerelease --generate-notes \
+              --title "Picote $TAG (preview)"
+          fi
