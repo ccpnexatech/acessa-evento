@@ -1,4 +1,4 @@
-/** A chave que assina o QR (obrigatória em produção) e o limite de requisições por IP (ADR 0033). */
+/** A chave que assina o QR (obrigatória em produção) e o limite de requisições (ADR 0059). */
 import { chavePrivadaDeBase64 } from '../shared/qr/ed25519.ts';
 import type { Ambiente, ConfigLimite, ConfigQr, Variaveis } from './config-tipos.ts';
 
@@ -13,6 +13,7 @@ export function lerLimite(env: Variaveis, ambiente: Ambiente, erros: string[]): 
   };
   return {
     porMinuto: inteiro('LIMITE_POR_MINUTO', 120),
+    porRedePorMinuto: inteiro('LIMITE_POR_REDE_POR_MINUTO', 3_000),
     sensiveisPorMinuto: inteiro('LIMITE_SENSIVEIS_POR_MINUTO', 10),
     confiarProxy: env['CONFIAR_PROXY'] === '1',
   };

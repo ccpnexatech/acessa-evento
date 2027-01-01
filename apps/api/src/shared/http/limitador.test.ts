@@ -9,7 +9,7 @@ const relogio = () => {
 
 test('deixa passar até o limite por minuto e bloqueia o resto, com o tempo de espera', () => {
   const r = relogio();
-  const l = criarLimitador({ porMinuto: 3, sensiveisPorMinuto: 1, agoraMs: r.agoraMs });
+  const l = criarLimitador({ porMinuto: 3, porRedePorMinuto: 1_000, sensiveisPorMinuto: 1, agoraMs: r.agoraMs });
   for (let i = 0; i < 3; i++) assert.deepEqual(l.decidir('1.1.1.1', 'GET', '/eventos'), { permitido: true });
   r.avancar(20_000);
   assert.deepEqual(l.decidir('1.1.1.1', 'GET', '/eventos'), { permitido: false, tenteEmSegundos: 40 });
@@ -20,9 +20,24 @@ test('deixa passar até o limite por minuto e bloqueia o resto, com o tempo de e
   assert.deepEqual(l.decidir('1.1.1.1', 'GET', '/eventos'), { permitido: true });
 });
 
+test('Wi-Fi do evento: cada pessoa tem a própria cota, e quem não entrou não gasta a dela', () => {
+  const l = criarLimitador({ porMinuto: 2, porRedePorMinuto: 100, sensiveisPorMinuto: 1, agoraMs: relogio().agoraMs });
+  const pedir = (sessao?: string) => l.decidir('1.1.1.1', 'GET', '/ingressos', sessao).permitido;
+  for (let pessoa = 0; pessoa < 30; pessoa++) assert.deepEqual([pedir(`Bearer ${pessoa}`), pedir(`Bearer ${pessoa}`)], [true, true]);
+  assert.equal(pedir('Bearer 7'), false);
+  assert.deepEqual([pedir(), pedir(), pedir()], [true, true, false]);
+});
+
+test('inventar sessões não escapa do teto da rede, e trocar de rede não renova a cota da pessoa', () => {
+  const l = criarLimitador({ porMinuto: 2, porRedePorMinuto: 5, sensiveisPorMinuto: 1, agoraMs: relogio().agoraMs });
+  const permitidos = Array.from({ length: 20 }, (_, n) => l.decidir('1.1.1.1', 'GET', '/ingressos', `Bearer falsa-${n}`).permitido).filter(Boolean);
+  assert.equal(permitidos.length, 5);
+  assert.deepEqual(['2.2.2.2', '3.3.3.3', '4.4.4.4'].map((ip) => l.decidir(ip, 'GET', '/ingressos', 'Bearer ana').permitido), [true, true, false]);
+});
+
 test('rotas do código de acesso têm cota menor, e a /saude nunca é limitada', () => {
   const r = relogio();
-  const l = criarLimitador({ porMinuto: 100, sensiveisPorMinuto: 2, agoraMs: r.agoraMs });
+  const l = criarLimitador({ porMinuto: 100, porRedePorMinuto: 1_000, sensiveisPorMinuto: 2, agoraMs: r.agoraMs });
   assert.equal(l.decidir('1.1.1.1', 'POST', '/acesso/codigo').permitido, true);
   assert.equal(l.decidir('1.1.1.1', 'POST', '/acesso/entrar').permitido, true);
   assert.equal(l.decidir('1.1.1.1', 'POST', '/acesso/codigo').permitido, false);
@@ -31,13 +46,13 @@ test('rotas do código de acesso têm cota menor, e a /saude nunca é limitada',
 });
 
 test('limite zero desliga o limitador', () => {
-  const l = criarLimitador({ porMinuto: 0, sensiveisPorMinuto: 0 });
+  const l = criarLimitador({ porMinuto: 0, porRedePorMinuto: 0, sensiveisPorMinuto: 0 });
   for (let i = 0; i < 50; i++) assert.equal(l.decidir('1.1.1.1', 'POST', '/acesso/codigo').permitido, true);
 });
 
 test('limpa janelas vencidas quando o mapa enche, sem perder as vigentes', () => {
   const r = relogio();
-  const l = criarLimitador({ porMinuto: 1, sensiveisPorMinuto: 1, agoraMs: r.agoraMs });
+  const l = criarLimitador({ porMinuto: 1, porRedePorMinuto: 1_000, sensiveisPorMinuto: 1, agoraMs: r.agoraMs });
   for (let i = 0; i < 10_000; i++) l.decidir(`10.0.${Math.floor(i / 256)}.${i % 256}`, 'GET', '/x');
   r.avancar(61_000);
   assert.equal(l.decidir('9.9.9.9', 'GET', '/x').permitido, true);

@@ -1,4 +1,4 @@
-/** O formato da configuração já validada: porta, ambiente, banco, e-mail, QR, Sentry e limite por IP. */
+/** O formato da configuração já validada: porta, ambiente, banco, e-mail, QR, Sentry e limite de requisições. */
 import type { KeyObject } from 'node:crypto';
 import type { Chaves } from '../shared/cripto/aes-gcm.ts';
 import type { Dsn } from '../shared/erros/relator.ts';
@@ -35,12 +35,13 @@ export interface Config {
   readonly banco?: ConfigBanco;
   /** DSN do Sentry; sem ele, erros ficam só no log (ADR 0024). */
   readonly sentryDsn?: Dsn;
-  /** Limite de requisições por IP (ADR 0033). Ligado sempre em produção. */
+  /** Limite de requisições por pessoa e por rede (ADR 0059). Ligado sempre em produção. */
   readonly limite?: ConfigLimite;
 }
 
 export interface ConfigLimite {
   readonly porMinuto: number;
+  readonly porRedePorMinuto: number;
   readonly sensiveisPorMinuto: number;
   /** A API está atrás de um proxy (Render) que põe o IP real no fim do X-Forwarded-For. */
   readonly confiarProxy: boolean;
