@@ -17,10 +17,11 @@
  * tela não alcança o puxar.
  */
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useTema } from '../../tema/contexto.ts';
 import { LARGURA_FORMULARIO, LARGURA_LEITURA } from '../../tema/faixa.ts';
+import { AcimaDoTeclado } from './AcimaDoTeclado.tsx';
 import { BarraDoTopo } from './BarraDoTopo.tsx';
 import { CabecalhoDaTela } from './CabecalhoDaTela.tsx';
 import { BarraDeStatus, useMargensSeguras } from './MargensSeguras.tsx';
@@ -41,7 +42,7 @@ export function Tela({ titulo, capa, sobretitulo, texto, rodape, voltar, rotuloV
   const fim = rodape ? alturaDoRodape + 24 : raiz || naAba ? margens.bottom + 118 : margens.bottom + 48;
   const lados = { paddingTop: margens.top + (raiz ? 12 : 68), paddingBottom: fim, paddingLeft: margens.left + (raiz ? 24 : 20), paddingRight: margens.right + (raiz ? 24 : 20) };
   return (
-    <KeyboardAvoidingView style={[estilos.tela, { backgroundColor: cartela.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <AcimaDoTeclado fundo={cartela.fundo}>
       <BarraDeStatus />
       <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} contentContainerStyle={[estilos.conteudo, coluna, lados]} keyboardShouldPersistTaps="handled"
         {...(rolagem ? { ref: rolagem.ref, scrollEventThrottle: 32, onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => rolagem.aoRolar(nativeEvent.contentOffset.y) } : {})}
@@ -53,12 +54,11 @@ export function Tela({ titulo, capa, sobretitulo, texto, rodape, voltar, rotuloV
       {preso ? <View style={[estilos.preso, { backgroundColor: cartela.fundo, paddingTop: margens.top }]}>{preso}</View> : null}
       <BarraDoTopo voltar={voltar} rotuloVoltar={rotuloVoltar} acao={raiz ? undefined : acao} centro={centro} />
       {rodape ? <RodapeDaTela coluna={coluna} altura={alturaDoRodape} aoMedir={setAlturaDoRodape}>{rodape}</RodapeDaTela> : null}
-    </KeyboardAvoidingView>
+    </AcimaDoTeclado>
   );
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1 },
   preso: { position: 'absolute', left: 0, right: 0, top: 0, paddingBottom: 4 },
   conteudo: { gap: 18, width: '100%', alignSelf: 'center' },
 });

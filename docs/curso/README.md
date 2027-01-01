@@ -13,7 +13,7 @@ Um curso para entender o Picote por inteiro: a ideia, a marca, as pessoas, o que
 | [3. O escopo](03-escopo.md) | o que o app faz, o que não faz e por quê | não |
 | [4. A marca e os arquivos dela](04-marca.md) | nome, símbolo, cores, letra, artes e onde está cada arquivo | não |
 | [5. As telas](05-telas.md) | o caminho de quem vai, da portaria e de quem organiza | não |
-| [6. Casos de uso](06-casos.md) | seis situações para testar no app e quatro problemas que aconteceram de verdade | não |
+| [6. Casos de uso](06-casos.md) | seis situações para testar no app e cinco problemas que aconteceram de verdade | não |
 | [7. Como nasce uma ideia aqui](07-elaborar-ideias.md) | o método que vai da ideia à tela aprovada | não |
 | [8. Por dentro](08-por-dentro.md) | como app, servidor e banco conversam | ajuda |
 | [9. Rodar, mudar e testar](09-rodar-e-mudar.md) | fazer a sua primeira mudança | sim |

@@ -1,11 +1,12 @@
-/** Uma pergunta por página: o desenho atrás e uma folha clara que sobe com o título, o campo e a ação. O teclado empurra a folha, nunca a cobre. */
+/** Uma pergunta por página: o desenho atrás e uma folha clara que sobe com o título, o campo e a ação. Com o teclado aberto, a folha sobe sobre o desenho, para o campo e a ação ficarem à vista. */
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTema } from '../../tema/contexto.ts';
 import { Texto } from '../base/Texto.tsx';
+import { AcimaDoTeclado } from '../estrutura/AcimaDoTeclado.tsx';
 import { BarraDoTopo } from '../estrutura/BarraDoTopo.tsx';
 import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
-import { LARGURA_DO_DESENHO } from './Cena.tsx';
+import { useTopoDaFolha } from './useTopoDaFolha.ts';
 
 const FUNDOS = { roxo: '#1c0d3a', petroleo: '#146b6b', violeta: '#5b3a86' } as const;
 
@@ -28,13 +29,12 @@ interface Props {
 export function PaginaComFolha({ cena, fundo, folha, titulo, texto, voltar, rotuloVoltar = 'Voltar', centro, rodape, children }: Props) {
   const { cartela } = useTema();
   const margens = useMargensSeguras();
-  const { width: largura, height: altura } = useWindowDimensions();
-  const topo = Math.min((folha * largura) / LARGURA_DO_DESENHO, altura * 0.56);
+  const { rolagem, topo } = useTopoDaFolha(folha);
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: FUNDOS[fundo] }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <AcimaDoTeclado fundo={FUNDOS[fundo]}>
       <BarraDeStatus />
       <View style={estilos.cena}>{cena}</View>
-      <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: topo }}>
+      <ScrollView ref={rolagem} testID="tela-rolagem" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: topo }}>
         <View style={[estilos.folha, { backgroundColor: cartela.fundo, paddingBottom: Math.max(margens.bottom, 16) + 10 }]}>
           <View style={estilos.titulo}>
             <Texto accessibilityRole="header" variante="tituloGrande">{titulo}</Texto>
@@ -45,7 +45,7 @@ export function PaginaComFolha({ cena, fundo, folha, titulo, texto, voltar, rotu
         </View>
       </ScrollView>
       <BarraDoTopo semFaixa voltar={voltar} rotuloVoltar={rotuloVoltar} centro={centro} />
-    </KeyboardAvoidingView>
+    </AcimaDoTeclado>
   );
 }
 

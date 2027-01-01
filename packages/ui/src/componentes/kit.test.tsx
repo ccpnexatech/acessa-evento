@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { act } from 'react';
+import { Keyboard, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { Tema } from '@acessa-evento/tokens';
 import { gerarCartela } from '../cor/gerar.ts';
 import { useTema } from '../tema/contexto.ts';
@@ -9,6 +10,7 @@ import { ProvedorKit } from '../tema/ProvedorKit.tsx';
 import type { Adaptadores } from '../adaptadores.ts';
 import { Botao } from './acoes/Botao.tsx';
 import { Tela } from './estrutura/Tela.tsx';
+import { PaginaComFolha } from './entrada/PaginaComFolha.tsx';
 import { Duas } from './estrutura/Duas.tsx';
 import { NavegacaoFlutuante } from './estrutura/NavegacaoFlutuante.tsx';
 import { AbasEmPilula } from './estrutura/AbasEmPilula.tsx';
@@ -291,5 +293,25 @@ describe('listas', () => {
     await com(<><Esqueleto className="h-24 w-full rounded-cartao" /><EntradaNaLista indice={3}><Texto>Cocal 2026</Texto></EntradaNaLista></>);
     expect(screen.getByTestId('esqueleto', { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true);
     expect(screen.getByText('Cocal 2026')).toBeTruthy();
+  });
+});
+
+describe('teclado aberto', () => {
+  it('o botão preso no fim fica dentro da caixa que sobe com o teclado', async () => {
+    await com(<Tela titulo="Criar" voltar={jest.fn()} rodape={<Botao rotulo="Continuar" onPress={jest.fn()} />}><Texto>Nome</Texto></Tela>);
+    expect(within(screen.getByTestId('acima-do-teclado')).getByRole('button', { name: 'Continuar' })).toBeTruthy();
+  });
+
+  it('a folha sobe sobre o desenho e volta quando o teclado desce', async () => {
+    const avisos = new Map<string, () => void>();
+    const ouvir = jest.spyOn(Keyboard, 'addListener').mockImplementation((nome, avisar) => { avisos.set(nome, avisar as () => void); return { remove: jest.fn() } as never; });
+    await com(<PaginaComFolha cena={null} fundo="roxo" folha={464} titulo="Qual é o seu e-mail?" rodape={<Botao rotulo="Receber código" onPress={jest.fn()} />}><Texto>campo</Texto></PaginaComFolha>);
+    const topo = () => StyleSheet.flatten(screen.getByTestId('tela-rolagem').props.contentContainerStyle).paddingTop as number;
+    const fechado = topo();
+    await act(async () => avisos.get('keyboardWillShow')?.());
+    expect(topo()).toBeLessThan(150);
+    await act(async () => avisos.get('keyboardWillHide')?.());
+    expect(topo()).toBe(fechado);
+    ouvir.mockRestore();
   });
 });

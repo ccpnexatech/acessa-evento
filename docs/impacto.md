@@ -10,7 +10,7 @@ Medido em 1º de janeiro de 2027, na versão 2.0.0. O que depende de aparelho ou
 | Telas sem violação de acessibilidade | **53 telas e estados × 3 temas = 159 auditorias, 0 violações** | Auditor em `apps/mobile/src/testes`: nome e papel de cada controle, alvo de 48 pt, contraste de cada texto com o fundo real, nenhum texto cortado. Achou 2 problemas reais, corrigidos: estrela de favorito com 1,5:1 e cartões sem alvo mínimo. |
 | Recursos de acessibilidade cobertos | **8 de 8 implementados**, 2 aguardando revisão no aparelho | Libras, legenda e audiodescrição (selos, filtros, pedido na inscrição, aviso à equipe); rota sem degraus; alto contraste (do sistema ou escolhido); reduzir movimento (as animações param); leitor de tela e fonte em 200% (testes automáticos; revisão manual em [revisão manual](acessibilidade-revisao-manual.md)). |
 | Funciona sem internet | **agenda, ingresso, check-in e assistente** | Cenários das features com a rede desligada, nos testes do app. |
-| Testes | **550 no app, 221 de unidade e 131 com banco de verdade na API, 49 no kit, 3 jornadas no app instalado** | `npm run verify` no hook de push e no CI; integração contra PostgreSQL real. |
+| Testes | **550 no app, 221 de unidade e 131 com banco de verdade na API, 51 no kit, 3 jornadas no app instalado** | `npm run verify` no hook de push e no CI; integração contra PostgreSQL real. |
 | Sessões sem falha | pendente | Sentry, durante o teste com usuários (meta acima de 99,5%). |
 
 

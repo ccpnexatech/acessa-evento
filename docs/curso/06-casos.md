@@ -48,7 +48,7 @@
 
 **Passa se** a pessoa vê a data nova sem procurar e não precisa refazer a inscrição.
 
-## Quatro problemas que aconteceram de verdade
+## Cinco problemas que aconteceram de verdade
 
 Estes são do desenvolvimento do próprio Picote. Nenhum envolveu evento ou público real.
 
@@ -80,9 +80,16 @@ Estes são do desenvolvimento do próprio Picote. Nenhum envolveu evento ou púb
 - **Correção:** se o evento existe, vale a organização dele. Um teste roda os dados iniciais duas vezes e conta as sobras.
 - **Lição:** "pode rodar de novo" só é verdade quando alguém roda de novo e conta.
 
+### O teclado escondia o botão no iPhone
+
+- **Como apareceu:** o teste no iPhone escreveu o e-mail e não achou o botão **Receber código**. No Android, o mesmo teste passava.
+- **Causa:** no Android a tela encolhe quando o teclado sobe. No iPhone o teclado cobre, e o botão ficava atrás dele.
+- **Correção:** a peça comum a todas as telas mantém o botão acima do teclado.
+- **Lição:** passar num aparelho não prova o outro.
+
 ## Exercício
 
-Escolha um dos quatro problemas e escreva a frase que um teste deveria conferir, no formato **Dado, Quando, Então**.
+Escolha um dos cinco problemas e escreva a frase que um teste deveria conferir, no formato **Dado, Quando, Então**.
 
 <details>
 <summary>Exemplo</summary>
