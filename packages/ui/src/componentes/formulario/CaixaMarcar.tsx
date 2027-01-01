@@ -1,8 +1,9 @@
 /**
  * Caixa de marcar (role checkbox), com rótulo, dica e erro em texto.
+ * Marcar fecha o teclado: a pessoa já acabou de escrever, e o botão principal volta a aparecer.
  */
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { espaco, tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
@@ -28,7 +29,7 @@ export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
         accessibilityLabel={rotulo}
         {...(dica ? { accessibilityHint: dica } : {})}
         vibracao="selecao"
-        onPress={() => onMudar(!marcado)}
+        onPress={() => { Keyboard.dismiss(); onMudar(!marcado); }}
         style={estilos.marcar}
       >
         <View style={[estilos.caixa, { borderColor: erro ? cartela.erro : marcado ? cartela.marca : cartela.bordaControle, backgroundColor: marcado ? cartela.marca : cartela.superficie }]}>

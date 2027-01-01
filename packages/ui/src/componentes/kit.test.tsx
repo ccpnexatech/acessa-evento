@@ -297,6 +297,16 @@ describe('listas', () => {
 });
 
 describe('teclado aberto', () => {
+  it('marcar uma caixa fecha o teclado', async () => {
+    const fechar = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+    const onMudar = jest.fn();
+    await com(<CaixaMarcar rotulo="Li e aceito" marcado={false} onMudar={onMudar} />);
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Li e aceito' }));
+    expect(fechar).toHaveBeenCalledTimes(1);
+    expect(onMudar).toHaveBeenCalledWith(true);
+    fechar.mockRestore();
+  });
+
   it('o botão preso no fim fica dentro da caixa que sobe com o teclado', async () => {
     await com(<Tela titulo="Criar" voltar={jest.fn()} rodape={<Botao rotulo="Continuar" onPress={jest.fn()} />}><Texto>Nome</Texto></Tela>);
     expect(within(screen.getByTestId('acima-do-teclado')).getByRole('button', { name: 'Continuar' })).toBeTruthy();

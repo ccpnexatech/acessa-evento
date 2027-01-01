@@ -45,6 +45,7 @@ Funcionalidade: Acessibilidade em todas as telas
     Dado que toquei num campo e o teclado subiu
     Quando olho para a tela sem rolar
     Então o botão principal continua à vista, acima do teclado
+    E marcar uma caixa fecha o teclado
 
   Cenário: Navegação por teclado e switch
     Dado que uso teclado externo ou switch
