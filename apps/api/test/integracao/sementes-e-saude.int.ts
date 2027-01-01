@@ -29,6 +29,9 @@ test('as sementes (COCAL 2026 e simulação vigente) são idempotentes e ficam v
                 where e.slug = 'simulacao-2026' and (a.inicio at time zone 'America/Fortaleza')::date = (now() at time zone 'America/Fortaleza')::date) as hoje,
               (select count(*)::int from tipo_ingresso t join evento e on e.id = t.evento_id where e.slug = 'simulacao-2026') as tipos`));
     assert.deepEqual(sim, { vigente: true, atividades: 4, hoje: 2, tipos: 3 });
+    // Publicar de novo não deixa organização sem evento (migração 0022).
+    const { rows } = await b.dono.query('select count(*)::int as sobrando from organizacao o where not exists (select 1 from evento e where e.organizacao_id = o.id)');
+    assert.deepEqual(rows, [{ sobrando: 0 }]);
   } finally {
     await api.fechar();
     await b.apagar();
