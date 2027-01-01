@@ -37,7 +37,7 @@ Três ideias guiam tudo:
 ```
 apps/
   api/            Node 22 com type stripping, sem framework
-    src/modules/  conta · programacao · inscricao · credenciamento · assistente · saude
+    src/modules/  entre outros: conta · programacao · inscricao · credenciamento · assistente · saude
       <módulo>/domain        regras puras, sem I/O
       <módulo>/application   casos de uso e portas (interfaces)
       <módulo>/adapters      HTTP e Postgres
@@ -87,7 +87,7 @@ sequenceDiagram
 ```
 
 <p align="center">
-  <img src="imagens/09-ingresso.png" width="200" alt="Ingresso com QR no celular do participante.">
+  <img src="imagens/10-ingresso.png" width="200" alt="Ingresso com QR no celular do participante.">
   &nbsp;
   <img src="imagens/14-pode-entrar.png" width="200" alt="Pode entrar no celular da equipe.">
   &nbsp;

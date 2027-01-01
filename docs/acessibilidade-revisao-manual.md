@@ -1,11 +1,12 @@
 # Revisão manual de acessibilidade
 
-Os testes automáticos (`apps/mobile/src/testes/acessibilidade.test.tsx`) cobrem nome, papel, alvo de toque, contraste e corte de texto em 14 telas nos 3 temas. O que eles não provam (ordem de leitura, o que se ouve de fato, layout com fonte enorme) precisa de uma pessoa com o aparelho. Marque cada item e anote o aparelho e a data.
+Os testes automáticos (`apps/mobile/src/testes/acessibilidade.test.tsx`) cobrem nome, papel, alvo de toque, contraste e corte de texto em 53 telas e estados nos 3 temas. O que eles não provam (ordem de leitura, o que se ouve de fato, layout com fonte enorme) precisa de uma pessoa com o aparelho. Marque cada item e anote o aparelho e a data.
 
 Aparelho: ______  Sistema: ______  Data: ______  Quem testou: ______
 
 ## VoiceOver (iPhone) e TalkBack (Android)
 
+- [ ] Abertura e guia: cada página do guia é anunciada; "Pular" e "Próximo" têm nome.
 - [ ] Entrar: e-mail, "Receber código", código e primeiro acesso, só com gestos do leitor.
 - [ ] Agenda: ouve "Agenda", o aviso sem internet (modo avião), as abas de dia como "aba, selecionada" e cada cartão numa frase só.
 - [ ] Favoritar: ouve "Favoritar <título>, marcado".

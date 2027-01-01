@@ -58,3 +58,6 @@
 | 0054 | [Arquivos de até 50 linhas de código no app e no kit](0054-arquivos-de-ate-50-linhas.md) | Aceita |
 | 0055 | [API com nomes por extenso e arquivos de até 50 linhas](0055-api-com-nomes-por-extenso-e-arquivos-de-ate-50-linhas.md) | Aceita |
 | 0056 | [Picote: marca, artes do ingresso e o ciclo do evento](0056-picote-marca-artes-e-ciclo-do-evento.md) | Aceita |
+| 0057 | [Banco de teste separado, cheio de exemplos](0057-banco-de-teste-separado-com-exemplos.md) | Aceita |
+| 0058 | [As telas seguem o quadro aprovado](0058-telas-pelo-quadro-aprovado.md) | Aceita |
+| 0059 | [Limite de requisições por pessoa, com teto por rede](0059-limite-por-pessoa-e-teto-por-rede.md) | Aceita |

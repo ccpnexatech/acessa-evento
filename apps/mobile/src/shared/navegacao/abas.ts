@@ -4,7 +4,6 @@ export interface Aba {
   readonly rota: string;
   readonly rotulo: string;
   readonly icone: NomeIcone;
-  readonly central?: boolean;
 }
 
 /** As abas do app, na ordem do rodapé: o dia, a procura, o que é da pessoa e ela (ADR 0056). */

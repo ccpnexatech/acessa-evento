@@ -1,4 +1,5 @@
 /** Conferência de cada passo de "Montar meu evento", com as mesmas regras da API. */
+import { horaLida } from '../../shared/evento/datas';
 import { dataIso } from './campos';
 import type { RascunhoEvento } from './modelo';
 
@@ -22,6 +23,7 @@ export function errosDoEvento(rascunho: RascunhoEvento, hoje: string): Erros {
   else if (inicio < hoje) erros.inicio = 'Esse dia já passou.';
   if (rascunho.fim.trim() && !fim) erros.fim = 'Use o formato dia/mês/ano, como 16/03/2027.';
   else if (inicio && fim && fim < inicio) erros.fim = 'O último dia vem depois do primeiro.';
+  for (const campo of ['abre', 'fecha'] as const) if (rascunho[campo].trim() && !horaLida(rascunho[campo])) erros[campo] = 'Escreva a hora, como 9h ou 9h30.';
   if (!rascunho.local.trim()) erros.local = 'Diga onde vai ser.';
   return erros;
 }

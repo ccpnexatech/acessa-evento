@@ -5,6 +5,7 @@ import type { Cofre } from '../../shared/armazenamento/cofre';
 import { useEscolhaGuardada } from '../../shared/hooks/useEscolhaGuardada';
 import { usePacoteDoPortao } from '../../shared/portao/usePacoteDoPortao';
 import { registrarLeitor } from '../../shared/sessao/dadosDaEquipe';
+import { quantosEntraram } from './pontos';
 import { FilaLeituras } from './fila';
 import type { PacoteAcessos } from './modelo';
 import type { ValorLeitor } from './ProvedorLeitor';
@@ -25,6 +26,8 @@ export function useEstadoDoLeitor({ slug, requisitar, cofre, gerarId, agora = Da
   const { pacote, setPacote, carregando, erro, conexao, naFila, contarFila, enviar, atualizar } = portao;
   const [pontoId, escolherPonto] = useEscolhaGuardada(cofre, `acessos-${slug}-ponto`, null);
   const ponto = useMemo(() => pacote?.pontos.find((candidato) => candidato.id === pontoId) ?? null, [pacote, pontoId]);
+  // naFila entra nas dependências: muda a cada leitura, e com ela o histórico local.
+  const entraram = useMemo(() => quantosEntraram(pacote?.credenciais ?? [], fila.feitas), [pacote, fila, naFila]);
   const aoEnfileirar = useCallback(() => { contarFila(); void enviar(); }, [contarFila, enviar]);
   const { ler, liberarManual } = useLeiturasDoPonto({ pacote, ponto, fila, gerarId, agora, aoEnfileirar });
   const conferirMeia = useConferenciaDaMeia(requisitar, slug, setPacote);
@@ -33,7 +36,7 @@ export function useEstadoDoLeitor({ slug, requisitar, cofre, gerarId, agora = Da
     void registrarLeitor(cofre, slug).catch(() => undefined);
   }, [cofre, slug]);
   return useMemo(
-    () => ({ pacote, carregando, erro, conexao, naFila, ponto, escolherPonto, atualizar, ler, liberarManual, conferirMeia }),
-    [pacote, carregando, erro, conexao, naFila, ponto, escolherPonto, atualizar, ler, liberarManual, conferirMeia],
+    () => ({ pacote, carregando, erro, conexao, naFila, entraram, ponto, escolherPonto, atualizar, ler, liberarManual, conferirMeia }),
+    [pacote, carregando, erro, conexao, naFila, entraram, ponto, escolherPonto, atualizar, ler, liberarManual, conferirMeia],
   );
 }

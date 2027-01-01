@@ -23,6 +23,8 @@ const recibos: string[] = [];
 before(async () => {
   b = await criarBancoDeTeste();
   await semear(b.dono, fileURLToPath(new URL('../../db/sementes', import.meta.url)));
+  // A semente é de julho de 2026, e evento que já passou não aceita inscrição: aqui ele volta para a frente.
+  await b.dono.query("update evento set inicio = current_date + 5, fim = current_date + 8 where slug = 'cocal-2026'");
   banco = new Banco({ url: b.url, papel: 'app_api' });
   const chaves = { cifra: new Map([[1, randomBytes(32)]]), atual: 1, indice: randomBytes(32) };
   const configBanco = { url: b.url, chaves, email: { provedor: 'dev' as const } };
@@ -57,7 +59,7 @@ async function entrar(email: string): Promise<string> {
   return ((await r.json()) as { token: string }).token;
 }
 
-interface Detalhe { id: string; tipos: { id: string; nome: string; esgotado: boolean }[]; destaques: unknown[] }
+interface Detalhe { inscricoesAbertas: boolean; id: string; tipos: { id: string; nome: string; esgotado: boolean }[]; destaques: unknown[] }
 
 async function detalhe(): Promise<Detalhe> {
   return (await (await fetch(`${base}/eventos/cocal-2026`)).json()) as Detalhe;
@@ -73,7 +75,9 @@ function inscrever(token: string, chave: string, corpo: unknown) {
 }
 
 test('evento público: lista com filtro de Libras, tipos com esgotado e destaques da programação', async () => {
+  await b.dono.query("update evento set inicio = '2026-07-01', fim = '2026-07-04' where slug = 'cocal-2026'");
   const lista = (await (await fetch(`${base}/eventos?recurso=libras`)).json()) as { eventos: { slug: string; recursosOferecidos: string[] }[] };
+  await b.dono.query("update evento set inicio = current_date + 5, fim = current_date + 8 where slug = 'cocal-2026'");
   const slugs = lista.eventos.map((e) => e.slug);
   assert.ok(lista.eventos.every((e) => e.recursosOferecidos.includes('libras')));
   assert.ok(slugs.includes('simulacao-2026') && slugs.includes('forro-acessivel-2027'));
@@ -122,6 +126,18 @@ test('esgotado não vende, nem disputando a última vaga ao mesmo tempo', async 
   const status = (await Promise.all(tokens.map((t) => inscrever(t, `corrida-${randomUUID()}`, { tipoIngressoId: umDia, metodo: 'pix' })))).map((r) => r.status);
   assert.deepEqual(status.sort(), [201, 409, 409]);
   assert.equal((await detalhe()).tipos.find((t) => t.nome === 'Um dia')?.esgotado, true);
+});
+
+test('evento que já passou não aceita inscrição, mesmo com as inscrições abertas', async () => {
+  const token = await entrar('atrasada@exemplo.com.br');
+  const umTipo = await tipo('Congressista');
+  await b.dono.query("update evento set inicio = current_date - 9, fim = current_date - 2 where slug = 'cocal-2026'");
+  try {
+    assert.equal((await detalhe()).inscricoesAbertas, false);
+    assert.equal((await inscrever(token, `atrasada-${randomUUID()}`, { tipoIngressoId: umTipo, metodo: 'pix' })).status, 409);
+  } finally {
+    await b.dono.query("update evento set inicio = current_date + 5, fim = current_date + 8 where slug = 'cocal-2026'");
+  }
 });
 
 test('RLS: ninguém lê pedido, ingresso ou acessibilidade de outra pessoa nem mexe nas vagas', async () => {

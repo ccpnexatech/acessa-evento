@@ -10,7 +10,7 @@ interface Props {
 
 export function AcoesDoTopo({ salvo, onSalvar, onCompartilhar }: Props) {
   return (
-    <View className="flex-row gap-2 pr-2">
+    <View className="flex-row gap-2">
       {onCompartilhar ? <BotaoRedondo icone="compartilhar" rotulo="Compartilhar o evento" onPress={onCompartilhar} /> : null}
       {onSalvar ? <BotaoRedondo icone={salvo ? 'salvo' : 'salvar'} rotulo="Salvar" ligado={salvo} onPress={onSalvar} /> : null}
     </View>

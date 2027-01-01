@@ -52,7 +52,7 @@ export function Botao({ rotulo, onPress, variante = 'primario', carregando = fal
       {carregando ? <ActivityIndicator color={corTexto} accessibilityElementsHidden importantForAccessibility="no" /> : null}
       {!carregando && icone ? <Icone nome={icone} cor={corTexto} tamanho={20} /> : null}
       <View style={estilosDoBotao.rotulo}>
-        <Texto variante="corpoForte" peso="700" centro style={{ color: corTexto }}>{texto}</Texto>
+        <Texto variante="subtitulo" {...(variante === 'texto' ? { peso: '500' as const } : {})} centro style={{ color: corTexto }}>{texto}</Texto>
       </View>
     </Tocavel>
   );

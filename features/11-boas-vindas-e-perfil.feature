@@ -7,22 +7,25 @@ Funcionalidade: Boas-vindas para quem chega e Perfil
 
   Cenário: Boas-vindas na primeira vez
     Dado que abri o app pela primeira vez
-    Então vejo a abertura com "Começar", "Já tenho conta" e "Ver eventos sem entrar"
+    Então vejo a marca com "Começar" e "Já tenho conta"
     E nenhuma permissão do aparelho é pedida
 
-  Cenário: Deixar o app do meu jeito em 4 passos
+  Cenário: Guia de três páginas
     Dado que toquei em "Começar"
-    Quando escolho "Sempre ligado" em "Alto contraste" e vejo o exemplo mudar na hora
-    E desligo "Vibrar de leve ao tocar"
-    E escolho "Com Libras" e "Shows" no que me interessa
-    E leio o que o app pede e por quê
-    Então vejo "Tudo pronto" com o resumo das minhas escolhas
-    E as escolhas ficam guardadas neste celular
+    Então vejo "Ache o evento pelo dia", "Monte a sua agenda" e "Entre com o celular", uma por vez
+    E uma barra diz em que parte estou, também para o leitor de tela
+    E "Pular" leva direto para "Entre para guardar seus ingressos"
 
-  Cenário: Pular as boas-vindas
-    Quando toco em "Pular as boas-vindas" em qualquer passo
-    Então vou para "Tudo pronto"
-    E posso rever tudo depois, no Perfil
+  Cenário: Olhar sem entrar
+    Dado que estou em "Entre para guardar seus ingressos"
+    Quando toco em "Ver eventos sem entrar"
+    Então vejo a lista de eventos
+
+  Cenário: O que ajuda você
+    Dado que acabei de criar a conta
+    Quando marco "Libras" em "O que ajuda você a participar?"
+    Então a escolha fica guardada só neste celular
+    E posso mudar depois no Perfil, em "O que ajuda você"
 
   Cenário: Vibração desligada não vibra
     Dado que desliguei "Vibrar de leve ao tocar"
@@ -31,11 +34,15 @@ Funcionalidade: Boas-vindas para quem chega e Perfil
 
   Cenário: Quatro abas
     Dado que entrei no app
-    Então o rodapé tem "Hoje", "Eventos", "Ingressos" e "Perfil"
-    E a aba aberta é uma pílula escura com o ícone e o nome escrito
-    E as outras mostram só o ícone, com o nome para o leitor de tela
+    Então o rodapé tem "Hoje", "Eventos", "Ingressos" e "Perfil", só com os ícones
+    E a aba aberta tem um círculo atrás, e o leitor de tela diz o nome e qual está selecionada
+    E segurar um ícone mostra o nome escrito
 
   Cenário: Perfil reúne conta, ajuda e preferências
     Quando abro a aba "Perfil"
-    Então vejo meu nome e e-mail, "Montar meu evento", o assistente, as preferências, meus dados e "Sair"
-    E "Rever as boas-vindas" abre de novo contraste, vibração e interesses
+    Então vejo meu nome, os eventos a que já fui, "O que ajuda você", "Avisos", "Seus dados", "Criar um evento", "Letra e contraste", "Ajuda", "Termos e privacidade" e "Sair da conta"
+
+  Cenário: Letra e contraste na hora
+    Quando escolho "Muito grande" em "Letra e contraste"
+    Então o exemplo e o app inteiro aumentam na hora, sem cortar texto
+    E "Contraste alto" e "Menos movimento" valem para todas as telas

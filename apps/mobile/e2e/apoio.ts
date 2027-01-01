@@ -8,7 +8,9 @@
  * A única exceção são as abas, cujo texto se repete no título da tela.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { by, device, element, expect, waitFor } from 'detox';
 
 const ESPERA = 20_000;
@@ -41,16 +43,33 @@ export const soAndroid = (nome: string, fn: () => Promise<void>) =>
 /** Aba inferior (Hoje, Eventos, Ingressos, Perfil). */
 export const aba = (nome: 'hoje' | 'eventos' | 'ingressos' | 'perfil') => element(by.id(`aba-${nome}`));
 
+/** Quando um passo falha, o registro diz o que havia na tela e guarda uma foto pequena: é o que dá para ler depois, sem baixar nada. */
+async function comRelato(passo: string, fazer: () => Promise<void>): Promise<void> {
+  try { await fazer(); } catch (falha) {
+    const arvore = await device.generateViewHierarchyXml().catch(() => '');
+    const textos = [...arvore.matchAll(/\b(?:text|label)="([^"]{2,120})"/g)].map((achado) => achado[1]);
+    process.stdout.write(`FALHOU ${passo}\nNA TELA ${[...new Set(textos)].slice(0, 60).join(' | ') || '(nada)'}\n`);
+    if (android()) {
+      try {
+        const foto = join(tmpdir(), 'falha.png');
+        writeFileSync(foto, execFileSync('adb', ['-s', device.id, 'exec-out', 'screencap', '-p'], { maxBuffer: 30_000_000 }));
+        process.stdout.write(`FOTO ${execFileSync('convert', [foto, '-resize', '300x', '-quality', '50', 'jpg:-'], { maxBuffer: 9_000_000 }).toString('base64')}\n`);
+      } catch { /* sem foto, fica o texto */ }
+    }
+    throw falha;
+  }
+}
+
 export async function verTexto(texto: string | RegExp, ms = ESPERA): Promise<void> {
-  await waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms);
+  await comRelato(`ver ${String(texto)}`, () => waitFor(element(by.text(texto))).toBeVisible().withTimeout(ms));
 }
 
 export async function verRotulo(texto: string | RegExp, ms = ESPERA): Promise<void> {
-  await waitFor(element(by.label(texto))).toBeVisible().withTimeout(ms);
+  await comRelato(`ver ${String(texto)}`, () => waitFor(element(by.label(texto))).toBeVisible().withTimeout(ms));
 }
 
 export async function tocar(texto: string | RegExp): Promise<void> {
-  await waitFor(botao(texto)).toBeVisible().withTimeout(ESPERA);
+  await comRelato(`tocar ${String(texto)}`, () => waitFor(botao(texto)).toBeVisible().withTimeout(ESPERA));
   await botao(texto).tap();
 }
 
@@ -91,6 +110,7 @@ export async function abrirAppNovo(): Promise<void> {
 /** Entra pelo fluxo real: e-mail, código do log, nome no crachá e aceite. */
 export async function entrarComoNovo(email: string, nome: string): Promise<void> {
   await tocar('Já tenho conta');
+  await tocar('Usar meu e-mail');
   await verTexto('Qual é o seu e-mail?');
   await campo('E-mail').replaceText(email);
   await tocar('Receber código');
@@ -99,10 +119,12 @@ export async function entrarComoNovo(email: string, nome: string): Promise<void>
   await campo('Código de 6 números').replaceText(await codigoDeAcesso(email));
   await tocar('Entrar');
 
-  await verTexto('Boas-vindas');
+  await verTexto('Para o ingresso sair no seu nome');
   await campo('Nome no crachá').replaceText(nome);
   await controle('Li e aceito os Termos de uso e a Política de privacidade').tap();
   await tocar('Continuar');
+  await verTexto('O que ajuda você a participar?');
+  await tocar('Não preciso de nada');
   await waitFor(aba('hoje')).toBeVisible().withTimeout(ESPERA);
 }
 

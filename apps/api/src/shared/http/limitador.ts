@@ -1,8 +1,10 @@
 /**
- * Limite de requisições por IP, em memória, com janela fixa de 1 minuto (ADR 0033).
+ * Limite de requisições em memória, com janela fixa de 1 minuto (ADR 0033 e ADR 0059).
  *
- * Duas cotas por IP: uma geral e uma menor para rotas sensíveis (pedir e usar
- * o código de acesso), onde cada pedido dispara um e-mail ou testa um código.
+ * Quem entrou tem a própria cota, para um Wi-Fi cheio não travar o app de
+ * ninguém; quem não entrou divide a cota do IP. Um teto por IP segura quem
+ * inventa sessões, e as rotas do código de acesso têm uma cota menor, porque
+ * cada pedido dispara um e-mail ou testa um código.
  * A /saude fica de fora, para o monitor de disponibilidade (ADR 0010).
  *
  * O que quebra em escala: o contador vive no processo. Com mais de uma
@@ -10,18 +12,23 @@
  * configurado. A troca, quando houver, é pôr o contador no PostgreSQL ou num
  * Redis atrás da mesma interface.
  */
+import { quemPede } from './entrada.ts';
+
 export interface OpcoesLimitador {
-  /** Requisições por minuto por IP em qualquer rota (0 = sem limite). */
+  /** Requisições por minuto de cada sessão, ou de cada IP sem sessão (0 = sem limite). */
   readonly porMinuto: number;
   /** Requisições por minuto por IP nas rotas sensíveis. */
   readonly sensiveisPorMinuto: number;
+  /** Teto por minuto de um IP, somando todas as pessoas atrás dele. */
+  readonly porRedePorMinuto: number;
   readonly agoraMs?: () => number;
 }
 
 export type Decisao = { readonly permitido: true } | { readonly permitido: false; readonly tenteEmSegundos: number };
 
 export interface Limitador {
-  decidir(ip: string, metodo: string, caminho: string): Decisao;
+  /** `autorizacao`: o cabeçalho de quem entrou. Só o resumo dele fica na memória. */
+  decidir(ip: string, metodo: string, caminho: string, autorizacao?: string): Decisao;
 }
 
 const JANELA_MS = 60_000;
@@ -56,10 +63,12 @@ export function criarLimitador(opcoes: OpcoesLimitador): Limitador {
   };
 
   return {
-    decidir(ip, metodo, caminho) {
+    decidir(ip, metodo, caminho, autorizacao) {
       if (opcoes.porMinuto <= 0 || LIVRES.has(caminho)) return { permitido: true };
       const instante = agora();
-      const geral = contar(`g:${ip}`, opcoes.porMinuto, instante);
+      const rede = contar(`r:${ip}`, opcoes.porRedePorMinuto, instante);
+      if (!rede.permitido) return rede;
+      const geral = contar(quemPede(ip, autorizacao), opcoes.porMinuto, instante);
       if (!geral.permitido) return geral;
       if (SENSIVEIS.has(`${metodo} ${caminho}`)) return contar(`s:${ip}`, opcoes.sensiveisPorMinuto, instante);
       return geral;

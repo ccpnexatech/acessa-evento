@@ -7,3 +7,9 @@ export const aleatorioSeguro: Aleatorio = {
   token: () => randomBytes(32).toString('base64url'),
   uuid: () => randomUUID(),
 };
+
+/** No servidor de teste, só os e-mails de exemplo (domínio reservado, que não recebe mensagem) entram com o código fixo. */
+export const aleatorioComCodigoDeTeste = (codigo: string): Aleatorio => ({
+  ...aleatorioSeguro,
+  codigoSeisDigitos: (email) => (email.endsWith('@exemplo.invalid') ? codigo : aleatorioSeguro.codigoSeisDigitos(email)),
+});

@@ -32,6 +32,8 @@
     "typescript-eslint": "8.76.0"
   },
   "overrides": {
+    "css-select": "7.0.0",
+    "domutils": "4.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "cross-spawn": "7.1.2",

@@ -1,13 +1,13 @@
 # Acessa UI (`@acessa-evento/ui`)
 
-O kit de interface do Acessa Evento: a única fonte de cor, tipo, ícone e componente do app ([ADR 0039](../../docs/adr/0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md)). O canvas de referência é o "Acessa UI: kit de interface".
+O kit de interface do Picote: a única fonte de cor, tipo, ícone e componente do app ([ADR 0039](../../docs/adr/0039-kit-de-interface-em-pacote-proprio-com-cartela-gerada.md)). O canvas de referência é o "Acessa UI: kit de interface".
 
 ## Uso
 
 ```tsx
 import { ProvedorKit, Tela, Botao, Texto } from '@acessa-evento/ui';
 
-<ProvedorKit chave="petroleo" fontes={fontesCarregadas} adaptadores={{ vibrar }} cofre={cofre}>
+<ProvedorKit chave="tinta" fontes={fontesCarregadas} adaptadores={{ vibrar }} cofre={cofre}>
   <Tela titulo="Agenda" voltar={voltar}>
     <Texto variante="corpoGrande" tom="suave">Seu ingresso funciona sem internet.</Texto>
     <Botao rotulo="Mostrar QR" icone="leitor" onPress={mostrar} />
@@ -24,7 +24,7 @@ O preset `@acessa-evento/ui/tailwind` leva o kit para as classes ([ADR 0049](../
 | Classe | De onde vem |
 | --- | --- |
 | `bg-<papel>`, `text-<papel>`, `border-<papel>` | os papéis da cartela, por variável CSS (`--cor-superficie`...). O `ProvedorKit` preenche as variáveis com o tema em uso. |
-| `font-regular` a `font-extranegrito` | Plus Jakarta Sans, nos pesos do design |
+| `font-regular` a `font-extranegrito` | Geist, nos pesos do design |
 | `rounded-bloco` (24), `rounded-cartao` (28), `rounded-pilula` | os raios do design |
 | `shadow-suave`, `shadow-cartao`, `shadow-flutuante` | as sombras longas e fracas do design |
 
@@ -34,7 +34,7 @@ Tamanho de texto continua pelas variantes do `<Texto>`, não por classe.
 
 ## Cor: uma chave gera tudo
 
-`gerarCartela(nome, modo)` recebe um dos 8 nomes da paleta fechada (`chaves`) e devolve 30 papéis: fundo, superfícies, texto, marca, destaque, status e 5 tintas. Faz isso nos modos claro, escuro e alto contraste. Um nome fora da lista cai no padrão (`petroleo`).
+`gerarCartela(nome, modo)` recebe um dos 8 nomes da paleta fechada (`chaves`) e devolve 30 papéis: fundo, superfícies, texto, marca, destaque, status e 5 tintas. Faz isso nos modos claro, escuro e alto contraste. Um nome fora da lista cai no padrão (`tinta`).
 
 - Para ver se uma cartela passa: `validarCartela(c)` devolve os pares que falham. A lista vazia significa aprovada.
 - Para ver se duas cores se confundem: `distancia(a, b)` dá o ΔE em OKLab.
@@ -63,4 +63,4 @@ Uma peça por arquivo, agrupada pelo papel ([ADR 0041](../../docs/adr/0041-respo
 
 ## Extrair para repositório próprio
 
-O kit não importa nada do app. Ao extrair, publique o pacote, mova `@acessa-evento/tokens` junto (ou incorpore os passos de espaço e raio) e mantenha como dependências par: `react`, `react-native`, `react-native-safe-area-context` e `@expo/vector-icons`.
+O kit não importa nada do app. Ao extrair, publique o pacote, mova `@acessa-evento/tokens` junto (ou incorpore os passos de espaço e raio) e mantenha como dependências par: `react`, `react-native`, `react-native-safe-area-context` e `react-native-svg`.

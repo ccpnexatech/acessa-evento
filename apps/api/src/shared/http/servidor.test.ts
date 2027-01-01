@@ -125,7 +125,7 @@ test('preflight: 204 para origem permitida, 403 para as outras', async () => {
 test('passa do limite por IP: 429 com Retry-After, em Problem Details', async () => {
   const r = new Roteador().registrar('GET', '/ola', async () => ({ status: 200, corpo: {} }));
   const s = criarServidor({ roteador: r, logger: loggerSilencioso, corsOrigens: [], producao: false, confiarProxy: true,
-    limitador: criarLimitador({ porMinuto: 2, sensiveisPorMinuto: 1 }) });
+    limitador: criarLimitador({ porMinuto: 2, porRedePorMinuto: 100, sensiveisPorMinuto: 1 }) });
   await new Promise<void>((ok) => s.listen(0, ok));
   const url = `http://127.0.0.1:${(s.address() as AddressInfo).port}/ola`;
   try {

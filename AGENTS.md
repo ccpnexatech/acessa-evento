@@ -1,6 +1,8 @@
-# Guia para agentes de IA (e pessoas) no Acessa Evento
+# Guia para agentes de IA (e pessoas) no Picote
 
 Este arquivo vale para qualquer ferramenta de IA que abrir o repositório (Claude Code, Copilot, Cursor, Codex...). O `CLAUDE.md` aponta para cá. As regras abaixo não são sugestão: o lint e os testes recusam o que foge delas. Quando um erro de lint citar um ADR, leia o ADR antes de contornar.
+
+Não conhece o projeto? O [curso Picote 101](docs/curso/README.md) explica a ideia, as pessoas, a marca, o escopo e o código em 12 aulas.
 
 ## Antes de escrever código
 
@@ -46,13 +48,15 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/formato.ts` | `reais`, `periodo`, `periodoCurto`, `horaCurta`, `quando` |
 | `shared/texto.ts` | `semAcento`, para buscas que acham "Ceará" digitando "ceara" |
 | `shared/armazenamento` | cofre local (arquivos) |
-| `shared/termos` | termos e privacidade (texto e tela) |
+| `shared/termos` | termos e privacidade (texto e tela) e `AssuntoQueAbre` |
 | `shared/erros` | relator de erros (Sentry sem SDK: `dsn.ts`, `envelope.ts`), `TelaErro` e `LimiteDeErro` (o `ErrorBoundary` das rotas) |
 | `shared/kit` | fiação do kit no aparelho: vibração (expo-haptics) e fontes |
 | `shared/aparelho` | brilho da tela |
 | `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho (`useInteresses`) |
-| `shared/preferencias` | opções de contraste que as boas-vindas e o Perfil mostram |
+| `shared/evento` | dias e horas como se fala (`datas.ts`), `quantoFalta`, `haQuantoTempo`, bilhete do evento, faixa de dias, mapa |
+| `shared/participacao` | salvar, desistir, opinar e avisos do participante, e para onde o dinheiro volta |
+| `shared/organizador` | a lista "Falta para abrir", igual ao criar e no rascunho |
 | `shared/navegacao` | as abas do app, o rodapé flutuante ligado às rotas (ADR 0049) e `PilhaDoApp` (as rotas e quem pode abrir cada uma) |
 | `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
 
@@ -82,12 +86,18 @@ A regra `arquitetura/uma-tela-por-arquivo` recusa um arquivo com duas telas ou c
 
 ## Interface: só pelo kit
 
+O que a tela mostra segue o quadro aprovado ([ADR 0058](docs/adr/0058-telas-pelo-quadro-aprovado.md)). O que o servidor não faz não aparece.
+
 - Importe tudo de `@acessa-evento/ui`. Nunca de `packages/ui/src/...` nem de um atalho local.
 - Nada de `Text`, `Pressable`, `TextInput`, `Image`, `Modal`... do React Native: use `Texto`, `Tocavel`, `CampoTexto`, `Foto`, `ConfirmacaoDestrutiva`.
 - **Estilo com Tailwind** (NativeWind, [ADR 0049](docs/adr/0049-tailwind-com-nativewind-e-rodape-flutuante.md)): em código novo, `className` com as classes do preset do kit (`bg-superficie`, `text-texto-suave`, `rounded-cartao`, `shadow-flutuante`, `font-negrito`). Nada de `StyleSheet.create` nem de arquivo de estilo; as telas antigas com `style` passam para classes quando forem redesenhadas.
 - Cor só pela cartela: pelas classes do preset ou, onde a peça pede valor (ícone, ondulação), `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
 - Tipo só pelas variantes do `<Texto>`. Nada de `fontSize`, `fontWeight`, `fontFamily`, `lineHeight`.
 - Peça nova do kit: `packages/ui/src/componentes/<papel>/<Nome>.tsx` (`base`, `acoes`, `formulario`, `estrutura`, `feedback`, `pessoas`), exportada em `src/index.ts` e coberta em `kit.test.tsx`. Detalhes no [README do kit](packages/ui/README.md).
+
+## Banco
+
+Mudança no banco é uma migração **nova** em `apps/api/db/migracoes`, que só acrescenta. Coluna nova precisa de `grant` para `app_api`. Semente roda a cada publicação: tem de poder rodar duas vezes sem sobrar nada. Dado falso em quantidade vai só para o banco de teste ([ADR 0057](docs/adr/0057-banco-de-teste-separado-com-exemplos.md)).
 
 ## Acessibilidade não é opcional
 

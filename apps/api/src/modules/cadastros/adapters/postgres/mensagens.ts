@@ -10,5 +10,5 @@ export const MENSAGENS = {
   parceiro_organizacao_id_cnpj_key: 'Já existe um parceiro com esse CNPJ.',
   parceiro_evento_parceiro_id_evento_id_categoria_key: 'Este parceiro já está neste evento com essa categoria.',
   atividade_check: 'O fim da atividade precisa ser depois do início.',
-  tipo_ingresso_ocupadas_check: 'As vagas não podem ficar abaixo do que já foi vendido.',
+  tipo_ingresso_check: 'Já tem mais gente confirmada do que isso. Use um número maior.',
 } as const;

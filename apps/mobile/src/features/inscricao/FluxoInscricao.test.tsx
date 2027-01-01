@@ -28,7 +28,7 @@ async function montar(responder?: (chamada: Chamada) => Ingresso | Error, evento
 async function irAtePagamento(recursos: string[] = []) {
   await fireEvent.press(screen.getByRole('radio', { name: /^Congressista/ }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-  for (const texto of recursos) await fireEvent.press(screen.getByRole('checkbox', { name: texto }));
+  for (const texto of recursos) await fireEvent.press(screen.getByRole('switch', { name: texto }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
 }
 
@@ -55,7 +55,7 @@ describe('FluxoInscricao', () => {
     await irAtePagamento(['Intérprete de Libras']);
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Passo 3 de 3, Pagamento');
     expect(screen.getByText('Ambiente de teste. Nenhum dinheiro é cobrado.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     expect(await screen.findByRole('header', { name: 'Caio, você vai!' })).toBeTruthy();
     expect(chamadas[0]?.pedido).toEqual({ tipoIngressoId: 't1', recursos: ['libras'], metodo: 'pix' });
     expect(onConcluido).toHaveBeenCalledWith(INGRESSO);
@@ -89,9 +89,9 @@ describe('FluxoInscricao', () => {
     let vez = 0;
     const { chamadas } = await montar(() => (vez++ === 0 ? semRede() : INGRESSO));
     await irAtePagamento();
-    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     expect(await screen.findByText(/Não cobramos duas vezes/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     await screen.findByRole('header', { name: 'Caio, você vai!' });
     expect(chamadas.map((chamada) => chamada.chave)).toEqual([chamadas[0]?.chave, chamadas[0]?.chave]);
   });
@@ -99,7 +99,7 @@ describe('FluxoInscricao', () => {
   it('esgotou durante o pagamento: avisa e pede outro ingresso', async () => {
     await montar(() => new ErroApi(409, 'esgotado', 'O ingresso "Congressista" esgotou.'));
     await irAtePagamento();
-    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     expect(await screen.findByText('O ingresso "Congressista" esgotou.')).toBeTruthy();
   });
 
@@ -107,13 +107,15 @@ describe('FluxoInscricao', () => {
     const { chamadas } = await montar();
     await fireEvent.press(screen.getByRole('radio', { name: /^Meia-entrada/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByRole('header', { name: 'Por que meia?' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Continuar, R\$/ }));
     expect(screen.getByText('Diga por que você tem direito à meia-entrada.')).toBeTruthy();
     expect(screen.queryByLabelText(/documento|foto/i)).toBeNull();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Estudante' }));
-    expect(screen.getByText('Leve a carteira de estudante. Ela será conferida na entrada.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Estudo' }));
+    expect(screen.getByText('Leve a carteira de estudante')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Continuar, R\$/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Gerar código Pix' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pagar com Pix' }));
     await screen.findByRole('header', { name: 'Caio, você vai!' });
     expect(chamadas[0]?.pedido).toEqual({ tipoIngressoId: 't4', recursos: [], metodo: 'pix', motivoMeia: 'estudante' });
   });

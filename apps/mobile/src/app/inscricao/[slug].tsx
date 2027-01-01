@@ -18,7 +18,7 @@ export default function Inscricao() {
       api={api}
       gerarChave={randomUUID}
       onConcluido={adicionar}
-      onVerIngresso={() => router.replace('/ingresso')}
+      onVerIngresso={() => router.replace({ pathname: '/ingresso', params: { evento: slug } })}
       onCancelar={() => (router.canGoBack() ? router.back() : router.replace('/'))}
     />
   );

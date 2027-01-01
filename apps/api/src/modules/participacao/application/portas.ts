@@ -12,7 +12,7 @@ export interface Relacao {
 }
 export interface AvisoMeu {
   readonly id: string; readonly titulo: string; readonly corpo: string; readonly urgente: boolean;
-  readonly publicadoEm: string; readonly lido: boolean; readonly evento: { readonly slug: string; readonly nome: string };
+  readonly publicadoEm: string; readonly lido: boolean; readonly evento: { readonly slug: string; readonly nome: string; readonly arte?: string | null; readonly tipo?: string };
 }
 export interface Certificado {
   readonly nome: string; readonly evento: string; readonly inicio: string; readonly fim: string;

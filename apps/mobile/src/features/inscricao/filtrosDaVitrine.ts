@@ -1,4 +1,4 @@
-/** Filtros da vitrine: o que vai para a API e o que se aplica na cópia salva. Regras puras. */
+/** Filtros da vitrine: o que vai para a API e o que se aplica na lista já baixada. Regras puras. */
 import { semAcento } from '../../shared/texto';
 import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
 import type { ResumoEvento } from './modelo';
@@ -15,16 +15,28 @@ export const buscaValida = (texto: string | undefined): string | undefined => {
   return limpo.length >= 2 ? limpo.slice(0, 60) : undefined;
 };
 
-export const temFiltro = (filtros: FiltrosEventos): boolean => Boolean(filtros.recurso || filtros.tipo || buscaValida(filtros.busca));
+/** O que a tela de busca filtra: o que precisa ter, onde e o que foi escrito. */
+export interface FiltrosDaBusca {
+  readonly recursos: readonly RecursoEvento[];
+  readonly cidade: string | null;
+  readonly texto: string;
+}
 
-/**
- * Filtros aplicados na cópia salva, quando o Explorar está sem internet
- * (ADR 0048). Busca por nome, local ou assunto, sem acento e sem maiúscula.
- */
-export function filtrarLocal(eventos: readonly ResumoEvento[], filtros: FiltrosEventos): ResumoEvento[] {
-  const busca = filtros.busca ? semAcento(filtros.busca) : null;
+/** "Centro de Eventos, Fortaleza" fica em Fortaleza. */
+export const cidadeDoEvento = (local: string): string => local.split(',').at(-1)?.trim() ?? local;
+
+/** As cidades com evento, da que tem mais para a que tem menos. */
+export function cidadesDaLista(eventos: readonly ResumoEvento[]): readonly string[] {
+  const contagem = new Map<string, number>();
+  for (const { local } of eventos) contagem.set(cidadeDoEvento(local), (contagem.get(cidadeDoEvento(local)) ?? 0) + 1);
+  return [...contagem].sort(([, um], [, outro]) => outro - um).map(([cidade]) => cidade);
+}
+
+/** Busca por nome, local ou assunto, sem acento e sem maiúscula; funciona também na cópia salva (ADR 0048). */
+export function filtrarLocal(eventos: readonly ResumoEvento[], { recursos, cidade, texto }: FiltrosDaBusca): ResumoEvento[] {
+  const busca = semAcento(texto.trim());
   return eventos.filter((evento) =>
-    (!filtros.recurso || evento.recursosOferecidos.includes(filtros.recurso))
-    && (!filtros.tipo || evento.tipo === filtros.tipo)
-    && (!busca || [evento.nome, evento.local, ...(evento.termos ?? [])].some((texto) => semAcento(texto).includes(busca))));
+    recursos.every((recurso) => evento.recursosOferecidos.includes(recurso))
+    && (!cidade || cidadeDoEvento(evento.local) === cidade)
+    && (!busca || [evento.nome, evento.local, ...(evento.termos ?? [])].some((campo) => semAcento(campo).includes(busca))));
 }

@@ -17,6 +17,8 @@ export const repositorioDeEventos = (ler: Ler): Pick<RepositorioOrganizacao, 'cr
     const [linha] = await ler<EventoDetalhe & Record<string, unknown>>(pessoaId,
       `select ${RESUMO}, e.local, e.local_id as "localId", e.descricao, e.fuso, e.inscricoes_abertas as "inscricoesAbertas",
               e.recursos_oferecidos as "recursosOferecidos", e.tema, e.feira_m2_por_credencial as "feiraM2PorCredencial", e.termos, e.idade_minima as "idadeMinima", e.menor_com_responsavel as "menorComResponsavel", e.horas_certificado as "horasCertificado",
+              to_char(e.abre, 'HH24:MI') as abre, to_char(e.fecha, 'HH24:MI') as fecha, e.endereco, e.portao,
+              e.detalhe_libras as "detalheLibras", e.detalhe_legenda as "detalheLegenda", e.detalhe_audiodescricao as "detalheAudiodescricao", e.detalhe_degraus as "detalheDegraus",
               e.capa_url as "capaUrl", e.capa_descricao as "capaDescricao", o.nome as organizacao
        from evento e join organizacao o on o.id = e.organizacao_id where e.slug = $1`, [slug]);
     return linha ?? null;

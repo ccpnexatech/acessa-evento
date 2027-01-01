@@ -1,4 +1,5 @@
 /** Datas e horas da agenda sempre no fuso do evento, não no do aparelho. Regras puras. */
+import { horaFalada } from '../../shared/evento/datas';
 import type { Atividade } from './modelo';
 
 const formatador = (fuso: string, opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, ...opcoes });
@@ -59,3 +60,6 @@ export function acontecendoAgora(atividade: Pick<Atividade, 'inicio' | 'fim'>, a
   const instante = agora.getTime();
   return Date.parse(atividade.inicio) <= instante && instante < Date.parse(atividade.fim);
 }
+
+/** "15h", "15h30", no fuso do evento. */
+export const horaCheia = (instante: string, fuso: string): string => horaFalada(hora(instante, fuso));

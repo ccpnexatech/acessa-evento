@@ -19,7 +19,7 @@ export interface CorDaPaleta {
 export const paleta: Readonly<Record<Tema, Readonly<Record<NomeDaPaleta, CorDaPaleta>>>> = {
   // Gerado por packages/ui/scripts/sincronizar-tokens.ts a partir das chaves do kit. Não edite à mão.
   'light': {
-    tinta: { fundo: '#101312', texto: '#ffffff' },
+    tinta: { fundo: '#111113', texto: '#ffffff' },
     petroleo: { fundo: '#0a5c69', texto: '#ffffff' },
     azul: { fundo: '#1d4ed8', texto: '#ffffff' },
     verde: { fundo: '#17663a', texto: '#ffffff' },
@@ -30,7 +30,7 @@ export const paleta: Readonly<Record<Tema, Readonly<Record<NomeDaPaleta, CorDaPa
     terracota: { fundo: '#973023', texto: '#ffffff' },
   },
   'dark': {
-    tinta: { fundo: '#e8eceb', texto: '#0a0e0d' },
+    tinta: { fundo: '#ebebee', texto: '#0d0d11' },
     petroleo: { fundo: '#7ec4d3', texto: '#090e0f' },
     azul: { fundo: '#94b6fe', texto: '#0c0d11' },
     verde: { fundo: '#81cb99', texto: '#0b0e0c' },
@@ -41,7 +41,7 @@ export const paleta: Readonly<Record<Tema, Readonly<Record<NomeDaPaleta, CorDaPa
     terracota: { fundo: '#fe9785', texto: '#110c0b' },
   },
   'alto-contraste': {
-    tinta: { fundo: '#020403', texto: '#ffffff' },
+    tinta: { fundo: '#030304', texto: '#ffffff' },
     petroleo: { fundo: '#023e48', texto: '#ffffff' },
     azul: { fundo: '#0119a9', texto: '#ffffff' },
     verde: { fundo: '#004120', texto: '#ffffff' },

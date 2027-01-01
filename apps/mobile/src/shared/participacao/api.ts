@@ -17,7 +17,7 @@ export interface AvisoMeu {
   readonly urgente: boolean;
   readonly publicadoEm: string;
   readonly lido: boolean;
-  readonly evento: { readonly slug: string; readonly nome: string };
+  readonly evento: { readonly slug: string; readonly nome: string; readonly arte?: string | null; readonly tipo?: string };
 }
 
 export type MotivoDaDenuncia = 'nao_existe' | 'acessibilidade_falsa' | 'ofensivo' | 'preco_errado' | 'outro';

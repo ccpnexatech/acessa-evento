@@ -1,21 +1,19 @@
-/** Resultado da leitura: o cartão grande, a meia-entrada a conferir e o que a pessoa precisa. */
+/** Resultado da leitura: a cor na tela inteira, a meia-entrada a conferir e o que a pessoa precisa. */
 import { useEffect } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { Botao, Tela } from '@acessa-evento/ui';
+import { PaginaDoVeredito } from '@acessa-evento/ui';
 import { ConferenciaDeMeia } from './ConferenciaDeMeia';
 import { resumoDoResultado } from './resumoDoResultado';
 import type { ResultadoLeitura } from './modelo';
-import { CartaoDoResultado } from '../../shared/portao/CartaoDoResultado';
-import { OrientacaoDoRecurso } from '../../shared/portao/OrientacaoDoRecurso';
+import { linhasDeAjuda } from '../../shared/portao/rotulos';
 
 interface Props {
   readonly resultado: ResultadoLeitura;
   readonly agora: number;
   readonly onProximo: () => void;
-  readonly onInicio: () => void;
 }
 
-export function TelaResultado({ resultado, agora, onProximo, onInicio }: Props) {
+export function TelaResultado({ resultado, agora, onProximo }: Props) {
   const resumo = resumoDoResultado(resultado, agora);
   const liberado = resultado.tipo === 'liberado' ? resultado : null;
 
@@ -24,12 +22,14 @@ export function TelaResultado({ resultado, agora, onProximo, onInicio }: Props) 
     AccessibilityInfo.announceForAccessibility(resumo.anuncio);
   }, [resumo.anuncio]);
 
+  const linhas = [
+    ...(resumo.categoria ? [{ rotulo: 'Ingresso', valor: resumo.categoria }] : []),
+    ...(liberado?.meia ? [{ rotulo: 'Meia', valor: `Ver ${liberado.meia.documento}` }] : []),
+    ...linhasDeAjuda(liberado?.credencial.recursos ?? []),
+  ];
   return (
-    <Tela titulo={resumo.titulo} rodape={<Botao rotulo={resumo.acao} onPress={onProximo} />}>
-      <CartaoDoResultado tom={resumo.tom} nome={resumo.credencial?.nome} categoria={resumo.categoria} linhas={resumo.linhas} />
+    <PaginaDoVeredito tom={resumo.tom} titulo={resumo.titulo} frases={resumo.credencial ? [resumo.credencial.nome, ...resumo.linhas] : resumo.linhas} linhas={linhas} acao="Próximo" onAcao={onProximo}>
       {liberado?.meia ? <ConferenciaDeMeia meia={liberado.meia} /> : null}
-      {liberado?.credencial.recursos.map((recurso) => <OrientacaoDoRecurso key={recurso} recurso={recurso} />)}
-      <Botao variante="texto" rotulo="Voltar ao início" onPress={onInicio} />
-    </Tela>
+    </PaginaDoVeredito>
   );
 }

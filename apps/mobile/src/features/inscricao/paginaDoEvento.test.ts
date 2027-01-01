@@ -16,7 +16,7 @@ describe('página do evento', () => {
   });
 
   it('a hora do destaque segue o fuso do evento', () => {
-    expect(horaDoDestaque('2026-07-01T12:00:00Z', 'America/Fortaleza')).toMatch(/09:00/);
+    expect(horaDoDestaque('2026-07-01T12:00:00Z', 'America/Fortaleza')).toBe('9h');
   });
 
   it('a pessoa da mesa é lida com o cargo, quando há', () => {

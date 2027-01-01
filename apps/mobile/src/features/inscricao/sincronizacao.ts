@@ -6,8 +6,6 @@ import { semRede } from '../../shared/api/cliente';
 import { lerJson } from '../../shared/armazenamento/cofre';
 import type { Cofre } from '../../shared/armazenamento/cofre';
 import type { ApiInscricao } from './api';
-import { filtrarLocal, temFiltro } from './filtrosDaVitrine';
-import type { FiltrosEventos } from './filtrosDaVitrine';
 import type { ResumoEvento } from './modelo';
 
 export const CHAVE_VITRINE = 'vitrine-eventos';
@@ -23,19 +21,16 @@ export interface Vitrine {
   readonly salvaEm: string | null;
 }
 
-export async function eventosComCopia(api: Pick<ApiInscricao, 'eventos'>, cofre: Cofre, filtros: FiltrosEventos = {}, agora: () => Date = () => new Date()): Promise<Vitrine> {
+export async function eventosComCopia(api: Pick<ApiInscricao, 'eventos'>, cofre: Cofre, agora: () => Date = () => new Date()): Promise<Vitrine> {
   try {
-    const eventos = await api.eventos(filtros);
-    // Só a lista sem filtro vira cópia: é ela que os filtros recortam depois.
-    if (!temFiltro(filtros)) {
-      const copia: Copia = { eventos, salvaEm: agora().toISOString() };
-      await cofre.gravar(CHAVE_VITRINE, JSON.stringify(copia)).catch(() => undefined);
-    }
+    const eventos = await api.eventos();
+    const copia: Copia = { eventos, salvaEm: agora().toISOString() };
+    await cofre.gravar(CHAVE_VITRINE, JSON.stringify(copia)).catch(() => undefined);
     return { eventos, salvaEm: null };
   } catch (erro) {
     if (!semRede(erro)) throw erro;
     const copia = await lerJson<Copia>(cofre, CHAVE_VITRINE);
     if (!copia || !Array.isArray(copia.eventos)) throw erro;
-    return { eventos: filtrarLocal(copia.eventos, filtros), salvaEm: copia.salvaEm };
+    return { eventos: copia.eventos, salvaEm: copia.salvaEm };
   }
 }

@@ -42,14 +42,18 @@ async function montar(servidor = rede(), cofre = cofreEmMemoria(), ponto: string
       </ProvedorLeitor>
     </ProvedorKit>,
   );
-  await screen.findByRole('header', { name: 'Em que ponto este celular está?' });
-  if (ponto) await fireEvent.press(screen.getByRole('radio', { name: ponto }));
+  if (ponto) {
+    await screen.findByRole('header', { name: 'Em que ponto este celular está?' });
+    await fireEvent.press(screen.getByRole('radio', { name: ponto }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir a câmera' }));
+  }
   return { ...servidor, vibrar, cofre };
 }
 
 async function ler(texto: string) {
   proximaLeitura = texto;
-  await fireEvent.press(screen.getByRole('button', { name: /^(Ler QR|Ler o próximo|Tentar de novo)$/ }));
+  const proximo = screen.queryByRole('button', { name: 'Próximo' });
+  if (proximo) await fireEvent.press(proximo);
   await fireEvent.press(screen.getByRole('button', { name: 'Simular leitura' }));
 }
 
@@ -59,11 +63,11 @@ afterEach(() => jest.restoreAllMocks());
 describe('FluxoLeitor', () => {
   it('sem escolher o ponto não dá para ler; cada ponto diz onde fica e como conta', async () => {
     await montar(rede(), cofreEmMemoria(), null);
-    expect(screen.getByRole('button', { name: 'Ler QR' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Abrir a câmera' })).toBeDisabled();
     expect(screen.getByRole('radio', { name: 'Portão 1' }).props['accessibilityHint']).toBe('Entrada do evento · vale a primeira entrada');
     expect(screen.getByRole('radio', { name: 'Porta VIP' }).props['accessibilityHint']).toBe('Sala VIP · conta toda passagem');
     await fireEvent.press(screen.getByRole('radio', { name: 'Portão 1' }));
-    expect(screen.getByRole('button', { name: 'Ler QR' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Abrir a câmera' })).toBeEnabled();
   });
 
   it('QR da primeira versão do app: "Pode entrar", com categoria, pedido de Libras e meia a conferir', async () => {
@@ -110,7 +114,7 @@ describe('FluxoLeitor', () => {
     expect(screen.getByText('Encaminhe à organização.')).toBeOnTheScreen();
     await ler('https://exemplo.com');
     await screen.findByRole('header', { name: 'QR não reconhecido' });
-    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Próximo' })).toBeOnTheScreen();
     expect(estado.enviadas).toMatchObject([{ credencialId: CRED.cancelada, resultado: 'negado' }]);
   });
 
@@ -121,8 +125,9 @@ describe('FluxoLeitor', () => {
     servidor.estado.online = false;
     await ler(qr({ c: CRED.eva }));
     await screen.findByRole('header', { name: 'Pode entrar' });
-    await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao início' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
     await screen.findByText('1 na fila. Enviamos quando a internet voltar.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Portão 1, 2 já entraram' }));
     expect(servidor.estado.enviadas).toHaveLength(0);
     servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Atualizar a lista' }));
@@ -145,7 +150,7 @@ describe('FluxoLeitor', () => {
 
   it('busca pelo nome: liberar à mão exige documento conferido e respeita a regra do ponto', async () => {
     const { estado } = await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Buscar pelo nome' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Procurar pelo nome' }));
     await fireEvent.changeText(screen.getByLabelText('Nome da pessoa'), 'eva');
     await screen.findByText('1 pessoa encontrada.');
     await fireEvent.press(screen.getByRole('button', { name: 'Eva Lima, Palestrante' }));
@@ -155,7 +160,8 @@ describe('FluxoLeitor', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Liberar à mão' }));
     await screen.findByRole('header', { name: 'Pode entrar' });
     expect(estado.enviadas).toMatchObject([{ credencialId: CRED.eva, metodo: 'manual', documentoConferido: true }]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Ler o próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Próximo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Procurar pelo nome' }));
     await fireEvent.changeText(screen.getByLabelText('Nome da pessoa'), 'zz');
     await screen.findByText('Ninguém com esse nome na lista.');
   });
@@ -178,6 +184,7 @@ describe('FluxoLeitor', () => {
     await screen.unmount();
     servidor.estado.online = false;
     await montar(servidor, cofre, null);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Portão 2, / }));
     expect(screen.getByRole('radio', { name: 'Portão 2' }).props['accessibilityState']).toMatchObject({ checked: true });
   });
 });

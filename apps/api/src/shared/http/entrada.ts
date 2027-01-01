@@ -1,4 +1,5 @@
 /** Peças pequenas da entrada: caminho sem barra no fim, cabeçalhos achatados e IPv4 sem o prefixo do dual-stack. */
+import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import type { IncomingMessage } from 'node:http';
 
@@ -26,3 +27,7 @@ export function ipDoCliente(xff: string | undefined, socket: string | undefined,
   }
   return socket ?? 'desconhecido';
 }
+
+/** De quem é a cota: da sessão, pelo resumo dela, ou do IP de quem não entrou (ADR 0059). */
+export const quemPede = (ip: string, autorizacao?: string): string =>
+  (autorizacao ? `p:${createHash('sha256').update(autorizacao).digest('base64url').slice(0, 22)}` : `a:${ip}`);

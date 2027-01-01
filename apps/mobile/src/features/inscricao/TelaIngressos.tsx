@@ -1,62 +1,43 @@
 /**
- * Aba Ingresso: QR assinado que funciona sem internet (feature 04,
- * "Mostrar o ingresso sem internet"). Com o QR na tela, o brilho vai ao
- * máximo e volta ao sair; a porta `aumentarBrilho` vem da rota.
+ * Ingressos (ADR 0058): os bilhetes de hoje, os que vêm depois e os que já
+ * passaram. Tocar num bilhete abre o código, com o brilho da tela no máximo
+ * (feature 04); a porta `aumentarBrilho` vem da rota.
  */
 import { useEffect, useState } from 'react';
-import { AbasEmPilula, Carregando, MensagemErro, Tela } from '@acessa-evento/ui';
-import { AcoesDoIngresso } from './AcoesDoIngresso';
+import { Carregando, MensagemErro, Tela } from '@acessa-evento/ui';
 import type { CaminhosDoIngresso } from './AcoesDoIngresso';
-import { CartaoDoIngresso } from './CartaoDoIngresso';
-import { SemIngressos } from './SemIngressos';
+import { ingressosPorMomento } from './eventoDaVez';
+import { GrupoDeIngressos } from './GrupoDeIngressos';
+import { IngressoEmUso } from './IngressoEmUso';
+import type { AumentarBrilho } from './IngressoEmUso';
 import { useIngressos } from './ProvedorIngressos';
+import { SemIngressos } from './SemIngressos';
+import { hojeEm } from './vitrine';
 
-/** Devolve a função que restaura o brilho anterior. */
-export type AumentarBrilho = () => () => void;
-
+export type { AumentarBrilho } from './IngressoEmUso';
 
 interface Props {
   readonly onVerEventos: () => void;
   readonly aumentarBrilho?: AumentarBrilho;
   readonly caminhos?: CaminhosDoIngresso;
+  /** Evento cujo ingresso a pessoa pediu para ver. */
+  readonly evento?: string;
+  readonly hoje?: string;
 }
 
-export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos }: Props) {
+export function TelaIngressos({ onVerEventos, aumentarBrilho, caminhos, evento, hoje = hojeEm() }: Props) {
   const { ingressos, carregando, offline } = useIngressos();
-  const temQr = ingressos.length > 0;
-  // Com vários ingressos, um QR por vez: o escolhido nas abas, grande e fácil de ler no portão.
-  const [escolhido, setEscolhido] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (!temQr || !aumentarBrilho) return undefined;
-    return aumentarBrilho();
-  }, [temQr, aumentarBrilho]);
-
-  if (carregando && !temQr) {
-    return (
-      <Tela titulo="Ingressos">
-        <Carregando rotulo="Carregando seus ingressos" />
-      </Tela>
-    );
-  }
-  if (!temQr) {
-    return <SemIngressos offline={offline} onVerEventos={onVerEventos} />;
-  }
-  const mostrado = ingressos.find((ingresso) => ingresso.id === escolhido) ?? ingressos[0];
+  const [aberto, setAberto] = useState<string | null>(null);
+  // "Ver meu ingresso" em outra tela abre direto o código daquele evento.
+  useEffect(() => setAberto(evento ?? null), [evento]);
+  if (carregando && !ingressos.length) return <Tela titulo="Ingressos"><Carregando rotulo="Carregando seus ingressos" /></Tela>;
+  if (!ingressos.length) return <SemIngressos offline={offline} onVerEventos={onVerEventos} />;
+  const emUso = ingressos.find((ingresso) => ingresso.evento.slug === aberto || ingresso.id === aberto);
+  if (emUso) return <IngressoEmUso key={emUso.id} ingresso={emUso} hoje={hoje} offline={offline} onFechar={() => setAberto(null)} onVerEventos={onVerEventos} {...(aumentarBrilho ? { aumentarBrilho } : {})} {...(caminhos ? { caminhos } : {})} />;
   return (
     <Tela titulo="Ingressos">
       {offline ? <MensagemErro tom="info" texto="Sem internet. Seu ingresso continua valendo." /> : null}
-      {ingressos.length > 1 ? (
-        <AbasEmPilula
-          rotulo="Seus ingressos"
-          opcoes={ingressos.map((ingresso) => ({ valor: ingresso.id, rotulo: ingresso.evento.nome }))}
-          escolhida={mostrado?.id ?? ''}
-          aoEscolher={setEscolhido}
-        />
-      ) : null}
-      {mostrado ? <CartaoDoIngresso key={mostrado.id} ingresso={mostrado} /> : null}
-      {mostrado && caminhos ? <AcoesDoIngresso key={`acoes-${mostrado.id}`} ingresso={mostrado} {...caminhos} /> : null}
+      {ingressosPorMomento(ingressos, hoje).map((grupo) => <GrupoDeIngressos key={grupo.titulo} {...grupo} hoje={hoje} onAbrir={setAberto} />)}
     </Tela>
   );
 }
-

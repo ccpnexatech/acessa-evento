@@ -55,10 +55,10 @@ describe('ProvedorSessao', () => {
     expect(sessao.atual()).toBeNull();
   });
 
-  it('sem internet, entra com a conta salva', async () => {
+  it.each([0, 429, 500, 503])('com falha que passa sozinha (%s), entra com a conta salva', async (status) => {
     const cofre = cofreEmMemoria();
     await cofre.gravar('conta', JSON.stringify(conta));
-    const { sessao } = await montar(api(async () => { throw new ErroApi(0, 'sem_conexao', 'x'); }), 'tok', cofre);
+    const { sessao } = await montar(api(async () => { throw new ErroApi(status, 'falhou', 'x'); }), 'tok', cofre);
     expect(await screen.findByText('logado Ana')).toBeTruthy();
     expect(sessao.atual()).toBe('tok');
   });

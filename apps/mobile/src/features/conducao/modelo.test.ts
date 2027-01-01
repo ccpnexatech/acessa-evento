@@ -1,7 +1,8 @@
 import { conferir, formularioDe, valoresDo } from './campos';
 import { mascaraMomento, momentoEscrito, momentoLido, novoPeriodo } from './momento';
 import { RODA } from './fixtures';
-import { abaDo, fraseDaSemana, momentoDo, quantasCabem, quantasPessoas } from './modelo';
+import { abaDo, momentoDo, quantasCabem, quantasPessoas } from './modelo';
+import { fraseDaSemana } from './semana';
 import { resumoDoItem } from './resumoDoItem';
 import { PECAS, pecaPorId } from './pecas';
 

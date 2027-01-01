@@ -36,3 +36,7 @@ export async function gravarInteresses(cofre: Cofre, interesses: Interesses): Pr
 export function combina(evento: { readonly recursosOferecidos: readonly RecursoEvento[]; readonly tipo?: TipoEvento }, interesses: Interesses): boolean {
   return interesses.recursos.some((recurso) => evento.recursosOferecidos.includes(recurso)) || Boolean(evento.tipo && interesses.tipos.includes(evento.tipo));
 }
+
+/** "Libras, Legenda": o que a pessoa marcou que ajuda, na ordem do vocabulário. */
+export const nomesDasAjudas = (interesses: Interesses | undefined): string =>
+  FILTROS_RECURSO.filter((filtro) => interesses?.recursos.includes(filtro.valor)).map((filtro) => filtro.curto).join(', ');

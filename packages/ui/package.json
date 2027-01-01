@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Acessa UI: o kit de interface do Acessa Evento. Única fonte de cor, tipo, ícone e componente do app. Desacoplado do app para virar repositório próprio.",
+  "description": "Acessa UI: o kit de interface do Picote. Única fonte de cor, tipo, ícone e componente do app. Desacoplado do app para virar repositório próprio.",
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -19,7 +19,7 @@
     "@acessa-evento/tokens": "0.1.0"
   },
   "peerDependencies": {
-    "@expo/vector-icons": ">=15",
+    "react-native-svg": ">=15",
     "react": ">=19",
     "react-native": ">=0.80",
     "react-native-safe-area-context": ">=5",

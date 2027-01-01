@@ -1,7 +1,7 @@
 /** Eventos em que a pessoa trabalha, com o que cada papel libera: o dia, o leitor e a capa. */
-import { Botao, Secao } from '@acessa-evento/ui';
+import { View } from 'react-native';
+import { Bloco, Linha, Secao, Texto } from '@acessa-evento/ui';
 import { periodoCurto } from '../../shared/formato';
-import { CartaoDeArea } from './CartaoDeArea';
 import { papeisPorExtenso, podeAdministrar, podeLer, situacaoDoEvento } from './modelo';
 import type { EventoOrganizado } from './modelo';
 
@@ -17,12 +17,16 @@ export function EventosDaEquipe({ eventos, onHoje, onLeitor, onCapa }: AcoesDoEv
   if (!eventos.length) return null;
   return (
     <Secao titulo="Eventos em que você trabalha">
-      {eventos.map((evento) => (
-        <CartaoDeArea key={evento.slug} titulo={evento.nome} linhas={[periodoCurto(evento.inicio, evento.fim), `Seus papéis: ${papeisPorExtenso(evento.papeis)}.`, situacaoDoEvento(evento)]}>
-          <Botao rotulo={`Chegou o dia: ${evento.nome}`} onPress={() => onHoje(evento.slug, podeLer(evento.papeis))} />
-          {podeLer(evento.papeis) ? <Botao variante="secundario" rotulo={`Usar este celular como leitor: ${evento.nome}`} onPress={() => onLeitor(evento.slug)} /> : null}
-          {onCapa && podeAdministrar(evento.papeis) ? <Botao variante="secundario" icone="camera" rotulo={`Foto da capa: ${evento.nome}`} onPress={() => onCapa(evento.slug)} /> : null}
-        </CartaoDeArea>
+      {eventos.map(({ slug, nome, papeis, ...evento }) => (
+        <Bloco key={slug}>
+          <View className="gap-1 px-5 pb-2 pt-[18px]">
+            <Texto variante="titulo" accessibilityRole="header">{nome}</Texto>
+            {[periodoCurto(evento.inicio, evento.fim), `Seus papéis: ${papeisPorExtenso(papeis)}.`, situacaoDoEvento(evento)].filter(Boolean).map((linha) => <Texto key={linha} variante="legenda" tom="suave">{linha}</Texto>)}
+          </View>
+          {podeLer(papeis) ? <Linha destacada icone="leitor" titulo="Abrir a portaria" rotulo={`Usar este celular como leitor: ${nome}`} onPress={() => onLeitor(slug)} /> : null}
+          <Linha icone="numeros" titulo="Como está o dia" rotulo={`Chegou o dia: ${nome}`} onPress={() => onHoje(slug, podeLer(papeis))} />
+          {onCapa && podeAdministrar(papeis) ? <Linha icone="camera" titulo="Foto da capa" rotulo={`Foto da capa: ${nome}`} onPress={() => onCapa(slug)} /> : null}
+        </Bloco>
       ))}
     </Secao>
   );

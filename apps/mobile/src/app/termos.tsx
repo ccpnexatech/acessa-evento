@@ -1,8 +1,6 @@
-import { useRouter } from 'expo-router';
-import { TelaTexto } from '../shared/termos/TelaTexto';
-import { TERMOS } from '../shared/termos/textos';
+import { useVoltar } from '../shared/navegacao/useVoltar';
+import { TelaTermos } from '../shared/termos/TelaTermos';
 
 export default function Termos() {
-  const router = useRouter();
-  return <TelaTexto documento={TERMOS} onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+  return <TelaTermos inicial="termos" onVoltar={useVoltar()} />;
 }

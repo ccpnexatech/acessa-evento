@@ -13,7 +13,6 @@ export function RodapeDeAbas({ state, navigateToTab }: BottomTabBarProps) {
       chave: rota.key,
       rotulo: aba.rotulo,
       icone: aba.icone,
-      central: aba.central,
       ativo: rota.key === rotaAtiva,
       testID: idDeTesteDaAba(aba),
       aoTocar: () => navigateToTab(rota.key),

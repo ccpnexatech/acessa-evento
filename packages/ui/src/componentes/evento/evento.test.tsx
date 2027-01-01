@@ -5,7 +5,7 @@ import { arteDoEvento, ARTES, NOMES_DAS_ARTES } from '../../artes/artes.ts';
 import { contraste } from '../../cor/contraste.ts';
 import { ProvedorKit } from '../../tema/ProvedorKit.tsx';
 import { Bilhete } from './Bilhete.tsx';
-import { CapaComArte } from './CapaComArte.tsx';
+import { PaginaComArte } from './PaginaComArte.tsx';
 
 const dados = { nome: 'Sarau', onde: 'Praça', canhoto: '19h', detalhe: 'hoje' } as const;
 
@@ -35,9 +35,9 @@ describe('Bilhete', () => {
   });
 });
 
-describe('CapaComArte', () => {
+describe('PaginaComArte', () => {
   it('o nome do evento é o título da tela', async () => {
-    await noKit(<CapaComArte nome="Sarau" tipo="cultura" />);
+    await noKit(<PaginaComArte nome="Sarau" tipo="cultura" voltar={jest.fn()}>{null}</PaginaComArte>);
     expect(screen.getByRole('header', { name: 'Sarau' })).toBeTruthy();
   });
 });

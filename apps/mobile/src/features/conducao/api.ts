@@ -1,6 +1,7 @@
 /** Chamadas de quem conduz o evento, incluindo as listas das peças (programação, percursos, avisos...). */
 import type { Requisitor } from '../../shared/api/cliente';
-import type { EventoConduzido, MeuEvento, PessoaDoEvento, Semana } from './modelo';
+import type { EventoConduzido, MeuEvento, PessoaDoEvento } from './modelo';
+import type { Semana } from './semana';
 
 export type Item = Readonly<Record<string, unknown>> & { readonly id: string };
 export type Valores = Readonly<Record<string, unknown>>;

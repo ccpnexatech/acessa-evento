@@ -11,6 +11,9 @@ export interface RascunhoEvento {
   /** Como a pessoa digita: DD/MM/AAAA. */
   readonly inicio: string;
   readonly fim: string;
+  /** "9h" ou "9h30", como a pessoa escreve. */
+  readonly abre: string;
+  readonly fecha: string;
   readonly local: string;
   readonly recursos: readonly RecursoEvento[];
   /** Só dígitos, como a pessoa digita. */
@@ -18,7 +21,7 @@ export interface RascunhoEvento {
 }
 
 export const RASCUNHO_VAZIO: RascunhoEvento = {
-  organizacaoId: null, nomeOrganizacao: '', nome: '', tipo: null, inicio: '', fim: '', local: '', recursos: [], vagas: '',
+  organizacaoId: null, nomeOrganizacao: '', nome: '', tipo: null, inicio: '', fim: '', abre: '', fecha: '', local: '', recursos: [], vagas: '',
 };
 
 /** Só quem é dono ou admin cria evento na organização. */

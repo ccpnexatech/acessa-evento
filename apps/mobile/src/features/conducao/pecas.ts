@@ -24,17 +24,21 @@ export interface Peca {
 }
 
 const RECURSOS = FILTROS_RECURSO.map(({ valor, rotulo }) => ({ valor, rotulo }));
+const DETALHES = ([['detalheLibras', 'Libras'], ['detalheLegenda', 'Legenda'], ['detalheAudiodescricao', 'Audiodescrição'], ['detalheDegraus', 'Entrada sem degraus']] as const)
+  .map(([nome, recurso]) => ({ nome, tipo: 'texto' as const, rotulo: `${recurso}: como é?`, dica: 'Ex.: em todas as sessões' }));
 const NOME = { nome: 'nome', tipo: 'texto', rotulo: 'Nome', obrigatorio: true } as const;
 
 export const PECAS: readonly Peca[] = [
   { id: 'vagas', icone: 'ingresso', titulo: 'Vagas', descricao: 'Quantas pessoas cabem', grupo: 'Para abrir', lista: 'tipos-ingresso', novo: 'Criar outro tipo de entrada', fixos: { precoCentavos: 0 },
     ajuda: 'Quando as vagas acabam, quem chega entra na lista de espera. Por enquanto, a entrada é sempre de graça.',
     campos: [{ ...NOME, dica: 'Ex.: Entrada, Oficina da manhã' }, { nome: 'vagas', tipo: 'numero', rotulo: 'Vagas', obrigatorio: true }, { nome: 'descricao', tipo: 'texto', rotulo: 'O que inclui' }] },
+  { id: 'quando', icone: 'hora', titulo: 'Hora e portão', descricao: 'Que horas abre e por onde entrar', grupo: 'Para abrir', ajuda: 'A hora aparece grande no ingresso; o portão, no cartão de quem vai.',
+    campos: [{ nome: 'abre', tipo: 'hora', rotulo: 'Abre às', dica: 'Ex.: 9h ou 9h30' }, { nome: 'fecha', tipo: 'hora', rotulo: 'Fecha às' }, { nome: 'endereco', tipo: 'texto', rotulo: 'Endereço', dica: 'Rua, número e bairro' }, { nome: 'portao', tipo: 'texto', rotulo: 'Por onde entrar', dica: 'Ex.: Portão B, sem degraus' }] },
   { id: 'arte', icone: 'arte', titulo: 'Arte do ingresso', descricao: 'A cara do evento', grupo: 'Para abrir', ajuda: 'É o desenho que as pessoas veem na lista, na página do evento e no ingresso delas.', campos: [{ nome: 'arte', tipo: 'arte', rotulo: 'Arte' }] },
   { id: 'sobre', icone: 'editar', titulo: 'Sobre o evento', descricao: 'O texto da página', grupo: 'Para abrir', ajuda: 'Duas ou três frases bastam: o que vai acontecer e para quem é.',
     campos: [{ ...NOME }, { nome: 'local', tipo: 'texto', rotulo: 'Lugar', obrigatorio: true }, { nome: 'descricao', tipo: 'longo', rotulo: 'O que vai acontecer' }] },
   { id: 'acessibilidade', icone: 'semDegraus', titulo: 'Para todo mundo participar', descricao: 'Libras, legenda, sem degraus', grupo: 'Para abrir', ajuda: 'Aparece na página e no filtro da busca. Marque só o que já está combinado.',
-    campos: [{ nome: 'recursosOferecidos', tipo: 'opcoes', rotulo: 'O que vai ter', opcoes: RECURSOS }] },
+    campos: [{ nome: 'recursosOferecidos', tipo: 'opcoes', rotulo: 'O que vai ter', opcoes: RECURSOS }, ...DETALHES] },
   { id: 'programacao', icone: 'agenda', titulo: 'Programação', descricao: 'Atividades por dia e hora', grupo: 'O que vai acontecer', lista: 'atividades', novo: 'Nova atividade', fixos: { publicada: true },
     ajuda: 'Vira a tela Hoje de quem tem ingresso, com o que está acontecendo agora.',
     campos: [{ nome: 'titulo', tipo: 'texto', rotulo: 'Nome da atividade', obrigatorio: true }, { nome: 'inicio', tipo: 'momento', rotulo: 'Começa', obrigatorio: true }, { nome: 'fim', tipo: 'momento', rotulo: 'Termina', obrigatorio: true }, { nome: 'salaId', tipo: 'relacao', rotulo: 'Onde', lista: 'salas' }, { nome: 'resumo', tipo: 'longo', rotulo: 'Sobre a atividade' }, { nome: 'recursos', tipo: 'opcoes', rotulo: 'O que vai ter nela', opcoes: RECURSOS.filter(({ valor }) => valor !== 'acesso_sem_degraus') }] },
@@ -51,8 +55,5 @@ export const PECAS: readonly Peca[] = [
   { id: 'certificado', icone: 'certificado', titulo: 'Certificado', descricao: 'Para quem entrou no evento', grupo: 'Para quem vai', ajuda: 'Quando o evento acaba, quem passou pela entrada abre o certificado no próprio ingresso.', campos: [{ nome: 'horasCertificado', tipo: 'numero', rotulo: 'Quantas horas', dica: 'Deixe vazio para não ter certificado' }] },
 ];
 
-export const AVISOS: Peca = { id: 'avisos', icone: 'avisos', titulo: 'Avisar quem vai', descricao: 'Um recado para todo mundo', grupo: '', lista: 'avisos', novo: 'Novo aviso', ajuda: 'O recado aparece em Avisos no app de quem tem ingresso.',
-  campos: [{ nome: 'titulo', tipo: 'texto', rotulo: 'Assunto', dica: 'Ex.: Mudou o portão', obrigatorio: true }, { nome: 'corpo', tipo: 'longo', rotulo: 'Recado', obrigatorio: true }, { nome: 'urgente', tipo: 'sim', rotulo: 'É urgente' }] };
-
-export const pecaPorId = (id: string): Peca | undefined => [...PECAS, AVISOS].find((peca) => peca.id === id);
+export const pecaPorId = (id: string): Peca | undefined => PECAS.find((peca) => peca.id === id);
 export const GRUPOS = [...new Set(PECAS.map((peca) => peca.grupo))];

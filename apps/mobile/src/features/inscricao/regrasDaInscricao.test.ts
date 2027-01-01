@@ -1,5 +1,6 @@
 import { ErroApi } from '../../shared/api/cliente';
-import { contagemDeRecursos, desfechoDaFalha, erroDoIngresso, pedidoDeInscricao } from './regrasDaInscricao';
+import { desfechoDaFalha } from './desfechoDaFalha';
+import { contagemDeRecursos, erroDoPasso, passosDe, pedidoDeInscricao } from './regrasDaInscricao';
 import type { TipoIngresso } from './modelo';
 
 const INTEIRA: TipoIngresso = { id: 't1', nome: 'Inteira', descricao: null, precoCentavos: 5000, esgotado: false };
@@ -7,10 +8,13 @@ const MEIA: TipoIngresso = { ...INTEIRA, id: 't2', nome: 'Meia', modalidade: 'me
 
 describe('regras da inscrição', () => {
   it('pede o tipo e, na meia, o motivo', () => {
-    expect(erroDoIngresso(null, null)).toMatch(/tipo de ingresso/);
-    expect(erroDoIngresso(MEIA, null)).toMatch(/meia-entrada/);
-    expect(erroDoIngresso(MEIA, 'estudante')).toBeNull();
-    expect(erroDoIngresso(INTEIRA, null)).toBeNull();
+    const passos = (tipo: TipoIngresso | null) => passosDe(tipo).map(({ id }) => id);
+    expect(passos(INTEIRA)).toEqual(['ingresso', 'acessibilidade', 'pagamento']);
+    expect(passos(MEIA)).toEqual(['ingresso', 'motivo', 'acessibilidade', 'pagamento']);
+    expect(passos({ ...MEIA, precoCentavos: 0 })).toEqual(['ingresso', 'motivo', 'acessibilidade']);
+    expect(erroDoPasso('ingresso', { tipo: null, motivo: null })).toMatch(/tipo de ingresso/);
+    expect(erroDoPasso('motivo', { tipo: MEIA, motivo: null })).toMatch(/meia-entrada/);
+    expect(erroDoPasso('motivo', { tipo: MEIA, motivo: 'estudante' })).toBeNull();
   });
 
   it('monta o pedido só com o que vale: motivo na meia, número limpo no cartão', () => {

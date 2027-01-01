@@ -1,5 +1,5 @@
 /** O evento aberto: o resumo da lista mais descrição, ingressos, programação e as peças que ele tem. */
-import type { ResumoEvento } from './modelo';
+import type { RecursoEvento, ResumoEvento } from './modelo';
 
 export interface TipoIngresso {
   readonly id: string;
@@ -13,9 +13,13 @@ export interface TipoIngresso {
 
 export interface DetalheEvento extends ResumoEvento {
   readonly descricao: string | null;
+  readonly endereco?: string | null;
+  readonly portao?: string | null;
+  /** Como é cada recurso: "Em todas as sessões" (ADR 0058). */
+  readonly detalhes?: Readonly<Record<RecursoEvento, string | null>>;
   readonly fuso: string;
   readonly tipos: readonly TipoIngresso[];
-  readonly destaques: readonly { readonly titulo: string; readonly inicio: string }[];
+  readonly destaques: readonly { readonly titulo: string; readonly inicio: string; readonly sala?: string | null }[];
   /** Quem organiza e quem responde por ele (A3 do design). Ausentes numa API antiga. */
   readonly organizacao?: string | null;
   readonly situacaoMotivo?: string | null;

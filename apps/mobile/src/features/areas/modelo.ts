@@ -56,6 +56,13 @@ export const semAreas = (areas: Areas): boolean =>
 
 export const contagemDeCredenciais = (total: number): string => (total === 1 ? 'Você tem 1 credencial.' : `Você tem ${total} credenciais.`);
 
+/** Quem só cuida da portaria de um evento vai direto para ela, sem passar pela lista. */
+export function portariaDireta({ inicio, participacoes, credenciais }: Areas): string | null {
+  const [evento, ...outros] = inicio.eventos;
+  const sobra = outros.length + inicio.convites.length + participacoes.length + credenciais.length;
+  return evento && !sobra && evento.papeis.every((papel) => papel === 'credenciamento') ? evento.slug : null;
+}
+
 /** Situação de um evento da equipe: demonstração, rascunho ou nada a dizer. */
-export const situacaoDoEvento = (evento: EventoOrganizado): string | null =>
+export const situacaoDoEvento = (evento: Pick<EventoOrganizado, 'demonstracao' | 'publicado'>): string | null =>
   (evento.demonstracao ? 'Evento de demonstração.' : evento.publicado ? null : 'Ainda em rascunho.');

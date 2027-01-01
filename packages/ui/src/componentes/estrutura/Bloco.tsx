@@ -9,7 +9,7 @@ export function Bloco({ children, testID }: { readonly children: ReactNode; read
   const { cartela, modo } = useTema();
   const linhas = Children.toArray(children);
   return (
-    <View {...(testID ? { testID } : {})} className="rounded-bloco bg-superficie overflow-hidden px-2 py-1" style={modo === 'alto-contraste' ? { borderWidth: 2, borderColor: cartela.texto } : null}>
+    <View {...(testID ? { testID } : {})} className="rounded-bloco bg-superficie overflow-hidden" style={modo === 'alto-contraste' ? { borderWidth: 2, borderColor: cartela.texto } : null}>
       {linhas.map((linha, indice) => <Fragment key={indice}>{indice ? <Divisor /> : null}{linha}</Fragment>)}
     </View>
   );

@@ -1,0 +1,21 @@
+/** Peças que montam a tela: a moldura, as listas e a navegação. */
+export { Tela } from './Tela.tsx';
+export type { PropsTela } from './propsDaTela.ts';
+export { BarraDeStatus, useMargensSeguras } from './MargensSeguras.tsx';
+export { Secao } from './Secao.tsx';
+export { Cartao } from './Cartao.tsx';
+export { Bloco } from './Bloco.tsx';
+export { Linha } from './Linha.tsx';
+export { Divisor } from './Divisor.tsx';
+export { Duas } from './Duas.tsx';
+export { NavegacaoFlutuante } from './NavegacaoFlutuante.tsx';
+export { BotaoDaNavegacao, type ItemDaNavegacao } from './BotaoDaNavegacao.tsx';
+export { EntradaNaLista } from './EntradaNaLista.tsx';
+export { CartaoIlustrado } from './CartaoIlustrado.tsx';
+export type { CorDoCartao } from './CartaoIlustrado.tsx';
+export { FolhaQueSobe } from './FolhaQueSobe.tsx';
+export { Surge } from './Surge.tsx';
+export { AbasDeTexto } from './AbasDeTexto.tsx';
+export { BarraDoTopo } from './BarraDoTopo.tsx';
+export { Esmaecer } from './Esmaecer.tsx';
+export { AbasEmPilula, type OpcaoDaAba } from './AbasEmPilula.tsx';

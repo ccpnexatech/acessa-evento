@@ -9,7 +9,7 @@ const AGORA = Date.parse('2027-03-01T15:00:00Z');
 describe('resumoDoResultado', () => {
   it('liberado: verde, nome e categoria, anúncio completo', () => {
     const resumo = resumoDoResultado({ tipo: 'liberado', credencial: CREDENCIAL, meia: null }, AGORA);
-    expect(resumo).toMatchObject({ tom: 'sucesso', titulo: 'Pode entrar', acao: 'Ler o próximo', linhas: [] });
+    expect(resumo).toMatchObject({ tom: 'sucesso', titulo: 'Pode entrar', linhas: [] });
     expect(resumo.anuncio).toContain('Pessoa de Teste');
   });
 
@@ -22,6 +22,6 @@ describe('resumoDoResultado', () => {
 
   it('inválido: vermelho, sem pessoa, e o botão pede para tentar de novo', () => {
     const resumo = resumoDoResultado({ tipo: 'invalido', motivo: 'vencido' }, AGORA);
-    expect(resumo).toMatchObject({ tom: 'erro', titulo: 'QR vencido', credencial: null, categoria: null, acao: 'Tentar de novo' });
+    expect(resumo).toMatchObject({ tom: 'erro', titulo: 'QR vencido', credencial: null, categoria: null });
   });
 });

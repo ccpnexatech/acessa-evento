@@ -19,6 +19,10 @@ export interface Cartela {
   readonly textoSuave: string;
   /** Divisória decorativa. Nunca a única borda de um controle. */
   readonly borda: string;
+  /** Fundo da aba de texto escolhida: um cinza acima do fundo da tela. */
+  readonly trilho: string;
+  /** Chave desligada. */
+  readonly desligado: string;
   /** Borda de campo e botão secundário: 3:1 contra o fundo. */
   readonly bordaControle: string;
   readonly marca: string;

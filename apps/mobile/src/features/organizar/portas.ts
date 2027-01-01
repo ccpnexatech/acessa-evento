@@ -8,6 +8,8 @@ export interface NovoEvento {
   readonly inicio: string;
   readonly fim: string;
   readonly local: string;
+  readonly abre?: string;
+  readonly fecha?: string;
   readonly tipo: TipoEvento;
   readonly termos: readonly string[];
 }

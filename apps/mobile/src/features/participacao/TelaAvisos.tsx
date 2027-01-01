@@ -1,9 +1,9 @@
 /** Avisos: o que mudou nos eventos da pessoa, do mais novo para o mais antigo. Abrir a tela já marca como lido. */
 import { useEffect } from 'react';
-import { Bloco, Carregando, EstadoTela, Tela } from '@acessa-evento/ui';
+import { Bloco, Carregando, EstadoTela, Secao, Tela, Texto } from '@acessa-evento/ui';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { usePuxar } from '../../shared/hooks/usePuxar';
-import type { ApiParticipacao } from '../../shared/participacao/api';
+import type { ApiParticipacao, AvisoMeu } from '../../shared/participacao/api';
 import { LinhaDoAviso } from './LinhaDoAviso';
 
 interface Props {
@@ -21,12 +21,17 @@ export function TelaAvisos({ api, onAbrir, onVoltar }: Props) {
     if (novos.length) void api.marcarLidos(novos).catch(() => undefined);
   }, [avisos, api]);
 
+  const novos = (avisos ?? []).filter((aviso) => !aviso.lido);
+  const antigos = (avisos ?? []).filter((aviso) => aviso.lido);
+  const linha = (aviso: AvisoMeu) => <LinhaDoAviso key={aviso.id} aviso={aviso} onAbrir={() => onAbrir(aviso.evento.slug)} />;
   return (
     <Tela titulo="Avisos" voltar={onVoltar} {...(avisos ? puxar : {})}>
       {carregando && !avisos ? <Carregando rotulo="Carregando os avisos" /> : null}
       {erro ? <EstadoTela tipo="erro" titulo="Não deu para carregar" texto={erro} rotuloAcao="Tentar de novo" onAcao={recarregar} /> : null}
       {avisos?.length === 0 ? <EstadoTela tipo="vazio" titulo="Nenhum aviso" texto="Quando um evento seu mudar de dia, de lugar ou tiver um recado, aparece aqui." /> : null}
-      {avisos?.length ? <Bloco>{avisos.map((aviso) => <LinhaDoAviso key={aviso.id} aviso={aviso} onAbrir={() => onAbrir(aviso.evento.slug)} />)}</Bloco> : null}
+      {novos.length ? <Bloco>{novos.map(linha)}</Bloco> : null}
+      {antigos.length ? <Secao titulo="Antes"><Bloco>{antigos.map(linha)}</Bloco></Secao> : null}
+      {avisos?.length ? <Texto variante="legenda" tom="suave" className="px-1.5">Ficam aqui até um mês depois do evento.</Texto> : null}
     </Tela>
   );
 }

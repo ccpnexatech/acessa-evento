@@ -27,7 +27,8 @@ async function pecasDoEvento(executor: Executor, eventoId: string): Promise<Pick
 
 export async function detalheDoEvento(executor: Executor, slug: string): Promise<DetalheEvento | null> {
   const [evento] = await executor.consultar<Omit<DetalheEvento, 'patrocinadores' | 'percursos' | 'retiradas' | 'tipos' | 'destaques' | 'organizacao' | 'mesa'>>(
-    `select ${CAMPOS_EVENTO}, e.descricao, e.fuso, e.situacao_motivo as "situacaoMotivo",
+    `select ${CAMPOS_EVENTO}, e.fuso, e.endereco, e.portao,
+            json_build_object('libras', e.detalhe_libras, 'legenda', e.detalhe_legenda, 'audiodescricao', e.detalhe_audiodescricao, 'acesso_sem_degraus', e.detalhe_degraus) as detalhes, e.situacao_motivo as "situacaoMotivo",
             e.idade_minima as "idadeMinima", e.menor_com_responsavel as "menorComResponsavel" from evento e where e.slug = $1`, [slug]);
   if (!evento) return null;
   const tipos = await executor.consultar<DetalheEvento['tipos'][number]>(
@@ -35,7 +36,8 @@ export async function detalheDoEvento(executor: Executor, slug: string): Promise
             case when publico_ve_saldo then vagas - ocupadas end as "vagasRestantes"
      from tipo_ingresso where evento_id = $1 order by ordem, nome`, [evento.id]);
   const destaques = await executor.consultar<DetalheEvento['destaques'][number]>(
-    'select titulo, inicio from atividade where evento_id = $1 and publicada order by inicio, titulo limit 4', [evento.id]);
+    `select a.titulo, a.inicio, s.nome as sala from atividade a left join sala s on s.id = a.sala_id
+     where a.evento_id = $1 and a.publicada order by a.fim < now(), a.inicio, a.titulo limit 4`, [evento.id]);
   const [organizacao] = await executor.consultar<{ nome: string | null }>('select organizacao_do_evento($1) as nome', [evento.id]);
   const mesa = await executor.consultar<DetalheEvento['mesa'][number]>('select nome, cargo from mesa_organizadora($1)', [evento.id]);
   const pecas = await pecasDoEvento(executor, evento.id);

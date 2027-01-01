@@ -1,124 +1,112 @@
+import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProvedorKit } from '@acessa-evento/ui';
+import { TelaBuscar } from './TelaBuscar';
 import { TelaEvento } from './TelaEvento';
 import { TelaEventos } from './TelaEventos';
 import { PainelSemEvento } from './PainelSemEvento';
-import { EVENTO, INGRESSO, OUTRO, apiFalsa, semRede } from './fixtures';
+import { EVENTO, OUTRO, apiFalsa, semRede } from './fixtures';
 import { cofreEmMemoria } from '../../shared/armazenamento/cofre';
 import { participacaoFalsa, SEM_NADA } from '../../shared/participacao/fixtures';
 import { CHAVE_VITRINE } from './sincronizacao';
 
 const HOJE = '2026-06-20';
 
+const lista = (parte: Partial<ComponentProps<typeof TelaEventos>> = {}) =>
+  render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} onVerIngresso={jest.fn()} hoje={HOJE} {...parte} /></ProvedorKit>);
+
 describe('TelaEventos', () => {
   it('sem internet, mostra a última lista salva e avisa (ADR 0048)', async () => {
     const cofre = cofreEmMemoria();
     await cofre.gravar(CHAVE_VITRINE, JSON.stringify({ eventos: [EVENTO, OUTRO], salvaEm: '2026-06-19T15:00:00Z' }));
-    const { api } = apiFalsa(undefined, { eventos: jest.fn(async () => { throw semRede(); }) });
-    await render(<ProvedorKit><TelaEventos api={api} cofre={cofre} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    await lista({ cofre, api: apiFalsa(undefined, { eventos: jest.fn(async () => { throw semRede(); }) }).api });
     expect(await screen.findByText('Sem internet')).toBeTruthy();
     expect(screen.getByText(/Mostrando a lista salva em 19 (de )?jun às 12:00/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Outro evento/ })).toBeTruthy();
   });
 
-  it('separa a lista por mês, com o nome do mês e a contagem', async () => {
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
-    expect(await screen.findByText('Mais eventos')).toBeTruthy();
-    expect(screen.getByText('Agosto de 2026')).toBeTruthy();
-    expect(screen.getByLabelText('Agosto de 2026, 1 evento').props.accessibilityRole).toBe('list');
-  });
-
-  it('mostra primeiro os eventos em que a pessoa já tem ingresso, e tocar abre o evento', async () => {
-    const onAbrir = jest.fn();
-    const seusEventos = [INGRESSO.evento, { ...INGRESSO.evento, slug: 'feira-2026', nome: 'Feira do Livro' }];
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={onAbrir} hoje={HOJE} seusEventos={seusEventos} /></ProvedorKit>);
-    expect(await screen.findByText('Seus eventos (2)')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: /^Feira do Livro\./ }));
-    expect(onAbrir).toHaveBeenCalledWith('feira-2026');
+  it('separa por dia, com a faixa de dias no alto', async () => {
+    await lista();
+    expect(await screen.findByLabelText('Quarta, 1º de julho, 1 evento')).toBeTruthy();
+    expect(screen.getByLabelText('Segunda, 10 de agosto, 1 evento').props.accessibilityRole).toBe('list');
+    await fireEvent.press(screen.getByRole('tab', { name: 'Segunda, 10 de agosto' }));
+    expect(screen.getByRole('tab', { name: 'Segunda, 10 de agosto', selected: true })).toBeTruthy();
   });
 
   it('enquanto carrega, mostra o desenho da lista e diz que está carregando', async () => {
-    const { api } = apiFalsa(undefined, { eventos: jest.fn(() => new Promise<never>(() => undefined)) });
-    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    await lista({ api: apiFalsa(undefined, { eventos: jest.fn(() => new Promise<never>(() => undefined)) }).api });
     expect(screen.getByRole('progressbar', { name: 'Carregando eventos' })).toBeTruthy();
   });
 
-  it('filtra eventos com Libras', async () => {
-    const { api } = apiFalsa();
-    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
-    expect(await screen.findByRole('button', { name: /^Outro evento/ })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Com Libras' }));
-    expect(await screen.findByText('1 evento')).toBeTruthy();
+  it('o tema filtra a lista; sem nada no tema, oferece ver todos', async () => {
+    await lista();
+    await screen.findByRole('button', { name: /^COCAL 2026/ });
+    await fireEvent.press(screen.getByRole('tab', { name: 'Cultura' }));
+    expect(screen.queryByRole('button', { name: /^COCAL 2026/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Esporte' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver todos' }));
     expect(screen.getByRole('button', { name: /^COCAL 2026/ })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Outro evento/ })).toBeNull();
-    expect(api.eventos).toHaveBeenLastCalledWith({ recurso: 'libras' });
   });
 
-  it('cartão diz categoria, situação e acessibilidade; o próximo com inscrição aberta fica em destaque', async () => {
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
-    expect(await screen.findByText('Em destaque')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^COCAL 2026\. .*Congresso\. Inscrições abertas\. Acessibilidade: Libras, Legenda$/ })).toBeTruthy();
+  it('o cartão diz categoria, situação e acessibilidade', async () => {
+    await lista();
+    expect(await screen.findByRole('button', { name: /^COCAL 2026\. .*Congresso\. Inscrições abertas\. Acessibilidade: Libras, Legenda$/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Outro evento\. 10 de agosto de 2026\. Juazeiro do Norte\. Show$/ })).toBeTruthy();
-    expect(screen.getByText('2 eventos')).toBeTruthy();
   });
 
-  it('busca por termo e categoria, e "Limpar filtros" volta para todos', async () => {
-    const { api } = apiFalsa();
-    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
-    await fireEvent.changeText(await screen.findByLabelText('Buscar eventos'), 'forró');
-    expect(await screen.findByText('1 evento')).toBeTruthy();
-    expect(api.eventos).toHaveBeenLastCalledWith({ busca: 'forró' });
-    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Congressos' }));
-    expect(await screen.findByText('Nenhum evento com esses filtros.')).toBeTruthy();
-    expect(api.eventos).toHaveBeenLastCalledWith({ tipo: 'congresso', busca: 'forró' });
-    const [limpar] = screen.getAllByRole('button', { name: 'Limpar filtros' });
-    if (limpar) await fireEvent.press(limpar);
-    expect(await screen.findByText('2 eventos')).toBeTruthy();
-    expect(api.eventos).toHaveBeenLastCalledWith({});
-  });
-
-  it('com interesses das boas-vindas, mostra "Para você" antes dos outros', async () => {
-    const { api } = apiFalsa(undefined, { eventos: jest.fn(async () => [EVENTO, OUTRO, { ...OUTRO, id: 'e3', slug: 'curso', nome: 'Curso de Libras', tipo: 'curso' as const }]) });
-    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} interesses={{ recursos: [], tipos: ['show'] }} hoje={HOJE} /></ProvedorKit>);
-    expect(await screen.findByText('Para você')).toBeTruthy();
-    const nomes = screen.getAllByRole('button').map((botao) => String(botao.props.accessibilityLabel)).filter((rotulo) => /^(COCAL|Outro|Curso)/.test(rotulo)).map((rotulo) => rotulo.split('.')[0]);
-    expect(nomes).toEqual(['COCAL 2026', 'Outro evento', 'Curso de Libras']);
-    expect(screen.getByText('Mais eventos')).toBeTruthy();
-  });
-
-  it('quem organiza encontra o convite para montar o evento', async () => {
-    const onOrganizar = jest.fn();
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} onOrganizar={onOrganizar} hoje={HOJE} /></ProvedorKit>);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Criar meu evento' }));
-    expect(onOrganizar).toHaveBeenCalled();
-  });
-
-  it('abre o evento pelo cartão', async () => {
+  it('tocar abre o resumo no cartão, e o botão leva à página do evento', async () => {
     const onAbrir = jest.fn();
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={onAbrir} hoje={HOJE} /></ProvedorKit>);
-    await fireEvent.press(await screen.findByRole('button', { name: /^COCAL 2026/ }));
+    await lista({ onAbrir });
+    const cartao = await screen.findByRole('button', { name: /^COCAL 2026/ });
+    expect(cartao.props.accessibilityState).toMatchObject({ expanded: false });
+    await fireEvent.press(cartao);
+    expect(screen.getByText('Congresso de turismo.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver evento' }));
     expect(onAbrir).toHaveBeenCalledWith('cocal-2026');
   });
 
-  it('cartão com capa mostra a foto com a descrição; sem descrição, não mostra foto (ADR 0045)', async () => {
-    const capa = { capaUrl: 'https://exemplo.org/forro.jpg', capaDescricao: 'Banda de forró no palco' };
-    const eventos = jest.fn(async () => [{ ...EVENTO, ...capa }, { ...OUTRO, capaUrl: 'https://exemplo.org/sem.jpg', capaDescricao: null }]);
-    await render(<ProvedorKit><TelaEventos api={apiFalsa(undefined, { eventos }).api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
-    expect(await screen.findByLabelText('Banda de forró no palco', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryAllByRole('image', { includeHiddenElements: true })).toHaveLength(1);
+  it('quem já tem ingresso vê "Você vai" e abre o ingresso', async () => {
+    const onVerIngresso = jest.fn();
+    await lista({ onVerIngresso, comIngresso: new Set(['cocal-2026']) });
+    await fireEvent.press(await screen.findByRole('button', { name: /^COCAL 2026/ }));
+    expect(screen.getByText('Você vai')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver ingresso' }));
+    expect(onVerIngresso).toHaveBeenCalledWith('cocal-2026');
   });
 
   it('no dobrável aberto, o evento aberto ao lado fica marcado na lista (ADR 0045)', async () => {
-    await render(<ProvedorKit><TelaEventos api={apiFalsa().api} onAbrir={jest.fn()} hoje={HOJE} selecionado="cocal-2026" /></ProvedorKit>);
+    await lista({ selecionado: 'cocal-2026' });
     expect(await screen.findByRole('button', { name: /^COCAL 2026/, selected: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Outro evento/, selected: false })).toBeTruthy();
   });
 
   it('erro de rede oferece tentar de novo', async () => {
-    const { api } = apiFalsa(undefined, { eventos: jest.fn().mockRejectedValueOnce(new Error('Sem internet.')).mockResolvedValue([EVENTO]) });
-    await render(<ProvedorKit><TelaEventos api={api} onAbrir={jest.fn()} hoje={HOJE} /></ProvedorKit>);
+    await lista({ api: apiFalsa(undefined, { eventos: jest.fn().mockRejectedValueOnce(new Error('Sem internet.')).mockResolvedValue([EVENTO]) }).api });
     await fireEvent.press(await screen.findByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByRole('button', { name: /^COCAL 2026/ })).toBeTruthy();
+  });
+});
+
+describe('TelaBuscar', () => {
+  const buscar = (onAbrir = jest.fn()) => render(<ProvedorKit><TelaBuscar api={apiFalsa().api} hoje={HOJE} onAbrir={onAbrir} onVoltar={jest.fn()} /></ProvedorKit>);
+
+  it('filtra pelo que precisa ter e por onde, e conta os achados', async () => {
+    const onAbrir = jest.fn();
+    await buscar(onAbrir);
+    expect(await screen.findByText('2 eventos')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Libras' }));
+    expect(screen.getByText('1 evento')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^COCAL 2026/ }));
+    expect(onAbrir).toHaveBeenCalledWith('cocal-2026');
+  });
+
+  it('sem nada, diz o que procurou e tira os filtros', async () => {
+    await buscar();
+    await screen.findByText('2 eventos');
+    await fireEvent.changeText(screen.getByLabelText('Buscar eventos'), 'teatro');
+    expect(screen.getByRole('header', { name: 'Nada com “teatro” por aqui ainda' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tirar os filtros' }));
+    expect(screen.getByText('2 eventos')).toBeTruthy();
   });
 });
 
@@ -153,11 +141,10 @@ describe('TelaEvento', () => {
     const onInscrever = jest.fn();
     await render(<ProvedorKit><TelaEvento {...props} api={apiFalsa().api} jaInscrito={false} onInscrever={onInscrever} /></ProvedorKit>);
     expect(await screen.findByRole('header', { name: 'COCAL 2026' })).toBeTruthy();
-    expect(screen.getByText(/1 a 3 de julho de 2026/)).toBeTruthy();
-    expect(screen.getByLabelText(/Acessibilidade: .*Libras/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Centro de Eventos do Ceará' })).toBeTruthy();
+    expect(screen.getByLabelText('Intérprete de Libras')).toBeTruthy();
+    expect(screen.getByText('Não há audiodescrição nem entrada sem degraus.')).toBeTruthy();
     expect(screen.getByText('Abertura')).toBeTruthy();
-    expect(screen.getByText('Congresso')).toBeTruthy();
-    expect(screen.getByText('turismo · negócios')).toBeTruthy();
     expect(screen.getByText('Associação de Turismo')).toBeTruthy();
     expect(screen.getByLabelText('Rita Lima, Coordenação geral')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Quero ir/ }));

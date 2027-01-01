@@ -1,37 +1,53 @@
-/** "Você vai!": a página inteira na cor do evento, com o ingresso inclinado no meio. Participar é uma conquista (ADR 0056). */
+/** "Marina, você vai!": a página inteira na cor do evento, com o ingresso em pé e inclinado no meio. Participar é uma conquista (ADR 0056). */
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { arteDoEvento, ARTES } from '../../artes/artes.ts';
+import { contraste } from '../../cor/index.ts';
 import { useTema } from '../../tema/contexto.ts';
+import { BotaoRedondo } from '../acoes/BotaoRedondo.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
-import { Bilhete } from './Bilhete.tsx';
-import type { PropsBilhete } from './Bilhete.tsx';
+import { CanhotoDaPessoa } from './CanhotoDaPessoa.tsx';
+import { CartaoDeMemoria } from './CartaoDeMemoria.tsx';
+import { Tunel } from './Tunel.tsx';
 
 interface Props {
   readonly titulo: string;
   readonly texto: string;
-  readonly bilhete: PropsBilhete;
+  readonly evento: { readonly nome: string; readonly arte?: string | null | undefined; readonly tipo?: string | null | undefined };
+  /** Nome de quem vai e quando, escritos no canhoto branco. */
+  readonly pessoa: string;
+  readonly quando: string;
+  readonly aoFechar: () => void;
   readonly children: ReactNode;
 }
 
-export function Conquista({ titulo, texto, bilhete, children }: Props) {
+export function Conquista({ titulo, texto, evento, pessoa, quando, aoFechar, children }: Props) {
   const { reduzirMovimento } = useTema();
   const margens = useMargensSeguras();
-  const arte = ARTES[arteDoEvento(bilhete.arte, bilhete.tipo)];
+  const arte = ARTES[arteDoEvento(evento.arte, evento.tipo)];
+  const [fundo, cor] = arte.chegada ?? [arte.canhoto, arte.sobreCanhoto];
   return (
-    <View testID="conquista" className="flex-1" style={{ backgroundColor: arte.canhoto, paddingTop: margens.top, paddingBottom: margens.bottom + 16 }}>
-      <ScrollView contentContainerClassName="grow items-center justify-center gap-10 px-6 py-10">
-        <Animated.View entering={reduzirMovimento ? undefined : ZoomIn.springify().damping(14)} style={{ width: '100%', maxWidth: 420, transform: [{ rotate: '-6deg' }] }}>
-          <Bilhete {...bilhete} />
+    <View testID="conquista" className="flex-1" style={{ backgroundColor: fundo }}>
+      <Tunel claro={contraste(cor, '#ffffff') > 3} />
+      <ScrollView contentContainerStyle={[estilos.rolagem, { paddingTop: margens.top + 62 }]}>
+        <Animated.View entering={reduzirMovimento ? undefined : ZoomIn.springify().damping(14)} style={estilos.cartao}>
+          <CartaoDeMemoria {...evento} largura={284} atras={fundo}><CanhotoDaPessoa pessoa={pessoa} quando={quando} /></CartaoDeMemoria>
         </Animated.View>
-        <View className="items-center gap-2">
-          <Texto accessibilityRole="header" variante="display" centro style={{ color: arte.sobreCanhoto }}>{titulo}</Texto>
-          <Texto variante="corpoGrande" centro style={{ color: arte.sobreCanhoto }}>{texto}</Texto>
+        <View className="items-center gap-2 px-5">
+          <Texto accessibilityRole="header" variante="display" centro style={{ color: cor, fontSize: 38, lineHeight: 42 }}>{titulo}</Texto>
+          <Texto variante="corpoGrande" centro style={{ color: cor }}>{texto}</Texto>
         </View>
       </ScrollView>
-      <View className="w-full max-w-[480px] gap-2 self-center px-5">{children}</View>
+      <View className="w-full max-w-[480px] gap-2 self-center px-5" style={{ paddingBottom: Math.max(margens.bottom, 16) + 8 }}>{children}</View>
+      <View style={[estilos.fechar, { top: margens.top + 4, right: margens.right + 20 }]}><BotaoRedondo icone="fechar" rotulo="Fechar" onPress={aoFechar} /></View>
     </View>
   );
 }
+
+const estilos = StyleSheet.create({
+  rolagem: { flexGrow: 1, alignItems: 'center', gap: 64, paddingBottom: 24 },
+  cartao: { transform: [{ rotate: '-7deg' }] },
+  fechar: { position: 'absolute' },
+});

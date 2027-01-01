@@ -4,7 +4,7 @@ import type { Tema } from '@acessa-evento/tokens';
 import type { Cartela, Modo, NomeChave } from '../cor/gerar.ts';
 import type { CoresLegadas } from '../cor/legado.ts';
 import type { Vibracao } from '../adaptadores.ts';
-import type { PreferenciaContraste } from './resolucao.ts';
+import type { PreferenciaContraste, TamanhoDaLetra } from './resolucao.ts';
 
 export interface ValorTema {
   readonly tema: Tema;
@@ -24,6 +24,11 @@ export interface ValorTema {
   readonly fontes: boolean;
   /** A pessoa pediu menos movimento no aparelho. */
   readonly reduzirMovimento: boolean;
+  /** A mesma escolha, feita dentro do app. */
+  readonly menosMovimento: boolean;
+  readonly definirMenosMovimento: (ligado: boolean) => void;
+  readonly letra: TamanhoDaLetra;
+  readonly definirLetra: (letra: TamanhoDaLetra) => void;
   readonly vibrar: (tipo: Vibracao) => void;
   /** A pessoa pode desligar a vibração do app (boas-vindas e Perfil). Ligada por padrão. */
   readonly vibracaoLigada: boolean;

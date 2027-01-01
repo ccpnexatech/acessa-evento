@@ -18,7 +18,7 @@ export class PedirCodigo {
     if (recentes >= MAX_PEDIDOS_JANELA) {
       throw new ErroConta('muitos_pedidos', 'Muitos pedidos de código. Espere alguns minutos e tente de novo.');
     }
-    const codigo = this.#dependencias.aleatorio.codigoSeisDigitos();
+    const codigo = this.#dependencias.aleatorio.codigoSeisDigitos(email);
     const expiraEm = new Date(agora.getTime() + VALIDADE_CODIGO_MS);
     await this.#dependencias.codigos.salvar({ emailHash, codigoHash: hashDoCodigo(this.#dependencias, email, codigo), expiraEm });
     await this.#dependencias.email.enviarCodigo(email, codigo);

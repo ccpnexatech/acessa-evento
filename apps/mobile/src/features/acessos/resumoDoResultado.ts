@@ -12,7 +12,6 @@ export interface ResumoDoResultado {
   readonly credencial: Credencial | null;
   readonly categoria: string | null;
   readonly linhas: readonly string[];
-  readonly acao: string;
   readonly anuncio: string;
 }
 
@@ -32,7 +31,6 @@ export function resumoDoResultado(resultado: ResultadoLeitura, agora: number): R
   const { titulo, linhas } = tituloELinhas(resultado, agora);
   const credencial = resultado.tipo === 'invalido' ? null : resultado.credencial;
   const categoria = credencial ? [NOME_DA_CATEGORIA[credencial.categoria] ?? credencial.categoria, credencial.tipo].filter(Boolean).join(' · ') : null;
-  const acao = resultado.tipo === 'invalido' ? 'Tentar de novo' : 'Ler o próximo';
   const anuncio = [titulo, credencial?.nome, categoria, ...linhas].filter(Boolean).join('. ');
-  return { tom: TOM[resultado.tipo], titulo, credencial, categoria, linhas, acao, anuncio };
+  return { tom: TOM[resultado.tipo], titulo, credencial, categoria, linhas, anuncio };
 }

@@ -1,18 +1,15 @@
-/** Quem entrou: rosto, nome e e-mail. */
+/** Quem entrou: rosto, nome e o caminho para os próprios dados. */
 import { View } from 'react-native';
-import { Avatar, Cartao, Texto } from '@acessa-evento/ui';
-import { rotuloDaConta } from './modelo';
+import { Avatar, Texto, Tocavel } from '@acessa-evento/ui';
 
-export function CartaoDaConta({ nome, email }: { readonly nome: string; readonly email?: string }) {
+export function CartaoDaConta({ nome, onEditar }: { readonly nome: string; readonly onEditar: () => void }) {
   return (
-    <Cartao>
-      <View className="flex-row items-center gap-3" accessible accessibilityLabel={rotuloDaConta(nome, email)}>
-        <Avatar nome={nome || 'Você'} tamanho={64} />
-        <View className="flex-1">
-          <Texto variante="titulo">{nome || 'Você'}</Texto>
-          {email && email !== nome ? <Texto tom="suave">{email}</Texto> : null}
-        </View>
+    <View className="mt-1 flex-row items-center gap-4">
+      <Avatar nome={nome || 'Você'} tamanho={84} />
+      <View className="flex-1">
+        <Texto variante="tituloGrande" accessibilityRole="header">{nome || 'Você'}</Texto>
+        <Tocavel accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={onEditar}><View className="h-11 justify-center"><Texto variante="rotulo" tom="suave">Editar perfil</Texto></View></Tocavel>
       </View>
-    </Cartao>
+    </View>
   );
 }

@@ -25,7 +25,7 @@ Funcionalidade: Acesso sem senha, cadastro no primeiro acesso e conta
   Cenário: Primeiro acesso cria a conta
     Dado que "novo@exemplo.com.br" não tem conta
     Quando entro com o código correto enviado para "novo@exemplo.com.br"
-    Então vejo a tela "Boas-vindas ao COCAL 2026"
+    Então vejo a tela "Para o ingresso sair no seu nome"
     E preciso confirmar o nome no crachá
     E preciso marcar "Li e aceito os Termos de uso e a Política de privacidade"
 

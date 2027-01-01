@@ -1,10 +1,10 @@
 /**
- * Moldura de toda tela: barra do topo fixa (Voltar sempre no canto superior
- * esquerdo, com seta e texto; relatório U5), título grande que rola com o
- * conteúdo e rodapé ancorado para a ação principal.
+ * Moldura de toda tela: botões que flutuam no topo (Voltar sempre no canto
+ * superior esquerdo), título grande que rola com o conteúdo e a ação
+ * principal presa no fim, sobre uma faixa que some (ADR 0058).
  *
- * Respeita as áreas do sistema: a barra protege o relógio e a bateria, com o
- * estilo de ícones do tema do app (D2), e o rodapé soma a margem da barra de
+ * Respeita as áreas do sistema: o topo protege o relógio e a bateria, com o
+ * estilo de ícones do tema do app (D2), e o fim soma a margem da barra de
  * gestos (D3). Lê as margens dos 4 lados: no iPhone Duo a barra da câmera fica
  * deitada, à esquerda ou à direita (ADR 0044).
  *
@@ -16,62 +16,49 @@
  * atalho: a tela que o usa mantém um botão "Atualizar", porque o leitor de
  * tela não alcança o puxar.
  */
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet } from 'react-native';
-import { espaco } from '@acessa-evento/tokens';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useTema } from '../../tema/contexto.ts';
 import { LARGURA_FORMULARIO, LARGURA_LEITURA } from '../../tema/faixa.ts';
+import { AcimaDoTeclado } from './AcimaDoTeclado.tsx';
 import { BarraDoTopo } from './BarraDoTopo.tsx';
 import { CabecalhoDaTela } from './CabecalhoDaTela.tsx';
 import { BarraDeStatus, useMargensSeguras } from './MargensSeguras.tsx';
+import type { PropsTela } from './propsDaTela.ts';
+import { usePuxarDaRolagem } from './puxar.tsx';
 import { RodapeDaTela } from './RodapeDaTela.tsx';
-
-export interface PropsTela {
-  readonly titulo: string;
-  /** Texto pequeno acima do título (nome do evento, passo 2 de 3). */
-  readonly sobretitulo?: string;
-  /** No lugar do título: uma capa que já traz o título como cabeçalho (página do evento). */
-  readonly capa?: ReactNode;
-  readonly rodape?: ReactNode;
-  /** Mostra "Voltar" no topo. Sem ele, a tela é raiz (aba). */
-  readonly voltar?: () => void;
-  readonly rotuloVoltar?: string;
-  /** Ação à direita da barra do topo. */
-  readonly acao?: ReactNode;
-  /** Largura máxima do conteúdo em janela larga. Padrão: leitura (560 pt). */
-  readonly largura?: 'leitura' | 'formulario' | 'cheia';
-  /** Puxar para atualizar. Mantenha também um botão visível que faça o mesmo. */
-  readonly aoAtualizar?: () => void;
-  /** Mostra o giro do puxar enquanto a recarga corre. */
-  readonly atualizando?: boolean;
-  readonly children: ReactNode;
-}
 
 const MAXIMA = { leitura: { maxWidth: LARGURA_LEITURA }, formulario: { maxWidth: LARGURA_FORMULARIO }, cheia: {} } as const;
 
-export function Tela({ titulo, capa, sobretitulo, rodape, voltar, rotuloVoltar = 'Voltar', acao, largura = 'leitura', aoAtualizar, atualizando = false, children }: PropsTela) {
+export function Tela({ titulo, capa, sobretitulo, texto, rodape, voltar, rotuloVoltar = 'Voltar', naAba = false, acao, largura = 'leitura', aoAtualizar, atualizando = false, centro, rolagem, preso, children }: PropsTela) {
   const { cartela } = useTema();
   const margens = useMargensSeguras();
-  const lados = { paddingLeft: margens.left, paddingRight: margens.right };
+  const [alturaDoRodape, setAlturaDoRodape] = useState(96);
+  const puxar = usePuxarDaRolagem(aoAtualizar, atualizando);
   const coluna = MAXIMA[largura];
+  const raiz = !voltar;
+  // Na aba, o fim da tela passa por baixo da navegação flutuante (100 pt) e ainda sobra respiro.
+  const fim = rodape ? alturaDoRodape + 24 : raiz || naAba ? margens.bottom + 118 : margens.bottom + 48;
+  const lados = { paddingTop: margens.top + (raiz ? 12 : 68), paddingBottom: fim, paddingLeft: margens.left + (raiz ? 24 : 20), paddingRight: margens.right + (raiz ? 24 : 20) };
   return (
-    <KeyboardAvoidingView style={[estilos.tela, { backgroundColor: cartela.fundo }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <AcimaDoTeclado fundo={cartela.fundo}>
       <BarraDeStatus />
-      <BarraDoTopo voltar={voltar} rotuloVoltar={rotuloVoltar} acao={acao} />
-      <ScrollView testID="tela-rolagem" style={lados} contentContainerStyle={[estilos.conteudo, coluna, { paddingBottom: rodape ? espaco['6'] : margens.bottom + espaco['8'] }]} keyboardShouldPersistTaps="handled"
-        {...(aoAtualizar
-          ? { refreshControl: <RefreshControl testID="tela-atualizar" refreshing={atualizando} onRefresh={aoAtualizar} tintColor={cartela.marca} colors={[cartela.marca]} progressBackgroundColor={cartela.superficie} /> }
-          : {})}
+      <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} contentContainerStyle={[estilos.conteudo, coluna, lados]} keyboardShouldPersistTaps="handled"
+        {...(rolagem ? { ref: rolagem.ref, scrollEventThrottle: 32, onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => rolagem.aoRolar(nativeEvent.contentOffset.y) } : {})}
+        {...puxar}
       >
-        {capa ?? <CabecalhoDaTela titulo={titulo} sobretitulo={sobretitulo} raiz={!voltar} />}
+        {centro ? null : capa ?? <CabecalhoDaTela titulo={titulo} sobretitulo={sobretitulo} texto={texto} raiz={raiz} acao={raiz ? acao : undefined} />}
         {children}
       </ScrollView>
-      {rodape ? <RodapeDaTela coluna={coluna}>{rodape}</RodapeDaTela> : null}
-    </KeyboardAvoidingView>
+      {preso ? <View style={[estilos.preso, { backgroundColor: cartela.fundo, paddingTop: margens.top }]}>{preso}</View> : null}
+      <BarraDoTopo voltar={voltar} rotuloVoltar={rotuloVoltar} acao={raiz ? undefined : acao} centro={centro} />
+      {rodape ? <RodapeDaTela coluna={coluna} altura={alturaDoRodape} aoMedir={setAlturaDoRodape}>{rodape}</RodapeDaTela> : null}
+    </AcimaDoTeclado>
   );
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1 },
-  conteudo: { paddingHorizontal: espaco['4'], gap: espaco['4'], width: '100%', alignSelf: 'center' },
+  preso: { position: 'absolute', left: 0, right: 0, top: 0, paddingBottom: 4 },
+  conteudo: { gap: 18, width: '100%', alignSelf: 'center' },
 });

@@ -8,19 +8,18 @@ Funcionalidade: Agenda como tela inicial e detalhe da palestra
   Contexto:
     Dado que estou logado com um ingresso do "COCAL 2026"
 
-  Cenário: Valor em 3 segundos
-    Quando abro o app
-    Então a primeira tela é a "Agenda"
-    E vejo meu ingresso no topo com o botão "Mostrar QR"
-    E vejo a seção "Agora" com a sessão em andamento
+  Cenário: Hoje em três momentos
+    Quando abro o app no dia do evento
+    Então vejo "Chegar lá", "Entrar" e "Agora"
+    E antes da hora a tela mostra quando abre e como chegar
+    E perto da hora mostra o código para entrar
+    E depois que entrei mostra o que está acontecendo
 
-  Cenário: Agenda com a cara do design
-    Quando abro a "Agenda"
-    Então "Seu ingresso" é um cartão escuro com "Mostrar QR" na cor de destaque
-    E os dias são pílulas, com o dia escolhido cheio na cor da marca
-    E cada bloco ("Agora", "A seguir") é um cartão com as sessões separadas por linha fina
-    E cada sessão mostra o horário num bloco colorido à esquerda e a estrela à direita
-    E enquanto a agenda carrega vejo o desenho dela, e o leitor de tela ouve "Carregando a agenda"
+  Cenário: Programação do evento
+    Quando abro a programação
+    Então vejo os dias, "Minha agenda" e, em cada horário, um cartão por atividade
+    E cada cartão diz a sala, quem fala e os recursos de acessibilidade
+    E enquanto carrega vejo o desenho dela, e o leitor de tela ouve "Carregando a agenda"
 
   Cenário: Trocar de dia
     Quando toco em "Qui 2 jul"
@@ -39,12 +38,12 @@ Funcionalidade: Agenda como tela inicial e detalhe da palestra
 
   Cenário: Busca sem resultado
     Quando busco "xyzabc"
-    Então vejo "Nenhuma sessão encontrada" com a opção de limpar a busca
+    Então vejo "Nenhuma atividade encontrada" com a opção de ver todas
 
   Cenário: Favoritar uma sessão
-    Quando toco em "Favoritar" numa sessão
-    Então a estrela fica preenchida
-    E o leitor de tela anuncia "Favoritar, selecionado"
+    Quando toco no botão de mais de uma atividade
+    Então o botão vira um certo
+    E o leitor de tela anuncia que ela está na minha agenda
     E sinto uma vibração leve
     E recebo um aviso 15 minutos antes da sessão
 

@@ -1,6 +1,6 @@
 /** Passo 2: recursos de acessibilidade, opcionais e com consentimento explícito. */
 import type { TopoDoPasso } from './topoDoPasso';
-import { Botao, CaixaMarcar, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
+import { Bloco, Botao, Interruptor, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
 import { PEDIDOS_ACESSIBILIDADE } from './vocabularioDaInscricao';
 import type { RecursoPedido } from './vocabularioDaInscricao';
 
@@ -19,9 +19,11 @@ export function EtapaAcessibilidade({ topo, recursos, aoMarcar, ultimo, enviando
   return (
     <Tela {...topo} titulo="O que ajuda você?" rodape={<Botao rotulo={ultimo ? 'Garantir meu ingresso' : 'Continuar'} rotuloCarregando="Garantindo…" carregando={enviando} onPress={aoContinuar} />}>
       <Paragrafo secundario>É opcional. Ao marcar, você autoriza a organização a usar essa informação só para preparar o seu atendimento. Ela é apagada 30 dias depois do evento, e você pode pedir para apagar antes.</Paragrafo>
-      {PEDIDOS_ACESSIBILIDADE.map((pedido) => (
-        <CaixaMarcar key={pedido.valor} rotulo={pedido.rotulo} dica={pedido.dica} marcado={recursos.includes(pedido.valor)} onMudar={(marcado) => aoMarcar(pedido.valor, marcado)} />
-      ))}
+      <Bloco>
+        {PEDIDOS_ACESSIBILIDADE.map((pedido) => (
+          <Interruptor key={pedido.valor} rotulo={pedido.rotulo} dica={pedido.dica} ligado={recursos.includes(pedido.valor)} onMudar={(marcado) => aoMarcar(pedido.valor, marcado)} />
+        ))}
+      </Bloco>
       <MensagemErro texto={ultimo ? erro : null} />
     </Tela>
   );

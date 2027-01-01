@@ -1,40 +1,41 @@
 /**
- * O evento na lista é o próprio ingresso, com a arte dele (ADR 0056). Embaixo
- * só aparece o que muda a decisão: já acabou, lotou, mudou de dia. Quem usa
- * letra grande recebe nome, dia e lugar também em texto, fora do desenho.
+ * O evento na lista é o próprio ingresso, com a arte dele (ADR 0056). Tocar
+ * abre o cartão ali mesmo: do que se trata, quanto custa e o botão para ver o
+ * evento (ADR 0058). Quem usa letra grande recebe o nome e o lugar também em texto.
  */
 import { useWindowDimensions, View } from 'react-native';
-import { Bilhete, Foto, Texto, Tocavel } from '@acessa-evento/ui';
+import { Bilhete, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { bilheteDoEvento } from '../../shared/evento/bilhete';
-import { periodoCurto } from '../../shared/formato';
 import { rotuloDoCartao } from './cartaoDoEvento';
-import { capaDoEvento, situacao } from './modelo';
 import type { ResumoEvento } from './modelo';
-import { SelosDoEvento } from './SelosDoEvento';
+import { ResumoDoCartao } from './ResumoDoCartao';
 
 const LETRA_GRANDE = 1.3;
 
 interface Props {
   readonly evento: ResumoEvento;
   readonly hoje: string;
-  readonly destaque?: boolean;
+  readonly aberto: boolean;
+  /** A pessoa já tem o ingresso deste evento. */
+  readonly vai: boolean;
   readonly selecionado?: boolean;
+  readonly onAlternar: () => void;
   readonly onAbrir: () => void;
+  readonly onVerIngresso: () => void;
 }
 
-export function CartaoEvento({ evento, hoje, destaque = false, selecionado = false, onAbrir }: Props) {
+export function CartaoEvento({ evento, hoje, aberto, vai, selecionado = false, onAlternar, onAbrir, onVerIngresso }: Props) {
   const { fontScale } = useWindowDimensions();
-  const capa = destaque ? capaDoEvento(evento) : null;
+  const { cartela } = useTema();
   return (
-    <View className={situacao(evento, hoje) === 'encerrado' ? 'opacity-70' : ''}>
-      <Tocavel accessibilityRole="button" accessibilityLabel={rotuloDoCartao(evento, hoje)} accessibilityHint="Abre a página do evento" accessibilityState={{ selected: selecionado }} onPress={onAbrir}>
-        <View className={`gap-2 rounded-cartao ${selecionado ? 'border-2 border-marca p-1' : ''}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <Bilhete {...bilheteDoEvento(evento, hoje)} />
-          {fontScale > LETRA_GRANDE ? <><Texto variante="titulo">{evento.nome}</Texto><Texto tom="suave">{`${periodoCurto(evento.inicio, evento.fim)}, ${evento.local}`}</Texto></> : null}
-          <SelosDoEvento evento={evento} hoje={hoje} />
-          {capa ? <Foto uri={capa.uri} descricao={capa.descricao} proporcao={16 / 9} /> : null}
+    <View style={{ borderRadius: 24, backgroundColor: cartela.superficie, boxShadow: '0 8px 16px rgba(20, 20, 30, 0.07)' }} className={selecionado ? 'border-2 border-marca' : ''}>
+      <Tocavel accessibilityRole="button" accessibilityLabel={rotuloDoCartao(evento, hoje)} accessibilityHint={aberto ? 'Fecha o resumo' : 'Mostra o resumo e o botão para ver o evento'} accessibilityState={{ expanded: aberto, selected: selecionado }} onPress={onAlternar}>
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Bilhete {...bilheteDoEvento(evento, hoje)} semSombra />
+          {fontScale > LETRA_GRANDE ? <View className="gap-1 px-5 pt-4"><Texto variante="titulo">{evento.nome}</Texto><Texto tom="suave">{evento.local}</Texto></View> : null}
         </View>
       </Tocavel>
+      {aberto ? <ResumoDoCartao evento={evento} vai={vai} onAbrir={onAbrir} onVerIngresso={onVerIngresso} /> : null}
     </View>
   );
 }

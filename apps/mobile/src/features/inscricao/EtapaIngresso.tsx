@@ -1,35 +1,31 @@
-/** Passo 1: o tipo de ingresso e, se for meia, o motivo. */
+/** Passo 1: o tipo de ingresso. */
 import type { TopoDoPasso } from './topoDoPasso';
 import { View } from 'react-native';
-import { Botao, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
-import { EscolhaDoMotivo } from './EscolhaDoMotivo';
-import type { MotivoMeia } from './vocabularioDaInscricao';
-import type { TipoIngresso } from './modelo';
-import { ehMeia } from './regrasDaInscricao';
-import { reais } from '../../shared/formato';
+import { Bilhete, Bloco, Botao, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
+import type { DetalheEvento, TipoIngresso } from './modelo';
+import { bilheteDoEvento } from '../../shared/evento/bilhete';
+import { reaisCurto } from '../../shared/formato';
 
 interface Props {
   readonly topo: TopoDoPasso;
-  readonly tipos: readonly TipoIngresso[];
+  readonly evento: DetalheEvento;
   readonly tipo: TipoIngresso | null;
-  readonly motivo: MotivoMeia | null;
   readonly erro: string | null;
   readonly aoEscolherTipo: (id: string) => void;
-  readonly aoEscolherMotivo: (motivo: MotivoMeia) => void;
   readonly aoContinuar: () => void;
 }
 
-export function EtapaIngresso({ topo, tipos, tipo, motivo, erro, aoEscolherTipo, aoEscolherMotivo, aoContinuar }: Props) {
+export function EtapaIngresso({ topo, evento, tipo, erro, aoEscolherTipo, aoContinuar }: Props) {
   return (
-    <Tela {...topo} titulo="Escolha o ingresso" rodape={<Botao rotulo="Continuar" onPress={aoContinuar} />}>
-      <MensagemErro texto={erro} />
-      <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de ingresso" className="gap-2">
-        {tipos.map((opcao) => (
-          <OpcaoRadio key={opcao.id} rotulo={opcao.nome} dica={opcao.descricao} valor={opcao.precoCentavos ? reais(opcao.precoCentavos) : 'De graça'} marcado={opcao.id === tipo?.id}
+    <Tela {...topo} titulo="Qual ingresso?" rodape={<Botao rotulo="Continuar" onPress={aoContinuar} />}>
+      <Bilhete {...bilheteDoEvento(evento)} />
+      <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de ingresso" >
+        <Bloco>{evento.tipos.map((opcao) => (
+          <OpcaoRadio key={opcao.id} rotulo={opcao.nome} dica={opcao.descricao} valor={opcao.precoCentavos ? reaisCurto(opcao.precoCentavos) : 'De graça'} marcado={opcao.id === tipo?.id}
             desabilitado={opcao.esgotado} motivo="Esgotado" onPress={() => aoEscolherTipo(opcao.id)} />
-        ))}
+        ))}</Bloco>
       </View>
-      {ehMeia(tipo) ? <EscolhaDoMotivo motivo={motivo} aoEscolher={aoEscolherMotivo} /> : null}
+      <MensagemErro texto={erro} />
     </Tela>
   );
 }

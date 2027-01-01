@@ -16,11 +16,10 @@ interface Props {
 
 export function TelaResposta({ resposta, fim, aoAvaliar, aoPedirCanais, aoVoltar, aoRecomecar }: Props) {
   return (
-    <Tela titulo={resposta.titulo}>
+    <Tela titulo={resposta.titulo} voltar={aoVoltar}>
       <Paragrafo>{resposta.texto}</Paragrafo>
       <Paragrafo secundario>{`Revisada pela organização em ${dataRevisao(resposta.revisadaEm)}.`}</Paragrafo>
       <AvaliacaoDaResposta fim={fim} aoAvaliar={aoAvaliar} aoFalarComOrganizacao={aoPedirCanais} />
-      <Botao variante="secundario" rotulo="Voltar" onPress={aoVoltar} />
       <Botao variante="texto" rotulo="Fazer outra pergunta" onPress={aoRecomecar} />
     </Tela>
   );

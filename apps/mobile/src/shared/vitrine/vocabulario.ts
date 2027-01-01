@@ -31,9 +31,9 @@ export const iconeDoTipo = (tipo: TipoEvento | undefined): NomeIcone =>
   TIPOS_EVENTO.find((opcao) => opcao.valor === tipo)?.icone ?? 'agenda';
 
 /** Recursos que dá para filtrar na vitrine (acompanhante é pedido na inscrição, não oferta). */
-export const FILTROS_RECURSO: readonly { valor: RecursoEvento; rotulo: string; icone: NomeIcone }[] = [
-  { valor: 'libras', rotulo: 'Com Libras', icone: 'libras' },
-  { valor: 'legenda', rotulo: 'Legenda', icone: 'legenda' },
-  { valor: 'audiodescricao', rotulo: 'Audiodescrição', icone: 'audio' },
-  { valor: 'acesso_sem_degraus', rotulo: 'Sem degraus', icone: 'semDegraus' },
+export const FILTROS_RECURSO: readonly { valor: RecursoEvento; rotulo: string; curto: string; icone: NomeIcone }[] = [
+  { valor: 'libras', rotulo: 'Com Libras', curto: 'Libras', icone: 'libras' },
+  { valor: 'legenda', rotulo: 'Legenda', curto: 'Legenda', icone: 'legenda' },
+  { valor: 'audiodescricao', rotulo: 'Audiodescrição', curto: 'Audiodescrição', icone: 'audio' },
+  { valor: 'acesso_sem_degraus', rotulo: 'Sem degraus', curto: 'Sem degraus', icone: 'semDegraus' },
 ];

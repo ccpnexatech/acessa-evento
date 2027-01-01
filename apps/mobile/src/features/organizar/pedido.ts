@@ -3,6 +3,7 @@
  * o evento novo e o complemento (recursos, descrição e capa). Regras puras.
  */
 import type { NovoEvento } from './api';
+import { horaLida } from '../../shared/evento/datas';
 import { dataIso, slugDoNome } from './campos';
 import type { RascunhoEvento } from './modelo';
 
@@ -11,6 +12,7 @@ export function novoEvento(rascunho: RascunhoEvento): NovoEvento | null {
   // Sem último dia, o evento é de um dia só.
   const fim = rascunho.fim.trim() ? dataIso(rascunho.fim) : inicio;
   if (!inicio || !fim || !rascunho.tipo) return null;
+  const [abre, fecha] = [horaLida(rascunho.abre), horaLida(rascunho.fecha)];
   return {
     nome: rascunho.nome.trim(),
     slug: slugDoNome(rascunho.nome, inicio.slice(0, 4)),
@@ -19,6 +21,8 @@ export function novoEvento(rascunho: RascunhoEvento): NovoEvento | null {
     local: rascunho.local.trim(),
     tipo: rascunho.tipo,
     termos: [],
+    ...(abre ? { abre } : {}),
+    ...(fecha ? { fecha } : {}),
   };
 }
 

@@ -23,16 +23,18 @@ export interface PropsBilhete {
   readonly descricao?: string;
   /** Meia-lua nas duas pontas do picote: o ingresso já é da pessoa. */
   readonly recortado?: boolean;
+  /** Dentro de um cartão que já tem sombra. */
+  readonly semSombra?: boolean;
 }
 
-export function Bilhete({ nome, onde, arte, tipo, canhoto, detalhe, descricao, recortado = false }: PropsBilhete) {
+export function Bilhete({ nome, onde, arte, tipo, canhoto, detalhe, descricao, recortado = false, semSombra = false }: PropsBilhete) {
   const desenho = ARTES[arteDoEvento(arte, tipo)];
   const acesso = descricao
     ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: descricao }
     : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
   return (
-    <View {...acesso} testID="bilhete" className="rounded-bloco shadow-cartao w-full" style={{ minHeight: 164 }}>
-      <View className="rounded-bloco flex-1 flex-row overflow-hidden" style={{ backgroundColor: desenho.fundo }}>
+    <View {...acesso} testID="bilhete" className="w-full" style={{ minHeight: 164, borderRadius: 24, ...(semSombra ? {} : { boxShadow: '0 8px 16px rgba(20, 20, 30, 0.07)' }) }}>
+      <View className="flex-1 flex-row overflow-hidden" style={{ backgroundColor: desenho.fundo, borderRadius: 24 }}>
         <ArteDeFundo imagem={desenho.imagem} />
         <NomeNaArte arte={desenho} nome={nome} onde={onde} />
         <Canhoto arte={desenho} grande={canhoto} pequeno={detalhe} recortado={recortado} />

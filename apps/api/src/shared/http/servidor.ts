@@ -29,7 +29,7 @@ export interface OpcoesServidor {
   readonly limiteCorpoBytes?: number;
   /** Para onde vão os erros inesperados (500), além do log. */
   readonly relator?: RelatorErros;
-  /** Limite por IP (ADR 0033); ausente = sem limite. */
+  /** Limite por pessoa e por rede (ADR 0059); ausente = sem limite. */
   readonly limitador?: Limitador;
   /** A API roda atrás de um proxy que acrescenta o IP real ao X-Forwarded-For. */
   readonly confiarProxy?: boolean;

@@ -1,6 +1,5 @@
 /** Onde a pessoa é expositora ou parceira, com o atalho para o espaço. */
-import { Botao, Secao } from '@acessa-evento/ui';
-import { CartaoDeArea } from './CartaoDeArea';
+import { Bloco, Linha, Secao } from '@acessa-evento/ui';
 import { papeisPorExtenso } from './modelo';
 import type { Participacao } from './modelo';
 
@@ -8,11 +7,11 @@ export function EspacosDoParceiro({ participacoes, onPortal }: { readonly partic
   if (!participacoes.length) return null;
   return (
     <Secao titulo="Como expositor ou parceiro">
-      {participacoes.map((participacao) => (
-        <CartaoDeArea key={participacao.id} titulo={participacao.parceiro} linhas={[participacao.evento.nome, participacao.papel ? `Você é ${papeisPorExtenso([participacao.papel]).toLowerCase()}.` : null]}>
-          <Botao rotulo={`Abrir o espaço de ${participacao.parceiro}`} onPress={() => onPortal(participacao.id)} />
-        </CartaoDeArea>
-      ))}
+      <Bloco>
+        {participacoes.map(({ id, parceiro, evento, papel }) => (
+          <Linha key={id} icone="estande" titulo={parceiro} rotulo={`Abrir o espaço de ${parceiro}`} descricao={[evento.nome, papel ? papeisPorExtenso([papel]) : null].filter(Boolean).join(', ')} onPress={() => onPortal(id)} />
+        ))}
+      </Bloco>
     </Secao>
   );
 }

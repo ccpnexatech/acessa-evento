@@ -15,45 +15,39 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Então vejo datas, local, acessibilidade oferecida e programação resumida
     E vejo o botão "Inscrever-se"
 
-  Cenário: Filtrar eventos com Libras
-    Dado que estou em "Eventos"
-    Quando ligo o filtro "Com Libras"
-    Então só vejo eventos que oferecem intérprete de Libras
+  Cenário: Buscar eventos com Libras
+    Dado que estou em "Buscar eventos"
+    Quando ligo "Libras"
+    Então só vejo eventos que oferecem intérprete de Libras, com a contagem
 
   Cenário: Buscar por nome, cidade ou termo-chave
-    Dado que estou em "Explorar"
+    Dado que estou em "Buscar eventos"
     Quando busco "forro"
     Então vejo os eventos com "forró" no nome, no local ou nos termos-chave, com ou sem acento
     E a contagem diz quantos eventos achou
+    E a busca funciona sem internet, na lista já baixada
 
-  Cenário: Filtrar pela categoria do evento
-    Dado que estou em "Explorar"
-    Quando escolho a categoria "Shows"
-    Então só vejo shows
-    E cada cartão diz a categoria com nome e ícone, nunca só com cor
+  Cenário: Escolher um tema
+    Dado que estou em "Eventos"
+    Quando escolho "Cultura"
+    Então só vejo festas, festivais e cultura
 
-  Cenário: Nenhum evento com os filtros
-    Dado que estou em "Explorar" com a categoria "Congressos" e a busca "forró"
-    Quando nenhum evento combina
-    Então vejo "Nenhum evento com esses filtros."
-    E o botão "Limpar filtros" volta para todos os eventos
+  Cenário: Nenhum evento na busca
+    Dado que estou em "Buscar eventos"
+    Quando busco "teatro" e nenhum evento combina
+    Então vejo "Nada com “teatro” por aqui ainda"
+    E "Tirar os filtros" volta para todos os eventos
 
-  Cenário: Para você, pelo que contei nas boas-vindas
-    Dado que escolhi "Com Libras" e "Shows" nas boas-vindas
-    Quando abro "Explorar" sem filtros
-    Então os eventos que combinam aparecem primeiro, em "Para você"
+  Cenário: Evento em que já vou
+    Dado que tenho ingresso para "COCAL 2026"
+    Quando abro o cartão dele em "Eventos"
+    Então vejo "Você vai" e o botão "Ver ingresso"
 
-  Cenário: Meus eventos antes da vitrine
-    Dado que tenho ingresso para "COCAL 2026" e para "Feira do Livro"
-    Quando abro "Explorar" sem filtros
-    Então vejo "Seus eventos (2)" no topo, com um cartão escuro para cada um
-    E tocar num deles abre a página do evento
-
-  Cenário: Lista separada por mês
-    Quando abro "Explorar"
-    Então os eventos ficam em grupos por mês, como "Julho de 2026", cada um com a contagem
-    E cada evento é um cartão separado, que entra na tela um depois do outro
-    E enquanto a lista carrega vejo o desenho dos cartões, e o leitor de tela ouve "Carregando eventos"
+  Cenário: Lista separada por dia
+    Quando abro "Eventos"
+    Então os eventos ficam em grupos por dia, e os de hoje vêm primeiro
+    E a faixa de dias no alto leva ao dia escolhido
+    E tocar num cartão abre o resumo nele mesmo, com "Ver evento"
 
   Cenário: Página do evento diz quem organiza
     Quando abro "COCAL 2026"
@@ -122,7 +116,7 @@ Funcionalidade: Descobrir o evento, inscrever-se e pagar
     Quando toco em "Compartilhar o evento"
     Então o menu de compartilhar do celular abre com o nome, as datas, o local e o link do evento
     E quem recebe o link no WhatsApp vê a prévia com a foto da capa e a acessibilidade oferecida
-    E a página do link tem o botão "Abrir no app Acessa Evento"
+    E a página do link tem o botão "Abrir no app Picote"
 
   Cenário: Link de um evento que saiu do ar
     Quando alguém abre o link de um evento que não existe mais

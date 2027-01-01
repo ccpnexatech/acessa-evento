@@ -1,12 +1,12 @@
-/** Fontes do kit (Plus Jakarta Sans) e as letras das artes do ingresso (ADR 0056). Enquanto carregam, o texto usa a fonte do sistema. */
+/** Fontes do kit (Geist) e as letras das artes do ingresso (ADR 0056). Enquanto carregam, o texto usa a fonte do sistema. */
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_800ExtraBold,
+  Geist_400Regular,
+  Geist_500Medium,
+  Geist_600SemiBold,
+  Geist_700Bold,
+  Geist_800ExtraBold,
   useFonts,
-} from '@expo-google-fonts/plus-jakarta-sans';
+} from '@expo-google-fonts/geist';
 import { AlfaSlabOne_400Regular } from '@expo-google-fonts/alfa-slab-one/400Regular';
 import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
 import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
@@ -17,11 +17,11 @@ import { Shrikhand_400Regular } from '@expo-google-fonts/shrikhand/400Regular';
 
 export function useFontesDoKit(): boolean {
   const [carregadas] = useFonts({
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    Geist_700Bold,
+    Geist_800ExtraBold,
     AlfaSlabOne_400Regular,
     BricolageGrotesque_800ExtraBold,
     Fredoka_600SemiBold,
