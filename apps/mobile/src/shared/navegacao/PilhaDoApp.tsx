@@ -1,13 +1,14 @@
 /**
  * As rotas do app numa pilha: agenda, ingresso, inscrição e as áreas de quem
- * trabalha no evento só para quem entrou; a vitrine, o assistente e os textos legais para todos.
+ * trabalha no evento só para quem entrou; a vitrine, a ajuda, o assistente e os textos legais para todos.
+ * Quem abre uma rota fechada vai para a entrada: sem dizer o destino, o Expo Router escolheria a primeira rota aberta.
  */
 import { Stack } from 'expo-router';
 
 export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={logado}>
+      <Stack.Protected guard={logado} redirectTo="/entrar">
         <Stack.Screen name="(abas)" />
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="inscricao/[slug]" />
@@ -18,7 +19,6 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="credenciais" />
         <Stack.Screen name="portal/[id]" />
         <Stack.Screen name="organizar" />
-        <Stack.Screen name="boas-vindas" />
         <Stack.Screen name="avisos" />
         <Stack.Screen name="programacao" />
         <Stack.Screen name="o-que-ajuda" />
@@ -31,7 +31,7 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="conduzir/[slug]/index" />
         <Stack.Screen name="conduzir/[slug]/[tela]" />
       </Stack.Protected>
-      <Stack.Protected guard={!logado}>
+      <Stack.Protected guard={!logado} redirectTo="/">
         <Stack.Screen name="entrar" />
       </Stack.Protected>
       <Stack.Screen name="eventos" />
