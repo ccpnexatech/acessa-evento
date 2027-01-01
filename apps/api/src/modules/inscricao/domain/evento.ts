@@ -1,4 +1,5 @@
 /** O evento como a vitrine e a página de inscrição mostram. */
+import type { TipoIngresso } from './tipo-ingresso.ts';
 import type { RecursoEvento, TipoEvento } from './vocabulario.ts';
 
 export interface FiltrosEventos {
@@ -28,18 +29,10 @@ export interface ResumoEvento {
   readonly inicioAnterior?: string | null;
   readonly menorPrecoCentavos?: number | null;
   readonly esgotado?: boolean;
-}
-
-export interface TipoIngresso {
-  readonly id: string;
-  readonly nome: string;
-  readonly descricao: string | null;
-  readonly precoCentavos: number;
-  readonly esgotado: boolean;
-  /** Ausente nos eventos da v1.0.0: vale como inteira (ADR 0027). */
-  readonly modalidade?: 'inteira' | 'meia' | 'acompanhante' | 'cortesia';
-  /** Só vem quando o organizador escolheu mostrar o saldo ao público. */
-  readonly vagasRestantes?: number | null;
+  /** "19:00", no fuso do evento: a escrita por quem organiza ou a da programação (ADR 0058). */
+  readonly abre?: string | null;
+  readonly fecha?: string | null;
+  readonly descricao?: string | null;
 }
 
 export interface DetalheEvento extends ResumoEvento {
@@ -47,9 +40,12 @@ export interface DetalheEvento extends ResumoEvento {
   readonly organizacao: string | null;
   /** Mesa organizadora: só quem a equipe marcou para aparecer, com o nome do crachá. */
   readonly mesa: readonly { readonly nome: string; readonly cargo: string | null }[];
-  readonly descricao: string | null;
   readonly fuso: string;
   readonly situacaoMotivo?: string | null;
+  readonly endereco?: string | null;
+  readonly portao?: string | null;
+  /** Como é cada recurso oferecido: "Em todas as sessões". */
+  readonly detalhes?: Readonly<Record<RecursoEvento, string | null>>;
   readonly idadeMinima?: number | null;
   readonly menorComResponsavel?: boolean;
   readonly patrocinadores?: readonly { readonly nome: string; readonly nivel: 'principal' | 'apoio'; readonly site: string | null }[];
@@ -57,5 +53,5 @@ export interface DetalheEvento extends ResumoEvento {
   readonly retiradas?: readonly { readonly lugar: string; readonly quando: string; readonly semDegraus: boolean }[];
   readonly tipos: readonly TipoIngresso[];
   /** Algumas atividades para a página do evento; a agenda completa fica em /agenda. */
-  readonly destaques: readonly { readonly titulo: string; readonly inicio: string }[];
+  readonly destaques: readonly { readonly titulo: string; readonly inicio: string; readonly sala?: string | null }[];
 }

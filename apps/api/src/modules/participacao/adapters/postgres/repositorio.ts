@@ -10,7 +10,7 @@ const repositorioDeAvisos = (ler: Ler): Pick<RepositorioParticipacao, 'avisos' |
   // Só de eventos em que a pessoa tem credencial: a equipe vê os próprios avisos na área dela.
   avisos: (pessoaId) => ler<AvisoMeu & Record<string, unknown>>(pessoaId,
     `select a.id, a.titulo, a.corpo, a.urgente, a.publicar_em as "publicadoEm", l.aviso_id is not null as lido,
-            json_build_object('slug', e.slug, 'nome', e.nome) as evento
+            json_build_object('slug', e.slug, 'nome', e.nome, 'arte', e.arte, 'tipo', e.tipo) as evento
      from aviso a join evento e on e.id = a.evento_id left join aviso_lido l on l.aviso_id = a.id and l.pessoa_id = $1
      where a.publicar_em <= now() and exists (
        select 1 from credencial c where c.evento_id = a.evento_id and c.pessoa_id = $1 and c.revogada_em is null

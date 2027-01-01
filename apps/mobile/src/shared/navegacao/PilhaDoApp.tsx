@@ -20,6 +20,9 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="organizar" />
         <Stack.Screen name="boas-vindas" />
         <Stack.Screen name="avisos" />
+        <Stack.Screen name="programacao" />
+        <Stack.Screen name="o-que-ajuda" />
+        <Stack.Screen name="seus-dados" />
         <Stack.Screen name="salvos" />
         <Stack.Screen name="desistir/[slug]" />
         <Stack.Screen name="denunciar/[slug]" />
@@ -32,8 +35,11 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="entrar" />
       </Stack.Protected>
       <Stack.Screen name="eventos" />
+      <Stack.Screen name="buscar" />
       <Stack.Screen name="evento/[slug]" />
       <Stack.Screen name="assistente" />
+      <Stack.Screen name="ajuda" />
+      <Stack.Screen name="letra-e-contraste" />
       <Stack.Screen name="termos" />
       <Stack.Screen name="privacidade" />
     </Stack>

@@ -1,6 +1,7 @@
 /** O que o ingresso desenhado mostra de um evento: canhoto com o dia, arte e o aviso quando algo mudou (ADR 0056). */
 import type { PropsBilhete } from '@acessa-evento/ui';
-import { periodo, periodoCurto } from '../formato';
+import { periodo } from '../formato';
+import { diaDaSemana, horaFalada, mesCurto, numeroDoDia } from './datas';
 
 export type SituacaoDoEvento = 'confirmado' | 'adiado' | 'cancelado';
 
@@ -12,16 +13,25 @@ export interface EventoDesenhavel {
   readonly arte?: string | null;
   readonly tipo?: string;
   readonly situacao?: SituacaoDoEvento;
+  /** "19:00". Ausentes numa API antiga. */
+  readonly abre?: string | null;
+  readonly fecha?: string | null;
 }
 
 export const hojeEmFortaleza = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 
-const mes = (data: string): string => new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' }).format(new Date(`${data}T12:00:00Z`)).replace('.', '');
+/** "24 de jan"; com mais de um dia, "1 a 3 de jul". */
+export function diasCurtos(inicio: string, fim: string): string {
+  const ultimo = `${numeroDoDia(fim)} de ${mesCurto(fim)}`;
+  if (inicio === fim) return ultimo;
+  return inicio.slice(0, 7) === fim.slice(0, 7) ? `${numeroDoDia(inicio)} a ${ultimo}` : `${numeroDoDia(inicio)} de ${mesCurto(inicio)}`;
+}
 
-/** "24" e "de jan"; no dia, "hoje" e até quando vai. */
-export function canhotoDoEvento({ inicio, fim }: Pick<EventoDesenhavel, 'inicio' | 'fim'>, hoje: string): { canhoto: string; detalhe: string } {
-  if (inicio <= hoje && hoje <= fim) return { canhoto: 'hoje', detalhe: fim > hoje ? `até ${periodoCurto(fim, fim)}` : '' };
-  return { canhoto: String(Number(inicio.slice(8, 10))), detalhe: `de ${mes(inicio)}` };
+/** Grande, a hora; embaixo, até quando vai ou que dia é. Sem hora, o dia sobe: "24" e "de jan". */
+export function canhotoDoEvento({ inicio, fim, abre, fecha }: Pick<EventoDesenhavel, 'inicio' | 'fim' | 'abre' | 'fecha'>, hoje: string): { canhoto: string; detalhe: string } {
+  const aconteceHoje = inicio <= hoje && hoje <= fim;
+  if (aconteceHoje) return { canhoto: abre ? horaFalada(abre) : 'hoje', detalhe: fim > hoje ? `até ${diaDaSemana(fim)}` : fecha ? `até ${horaFalada(fecha)}` : '' };
+  return abre ? { canhoto: horaFalada(abre), detalhe: diasCurtos(inicio, fim) } : { canhoto: numeroDoDia(inicio), detalhe: `de ${mesCurto(inicio)}` };
 }
 
 /** O lugar cabe em duas linhas curtas: fica só o primeiro trecho do endereço. */

@@ -1,5 +1,6 @@
 /** Campos que a organização preenche ao criar a organização e ao criar ou alterar um evento. */
 import type { Campos } from '../../cadastros/domain/campos.ts';
+import { CAMPOS_DO_DIA } from './campos-do-dia.ts';
 
 /** Mesma lista da migração 0017 e da vitrine (ADR 0042). */
 export const TIPOS_DE_EVENTO = ['congresso', 'feira', 'festival', 'show', 'curso', 'esporte', 'cultura', 'encontro'] as const;
@@ -14,6 +15,7 @@ export const CAMPOS_ORGANIZACAO: Campos = {
 };
 
 export const CAMPOS_EVENTO: Campos = {
+  ...CAMPOS_DO_DIA,
   nome: { tipo: 'texto', rotulo: 'Nome do evento', min: 3, max: 120, obrigatorio: true },
   slug: { tipo: 'texto', rotulo: 'Endereço do evento', min: 3, max: 60, padrao: /^[a-z0-9]+(-[a-z0-9]+)*$/, obrigatorio: true },
   inicio: { tipo: 'data', rotulo: 'Primeiro dia', obrigatorio: true },
@@ -27,6 +29,7 @@ export const CAMPOS_EVENTO: Campos = {
 };
 
 export const CAMPOS_ALTERAR_EVENTO: Campos = {
+  ...CAMPOS_DO_DIA,
   nome: { tipo: 'texto', rotulo: 'Nome do evento', min: 3, max: 120, obrigatorio: true },
   inicio: { tipo: 'data', rotulo: 'Primeiro dia', obrigatorio: true },
   fim: { tipo: 'data', rotulo: 'Último dia', obrigatorio: true },

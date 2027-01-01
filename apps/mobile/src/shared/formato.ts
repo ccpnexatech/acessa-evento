@@ -7,6 +7,9 @@
 export const reais = (centavos: number): string =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
 
+/** "R$ 40"; os centavos só aparecem quando existem. */
+export const reaisCurto = (centavos: number): string => reais(centavos).replace(/,00$/, '');
+
 /** "1 a 3 de julho de 2026" — datas de calendário, sem fuso. Anos diferentes aparecem os dois (relatório U6). */
 export function periodo(inicio: string, fim: string): string {
   const formatar = (data: string, formato: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...formato }).format(new Date(`${data}T12:00:00Z`));

@@ -1,6 +1,6 @@
-/** Estado dos filtros da agenda: dia, busca, recursos e favoritas, e as seções que sobram. */
+/** Estado dos filtros da agenda: dia, busca, recursos e favoritas, e as atividades que sobram. */
 import { useMemo, useState } from 'react';
-import { FILTRO_VAZIO, alternarRecurso, secoesDoDia, temFiltro } from './filtros';
+import { FILTRO_VAZIO, alternarRecurso, atividadesDoDia, temFiltro } from './filtros';
 import { diaInicial, dias as calcularDias } from './tempo';
 import type { Atividade, Recurso } from './modelo';
 import type { Filtro } from './filtros';
@@ -17,8 +17,7 @@ export function useFiltrosDaAgenda({ atividades, fuso, favoritas, agora }: Entra
   const [diaEscolhido, setDia] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<Filtro>(FILTRO_VAZIO);
   const dia = diaEscolhido ?? diaInicial(dias, agora(), fuso);
-  // Sem memo: "Agora" e "Já passou" dependem do relógio a cada desenho.
-  const visiveis = secoesDoDia(atividades, { dia, fuso, filtro, favoritas, agora: agora() });
+  const visiveis = atividadesDoDia(atividades, { dia, fuso, filtro, favoritas });
   return {
     dias,
     dia,

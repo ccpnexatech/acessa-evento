@@ -1,8 +1,6 @@
-import { useRouter } from 'expo-router';
-import { TelaTexto } from '../shared/termos/TelaTexto';
-import { PRIVACIDADE } from '../shared/termos/textos';
+import { useVoltar } from '../shared/navegacao/useVoltar';
+import { TelaTermos } from '../shared/termos/TelaTermos';
 
 export default function Privacidade() {
-  const router = useRouter();
-  return <TelaTexto documento={PRIVACIDADE} onVoltar={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+  return <TelaTermos inicial="privacidade" onVoltar={useVoltar()} />;
 }

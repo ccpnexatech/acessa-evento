@@ -1,11 +1,12 @@
 /** Os tipos de campo das peças e a conversão entre o que a pessoa vê e o que a API guarda. Regras puras. */
 import type { Item, Valores } from './api';
+import { horaFalada, horaLida } from '../../shared/evento/datas';
 import { momentoEscrito, momentoLido } from './momento';
 
 export interface Opcao { readonly valor: string; readonly rotulo: string }
 export interface Campo {
   readonly nome: string;
-  readonly tipo: 'texto' | 'longo' | 'numero' | 'momento' | 'opcao' | 'opcoes' | 'relacao' | 'sim' | 'arte';
+  readonly tipo: 'texto' | 'longo' | 'numero' | 'momento' | 'hora' | 'opcao' | 'opcoes' | 'relacao' | 'sim' | 'arte';
   readonly rotulo: string;
   readonly dica?: string;
   readonly obrigatorio?: boolean;
@@ -22,6 +23,7 @@ export function valorInicial({ tipo, nome }: Campo, origem: Valores): ValorDoCam
   if (tipo === 'sim') return valor === true;
   if (tipo === 'opcoes') return Array.isArray(valor) ? valor as string[] : [];
   if (tipo === 'momento') return typeof valor === 'string' ? momentoEscrito(valor) : '';
+  if (tipo === 'hora') return typeof valor === 'string' ? horaFalada(valor) : '';
   return valor === null || valor === undefined ? '' : String(valor);
 }
 
@@ -32,7 +34,7 @@ function valorParaApi({ tipo }: Campo, valor: ValorDoCampo | undefined): unknown
   if (typeof valor !== 'string') return valor;
   const texto = valor.trim();
   if (!texto) return null;
-  return tipo === 'numero' ? Number(texto) : tipo === 'momento' ? momentoLido(texto) : texto;
+  return tipo === 'numero' ? Number(texto) : tipo === 'momento' ? momentoLido(texto) : tipo === 'hora' ? horaLida(texto) : texto;
 }
 
 export type ErrosDoFormulario = Readonly<Record<string, string>>;
@@ -43,6 +45,7 @@ export function conferir(campos: readonly Campo[], formulario: Formulario): Erro
     const vazio = typeof valor === 'string' && !valor.trim();
     if (campo.obrigatorio && vazio) return [[campo.nome, 'Falta preencher.']];
     if (campo.tipo === 'momento' && !vazio && !momentoLido(String(valor))) return [[campo.nome, 'Escreva dia e hora, como 13/03/2027 09:00.']];
+    if (campo.tipo === 'hora' && !vazio && !horaLida(String(valor))) return [[campo.nome, 'Escreva a hora, como 9h ou 9h30.']];
     return [];
   }));
 }

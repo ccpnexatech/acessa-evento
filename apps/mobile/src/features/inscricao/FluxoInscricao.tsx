@@ -45,12 +45,12 @@ export function FluxoInscricao({ evento, api, gerarChave, onConcluido, onVerIngr
   const pagar = () => (tipo ? void pagamento.pagar(pedidoDeInscricao({ tipo, motivo, recursos, metodo: pagamento.metodo, cartao: pagamento.cartao })) : ir(0));
   const marcarRecurso = (recurso: RecursoPedido, marcado: boolean) => setRecursos((atual) => (marcado ? [...atual, recurso] : atual.filter((item) => item !== recurso)));
 
-  if (pronto) return <TelaInscricaoConfirmada ingresso={pronto} onVerIngresso={onVerIngresso} />;
-  const topo = topoDoPasso(indice, passos.length, evento.nome, () => (indice === 0 ? onCancelar() : ir(indice - 1)));
+  if (pronto) return <TelaInscricaoConfirmada ingresso={pronto} onVerIngresso={onVerIngresso} onFechar={onCancelar} />;
+  const topo = topoDoPasso(indice, () => (indice === 0 ? onCancelar() : ir(indice - 1)));
   if (indice === 0) {
-    return <EtapaIngresso topo={topo} tipos={evento.tipos} tipo={tipo} motivo={motivo} erro={pagamento.erro} aoEscolherTipo={escolher(setTipoId)} aoEscolherMotivo={escolher(setMotivo)} aoContinuar={continuarDoIngresso} />;
+    return <EtapaIngresso topo={topo} evento={evento} tipo={tipo} motivo={motivo} erro={pagamento.erro} aoEscolherTipo={escolher(setTipoId)} aoEscolherMotivo={escolher(setMotivo)} aoContinuar={continuarDoIngresso} />;
   }
   if (indice === 1) return <EtapaAcessibilidade topo={topo} recursos={recursos} aoMarcar={marcarRecurso} ultimo={passos.length === 2} enviando={pagamento.enviando} erro={pagamento.erro} aoContinuar={() => (passos.length === 2 ? pagar() : ir(2))} />;
-  return <EtapaPagamento topo={topo} tipo={tipo} recursos={recursos.length} metodo={pagamento.metodo} cartao={pagamento.cartao} erro={pagamento.erro} enviando={pagamento.enviando}
+  return <EtapaPagamento topo={topo} evento={evento} tipo={tipo} recursos={recursos.length} metodo={pagamento.metodo} cartao={pagamento.cartao} erro={pagamento.erro} enviando={pagamento.enviando}
     aoTrocarMetodo={pagamento.trocarMetodo} aoDigitarCartao={pagamento.digitarCartao} aoPagar={pagar} />;
 }

@@ -15,5 +15,5 @@ export default function Salvos() {
     const [enderecos, eventos] = await Promise.all([participacao.salvos(), apiInscricao(requisitar).eventos()]);
     return enderecos.flatMap((slug) => eventos.filter((evento) => evento.slug === slug));
   }, [participacao, requisitar]);
-  return <TelaSalvos carregarSalvos={carregarSalvos} onAbrir={(slug) => router.push({ pathname: '/evento/[slug]', params: { slug } })} onVerEventos={() => router.navigate('/explorar')} onVoltar={useVoltar('/explorar')} />;
+  return <TelaSalvos carregarSalvos={carregarSalvos} onTirar={(slug) => participacao.salvar(slug, false)} onAbrir={(slug) => router.push({ pathname: '/evento/[slug]', params: { slug } })} onVerEventos={() => router.navigate('/explorar')} onVoltar={useVoltar('/explorar')} />;
 }

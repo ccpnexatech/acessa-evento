@@ -1,56 +1,57 @@
 /**
- * Explorar (A2 do design): busca, categorias, filtros de acessibilidade e os
- * eventos em seções. Aberta sem login; a navegação chega por callback.
+ * Eventos: temas no alto, uma faixa com os dias e os ingressos de cada dia
+ * (ADR 0058). Aberta sem login; a navegação chega por callback.
  */
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Keyboard } from 'react-native';
-import { Tela } from '@acessa-evento/ui';
+import { AbasDeTexto, Tela, useTema } from '@acessa-evento/ui';
 import type { ApiInscricao } from './api';
-import { ChamadaParaOrganizar } from './ChamadaParaOrganizar';
 import { EstadoDaVitrine } from './EstadoDaVitrine';
-import { FiltrosDaVitrine } from './FiltrosDaVitrine';
-import { SecoesDaVitrine } from './SecoesDaVitrine';
-import { SeusEventos } from './SeusEventos';
-import type { Ingresso } from './modelo';
+import { GrupoDoDia } from './GrupoDoDia';
+import { agruparPorDia, doTema, TEMAS } from './porDia';
+import type { Tema } from './porDia';
+import { useListaPorDia } from './useListaPorDia';
 import { useVitrine } from './useVitrine';
-import { hojeEm, secoesDaVitrine } from './vitrine';
+import { hojeEm } from './vitrine';
 import type { Cofre } from '../../shared/armazenamento/cofre';
+import { FaixaDeDias } from '../../shared/evento/FaixaDeDias';
 import { usePuxar } from '../../shared/hooks/usePuxar';
-import type { Interesses } from '../../shared/vitrine/interesses';
 
 interface Props {
   readonly api: ApiInscricao;
   readonly onAbrir: (slug: string) => void;
-  /** CTA para quem organiza: abre "Montar meu evento". */
-  readonly onOrganizar?: () => void;
-  /** O que a pessoa contou nas boas-vindas: sem filtro, esses eventos vêm primeiro em "Para você". */
-  readonly interesses?: Interesses;
+  readonly onVerIngresso: (slug: string) => void;
   /** Data de hoje (AAAA-MM-DD); os testes fixam. */
   readonly hoje?: string;
   /** Evento aberto ao lado da lista, no dobrável aberto (ADR 0045): o cartão fica marcado. */
   readonly selecionado?: string;
   readonly cofre?: Cofre;
-  /** Ação no canto do topo (salvos). */
+  /** Botões ao lado do título (buscar, salvos). */
   readonly acao?: ReactNode;
-  /** Eventos em que a pessoa já tem ingresso: aparecem primeiro, em "Seus eventos". */
-  readonly seusEventos?: readonly Ingresso['evento'][];
+  /** Endereços dos eventos em que a pessoa já tem ingresso. */
+  readonly comIngresso?: ReadonlySet<string>;
 }
 
-export function TelaEventos({ api, onAbrir: abrirEvento, onOrganizar, interesses, hoje = hojeEm(), selecionado, cofre, acao, seusEventos = [] }: Props) {
+const NENHUM: ReadonlySet<string> = new Set();
+
+export function TelaEventos({ api, onAbrir, onVerIngresso, hoje = hojeEm(), selecionado, cofre, acao, comIngresso = NENHUM }: Props) {
+  const { reduzirMovimento } = useTema();
   const vitrine = useVitrine(api, cofre);
   const puxar = usePuxar(vitrine.recarregar, vitrine.carregando);
-  const onAbrir = (slug: string) => {
-    Keyboard.dismiss(); // O teclado da busca não fica aberto por cima da página do evento.
-    abrirEvento(slug);
-  };
-  const eventos = vitrine.erro ? null : vitrine.eventos;
+  const [tema, setTema] = useState<Tema>('todos');
+  const [aberto, setAberto] = useState<string | null>(null);
+  const grupos = agruparPorDia(doTema(vitrine.erro ? [] : vitrine.eventos ?? [], tema), hoje);
+  const lista = useListaPorDia(grupos, reduzirMovimento);
+  const escolherTema = (valor: string) => { setTema(valor as Tema); setAberto(null); lista.aoTopo(); };
+  const irPara = (dia: string) => { setAberto(null); lista.irPara(dia); };
+  const dias = <FaixaDeDias dias={grupos} escolhido={lista.escolhido} aoEscolher={irPara} />;
+  const acoes = { aberto, selecionado, comIngresso, aoAbrir: onAbrir, aoVerIngresso: onVerIngresso, aoAlternar: (slug: string) => setAberto(aberto === slug ? null : slug) };
   return (
-    <Tela titulo="Eventos" acao={acao} {...(vitrine.eventos ? puxar : {})}>
-      {vitrine.filtrando ? null : <SeusEventos eventos={seusEventos} aoAbrir={onAbrir} />}
-      <FiltrosDaVitrine texto={vitrine.texto} tipo={vitrine.tipo} recurso={vitrine.recurso} aoBuscar={vitrine.setTexto} aoEscolherTipo={vitrine.setTipo} aoEscolherRecurso={vitrine.setRecurso} />
-      <EstadoDaVitrine total={eventos?.length ?? null} salvaEm={vitrine.salvaEm} carregando={vitrine.carregando} erro={vitrine.erro} filtrando={vitrine.filtrando} aoLimpar={vitrine.limpar} aoTentarDeNovo={vitrine.recarregar} />
-      {eventos ? <SecoesDaVitrine secoes={secoesDaVitrine(eventos, vitrine.filtrando, hoje, interesses)} hoje={hoje} {...(selecionado ? { selecionado } : {})} aoAbrir={onAbrir} /> : null}
-      {onOrganizar ? <ChamadaParaOrganizar onOrganizar={onOrganizar} /> : null}
+    <Tela titulo="Eventos" acao={acao} rolagem={lista.rolagem} preso={lista.presa && grupos.length ? dias : undefined} {...(vitrine.eventos ? puxar : {})}>
+      <AbasDeTexto rotulo="Tema" opcoes={TEMAS} escolhida={tema} aoEscolher={escolherTema} />
+      <EstadoDaVitrine {...vitrine} total={vitrine.eventos ? grupos.length : null} temTema={tema !== 'todos'} aoVerTodos={() => escolherTema('todos')} />
+      {grupos.length ? dias : null}
+      {grupos.map((grupo) => <GrupoDoDia key={grupo.dia} grupo={grupo} hoje={hoje} acoes={acoes} aoMedir={lista.medir(grupo.dia)} />)}
     </Tela>
   );
 }

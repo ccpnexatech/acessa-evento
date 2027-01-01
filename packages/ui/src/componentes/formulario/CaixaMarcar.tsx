@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { espaco, raio, tamanho } from '@acessa-evento/tokens';
+import { espaco, tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
@@ -35,8 +35,8 @@ export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
           {marcado ? <Icone nome="certo" tamanho={20} cor={cartela.sobreMarca} /> : null}
         </View>
         <View style={estilos.flex}>
-          <Texto variante="corpoGrande">{rotulo}</Texto>
-          {dica ? <Texto tom="suave">{dica}</Texto> : null}
+          <Texto variante="corpoForte">{rotulo}</Texto>
+          {dica ? <Texto variante="legenda" tom="suave">{dica}</Texto> : null}
         </View>
       </Tocavel>
       {extra}
@@ -49,5 +49,5 @@ const estilos = StyleSheet.create({
   flex: { flex: 1 },
   campo: { gap: espaco['1'] },
   marcar: { flexDirection: 'row', alignItems: 'flex-start', gap: espaco['3'], minHeight: tamanho.touchMin, paddingVertical: espaco['2'] },
-  caixa: { width: 28, height: 28, borderWidth: 2, borderRadius: raio.sm, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  caixa: { width: 28, height: 28, borderWidth: 2, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });

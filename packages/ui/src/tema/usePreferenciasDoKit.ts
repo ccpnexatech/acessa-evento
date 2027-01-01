@@ -1,42 +1,25 @@
 /**
- * Escolhas da pessoa que o kit guarda: contraste e vibração. Sem cofre, valem
- * até fechar o app. Vibração é enfeite: falhar nunca quebra a tela.
+ * Escolhas da pessoa que o kit guarda: contraste, vibração, tamanho da letra e
+ * menos movimento. Sem cofre, valem até fechar o app. Vibração é enfeite:
+ * falhar nunca quebra a tela.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import type { Adaptadores, Guarda, Vibracao } from '../adaptadores.ts';
-import { PREFERENCIAS } from './resolucao.ts';
-import type { PreferenciaContraste } from './resolucao.ts';
+import { ESCALA_DA_LETRA, PREFERENCIAS } from './resolucao.ts';
+import type { PreferenciaContraste, TamanhoDaLetra } from './resolucao.ts';
+import { usePreferenciaGuardada } from './usePreferenciaGuardada.ts';
 
-const CHAVE_PREFERENCIA = 'preferencia-contraste';
-const CHAVE_VIBRACAO = 'preferencia-vibracao';
+const LIGA = ['ligada', 'desligada'] as const;
+const LETRAS = Object.keys(ESCALA_DA_LETRA) as TamanhoDaLetra[];
 
 export function usePreferenciasDoKit(cofre: Guarda | undefined, adaptadores: Adaptadores | undefined) {
-  const [contraste, setContraste] = useState<PreferenciaContraste>('sistema');
-  const [vibracaoLigada, setVibracaoLigada] = useState(true);
-
-  useEffect(() => {
-    if (!cofre) return;
-    let vivo = true;
-    void cofre.ler(CHAVE_PREFERENCIA).then((texto) => {
-      if (vivo && texto && (PREFERENCIAS as readonly string[]).includes(texto)) setContraste(texto as PreferenciaContraste);
-    }).catch(() => undefined);
-    void cofre.ler(CHAVE_VIBRACAO).then((texto) => {
-      if (vivo && texto === 'desligada') setVibracaoLigada(false);
-    }).catch(() => undefined);
-    return () => {
-      vivo = false;
-    };
-  }, [cofre]);
-
-  const definirContraste = useCallback((preferencia: PreferenciaContraste) => {
-    setContraste(preferencia);
-    void cofre?.gravar(CHAVE_PREFERENCIA, preferencia).catch(() => undefined);
-  }, [cofre]);
-
-  const definirVibracao = useCallback((ligada: boolean) => {
-    setVibracaoLigada(ligada);
-    void cofre?.gravar(CHAVE_VIBRACAO, ligada ? 'ligada' : 'desligada').catch(() => undefined);
-  }, [cofre]);
+  const [contraste, definirContraste] = usePreferenciaGuardada<PreferenciaContraste>(cofre, 'preferencia-contraste', PREFERENCIAS, 'sistema');
+  const [vibracao, setVibracao] = usePreferenciaGuardada(cofre, 'preferencia-vibracao', LIGA, 'ligada');
+  const [letra, definirLetra] = usePreferenciaGuardada(cofre, 'preferencia-letra', LETRAS, 'normal');
+  const [calma, setCalma] = usePreferenciaGuardada(cofre, 'preferencia-menos-movimento', LIGA, 'desligada');
+  const definirVibracao = useCallback((ligada: boolean) => setVibracao(ligada ? 'ligada' : 'desligada'), [setVibracao]);
+  const definirMenosMovimento = useCallback((ligado: boolean) => setCalma(ligado ? 'ligada' : 'desligada'), [setCalma]);
+  const vibracaoLigada = vibracao === 'ligada';
 
   const vibrarAdaptador = adaptadores?.vibrar;
   const vibrar = useCallback((tipo: Vibracao) => {
@@ -48,5 +31,5 @@ export function usePreferenciasDoKit(cofre: Guarda | undefined, adaptadores: Ada
     }
   }, [vibrarAdaptador, vibracaoLigada]);
 
-  return { contraste, definirContraste, vibrar, vibracaoLigada, definirVibracao };
+  return { contraste, definirContraste, vibrar, vibracaoLigada, definirVibracao, letra, definirLetra, menosMovimento: calma === 'ligada', definirMenosMovimento };
 }

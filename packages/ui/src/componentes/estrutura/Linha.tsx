@@ -3,19 +3,22 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { espaco, raio, tamanho } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
 
-export function Linha({ titulo, descricao, icone, onPress, direita, testID }: {
+export function Linha({ titulo, descricao, icone, onPress, direita, destacada = false, selecionada, testID }: {
   readonly titulo: string;
   readonly descricao?: string;
   readonly icone?: NomeIcone;
   readonly onPress: () => void;
   readonly direita?: ReactNode;
+  /** Ícone no círculo preto: a ação nova da lista (criar, colocar). */
+  readonly destacada?: boolean;
+  /** Linha que é uma escolha: diz ao leitor de tela se está marcada. */
+  readonly selecionada?: boolean;
   readonly testID?: string;
 }) {
   const { cartela } = useTema();
@@ -24,22 +27,24 @@ export function Linha({ titulo, descricao, icone, onPress, direita, testID }: {
       accessibilityRole="button"
       accessibilityLabel={titulo}
       {...(descricao ? { accessibilityHint: descricao } : {})}
+      {...(selecionada === undefined ? {} : { accessibilityState: { selected: selecionada } })}
       onPress={onPress}
       {...(testID ? { testID } : {})}
       style={({ pressed }) => [estilos.linha, { backgroundColor: pressed ? cartela.superficieSuave : 'transparent' }]}
     >
-      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: cartela.marcaSuave }]}><Icone nome={icone} cor={cartela.sobreMarcaSuave} /></View> : null}
-      <View style={estilos.flex}>
+      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: destacada ? cartela.marca : cartela.marcaSuave }]}><Icone nome={icone} tamanho={22} cor={destacada ? cartela.sobreMarca : cartela.sobreMarcaSuave} /></View> : null}
+      <View style={[estilos.flex, icone ? null : estilos.semIcone]}>
         <Texto variante="corpoForte">{titulo}</Texto>
         {descricao ? <Texto variante="legenda" tom="suave">{descricao}</Texto> : null}
       </View>
-      {direita ?? <Icone nome="seguir" cor={cartela.textoSuave} />}
+      {direita ?? <Icone nome="seguir" tamanho={18} traco={2} cor={cartela.textoSuave} />}
     </Tocavel>
   );
 }
 
 const estilos = StyleSheet.create({
-  flex: { flex: 1 },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: espaco['3'], minHeight: tamanho.touchLg + 8, paddingVertical: espaco['2'], paddingHorizontal: espaco['2'], borderRadius: raio.md },
-  iconeLinha: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1, gap: 2 },
+  semIcone: { paddingLeft: 8 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 13, minHeight: 66, paddingVertical: 11, paddingLeft: 12, paddingRight: 16 },
+  iconeLinha: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
 });

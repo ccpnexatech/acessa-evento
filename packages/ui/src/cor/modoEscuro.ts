@@ -26,6 +26,8 @@ export function escuro(nome: NomeChave): Cartela {
     texto: lch(0.96, 0.006, h),
     textoSuave: ateTodos(0.7, 0.01, h, [fundo, superficie, superficieSuave], 4.6, 1),
     borda: lch(0.33, 0.012, h),
+    trilho: lch(0.34, 0.012, h),
+    desligado: ateTodos(0.5, 0.015, h, [fundo, superficie], 3, 1),
     bordaControle: ateTodos(0.55, 0.015, h, [fundo, superficie], 3, 1),
     marca: ateTodos(neutra ? 0.94 : 0.78, Math.min(c0, 0.14), h, [fundo, superficie, superficieSuave], 4.6, 1),
     sobreMarca: fundo,

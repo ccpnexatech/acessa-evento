@@ -1,16 +1,15 @@
 /**
- * Escala de tipo do kit: Plus Jakarta Sans, com contraste de peso (títulos
- * fortes, corpo leve). Tamanhos em pt; a fonte do sistema escala por cima,
+ * Escala de tipo do kit: Geist, nas medidas do quadro aprovado (ADR 0058). Tamanhos em pt; a fonte do sistema escala por cima,
  * até 2×, sem cortar texto (as telas quebram linha, nunca reticências).
  */
 import type { TextStyle } from 'react-native';
 
 export const familias = {
-  '400': 'PlusJakartaSans_400Regular',
-  '500': 'PlusJakartaSans_500Medium',
-  '600': 'PlusJakartaSans_600SemiBold',
-  '700': 'PlusJakartaSans_700Bold',
-  '800': 'PlusJakartaSans_800ExtraBold',
+  '400': 'Geist_400Regular',
+  '500': 'Geist_500Medium',
+  '600': 'Geist_600SemiBold',
+  '700': 'Geist_700Bold',
+  '800': 'Geist_800ExtraBold',
 } as const;
 export type Peso = keyof typeof familias;
 
@@ -22,15 +21,21 @@ interface Estilo {
 }
 
 export const tipos = {
-  display: { tamanho: 40, linha: 46, peso: '800', espacamento: -0.8 },
-  tituloGrande: { tamanho: 28, linha: 34, peso: '700', espacamento: -0.4 },
-  titulo: { tamanho: 20, linha: 26, peso: '700' },
-  subtitulo: { tamanho: 18, linha: 24, peso: '600' },
-  corpoGrande: { tamanho: 18, linha: 28, peso: '400' },
-  corpo: { tamanho: 16, linha: 24, peso: '400' },
-  corpoForte: { tamanho: 16, linha: 24, peso: '600' },
-  rotulo: { tamanho: 14, linha: 20, peso: '600', espacamento: 0.1 },
-  legenda: { tamanho: 14, linha: 20, peso: '400' },
+  cartaz: { tamanho: 44, linha: 47, peso: '700', espacamento: -2 },
+  manchete: { tamanho: 40, linha: 50, peso: '700', espacamento: -1.8 },
+  display: { tamanho: 32, linha: 36, peso: '700', espacamento: -1.1 },
+  tituloGrande: { tamanho: 30, linha: 34, peso: '700', espacamento: -0.9 },
+  destaque: { tamanho: 26, linha: 29, peso: '700', espacamento: -0.4 },
+  chamada: { tamanho: 24, linha: 29, peso: '600', espacamento: -0.4 },
+  tituloMedio: { tamanho: 22, linha: 27, peso: '600', espacamento: -0.4 },
+  titulo: { tamanho: 20, linha: 26, peso: '600', espacamento: -0.4 },
+  tituloCurto: { tamanho: 19, linha: 23, peso: '600' },
+  subtitulo: { tamanho: 17, linha: 23, peso: '600' },
+  corpoGrande: { tamanho: 17, linha: 24, peso: '400' },
+  corpo: { tamanho: 16, linha: 23, peso: '400' },
+  corpoForte: { tamanho: 17, linha: 22, peso: '500' },
+  rotulo: { tamanho: 16, linha: 21, peso: '500' },
+  legenda: { tamanho: 15, linha: 20, peso: '400' },
 } as const satisfies Record<string, Estilo>;
 export type Variante = keyof typeof tipos;
 

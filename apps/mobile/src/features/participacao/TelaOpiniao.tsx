@@ -1,7 +1,7 @@
 /** Como foi? Uma nota em palavras e, se quiser, um recado. A organização lê sem saber de quem é. */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Botao, CampoTexto, EstadoTela, MensagemErro, OpcaoRadio, Paragrafo, Tela } from '@acessa-evento/ui';
+import { Bloco, Botao, CampoTexto, EstadoTela, MensagemErro, OpcaoRadio, Tela } from '@acessa-evento/ui';
 import { useEnvio } from '../../shared/hooks/useEnvio';
 import type { ApiParticipacao } from '../../shared/participacao/api';
 
@@ -21,10 +21,9 @@ export function TelaOpiniao({ slug, api, onVoltar }: { readonly slug: string; re
     );
   }
   return (
-    <Tela titulo="Como foi?" voltar={onVoltar} rodape={<Botao rotulo="Enviar" carregando={envio.enviando} rotuloCarregando="Enviando…" onPress={enviar} />}>
-      <Paragrafo secundario>Quem organiza lê a resposta sem o seu nome.</Paragrafo>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Como foi" className="gap-2">
-        {NOTAS.map(([valor, rotulo]) => <OpcaoRadio key={valor} rotulo={rotulo} marcado={valor === nota} onPress={() => setNota(valor)} />)}
+    <Tela titulo="Como foi?" texto="Quem organiza lê a resposta sem o seu nome." voltar={onVoltar} rodape={<Botao rotulo="Enviar" carregando={envio.enviando} rotuloCarregando="Enviando…" onPress={enviar} />}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Como foi">
+        <Bloco>{NOTAS.map(([valor, rotulo]) => <OpcaoRadio key={valor} rotulo={rotulo} marcado={valor === nota} onPress={() => setNota(valor)} />)}</Bloco>
       </View>
       <CampoTexto rotulo="Quer contar mais? (opcional)" value={texto} onChangeText={setTexto} multiline maxLength={500} />
       <MensagemErro texto={envio.erro} />

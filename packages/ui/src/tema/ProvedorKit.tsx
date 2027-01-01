@@ -35,16 +35,18 @@ interface Props {
 export function ProvedorKit({ chave, altoContraste, temaForcado, cofre, adaptadores, fontes = false, children }: Props) {
   const esquema = useColorScheme();
   const sistema = useContrasteDoSistema();
-  const reduzirMovimento = useMenosMovimento();
-  const { contraste, definirContraste, vibrar, vibracaoLigada, definirVibracao } = usePreferenciasDoKit(cofre, adaptadores);
+  const aparelhoCalmo = useMenosMovimento();
+  const preferencias = usePreferenciasDoKit(cofre, adaptadores);
+  const { contraste } = preferencias;
+  const reduzirMovimento = aparelhoCalmo || preferencias.menosMovimento;
 
   const valor = useMemo<ValorTema>(() => {
     const tema = temaForcado ?? resolverTema(esquema, altoContraste ?? contrasteAtivo(contraste, sistema));
     const modo = modoDoTema[tema];
     const nome = nomeValido(chave);
     const cartela = gerarCartela(nome, modo);
-    return { tema, modo, chave: nome, cartela, cores: coresLegadas(cartela), contraste, definirContraste, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao };
-  }, [esquema, altoContraste, temaForcado, contraste, sistema, definirContraste, chave, fontes, reduzirMovimento, vibrar, vibracaoLigada, definirVibracao]);
+    return { tema, modo, chave: nome, cartela, cores: coresLegadas(cartela), fontes, ...preferencias, reduzirMovimento };
+  }, [esquema, altoContraste, temaForcado, contraste, sistema, chave, fontes, reduzirMovimento, ...Object.values(preferencias)]);
   // As classes do Tailwind leem a cartela por estas variáveis (ADR 0049).
   const variaveis = useMemo(() => vars(variaveisDaCartela(valor.cartela)), [valor.cartela]);
   return (

@@ -1,4 +1,4 @@
-import { FILTRO_VAZIO, alternarRecurso, secoesDoDia, temFiltro } from './filtros';
+import { alternarRecurso, atividadesDoDia, FILTRO_VAZIO, temFiltro } from './filtros';
 import type { Atividade } from './modelo';
 
 const atividade = (id: string, inicio: string, fim: string, extra: Partial<Atividade> = {}): Atividade => ({
@@ -23,11 +23,9 @@ describe('filtros da agenda', () => {
     expect(temFiltro({ ...FILTRO_VAZIO, soFavoritas: true })).toBe(true);
   });
 
-  it('monta as seções só com o dia escolhido e o filtro aplicado', () => {
-    const consulta = { dia: '2026-07-01', fuso: 'America/Fortaleza', favoritas: new Set<string>(), agora: new Date('2026-07-01T12:30:00Z') };
-    const todas = secoesDoDia(lista, { ...consulta, filtro: FILTRO_VAZIO });
-    expect(todas.map((secao) => [secao.titulo, secao.atividades.map((item) => item.id)])).toEqual([['Agora', ['1']], ['A seguir', ['2']]]);
-    const comLibras = secoesDoDia(lista, { ...consulta, filtro: { ...FILTRO_VAZIO, recursos: ['libras'] } });
-    expect(comLibras.flatMap((secao) => secao.atividades.map((item) => item.id))).toEqual(['1']);
+  it('mostra só o dia escolhido, com o filtro aplicado', () => {
+    const consulta = { dia: '2026-07-01', fuso: 'America/Fortaleza', favoritas: new Set<string>() };
+    expect(atividadesDoDia(lista, { ...consulta, filtro: FILTRO_VAZIO }).map((item) => item.id)).toEqual(['1', '2']);
+    expect(atividadesDoDia(lista, { ...consulta, filtro: { ...FILTRO_VAZIO, recursos: ['libras'] } }).map((item) => item.id)).toEqual(['1']);
   });
 });

@@ -15,14 +15,16 @@ import { AbasEmPilula } from './estrutura/AbasEmPilula.tsx';
 import { EntradaNaLista } from './estrutura/EntradaNaLista.tsx';
 import { Esqueleto } from './feedback/Esqueleto.tsx';
 import * as faixa from '../tema/faixa.ts';
-import { Avatar, iniciais, tintaDoNome } from './pessoas/Avatar.tsx';
+import { Avatar, iniciais } from './pessoas/Avatar.tsx';
+import { tintaDoNome } from './pessoas/tinta.ts';
 import { ConfirmacaoDestrutiva } from './feedback/ConfirmacaoDestrutiva.tsx';
 import { EstadoTela } from './feedback/EstadoTela.tsx';
 import { Selo } from './feedback/Selo.tsx';
+import { EscolhaDaLetra } from './formulario/EscolhaDaLetra.tsx';
 import { CaixaMarcar } from './formulario/CaixaMarcar.tsx';
 import { OpcaoRadio } from './formulario/OpcaoRadio.tsx';
 import { Texto } from './base/Texto.tsx';
-import { icones } from './base/Icone.tsx';
+import { Icone, icones } from './base/Icone.tsx';
 import { faixaDaLargura } from '../tema/faixa.ts';
 
 const com = (ui: ReactNode, tema: Tema = 'light', extra: { chave?: string; adaptadores?: Adaptadores } = {}) =>
@@ -66,10 +68,10 @@ describe('Botao', () => {
     expect(guardado.get('preferencia-vibracao')).toBe('desligada');
   });
 
-  it('todo ícone do kit existe na fonte de ícones', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- o mapa de glifos é JSON do pacote de ícones.
-    const glifos = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json') as Record<string, number>;
-    for (const nome of Object.values(icones)) expect(glifos[nome]).toBeDefined();
+  it('todo ícone do kit tem desenho e fica fora do leitor de tela (ADR 0058)', async () => {
+    for (const nome of Object.keys(icones) as (keyof typeof icones)[]) expect(icones[nome].length).toBeGreaterThan(0);
+    const { toJSON } = await com(<Icone nome="buscar" />);
+    expect(JSON.stringify(toJSON())).toContain('no-hide-descendants');
   });
 
   it('no alto contraste, botão sem preenchimento ganha borda de 2 pt (AC3)', async () => {
@@ -107,9 +109,9 @@ describe('Tela', () => {
 
   it('tela raiz abre com o título display; tela com Voltar, com o título de tela', async () => {
     await com(<Tela titulo="Agenda"><Texto>Corpo</Texto></Tela>);
-    expect(estilo(screen.getByRole('header', { name: 'Agenda' })).fontSize).toBe(40);
+    expect(estilo(screen.getByRole('header', { name: 'Agenda' })).fontSize).toBe(32);
     await com(<Tela titulo="Detalhe" voltar={jest.fn()}><Texto>Corpo</Texto></Tela>);
-    expect(estilo(screen.getByRole('header', { name: 'Detalhe' })).fontSize).toBe(28);
+    expect(estilo(screen.getByRole('header', { name: 'Detalhe' })).fontSize).toBe(30);
   });
 });
 
@@ -120,9 +122,7 @@ describe('Tela em dobrável (ADR 0044)', () => {
   it('lê a margem lateral (barra da câmera deitada) e limita a coluna de leitura', async () => {
     const margens = { top: 0, bottom: 0, left: 48, right: 0 };
     await com(<SafeAreaInsetsContext.Provider value={margens}><Tela titulo="Explorar"><Texto>Corpo</Texto></Tela></SafeAreaInsetsContext.Provider>);
-    const rolagem = screen.getByTestId('tela-rolagem');
-    expect(estilo(rolagem).paddingLeft).toBe(48);
-    expect(coluna()).toMatchObject({ maxWidth: 560, alignSelf: 'center' });
+    expect(coluna()).toMatchObject({ paddingLeft: 72, paddingRight: 24, maxWidth: 560, alignSelf: 'center' });
   });
 
   it('formulário fica mais estreito, e "cheia" não limita', async () => {
@@ -163,6 +163,18 @@ describe('Duas (ADR 0045)', () => {
     expect(screen.getByText('Detalhe')).toBeTruthy();
     expect(estilo(screen.getByTestId('duas-lista')).flex).toBe(1);
     expect(estilo(screen.getByTestId('duas-detalhe')).flex).toBe(1);
+  });
+});
+
+describe('letra escolhida no app (ADR 0058)', () => {
+  it('aumenta o texto inteiro na hora, e a linha junto', async () => {
+    await com(<><EscolhaDaLetra /><Texto testID="corpo">Oi</Texto></>);
+    const antes = estilo(screen.getByTestId('corpo'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Muito grande' }));
+    const depois = estilo(screen.getByTestId('corpo'));
+    expect(screen.getByRole('radio', { name: 'Muito grande', checked: true })).toBeTruthy();
+    expect(Number(depois.fontSize)).toBeGreaterThan(Number(antes.fontSize));
+    expect(Number(depois.lineHeight) / Number(depois.fontSize)).toBeCloseTo(Number(antes.lineHeight) / Number(antes.fontSize));
   });
 });
 
@@ -248,11 +260,11 @@ describe('NavegacaoFlutuante', () => {
     expect(screen.getByRole('tab', { name: 'Perfil' }).props.accessibilityState).toEqual({ selected: false });
   });
 
-  it('a aba ativa mostra o nome escrito; as outras só o ícone, com o nome para o leitor', async () => {
+  it('só os ícones aparecem; o nome e a aba aberta vão para o leitor', async () => {
     await com(<NavegacaoFlutuante itens={itens(jest.fn())} />);
-    expect(screen.getByText('Agenda')).toBeTruthy();
-    expect(screen.queryByText('Perfil')).toBeNull();
-    expect(screen.queryByText('Ingresso')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Agenda', selected: true })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Perfil', selected: false })).toBeTruthy();
+    expect(screen.queryByText('Agenda')).toBeNull();
   });
 
   it('tocar vibra de leve e troca de aba', async () => {

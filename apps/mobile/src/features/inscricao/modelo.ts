@@ -26,6 +26,10 @@ export interface ResumoEvento {
   readonly inicioAnterior?: string | null;
   readonly menorPrecoCentavos?: number | null;
   readonly esgotado?: boolean;
+  /** "19:00", no fuso do evento (ADR 0058). */
+  readonly abre?: string | null;
+  readonly fecha?: string | null;
+  readonly descricao?: string | null;
 }
 
 /** A capa só aparece com descrição: quem não enxerga ouve o que a foto mostra. */

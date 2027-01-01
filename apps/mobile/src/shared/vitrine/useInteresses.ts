@@ -13,9 +13,10 @@ export function useInteresses(cofre: Cofre) {
       vivo = false;
     };
   }, [cofre]);
+  const reler = useCallback(() => void lerInteresses(cofre).then(setInteresses), [cofre]);
   const mudar = useCallback((novos: Interesses) => {
     setInteresses(novos);
     void gravarInteresses(cofre, novos).catch(() => undefined);
   }, [cofre]);
-  return { interesses, mudar };
+  return { interesses, mudar, reler };
 }

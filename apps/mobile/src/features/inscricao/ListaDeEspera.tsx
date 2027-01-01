@@ -1,5 +1,5 @@
 /** Lotou: entrar na lista, ver o lugar nela ou saber que abriu uma vaga (com até quando ela fica guardada). */
-import { Aviso, Botao, MensagemErro } from '@acessa-evento/ui';
+import { Aviso, Botao, MensagemErro, Texto } from '@acessa-evento/ui';
 import { quando } from '../../shared/formato';
 import type { RelacaoComOEvento } from './useRelacao';
 
@@ -21,7 +21,7 @@ export function ListaDeEspera({ relacao, erro, enviando, esperar }: RelacaoComOE
   }
   return (
     <>
-      <Aviso tom="aviso" titulo="Lotou">Entre na lista. Se alguém desistir, a vaga passa para a próxima pessoa e você recebe um e-mail.</Aviso>
+      <Texto variante="corpoGrande" className="px-1">Entre na lista. Se alguém desistir, a vaga passa para a próxima pessoa e você recebe um aviso.</Texto>
       <MensagemErro texto={erro} />
     </>
   );

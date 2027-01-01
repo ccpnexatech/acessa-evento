@@ -6,7 +6,6 @@ import { PainelSemEvento } from '../features/inscricao/PainelSemEvento';
 import { apiInscricao } from '../features/inscricao/api';
 import { useIngressosOpcional } from '../features/inscricao/ProvedorIngressos';
 import { useSessao } from '../shared/sessao/ProvedorSessao';
-import { useInteresses } from '../shared/vitrine/useInteresses';
 import { PaginaDoEvento } from './evento/[slug]';
 
 /**
@@ -15,13 +14,13 @@ import { PaginaDoEvento } from './evento/[slug]';
  * pessoa fecha o aparelho com um evento aberto, ele vira a página inteira.
  */
 export default function Eventos() {
-  const { estado, requisitar, cofre, lembrarDestino } = useSessao();
+  const { estado, requisitar, cofre } = useSessao();
   const api = useMemo(() => apiInscricao(requisitar), [requisitar]);
   const router = useRouter();
   const faixa = useFaixa();
-  const { interesses } = useInteresses(cofre);
   const [aberto, setAberto] = useState<string | undefined>();
-  const seusEventos = useIngressosOpcional()?.ingressos.map((ingresso) => ingresso.evento) ?? [];
+  const ingressos = useIngressosOpcional()?.ingressos;
+  const comIngresso = useMemo(() => new Set(ingressos?.map((ingresso) => ingresso.evento.slug)), [ingressos]);
 
   // Fechou o dobrável com um evento ao lado: o evento continua na tela, agora inteiro.
   useEffect(() => {
@@ -31,19 +30,19 @@ export default function Eventos() {
     }
   }, [faixa, aberto, router]);
 
-  const organizar = () => {
-    // Quem ainda não entrou volta direto para montar o evento depois do código por e-mail.
-    if (estado.tipo !== 'logado') lembrarDestino('/meus-eventos');
-    router.push(estado.tipo === 'logado' ? '/meus-eventos' : '/entrar');
-  };
+  const logado = estado.tipo === 'logado';
+  const botoes = (
+    <>
+      <BotaoRedondo icone="buscar" rotulo="Buscar evento" onPress={() => router.push('/buscar')} />
+      {logado ? <BotaoRedondo icone="salvar" rotulo="Eventos salvos" onPress={() => router.push('/salvos')} /> : <BotaoRedondo icone="pessoa" rotulo="Entrar" onPress={() => router.push('/entrar')} />}
+    </>
+  );
   const lista = (
     <TelaEventos
-      api={api} cofre={cofre} seusEventos={seusEventos}
-      {...(interesses ? { interesses } : {})}
+      api={api} cofre={cofre} comIngresso={comIngresso} acao={botoes}
       {...(aberto ? { selecionado: aberto } : {})}
       onAbrir={(slug) => (faixa === 'compacta' ? router.push({ pathname: '/evento/[slug]', params: { slug } }) : setAberto(slug))}
-      {...(estado.tipo === 'logado' ? { acao: <BotaoRedondo icone="salvar" rotulo="Salvos" onPress={() => router.push('/salvos')} /> } : {})}
-      onOrganizar={organizar}
+      onVerIngresso={(slug) => router.navigate({ pathname: '/ingresso', params: { evento: slug } })}
     />
   );
   const detalhe = aberto

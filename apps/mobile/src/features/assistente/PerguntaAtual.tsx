@@ -4,8 +4,8 @@ import { Texto } from '@acessa-evento/ui';
 
 export function PerguntaAtual({ rotulo, texto }: { readonly rotulo?: string; readonly texto: string }) {
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel={rotulo ? `${rotulo}. ${texto}` : texto} className="gap-1">
-      {rotulo ? <Texto variante="corpoForte" tom="forte">{rotulo}</Texto> : null}
+    <View accessible accessibilityRole="header" accessibilityLabel={rotulo ? `${rotulo}. ${texto}` : texto} className="gap-1 px-1">
+      {rotulo ? <Texto variante="legenda" tom="suave">{rotulo}</Texto> : null}
       <Texto variante="tituloGrande">{texto}</Texto>
     </View>
   );

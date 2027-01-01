@@ -8,7 +8,7 @@ import type { Canal } from './modelo';
 export function CartaoDoCanal({ canal, abrirLink }: { readonly canal: Canal; readonly abrirLink: (url: string) => void }) {
   const link = linkCanal(canal);
   return (
-    <View className="gap-2 rounded-cartao bg-superficie p-4 shadow-suave">
+    <View className="gap-2 rounded-bloco bg-superficie p-5">
       <Texto variante="subtitulo">{canal.rotulo}</Texto>
       <Texto variante="corpoGrande" tom="suave">{canal.valor}</Texto>
       {link ? <Botao variante="secundario" icone="abrirFora" rotulo={nomeDoBotaoDoCanal(canal)} onPress={() => abrirLink(link)} /> : null}

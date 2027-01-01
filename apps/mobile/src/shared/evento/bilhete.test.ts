@@ -4,7 +4,7 @@ describe('bilhete do evento', () => {
   it('mostra o dia, e no próprio dia diz "hoje" e até quando vai', () => {
     expect(canhotoDoEvento({ inicio: '2027-01-24', fim: '2027-01-25' }, '2027-01-02')).toEqual({ canhoto: '24', detalhe: 'de jan' });
     expect(canhotoDoEvento({ inicio: '2027-01-24', fim: '2027-01-24' }, '2027-01-24')).toEqual({ canhoto: 'hoje', detalhe: '' });
-    expect(canhotoDoEvento({ inicio: '2027-01-24', fim: '2027-01-25' }, '2027-01-24').detalhe).toMatch(/^até 25/);
+    expect(canhotoDoEvento({ inicio: '2027-01-24', fim: '2027-01-25' }, '2027-01-24').detalhe).toBe('até segunda');
   });
 
   it('encurta o endereço e só avisa quando algo mudou', () => {

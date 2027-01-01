@@ -5,7 +5,8 @@ import type { TipoEvento } from '../../shared/vitrine/vocabulario';
 export interface Ingresso {
   readonly id: string;
   readonly evento: { readonly slug: string; readonly nome: string; readonly inicio: string; readonly fim: string; readonly local: string;
-    readonly tipo?: TipoEvento; readonly arte?: string | null; readonly situacao?: SituacaoDoEvento };
+    readonly tipo?: TipoEvento; readonly arte?: string | null; readonly situacao?: SituacaoDoEvento;
+    readonly abre?: string | null; readonly fecha?: string | null; readonly endereco?: string | null; readonly portao?: string | null };
   readonly tipo: string;
   /** Nome do crachá; null enquanto o primeiro acesso não foi concluído. */
   readonly nome: string | null;

@@ -1,6 +1,6 @@
 /** Desenha um campo de peça conforme o tipo dele. */
 import { View } from 'react-native';
-import { CaixaMarcar, CampoTexto, Chip, OpcaoRadio, Texto } from '@acessa-evento/ui';
+import { Bloco, Interruptor, CampoTexto, Chip, OpcaoRadio, Texto } from '@acessa-evento/ui';
 import type { Campo, Opcao, ValorDoCampo } from './campos';
 import { EscolhaDaArte } from './EscolhaDaArte';
 import { mascaraMomento } from './momento';
@@ -17,7 +17,7 @@ interface Props {
 export function CampoDaPeca({ campo, valor, erro, opcoes, nomeDoEvento, onMudar }: Props) {
   const { tipo, rotulo, dica } = campo;
   if (tipo === 'arte') return <EscolhaDaArte escolhida={String(valor)} nome={nomeDoEvento} onEscolher={onMudar} />;
-  if (tipo === 'sim') return <CaixaMarcar rotulo={rotulo} marcado={valor === true} onMudar={onMudar} />;
+  if (tipo === 'sim') return <Bloco><Interruptor rotulo={rotulo} ligado={valor === true} onMudar={onMudar} /></Bloco>;
   if (tipo === 'opcoes') {
     const atuais = Array.isArray(valor) ? valor as readonly string[] : [];
     return (
@@ -33,7 +33,7 @@ export function CampoDaPeca({ campo, valor, erro, opcoes, nomeDoEvento, onMudar 
     return opcoes.length ? (
       <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
         <Texto variante="rotulo">{rotulo}</Texto>
-        {opcoes.map((opcao) => <OpcaoRadio key={opcao.valor} rotulo={opcao.rotulo} marcado={valor === opcao.valor} onPress={() => onMudar(opcao.valor)} />)}
+        <Bloco>{opcoes.map((opcao) => <OpcaoRadio key={opcao.valor} rotulo={opcao.rotulo} marcado={valor === opcao.valor} onPress={() => onMudar(opcao.valor)} />)}</Bloco>
       </View>
     ) : null;
   }

@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { espaco, raio } from '@acessa-evento/tokens';
+import { espaco } from '@acessa-evento/tokens';
 import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
@@ -11,13 +11,13 @@ import { Texto } from '../base/Texto.tsx';
 
 export function Aviso({ tom = 'info', titulo, children, acao }: { readonly tom?: 'info' | 'sucesso' | 'aviso' | 'erro'; readonly titulo: string; readonly children?: ReactNode; readonly acao?: ReactNode }) {
   const { cartela, modo } = useTema();
-  const fundo = tom === 'info' ? cartela.marcaClara : cartela[`${tom}Suave`];
+  const fundo = tom === 'info' ? cartela.superficie : cartela[`${tom}Suave`];
   const cor = tom === 'info' ? cartela.marcaForte : cartela[tom];
   const icone: NomeIcone = tom === 'info' ? 'info' : tom === 'sucesso' ? 'sucesso' : tom === 'aviso' ? 'aviso' : 'erro';
   return (
     <View
       accessibilityRole={tom === 'erro' ? 'alert' : undefined}
-      style={[estilos.aviso, { backgroundColor: fundo, borderLeftColor: cor }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}
+      style={[estilos.aviso, { backgroundColor: fundo }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}
     >
       <Icone nome={icone} cor={cor} />
       <View style={estilos.flex}>
@@ -31,5 +31,5 @@ export function Aviso({ tom = 'info', titulo, children, acao }: { readonly tom?:
 
 const estilos = StyleSheet.create({
   flex: { flex: 1 },
-  aviso: { flexDirection: 'row', gap: espaco['3'], padding: espaco['4'], borderRadius: raio.md, borderLeftWidth: 4 },
+  aviso: { flexDirection: 'row', gap: espaco['3'], padding: espaco['4'], borderRadius: 26 },
 });

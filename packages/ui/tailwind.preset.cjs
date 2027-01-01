@@ -16,16 +16,16 @@ const cores = Object.fromEntries(papeis.map((papel) => [papel, `var(--cor-${pape
 module.exports = {
   theme: {
     extend: {
-      colors: cores,
+      colors: { ...cores, laranja: '#c23a05' },
       fontFamily: {
-        regular: ['PlusJakartaSans_400Regular'],
-        media: ['PlusJakartaSans_500Medium'],
-        seminegrito: ['PlusJakartaSans_600SemiBold'],
-        negrito: ['PlusJakartaSans_700Bold'],
-        extranegrito: ['PlusJakartaSans_800ExtraBold'],
+        regular: ['Geist_400Regular'],
+        media: ['Geist_500Medium'],
+        seminegrito: ['Geist_600SemiBold'],
+        negrito: ['Geist_700Bold'],
+        extranegrito: ['Geist_800ExtraBold'],
       },
       borderRadius: {
-        bloco: '24px',
+        bloco: '26px',
         cartao: '28px',
         pilula: '9999px',
       },

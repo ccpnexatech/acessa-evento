@@ -3,7 +3,6 @@
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { espaco } from '@acessa-evento/tokens';
 import { Titulo } from '../base/Texto.tsx';
 
 export function Secao({ titulo, children, acao }: { readonly titulo: string; readonly children: ReactNode; readonly acao?: ReactNode }) {
@@ -20,6 +19,6 @@ export function Secao({ titulo, children, acao }: { readonly titulo: string; rea
 
 const estilos = StyleSheet.create({
   flex: { flex: 1 },
-  secao: { gap: espaco['3'] },
-  cabecalhoSecao: { flexDirection: 'row', alignItems: 'center', gap: espaco['2'] },
+  secao: { gap: 14, marginTop: 8 },
+  cabecalhoSecao: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
 });

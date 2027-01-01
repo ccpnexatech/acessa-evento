@@ -9,6 +9,10 @@ import type { CoresLegadas } from '../cor/legado.ts';
 export type PreferenciaContraste = 'sistema' | 'ligado' | 'desligado';
 export const PREFERENCIAS: readonly PreferenciaContraste[] = ['sistema', 'ligado', 'desligado'];
 
+/** Tamanho da letra escolhido no app; soma com o do aparelho (ADR 0058). */
+export type TamanhoDaLetra = 'normal' | 'grande' | 'muitoGrande';
+export const ESCALA_DA_LETRA: Readonly<Record<TamanhoDaLetra, number>> = { normal: 1, grande: 1.2, muitoGrande: 1.45 };
+
 export function resolverTema(esquema: 'light' | 'dark' | 'unspecified' | null | undefined, altoContraste: boolean): Tema {
   if (altoContraste) return 'alto-contraste';
   return esquema === 'dark' ? 'dark' : 'light';

@@ -17,6 +17,8 @@ export const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
   feiraM2PorCredencial: 'feira_m2_por_credencial', slug: 'slug', demonstracao: 'demonstracao',
   tipo: 'tipo', termos: 'termos', capaUrl: 'capa_url', capaDescricao: 'capa_descricao',
   arte: 'arte', idadeMinima: 'idade_minima', menorComResponsavel: 'menor_com_responsavel', horasCertificado: 'horas_certificado',
+  abre: 'abre', fecha: 'fecha', endereco: 'endereco', portao: 'portao',
+  detalheLibras: 'detalhe_libras', detalheLegenda: 'detalhe_legenda', detalheAudiodescricao: 'detalhe_audiodescricao', detalheDegraus: 'detalhe_degraus',
 };
 
 /** O tema como o banco guarda, em snake_case. */

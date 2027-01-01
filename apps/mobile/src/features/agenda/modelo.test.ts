@@ -1,5 +1,7 @@
 import { acontecendoAgora, diaInicial, diaLocal, dias, duracao, hora } from './tempo';
-import { filtrar, secoes } from './filtros';
+import { atividadeDaVez, porHorario } from './daVez';
+import { filtrar } from './filtros';
+import { juntar, nomesCurtos, pessoasDaAgenda, recursosFalados } from './quemFala';
 import type { Atividade } from './modelo';
 
 const FUSO = 'America/Fortaleza';
@@ -50,11 +52,31 @@ describe('filtrar', () => {
   });
 });
 
-describe('secoes', () => {
-  it('separa em Agora, A seguir e Já passou, sem seções vazias', () => {
-    const calculadas = secoes(lista.slice(0, 2), new Date('2026-07-01T12:30:00Z'));
-    expect(calculadas.map((secao) => [secao.titulo, secao.atividades.map((atividade) => atividade.id)])).toEqual([['Agora', ['1']], ['A seguir', ['2']]]);
-    expect(secoes(lista.slice(0, 1), new Date('2026-07-01T13:00:00Z')).map((secao) => secao.titulo)).toEqual(['Já passou']);
+describe('o que acontece agora', () => {
+  const [primeira, segunda] = lista;
+  it('em andamento vem primeiro; sem nada correndo, a próxima do dia', () => {
+    expect(atividadeDaVez(lista, new Set(), new Date('2026-07-01T12:30:00Z'))).toEqual({ atividade: primeira, emAndamento: true });
+    expect(atividadeDaVez(lista, new Set(), new Date('2026-07-01T13:10:00Z'))).toEqual({ atividade: segunda, emAndamento: false });
+    expect(atividadeDaVez(lista, new Set(), new Date('2026-08-01T13:10:00Z'))).toBeNull();
+  });
+  it('entre duas ao mesmo tempo, mostra a que a pessoa escolheu', () => {
+    const juntas = [at('a', '2026-07-01T12:00:00Z', '2026-07-01T13:00:00Z'), at('b', '2026-07-01T12:00:00Z', '2026-07-01T13:00:00Z')];
+    expect(atividadeDaVez(juntas, new Set(['b']), new Date('2026-07-01T12:30:00Z'))?.atividade.id).toBe('b');
+  });
+  it('junta por horário e diz até quando vai', () => {
+    const horarios = porHorario(lista.slice(0, 2), FUSO, new Date('2026-07-01T12:30:00Z'));
+    expect(horarios.map((horario) => horario.titulo)).toEqual(['Agora, até 10h', 'Das 10h30 às 11h15']);
+  });
+});
+
+describe('quem fala', () => {
+  it('escreve nomes e recursos como se fala', () => {
+    expect(juntar(nomesCurtos(['Bruno Lima', 'Carla Dias']))).toBe('Bruno e Carla');
+    expect(juntar(nomesCurtos(['Ana Lima', 'Bia Sá', 'Caio Reis', 'Davi Melo']))).toBe('Ana, Bia e mais 2');
+    expect(recursosFalados(['legenda', 'audiodescricao'])).toBe('Legenda e audiodescrição');
+  });
+  it('cada pessoa aparece uma vez', () => {
+    expect(pessoasDaAgenda([...lista, ...lista]).map((pessoa) => pessoa.nome)).toEqual(['Ana Ribeiro']);
   });
 });
 
