@@ -31,7 +31,7 @@ describe('Participante', () => {
 
     await verTexto('Eventos');
     // A vitrine tem vários eventos: a busca (sem acento) traz o da simulação para o topo.
-    await tocar('Buscar eventos');
+    await rotulo('Buscar evento').tap();
     await campo('Buscar eventos').replaceText('simulacao');
     // No iPhone o teclado cobre o cartão logo abaixo dos filtros; no Android a tela encolhe sozinha.
     if (device.getPlatform() === 'ios') await campo('Buscar eventos').tapReturnKey();
