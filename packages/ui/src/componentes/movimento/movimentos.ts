@@ -1,10 +1,9 @@
 /** Os movimentos do protótipo, com o mesmo tempo e a mesma curva (ADR 0060). Cada um diz de onde a peça sai; ela sempre termina no lugar. */
 import { steps } from 'react-native-reanimated';
 import { CURVAS } from './curvas.ts';
-
-const de = (deslocamento: object[], opacidade = true) => ({ from: { ...(opacidade ? { opacity: 0 } : {}), transform: deslocamento }, to: { ...(opacidade ? { opacity: 1 } : {}), transform: deslocamento.map(zerar) } });
-const zerar = (parte: object): object => Object.fromEntries(Object.entries(parte).map(([nome, valor]) => [nome, nome.startsWith('scale') ? 1 : String(valor).endsWith('%') ? '0%' : String(valor).endsWith('deg') ? '0deg' : 0]));
-const uma = (quadros: object, duracao: number, curva: (typeof CURVAS)[keyof typeof CURVAS] | ReturnType<typeof steps> | 'ease' | 'ease-out') => ({ animationName: quadros, animationDuration: `${duracao}ms`, animationTimingFunction: curva, animationFillMode: 'backwards' as const });
+import { de, uma } from './quadros.ts';
+import { DA_ABERTURA } from './movimentosDaAbertura.ts';
+import { DA_CHEGADA } from './movimentosDaChegada.ts';
 
 const caindo = (lado: number) => ({
   ...uma({ '0%': { opacity: 1, transform: [{ translateX: 0 }, { translateY: 0 }] }, '25%': { opacity: 1, transform: [{ translateX: lado }, { translateY: -46 }] }, '100%': { opacity: 1, transform: [{ translateX: lado * 3 }, { translateY: 760 }] } }, 1300, CURVAS.cai),
@@ -12,6 +11,8 @@ const caindo = (lado: number) => ({
 });
 
 export const MOVIMENTOS = {
+  ...DA_ABERTURA,
+  ...DA_CHEGADA,
   /** Uma parte nova da tela sobe e aparece. */
   sobe: uma(de([{ translateY: 40 }]), 480, CURVAS.sobe),
   entra: uma(de([{ translateY: 14 }]), 420, CURVAS.assenta),
@@ -21,6 +22,19 @@ export const MOVIMENTOS = {
   capa: uma(de([{ scale: 1.12 }], false), 760, CURVAS.sobe),
   /** Cada ingresso da lista, um depois do outro. */
   chega: uma(de([{ translateY: 26 }, { scale: 0.97 }]), 440, CURVAS.lista),
+  /** Cada horário da programação. */
+  chegaNaPagina: uma(de([{ translateY: 20 }]), 420, CURVAS.entraNaPagina),
+  /** O que fica embaixo do ingresso, depois que ele vira. */
+  depoisDeVirar: { ...uma(de([{ translateY: 24 }]), 420, CURVAS.dobra), animationDelay: '260ms' },
+  /** O nome da aba, enquanto o dedo segura o botão. */
+  balao: uma(de([{ translateY: 8 }, { scale: 0.9 }]), 220, CURVAS.aperta),
+  /** O sinal de certo numa caixa marcada. */
+  marca: uma(de([{ scale: 0 }], false), 320, CURVAS.marca),
+  /** O texto de uma parte do guia vem do lado. */
+  vem: uma(de([{ translateX: 34 }]), 380, CURVAS.sobe),
+  /** A folha clara de uma pergunta sobe por cima do desenho. */
+  levanta: uma(de([{ translateY: 70 }], false), 460, CURVAS.sobe),
+  surge: uma({ from: { opacity: 0 }, to: { opacity: 1 } }, 420, 'ease'),
   brota: uma(de([{ translateY: -14 }]), 380, CURVAS.brota),
   folha: uma(de([{ translateY: '100%' }], false), 420, CURVAS.sobe),
   veu: uma({ from: { opacity: 0 }, to: { opacity: 1 } }, 320, 'ease'),

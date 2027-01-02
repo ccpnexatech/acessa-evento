@@ -9,6 +9,7 @@ import { useTema } from '../../tema/contexto.ts';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
+import { Anima } from '../movimento/Anima.tsx';
 import { MensagemErro } from './MensagemErro.tsx';
 
 export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
@@ -33,7 +34,7 @@ export function CaixaMarcar({ rotulo, dica, marcado, onMudar, erro, extra }: {
         style={estilos.marcar}
       >
         <View style={[estilos.caixa, { borderColor: erro ? cartela.erro : marcado ? cartela.marca : cartela.bordaControle, backgroundColor: marcado ? cartela.marca : cartela.superficie }]}>
-          {marcado ? <Icone nome="certo" tamanho={20} cor={cartela.sobreMarca} /> : null}
+          {marcado ? <Anima jeito="marca"><Icone nome="certo" tamanho={20} cor={cartela.sobreMarca} /></Anima> : null}
         </View>
         <View style={estilos.flex}>
           <Texto variante="corpoForte">{rotulo}</Texto>

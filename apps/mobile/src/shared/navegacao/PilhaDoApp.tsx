@@ -4,10 +4,13 @@
  * Quem abre uma rota fechada vai para a entrada: sem dizer o destino, o Expo Router escolheria a primeira rota aberta.
  */
 import { Stack } from 'expo-router';
+import { useTema } from '@acessa-evento/ui';
 
 export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
+  const { reduzirMovimento } = useTema();
+  // Cada página vem da direita, como no protótipo; quem pediu menos movimento troca sem deslizar.
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, animation: reduzirMovimento ? 'none' : 'slide_from_right' }}>
       <Stack.Protected guard={logado} redirectTo="/entrar">
         <Stack.Screen name="(abas)" />
         <Stack.Screen name="atividade/[id]" />

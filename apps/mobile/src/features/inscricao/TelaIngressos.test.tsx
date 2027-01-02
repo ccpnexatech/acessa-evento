@@ -61,7 +61,8 @@ describe('TelaIngressos', () => {
     await fireEvent.press(screen.getByRole('button', { name: /Sarau/ }));
     expect(screen.getByRole('image', { name: /QR do ingresso de Sarau/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar o ingresso' }));
-    expect(screen.getByRole('button', { name: BILHETE })).toBeTruthy();
+    // O ingresso vira de volta antes de a lista reaparecer.
+    expect(await screen.findByRole('button', { name: BILHETE }, { timeout: 2000 })).toBeTruthy();
   });
 
   it('evento cancelado diz isso em vez de mostrar o código', async () => {

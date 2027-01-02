@@ -4,10 +4,11 @@
  * evento (ADR 0058). Quem usa letra grande recebe o nome e o lugar também em texto.
  */
 import { useWindowDimensions, View } from 'react-native';
-import { Bilhete, Texto, Tocavel, useTema } from '@acessa-evento/ui';
+import { Bilhete, Dobra, Texto, Tocavel, useTema } from '@acessa-evento/ui';
 import { bilheteDoEvento } from '../../shared/evento/bilhete';
 import { rotuloDoCartao } from './cartaoDoEvento';
 import type { ResumoEvento } from './modelo';
+import { CortesDoCartao } from './CortesDoCartao';
 import { ResumoDoCartao } from './ResumoDoCartao';
 
 const LETRA_GRANDE = 1.3;
@@ -35,7 +36,8 @@ export function CartaoEvento({ evento, hoje, aberto, vai, selecionado = false, o
           {fontScale > LETRA_GRANDE ? <View className="gap-1 px-5 pt-4"><Texto variante="titulo">{evento.nome}</Texto><Texto tom="suave">{evento.local}</Texto></View> : null}
         </View>
       </Tocavel>
-      {aberto ? <ResumoDoCartao evento={evento} vai={vai} onAbrir={onAbrir} onVerIngresso={onVerIngresso} /> : null}
+      <Dobra aberta={aberto}><ResumoDoCartao evento={evento} vai={vai} onAbrir={onAbrir} onVerIngresso={onVerIngresso} /></Dobra>
+      <CortesDoCartao abertos={aberto} />
     </View>
   );
 }

@@ -6,6 +6,7 @@ import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
 import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { Anima } from '../movimento/Anima.tsx';
 import { LinhasDoVeredito } from './LinhasDoVeredito.tsx';
 import type { LinhaDoVeredito } from './LinhasDoVeredito.tsx';
 
@@ -34,7 +35,7 @@ export function PaginaDoVeredito({ tom, titulo, frases, linhas, acao, onAcao, ch
     <View style={{ flex: 1, backgroundColor: fundo }}>
       <BarraDeStatus />
       <ScrollView contentContainerStyle={[estilos.conteudo, { paddingTop: margens.top + 64 }]}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[estilos.disco, { backgroundColor: cor }]}><Icone nome={icone} tamanho={84} traco={2.6} cor={fundo} /></View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[estilos.disco, { backgroundColor: cor }]}><Anima jeito="bate"><Icone nome={icone} tamanho={84} traco={2.6} cor={fundo} /></Anima></View>
         <Texto variante="cartaz" accessibilityRole="header" centro style={{ color: cor, marginTop: 14, fontSize: 50, lineHeight: 54 }}>{titulo}</Texto>
         {frases.map((frase) => <Texto key={frase} variante="tituloMedio" peso="400" centro style={{ color: cor, maxWidth: 310 }}>{frase}</Texto>)}
         <View style={estilos.extras}><LinhasDoVeredito linhas={linhas} />{children}</View>

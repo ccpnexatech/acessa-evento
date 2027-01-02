@@ -2,7 +2,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Cena } from './Cena.tsx';
 import { ROSTOS } from './imagens.ts';
-import { Surge } from '../estrutura/Surge.tsx';
+import { Anima } from '../movimento/Anima.tsx';
 
 const QUEM_SENTA = [0, 1, 3, 5, 7, 9];
 
@@ -10,7 +10,7 @@ export const CenaDaSala = ({ cheios }: { readonly cheios: number }) => (
   <Cena altura={440} fundo="#146b6b">
     <View style={estilos.sala}>
       {QUEM_SENTA.map((rosto, lugar) => (
-        <View key={rosto} style={estilos.lugar}>{lugar < cheios ? <Surge jeito="desce"><Image source={ROSTOS[rosto]} style={estilos.rosto} /></Surge> : null}</View>
+        <View key={rosto} style={estilos.lugar}>{lugar < cheios ? <Anima jeito="brota"><Image source={ROSTOS[rosto]} style={estilos.rosto} /></Anima> : null}</View>
       ))}
     </View>
   </Cena>
