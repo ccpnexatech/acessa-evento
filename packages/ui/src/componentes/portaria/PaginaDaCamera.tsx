@@ -5,7 +5,7 @@ import { useTema } from '../../tema/contexto.ts';
 import { BotaoRedondo } from '../acoes/BotaoRedondo.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
-import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 import { BotaoDaBusca } from './BotaoDaBusca.tsx';
 import { Mira } from './Mira.tsx';
 
@@ -29,6 +29,7 @@ export function PaginaDaCamera({ camera, onde, detalhe, aviso, luz, onLuz, onOnd
   const margens = useMargensSeguras();
   return (
     <View style={estilos.pagina}>
+      <BarraDeStatus sobre={PRETO} />
       <View style={StyleSheet.absoluteFill}>{camera}</View><Mira />
       <View style={[estilos.topo, { top: margens.top + 4, left: margens.left + 20, right: margens.right + 20 }]}>
         <BotaoRedondo icone="fechar" rotulo="Fechar" onPress={onFechar} />
@@ -46,8 +47,9 @@ export function PaginaDaCamera({ camera, onde, detalhe, aviso, luz, onLuz, onOnd
   );
 }
 
+const PRETO = '#111113';
 const estilos = StyleSheet.create({
-  pagina: { flex: 1, backgroundColor: '#111113' },
+  pagina: { flex: 1, backgroundColor: PRETO },
   topo: { position: 'absolute', flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   meio: { flex: 1, gap: 8 },
   onde: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 24 },
