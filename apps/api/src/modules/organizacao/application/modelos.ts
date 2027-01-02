@@ -27,10 +27,10 @@ export interface Membro {
   readonly cargo: string | null; readonly exibirPublico: boolean;
 }
 export interface ConviteSalvo {
-  readonly id: string; readonly emailCifrado: Uint8Array; readonly papeis: readonly string[]; readonly expiraEm: string;
+  readonly id: string; readonly emailCifrado: Uint8Array; readonly nome?: string | null; readonly papeis: readonly string[]; readonly expiraEm: string;
   readonly situacao: 'aguardando' | 'aceito' | 'cancelado' | 'vencido';
 }
 export interface NovoConvite {
   readonly organizacaoId: string; readonly eventoId: string | null; readonly parceiroEventoId?: string | null;
-  readonly emailCifrado: Uint8Array; readonly emailHash: Uint8Array; readonly papeis: readonly string[];
+  readonly emailCifrado: Uint8Array; readonly emailHash: Uint8Array; readonly nome?: string | null; readonly papeis: readonly string[];
 }

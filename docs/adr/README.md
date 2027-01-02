@@ -61,3 +61,4 @@
 | 0057 | [Banco de teste separado, cheio de exemplos](0057-banco-de-teste-separado-com-exemplos.md) | Aceita |
 | 0058 | [As telas seguem o quadro aprovado](0058-telas-pelo-quadro-aprovado.md) | Aceita |
 | 0059 | [Limite de requisições por pessoa, com teto por rede](0059-limite-por-pessoa-e-teto-por-rede.md) | Aceita |
+| 0060 | [Montar o evento peça por peça, com os movimentos do protótipo](0060-montar-o-evento-peca-por-peca.md) | Aceita |

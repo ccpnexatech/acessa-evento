@@ -5,18 +5,19 @@
 import { StyleSheet } from 'react-native';
 import type { Cartela, Modo } from '../../cor/gerar.ts';
 
-export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'perigo';
+export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'textoPerigo' | 'perigo' | 'claro';
 
 export function aparenciaDoBotao(variante: VarianteBotao, inativo: boolean, cartela: Cartela, modo: Modo) {
-  const cheio = variante === 'primario' || variante === 'perigo';
-  const fundo = variante === 'primario' ? cartela.marca : variante === 'perigo' ? cartela.erro : variante === 'secundario' ? cartela.superficieSuave : 'transparent';
-  const corTexto = inativo && variante !== 'texto' ? cartela.textoSuave
-    : variante === 'primario' ? cartela.sobreMarca
+  const cheio = variante === 'primario' || variante === 'perigo' || variante === 'claro';
+  const fundo = variante === 'claro' ? '#ffffff' : variante === 'primario' ? cartela.marca : variante === 'perigo' ? cartela.erro : variante === 'secundario' ? cartela.superficieSuave : 'transparent';
+  const semFundo = variante === 'texto' || variante === 'textoPerigo';
+  const corTexto = inativo && !semFundo ? cartela.textoSuave
+    : variante === 'claro' ? '#111113' : variante === 'primario' ? cartela.sobreMarca
       : variante === 'perigo' ? (modo === 'escuro' ? cartela.fundo : cartela.superficie)
-        : variante === 'secundario' ? cartela.sobreMarcaSuave : cartela.marcaForte;
+        : variante === 'secundario' ? cartela.sobreMarcaSuave : variante === 'textoPerigo' ? cartela.erro : cartela.marcaForte;
   return {
     corTexto,
-    fundo: inativo && variante !== 'texto' ? cartela.superficieSuave : fundo,
+    fundo: inativo && !semFundo ? cartela.superficieSuave : fundo,
     borda: modo === 'alto-contraste' && !cheio ? { borderWidth: 2, borderColor: cartela.texto } : null,
   };
 }

@@ -1,7 +1,7 @@
 /**
  * Pressable com anel de foco de 3 pt (feature 06, "Navegação por teclado e
  * switch"), ondulação nativa no Android e resposta tátil opcional.
- * Ao apertar, encolhe com a mola do design (useEscalaAoApertar).
+ * Ao apertar, encolhe como no protótipo (useEscalaAoApertar); linha de lista não encolhe.
  * O anel usa outline, que não mexe no layout, na cor de foco da cartela.
  * Todo controle tem ao menos 48 pt de altura.
  * Todo controle tocável do app usa este componente; o lint de acessibilidade o vigia.
@@ -18,18 +18,20 @@ import { useEscalaAoApertar } from './useEscalaAoApertar.ts';
 export interface PropsTocavel extends PressableProps {
   /** Vibração curta ao tocar. O padrão é nenhuma: só ações que mudam algo pedem. */
   readonly vibracao?: Vibracao;
+  /** Linha de uma lista fica firme no lugar: só a cor responde ao toque. */
+  readonly firme?: boolean;
 }
 
+const ANEL: ViewStyle = { outlineWidth: 3, outlineStyle: 'solid', outlineOffset: 2 };
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 /** Todo toque tem pelo menos 48 pt de altura (ADR 0020); quem chama pode pedir mais. */
 const ALVO_MINIMO: ViewStyle = { minHeight: tamanho.touchMin };
 
-export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut, vibracao, android_ripple, ...props }: PropsTocavel) {
+export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut, vibracao, firme = false, android_ripple, ...props }: PropsTocavel) {
   const { cartela, vibrar, reduzirMovimento } = useTema();
   const [focado, setFocado] = useState(false);
   const [apertado, setApertado] = useState(false);
-  const { estiloDaEscala, apertar, soltar } = useEscalaAoApertar(reduzirMovimento);
-  const anel: ViewStyle | null = focado ? { outlineWidth: 3, outlineStyle: 'solid', outlineColor: cartela.foco, outlineOffset: 2 } : null;
+  const { estiloDaEscala, apertar, soltar } = useEscalaAoApertar(reduzirMovimento || firme);
   const estiloProprio: StyleProp<ViewStyle> = typeof style === 'function' ? style({ pressed: apertado }) : style;
   return (
     <PressableAnimado
@@ -49,15 +51,9 @@ export function Tocavel({ style, onFocus, onBlur, onPress, onPressIn, onPressOut
         soltar();
         onPressOut?.(evento);
       }}
-      onFocus={(evento) => {
-        setFocado(true);
-        onFocus?.(evento);
-      }}
-      onBlur={(evento) => {
-        setFocado(false);
-        onBlur?.(evento);
-      }}
-      style={[ALVO_MINIMO, estiloProprio, anel, estiloDaEscala]}
+      onFocus={(evento) => { setFocado(true); onFocus?.(evento); }}
+      onBlur={(evento) => { setFocado(false); onBlur?.(evento); }}
+      style={[ALVO_MINIMO, estiloProprio, focado && [ANEL, { outlineColor: cartela.foco }], estiloDaEscala]}
     />
   );
 }

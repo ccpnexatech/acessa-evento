@@ -44,6 +44,8 @@ export { OpcaoRadio, type PropsOpcao } from './componentes/formulario/OpcaoRadio
 export { GradeDeOpcoes } from './componentes/formulario/GradeDeOpcoes.tsx';
 export { EscolhaDaLetra } from './componentes/formulario/EscolhaDaLetra.tsx';
 export { Interruptor } from './componentes/formulario/Interruptor.tsx';
+export { FileiraDeOpcoes } from './componentes/formulario/FileiraDeOpcoes.tsx';
+export { Passador } from './componentes/formulario/Passador.tsx';
 export { MensagemErro } from './componentes/formulario/MensagemErro.tsx';
 
 // estrutura/
@@ -64,8 +66,16 @@ export * from './componentes/entrada/index.ts';
 // portaria/
 export * from './componentes/portaria/index.ts';
 
+// montagem/
+export * from './componentes/montagem/index.ts';
+
+// movimento/ e guia/
+export * from './componentes/movimento/index.ts';
+export * from './componentes/guia/index.ts';
+
 // marca/
 export { AberturaDaMarca } from './componentes/marca/AberturaDaMarca.tsx';
+export { SimboloDoPicote } from './componentes/marca/SimboloDoPicote.tsx';
 export { BotaoDaAbertura } from './componentes/marca/BotaoDaAbertura.tsx';
 
 // evento/

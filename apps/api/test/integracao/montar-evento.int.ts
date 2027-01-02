@@ -65,4 +65,25 @@ test('a atividade guarda quem fala e a ligação com a agenda acompanha', async 
   assert.deepEqual(await quemFala(), [{ nome: 'Bruno Lima' }]);
   await app.pedir('PATCH', `${EV}/atividades/${criada.corpo.id}`, ana, { quemFala: [] });
   assert.deepEqual(await quemFala(), []);
+  // Mudou o dia do evento: a atividade vai junto, na mesma hora.
+  await app.pedir('PATCH', EV, ana, { inicio: dia(22), fim: dia(23) });
+  const { itens } = (await app.pedir<Lista>('GET', `${EV}/atividades`, ana)).corpo;
+  assert.equal(new Date(String(itens[0]?.['inicio'])).toISOString(), `${dia(22)}T12:00:00.000Z`);
+});
+
+test('o convite guarda o nome, e o aviso só para quem entrou não chega a quem falta', async () => {
+  const convite = await app.pedir<{ id: string }>('POST', `${EV}/convites`, ana, { nome: 'Joana Reis', email: 'joana@exemplo.com.br', papeis: ['credenciamento'] });
+  assert.equal(convite.status, 201);
+  const { convites } = (await app.pedir<{ convites: { nome: string }[] }>('GET', `${EV}/equipe`, ana)).corpo;
+  assert.equal(convites[0]?.nome, 'Joana Reis');
+  const tipo = (await app.pedir<Lista>('GET', `${EV}/tipos-ingresso`, ana)).corpo.itens[0]?.['id'];
+  const inscricao = await fetch(`${app.base}/eventos/mostra/inscricoes`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${bia}`, 'idempotency-key': 'montar-evento-bia-01' },
+    body: JSON.stringify({ tipoIngressoId: tipo, metodo: 'pix', recursos: [] }),
+  });
+  assert.equal(inscricao.status, 201);
+  const avisar = (titulo: string, para: string) => app.pedir('POST', `${EV}/avisos`, ana, { titulo, corpo: 'Recado de teste', para });
+  assert.deepEqual([(await avisar('Para todos', 'todos')).status, (await avisar('Quem entrou', 'quem_entrou')).status, (await avisar('Quem falta', 'quem_falta')).status], [201, 201, 201]);
+  const { avisos } = (await app.pedir<{ avisos: { titulo: string }[] }>('GET', '/avisos', bia)).corpo;
+  assert.deepEqual(avisos.map(({ titulo }) => titulo).sort(), ['Para todos', 'Quem falta']);
 });

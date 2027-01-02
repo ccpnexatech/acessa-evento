@@ -54,25 +54,33 @@ import { FluxoBoasVindas } from '../features/abertura/FluxoBoasVindas';
 import { conducaoFalsa, RODA } from '../features/conducao/fixtures';
 import { TelaDaConducao } from '../features/conducao/TelaDaConducao';
 import { TelaMeusEventos } from '../features/conducao/TelaMeusEventos';
-import { TelaPainel } from '../features/conducao/TelaPainel';
 import { TelaInscricaoConfirmada } from '../features/inscricao/TelaInscricaoConfirmada';
 import { TelaAvisos } from '../features/participacao/TelaAvisos';
 import { TelaDenunciar } from '../features/participacao/TelaDenunciar';
 import { TelaDesistir } from '../features/participacao/TelaDesistir';
 import { participacaoFalsa, SEM_NADA } from '../shared/participacao/fixtures';
-import { FluxoOrganizar } from '../features/organizar/FluxoOrganizar';
-import { TelaCapa } from '../features/organizar/TelaCapa';
-import type { ApiMontar } from '../features/organizar/api';
+import { EntradaDoEvento } from '../features/montagem/EntradaDoEvento';
+import { LISTAS_CHEIAS, montagemFalsa } from '../features/montagem/fixtures';
+import type { EventoMontado } from '../features/montagem/modelo';
+import { ProvedorDaMontagem } from '../features/montagem/ProvedorDaMontagem';
+import { TelaCriar } from '../features/montagem/TelaCriar';
+import { TelaDaMontagem } from '../features/montagem/TelaDaMontagem';
 import { TelaErro } from '../shared/erros/TelaErro';
 import { auditar, descrever } from './auditoria';
 import type { No } from './auditoria';
 
-const apiOrganizarFalsa: ApiMontar = {
-  organizacoes: async () => [],
-  criarOrganizacao: async () => 'o1',
-  criarEvento: async (_organizacaoId, novoEvento) => novoEvento.slug,
-  completar: async () => undefined, criarVagas: async () => undefined,
-};
+const TODAS_AS_PECAS = ['programacao', 'salas', 'palestrantes', 'expositores', 'cupom', 'equipe', 'certificado', 'idade'];
+const noEvento = (evento: Partial<EventoMontado>, tela?: string) => (
+  <ProvedorDaMontagem api={montagemFalsa({ pecas: TODAS_AS_PECAS, ...evento }, LISTAS_CHEIAS)} slug="encontro-2027" cofre={cofreEmMemoria()} hoje="2027-01-10" onVoltar={jest.fn()}>
+    {tela ? <TelaDaMontagem tela={tela} onIr={jest.fn()} onChamar={jest.fn()} onPedir={jest.fn()} onVoltar={jest.fn()} /> : <EntradaDoEvento novo onIr={jest.fn()} onSair={jest.fn()} />}
+  </ProvedorDaMontagem>
+);
+/** As folhas que abrem sobre as telas de montar: a tela, o que tocar e o título que aparece. */
+const FOLHAS: readonly (readonly [string | undefined, string | RegExp, string])[] = [
+  [undefined, /^Dia e hora/, 'Quando vai ser?'], [undefined, /^Lugar/, 'Onde vai ser?'], [undefined, /^Ingressos/, 'Quanto custa entrar?'], [undefined, /^Para todo mundo/, 'O que vai ter para todo mundo participar?'],
+  [undefined, 'Trocar a arte', 'A cara do evento'], ['programacao', /^Abertura/, 'Mudar a atividade'], ['programacao', 'Colar o resto de um texto', 'Cole a programação'], ['salas', 'Nova sala', 'Nova sala'],
+  ['palestrantes', /^Escrever aqui/, 'Quem vai falar?'], ['cupom', 'Novo cupom', 'Novo cupom'], ['cupom', 'Tirar do evento', 'Tirar cupom?'], ['cupom', 'Como funciona', 'Novo cupom'],
+];
 
 const INGRESSO_DE_HOJE = { ...INGRESSO, evento: { ...INGRESSO.evento, abre: '08:00', fecha: '18:00', portao: 'Portão B, sem degraus' } };
 
@@ -231,32 +239,20 @@ const CASOS: readonly Caso[] = [
   { tela: 'Denunciar', montar: () => <TelaDenunciar slug="sarau" api={participacaoFalsa()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('radio', { name: 'Tem algo ofensivo' }) },
   { tela: 'Você vai', montar: () => <TelaInscricaoConfirmada ingresso={INGRESSO} onVerIngresso={jest.fn()} onFechar={jest.fn()} />, preparar: () => screen.findByRole('header', { name: 'Caio, você vai!' }) },
   { tela: 'Meus eventos', montar: () => <TelaMeusEventos api={conducaoFalsa()} hoje="2027-01-10" onAbrir={jest.fn()} onCriar={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: /^Roda de Libras/ }) },
-  { tela: 'Painel do evento', montar: () => <TelaPainel evento={RODA} api={conducaoFalsa()} hoje="2027-01-10" onMudou={jest.fn()} onIr={jest.fn()} onVerPagina={jest.fn()} onChegouODia={jest.fn()} onFoto={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Abrir inscrições' }) },
-  { tela: 'Painel em conferência', montar: () => <TelaPainel evento={{ ...RODA, emConferencia: true }} api={conducaoFalsa()} hoje="2027-01-10" onMudou={jest.fn()} onIr={jest.fn()} onVerPagina={jest.fn()} onChegouODia={jest.fn()} onFoto={jest.fn()} onVoltar={jest.fn()} />, preparar: () => screen.findByRole('button', { name: 'Continuar montando' }) },
-  ...(['pecas', 'pessoas', 'numeros', 'mudar', 'arte', 'avisos', 'quando', 'idade'] as const).map((tela): Caso => ({
-    tela: `Painel: ${tela}`,
-    montar: () => <TelaDaConducao tela={tela} evento={RODA} api={conducaoFalsa()} onMudou={jest.fn()} onIr={jest.fn()} onCompartilhar={jest.fn()} onVoltar={jest.fn()} />,
-    preparar: async () => (tela === 'numeros' ? screen.findByText('menos de 5') : tela === 'pessoas' ? screen.findByRole('button', { name: /^Bia/ }) : screen.findAllByRole('header')),
+  { tela: 'Painel do evento', montar: () => noEvento({}), preparar: () => screen.findByRole('button', { name: 'Abrir inscrições' }) },
+  { tela: 'Painel aberto', montar: () => noEvento({ publicado: true, confirmados: 12 }), preparar: () => screen.findByRole('button', { name: 'Ver os números' }) },
+  { tela: 'Painel em conferência', montar: () => noEvento({ emConferencia: true }), preparar: () => screen.findByRole('button', { name: 'Continuar montando' }) },
+  ...['procurar', ...TODAS_AS_PECAS, 'numeros', 'publico', 'receber', 'foto'].map((tela): Caso => ({ tela: `Montar: ${tela}`, montar: () => noEvento({ confirmados: 12, vagas: 100 }, tela), preparar: () => screen.findAllByRole('header') })),
+  ...FOLHAS.map(([tela, toque, titulo]): Caso => ({
+    tela: `Folha: ${titulo} (${String(toque)})`, montar: () => noEvento({}, tela),
+    preparar: async () => { await fireEvent.press(await screen.findByRole('button', { name: toque })); await screen.findAllByRole('header', { name: titulo }); },
   })),
-  {
-    tela: 'Montar meu evento',
-    montar: () => <FluxoOrganizar api={apiOrganizarFalsa} onPainel={jest.fn()} onSair={jest.fn()} hoje="2026-12-20" />,
-    preparar: async () => {
-      await fireEvent.press(await screen.findByRole('button', { name: 'Criar' }));
-      await screen.findByText('Escolha que tipo de evento é.');
-    },
-  },
-  {
-    tela: 'Foto da capa',
-    montar: () => (
-      <TelaCapa
-        slug="forro-2027"
-        api={{ capa: async () => ({ nome: 'Forró', capaUrl: 'https://exemplo.org/a.jpg', capaDescricao: 'Palco com bandeirolas', podeTrocar: true }), trocarCapa: async () => undefined }}
-        onVoltar={jest.fn()}
-      />
-    ),
-    preparar: () => screen.findByRole('image', { name: 'Palco com bandeirolas' }),
-  },
+  ...(['pessoas', 'mudar', 'avisos'] as const).map((tela): Caso => ({
+    tela: `Cuidar: ${tela}`,
+    montar: () => <TelaDaConducao tela={tela} evento={RODA} api={conducaoFalsa()} onMudou={jest.fn()} onMeusEventos={jest.fn()} onVoltar={jest.fn()} />,
+    preparar: async () => (tela === 'pessoas' ? fireEvent.press(await screen.findByRole('button', { name: /^Bia/ })) : screen.findAllByRole('header')),
+  })),
+  { tela: 'Novo evento', montar: () => <TelaCriar api={{ criar: async () => 'novo' }} quemCria="Ana" onCriado={jest.fn()} onSair={jest.fn()} />, preparar: async () => { await fireEvent.press(await screen.findByRole('button', { name: 'Criar' })); await screen.findByText('Escreva o nome, com 3 letras ou mais.'); } },
   {
     tela: 'Minhas áreas',
     montar: () => <TelaAreas api={apiFalsaAreas().api} onHoje={jest.fn()} onLeitor={jest.fn()} onPortal={jest.fn()} onCredenciais={jest.fn()} onVoltar={jest.fn()} />,

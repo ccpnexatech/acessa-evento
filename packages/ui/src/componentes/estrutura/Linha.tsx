@@ -24,6 +24,7 @@ export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, dire
   const { cartela } = useTema();
   return (
     <Tocavel
+      firme
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       {...(descricao ? { accessibilityHint: descricao } : {})}

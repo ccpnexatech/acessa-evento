@@ -16,9 +16,11 @@ export interface PropsCampo extends Omit<TextInputProps, 'style'> {
   readonly grande?: boolean;
   /** A pergunta já é o título da tela, logo acima: não repete o rótulo. O leitor de tela ouve o rótulo do mesmo jeito. */
   readonly rotuloNoTitulo?: boolean;
+  /** Dentro de uma folha branca, o campo é cinza. */
+  readonly cinza?: boolean;
 }
 
-export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo = false, ...resto }: PropsCampo) {
+export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo = false, cinza = false, ...resto }: PropsCampo) {
   const { cartela, fontes, modo } = useTema();
   const descricao = [dica, erro].filter(Boolean).join('. ');
   return (
@@ -31,14 +33,14 @@ export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo 
         placeholderTextColor={cartela.textoSuave}
         selectionColor={cartela.marca}
         style={[
-          estiloDeTipo(grande ? 'tituloGrande' : 'corpoGrande', fontes),
+          estiloDeTipo(grande ? 'tituloGrande' : 'campo', fontes),
           estilos.entrada,
           grande && estilos.entradaGrande,
+          resto.multiline && estilos.longa,
           {
             color: cartela.texto,
-            backgroundColor: cartela.superficie,
+            backgroundColor: cinza ? cartela.marcaSuave : cartela.superficie,
             borderColor: erro ? cartela.erro : modo === 'alto-contraste' ? cartela.texto : 'transparent',
-            borderWidth: 2,
           },
         ]}
         {...resto}
@@ -51,6 +53,7 @@ export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo 
 const estilos = StyleSheet.create({
   campo: { gap: 8 },
   rotulo: { paddingHorizontal: 6 },
-  entrada: { minHeight: 56, paddingHorizontal: 18, borderRadius: 22 },
+  entrada: { borderWidth: 2, minHeight: 60, paddingHorizontal: 20, borderRadius: 22 },
+  longa: { minHeight: 200, paddingVertical: 18, textAlignVertical: 'top', fontSize: 17, lineHeight: 25 },
   entradaGrande: { letterSpacing: 8, textAlign: 'center' },
 });

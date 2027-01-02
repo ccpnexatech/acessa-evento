@@ -1,52 +1,48 @@
-/** O que aconteceu? Adiar ou cancelar, com o motivo e o que acontece com quem já tem ingresso. */
+/** "O que aconteceu?": adiar ou cancelar, com o que acontece com quem já tem ingresso escrito antes do botão (ADR 0060). */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Bloco, Botao, CampoTexto, Chip, ConfirmacaoDestrutiva, EstadoTela, MensagemErro, OpcaoRadio, Secao, Tela } from '@acessa-evento/ui';
+import { Anima, Bloco, Botao, ComFolha, FileiraDeOpcoes, OpcaoRadio, PaginaDeEspera, Secao, Tela } from '@acessa-evento/ui';
+import { hojeEmFortaleza } from '../../shared/evento/bilhete';
 import { LinhaDeInformacao } from '../../shared/evento/LinhaDeInformacao';
-import { diasSugeridos } from './diasSugeridos';
 import type { ApiConducao } from './api';
-import type { EventoConduzido } from './modelo';
-import { useMudanca } from './useMudanca';
-
-const MOTIVOS = ['O lugar não ficou pronto', 'Faltou apoio', 'Previsão de chuva'] as const;
-const quemEAvisado = (total: number): string => (total === 1 ? '1 pessoa recebe um aviso agora' : `${total} pessoas recebem um aviso agora`);
+import { FolhaDeMudar } from './FolhaDeMudar';
+import type { EventoCuidado } from './modelo';
+import { ACOES, consequencias, MOTIVOS, periodosSugeridos, pessoasEscritas } from './mudanca';
+import type { Acao } from './mudanca';
 
 interface Props {
-  readonly evento: EventoConduzido;
+  readonly evento: EventoCuidado;
   readonly api: Pick<ApiConducao, 'adiar' | 'cancelar'>;
   readonly onMudou: () => void;
+  readonly onMeusEventos: () => void;
   readonly onVoltar: () => void;
+  readonly hoje?: string;
 }
 
-export function TelaMudar({ evento, api, onMudou, onVoltar }: Props) {
-  const mudanca = useMudanca(evento, api, onMudou);
-  const [confirmar, setConfirmar] = useState(false);
-  const { acao, avisados } = mudanca;
-  const pedir = () => { if (mudanca.conferir()) setConfirmar(true); };
-  if (avisados !== null) {
-    return (
-      <Tela titulo={acao === 'adiar' ? 'O dia mudou' : 'Evento cancelado'} rodape={<Botao rotulo="Concluir" onPress={onVoltar} />}>
-        <EstadoTela tipo="sucesso" titulo="Todo mundo foi avisado" texto={`O aviso está no app de quem tem ingresso. ${avisados === 1 ? '1 e-mail enviado' : `${avisados} e-mails enviados`}.`} />
-      </Tela>
-    );
+export function TelaMudar({ evento, api, onMudou, onMeusEventos, onVoltar, hoje = hojeEmFortaleza() }: Props) {
+  const [acao, setAcao] = useState<Acao>('adiar');
+  /** Guardados ao abrir: depois de adiar, o evento já tem outro dia. */
+  const [periodos] = useState(() => periodosSugeridos(evento, hoje));
+  const [periodo, setPeriodo] = useState(periodos[0]);
+  const [motivo, setMotivo] = useState<string>(MOTIVOS[0]);
+  const [confirmando, setConfirmando] = useState(false);
+  const [feito, setFeito] = useState(false);
+  const total = evento.confirmados ?? 0;
+  const adiando = acao === 'adiar';
+  if (feito) {
+    return <PaginaDeEspera soTexto arte={evento.arte} tipo={evento.tipo} titulo={adiando ? `Agora é em ${periodo?.nome}` : 'Evento cancelado'} texto={`${pessoasEscritas(total)} ${total === 1 ? 'foi avisada' : 'foram avisadas'}. ${adiando ? 'Os ingressos já valem para o novo dia.' : 'Os ingressos não valem mais.'}`} passos={[]} botao="Meus eventos" aoSeguir={onMeusEventos} />;
   }
-  const verbo = acao === 'adiar' ? 'Adiar o evento' : 'Cancelar o evento';
+  const fechar = (mudou: boolean) => { setConfirmando(false); if (mudou) { setFeito(true); onMudou(); } };
   return (
-    <Tela titulo="O que aconteceu?" voltar={onVoltar} rodape={<Botao variante={acao === 'cancelar' ? 'perigo' : 'primario'} rotulo={verbo} carregando={mudanca.enviando} rotuloCarregando="Avisando…" onPress={pedir} />}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="O que aconteceu"><Bloco>
-        <OpcaoRadio rotulo="Adiar" dica="O evento acontece em outro dia" marcado={acao === 'adiar'} onPress={() => mudanca.setAcao('adiar')} />
-        <OpcaoRadio rotulo="Cancelar" dica="O evento não acontece mais" marcado={acao === 'cancelar'} onPress={() => mudanca.setAcao('cancelar')} />
-      </Bloco></View>
-      {acao === 'adiar' ? <Secao titulo="Para quando?"><View className="flex-row flex-wrap gap-2">{diasSugeridos(evento).map(({ rotulo, dia }) => <Chip key={dia} rotulo={rotulo} ligado={mudanca.dia === dia} onMudar={() => mudanca.setDia(dia)} />)}</View></Secao> : null}
-      {acao === 'adiar' ? <CampoTexto rotulo="Novo dia" dica="dia/mês/ano" keyboardType="number-pad" value={mudanca.dia} onChangeText={mudanca.setDia} /> : null}
-      <Secao titulo="Por quê?"><View className="flex-row flex-wrap gap-2">{MOTIVOS.map((motivo) => <Chip key={motivo} rotulo={motivo} ligado={mudanca.motivo === motivo} onMudar={() => mudanca.setMotivo(motivo)} />)}</View></Secao>
-      <CampoTexto rotulo="Motivo" dica="As pessoas vão ler" value={mudanca.motivo} onChangeText={mudanca.setMotivo} maxLength={200} />
-      <MensagemErro texto={mudanca.erro} />
-      <Secao titulo="O que acontece com quem vai"><Bloco>
-        <LinhaDeInformacao titulo={quemEAvisado(evento.confirmados ?? 0)} texto={acao === 'adiar' ? 'O ingresso já vale para o novo dia' : 'No app e por e-mail'} />
-        <LinhaDeInformacao titulo={acao === 'adiar' ? 'Quem não puder ir devolve' : 'O evento sai da lista'} texto={acao === 'adiar' ? 'A vaga passa para outra pessoa' : 'Ninguém mais consegue entrar'} />
-      </Bloco></Secao>
-      <ConfirmacaoDestrutiva visivel={confirmar} titulo={`${verbo}?`} mensagem={acao === 'adiar' ? 'O aviso sai na hora.' : 'O aviso sai na hora. Não dá para desfazer.'} rotuloConfirmar={verbo} rotuloCancelar="Voltar" onCancelar={() => setConfirmar(false)} onConfirmar={() => { setConfirmar(false); mudanca.enviar(); }} />
-    </Tela>
+    <ComFolha folha={confirmando && periodo ? <FolhaDeMudar slug={evento.slug} acao={acao} periodo={periodo} motivo={motivo} total={total} api={api} aoFechar={fechar} /> : null}>
+      <Tela titulo="O que aconteceu?" voltar={onVoltar} rodape={<Botao variante={adiando ? 'primario' : 'perigo'} rotulo={adiando ? 'Adiar o evento' : 'Cancelar o evento'} onPress={() => setConfirmando(true)} />}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Adiar ou cancelar"><Bloco>{ACOES.map(({ valor, rotulo, dica }) => <OpcaoRadio key={valor} rotulo={rotulo} dica={dica} marcado={acao === valor} onPress={() => setAcao(valor)} />)}</Bloco></View>
+        <Anima key={acao} jeito="entra">
+          {adiando ? <Secao titulo="Para quando?"><FileiraDeOpcoes rotulo="Novo dia" opcoes={periodos.map(({ inicio, nome }) => ({ valor: inicio, rotulo: nome }))} escolhidas={[periodo?.inicio ?? '']} aoTocar={(inicio) => setPeriodo(periodos.find((outro) => outro.inicio === inicio))} /></Secao>
+            : <Secao titulo="Por quê?"><FileiraDeOpcoes rotulo="Motivo" opcoes={MOTIVOS.map((rotulo) => ({ valor: rotulo, rotulo }))} escolhidas={[motivo]} aoTocar={setMotivo} /></Secao>}
+        </Anima>
+        <Secao titulo="O que acontece com quem vai"><Bloco>{consequencias(acao, total).map(([titulo, texto]) => <LinhaDeInformacao key={titulo} titulo={titulo} texto={texto} />)}</Bloco></Secao>
+      </Tela>
+    </ComFolha>
   );
 }

@@ -88,3 +88,53 @@ begin
   return new;
 end $$;
 create trigger exigir_dia_e_lugar before update of conferencia_pedida_em, publicado on evento for each row execute function exigir_dia_e_lugar();
+
+-- Mudou o primeiro dia, a programação vai junto: o rascunho começa com um dia provisório, e ninguém refaz os horários.
+create or replace function evento_levar_a_programacao() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update atividade set inicio = inicio + (new.inicio - old.inicio) * interval '1 day', fim = fim + (new.inicio - old.inicio) * interval '1 day'
+    where evento_id = new.id;
+  return new;
+end $$;
+revoke all on function evento_levar_a_programacao() from public;
+create trigger evento_levar_a_programacao after update of inicio on evento
+  for each row when (new.inicio <> old.inicio) execute function evento_levar_a_programacao();
+
+-- Adiar já mudava a programação; agora quem muda é o gatilho acima.
+create or replace function adiar_evento(alvo uuid, novo_inicio date, novo_fim date, motivo text) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare e evento;
+begin
+  if not tem_papel(alvo, array['admin']) then
+    raise exception 'só a administração do evento muda o dia' using errcode = '42501';
+  end if;
+  select ev.* into e from evento ev where ev.id = alvo for update;
+  if e.situacao = 'cancelado' then raise exception 'este evento foi cancelado' using errcode = '23514'; end if;
+  if novo_fim < novo_inicio or novo_inicio <= current_date then
+    raise exception 'escolha um dia que ainda vai chegar' using errcode = '23514';
+  end if;
+  update evento set situacao = 'adiado', situacao_motivo = motivo, situacao_em = now(), inicio_anterior = e.inicio,
+                    inicio = novo_inicio, fim = novo_fim where id = alvo;
+  perform avisar_mudanca(alvo, 'Mudou de dia', format('%s agora é em %s. O seu ingresso já vale para o novo dia.', e.nome, to_char(novo_inicio, 'DD/MM')));
+end $$;
+
+-- Quem convida escreve o nome da pessoa: é assim que ela aparece na equipe até aceitar.
+alter table convite add column nome text check (length(nome) between 2 and 80);
+grant insert (nome) on convite to app_api;
+
+-- Um aviso pode ir só para quem já entrou ("a palestra vai começar") ou só para quem ainda não chegou ("o portão B abriu").
+alter table aviso add column para text not null default 'todos' check (para in ('todos', 'quem_entrou', 'quem_falta'));
+grant insert (para), update (para) on aviso to app_api;
+create or replace function aviso_e_para_mim(alvo uuid, destino text) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select destino = 'todos' or (destino = 'quem_entrou') = fui_ao_evento(alvo)
+$$;
+revoke all on function aviso_e_para_mim(uuid, text) from public;
+grant execute on function aviso_e_para_mim(uuid, text) to app_api;
+drop policy aviso_destinatario on aviso;
+create policy aviso_destinatario on aviso for select to app_api
+  using (publicar_em <= now() and aviso_e_para_mim(evento_id, para) and exists (
+    select 1 from credencial c
+    where c.evento_id = aviso.evento_id and c.pessoa_id = app_pessoa_id() and c.revogada_em is null
+      and (aviso.categorias is null or c.categoria = any (aviso.categorias))));

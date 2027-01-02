@@ -24,6 +24,7 @@ export async function convidar(
     ...alvo,
     emailCifrado: protecao.cifrar(dados.email, CONTEXTO_EMAIL),
     emailHash: protecao.indice(dados.email, CONTEXTO_EMAIL),
+    nome: dados.nome,
     papeis: dados.papeis,
   });
   // O e-mail convidado não vai para a auditoria: ela guarda quem convidou e para quê.

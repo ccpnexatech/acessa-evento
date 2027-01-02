@@ -38,6 +38,7 @@ export const CADASTROS_DA_PROGRAMACAO = {
       titulo: { tipo: 'texto', rotulo: 'Título', min: 3, max: 80, obrigatorio: true },
       corpo: { tipo: 'texto', rotulo: 'Mensagem', min: 3, max: 1000, obrigatorio: true },
       categorias: { tipo: 'opcoes', rotulo: 'Para quem', opcoes: CATEGORIAS },
+      para: { tipo: 'opcao', rotulo: 'Para quem está ou não no evento', opcoes: ['todos', 'quem_entrou', 'quem_falta'] },
       urgente: { tipo: 'booleano', rotulo: 'Urgente' },
       publicarEm: { tipo: 'instante', rotulo: 'Publicar em' },
     },
