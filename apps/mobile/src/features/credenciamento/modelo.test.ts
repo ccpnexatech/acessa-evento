@@ -36,6 +36,14 @@ describe('apoio', () => {
     expect(buscarPorNome(PACOTE, 'a')).toEqual([]);
   });
 
+  it('na busca, quem ainda não entrou vem primeiro', () => {
+    const pacote = { ...PACOTE, participantes: PACOTE.participantes.map((participante) => ({ ...participante, nome: `Silva ${participante.nome}` })) };
+    const primeiro = buscarPorNome(pacote, 'silva')[0]?.ingressoId;
+    const achados = buscarPorNome(pacote, 'silva', (ingressoId) => ingressoId === primeiro);
+    expect(achados.length).toBeGreaterThan(1);
+    expect(achados.at(-1)?.ingressoId).toBe(primeiro);
+  });
+
   it('diz "hoje às" ou a data', () => {
     expect(quando('2026-07-01T11:12:00.000Z', AGORA)).toBe('hoje às 08:12');
     expect(quando('2026-06-30T11:12:00.000Z', AGORA)).toBe('em 30 de jun às 08:12');

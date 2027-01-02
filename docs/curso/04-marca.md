@@ -42,7 +42,7 @@ São 14 artes desenhadas para o projeto. Quem organiza escolhe uma, ou recebe a 
 | Cor e letra de cada arte | [`packages/ui/src/artes/artes.ts`](../../packages/ui/src/artes/artes.ts) |
 | Desenhos da entrada e do guia | [`packages/ui/entrada`](../../packages/ui/entrada) |
 | Ícones do app para o celular | [`apps/mobile/assets`](../../apps/mobile/assets) |
-| Gravuras feitas por código | [`packages/xilos`](../../packages/xilos) |
+| Gravuras antigas, feitas por código (fora do app) | [`packages/xilos`](../../packages/xilos) |
 | Imagens desta documentação | [`docs/imagens`](../imagens) |
 
 ## Como usar

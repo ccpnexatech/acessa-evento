@@ -20,7 +20,9 @@ export const periodosSugeridos = ({ inicio, fim }: Pick<EventoCuidado, 'inicio' 
   });
 
 export const pessoasEscritas = (total: number): string => (total === 1 ? '1 pessoa' : `${total.toLocaleString('pt-BR')} pessoas`);
-export const consequencias = (acao: Acao, total: number): readonly (readonly [string, string])[] => [
+export const depoisDeMudar = (acao: Acao, total: number): string =>
+  total === 0 ? 'Ninguém tinha ingresso ainda, então não saiu nenhum aviso.' : `${pessoasEscritas(total)} ${total === 1 ? 'foi avisada' : 'foram avisadas'}. ${acao === 'adiar' ? 'Os ingressos já valem para o novo dia.' : 'Os ingressos não valem mais.'}`;
+export const consequencias = (acao: Acao, total: number): readonly (readonly [string, string])[] => (total === 0 ? [['Ninguém pegou ingresso ainda', 'Não há quem avisar']] : [
   [`${pessoasEscritas(total)} ${total === 1 ? 'recebe' : 'recebem'} um aviso agora`, acao === 'adiar' ? 'O ingresso já vale para o novo dia' : 'No app e por e-mail'],
-  acao === 'adiar' ? ['Quem não puder ir devolve o ingresso', 'Pelo próprio app, e a vaga abre para outra pessoa'] : ['Todo o dinheiro volta para elas', 'Pelo mesmo jeito que pagaram'],
-];
+  acao === 'adiar' ? ['Quem não puder ir devolve o ingresso', 'Pelo próprio app, e a vaga abre para outra pessoa'] : ['Quem pagou recebe tudo de volta', 'Pelo mesmo jeito que pagou'],
+]);

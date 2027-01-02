@@ -5,7 +5,7 @@
  */
 import { useEffect } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { Carregando, MensagemErro, Tela } from '@acessa-evento/ui';
+import { Carregando, EstadoTela, Tela } from '@acessa-evento/ui';
 import { TelaCanais } from './TelaCanais';
 import { TelaPergunta } from './TelaPergunta';
 import { TelaResposta } from './TelaResposta';
@@ -33,7 +33,7 @@ export function TelaAssistente({ servico, abrirLink, onFechar }: Props) {
     return (
       <Tela titulo="Assistente do evento" voltar={onFechar}>
         {carregando ? <Carregando rotulo="Carregando o assistente" /> : null}
-        <MensagemErro texto={erro} />
+        {erro ? <EstadoTela tipo="vazio" titulo="Ainda sem assistente" texto={erro} /> : null}
       </Tela>
     );
   }

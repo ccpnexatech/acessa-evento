@@ -175,7 +175,7 @@ export async function entrar(email: string, nomeNovo?: string): Promise<void> {
 export async function sair(): Promise<void> {
   await irParaAba('perfil');
   await tocar('Sair da conta');
-  await ver('Cancelar');
+  await ver('Ficar');
   await confirmar('Sair');
   await ver('Usar meu e-mail');
 }

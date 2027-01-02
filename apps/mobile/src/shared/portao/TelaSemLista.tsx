@@ -1,7 +1,5 @@
 /** Antes da primeira lista: o portão precisa de internet uma vez, depois funciona sem conexão. */
-import { View } from 'react-native';
-import { Botao, Carregando, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
-import { Xilo } from '../xilo/Xilo';
+import { Botao, Carregando, EstadoTela, Tela } from '@acessa-evento/ui';
 
 interface Props {
   readonly titulo: string;
@@ -13,16 +11,10 @@ interface Props {
 
 export function TelaSemLista({ titulo, carregando, erro, onBaixar, onSair }: Props) {
   return (
-    <Tela titulo={titulo} voltar={onSair}>
+    <Tela titulo={titulo} voltar={onSair} {...(carregando ? {} : { rodape: <Botao rotulo="Baixar a lista" onPress={onBaixar} /> })}>
       {carregando ? <Carregando rotulo="Baixando a lista do evento" /> : null}
-      <MensagemErro texto={erro} />
-      {carregando ? null : (
-        <>
-          <View className="items-center"><Xilo nome="semInternet" largura={200} decorativa /></View>
-          <Paragrafo>Precisamos de internet uma vez para baixar a lista do evento. Depois, o leitor funciona sem conexão.</Paragrafo>
-          <Botao rotulo="Baixar a lista" onPress={onBaixar} />
-        </>
-      )}
+      {!carregando && erro ? <EstadoTela tipo="erro" titulo="Não deu para abrir a lista" texto={erro} /> : null}
+      {carregando || erro ? null : <EstadoTela tipo="semInternet" titulo="Falta baixar a lista" texto="Precisa de internet só uma vez. Depois, o leitor funciona sem conexão." />}
     </Tela>
   );
 }
