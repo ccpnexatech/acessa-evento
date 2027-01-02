@@ -35,6 +35,13 @@ A tela mostra, o servidor guarda e quem organiza vê. Falta a parte que age:
 - **Foto do evento:** entra pelo endereço (ADR 0045); enviar do aparelho pede um lugar para guardar arquivos.
 - **Equipe:** o convite vai por e-mail; por celular ainda não.
 
+Do lado de quem vai:
+
+- **Vários ingressos numa compra, meia para quem vai junto e cartão guardado:** o servidor emite um ingresso por pessoa e o pagamento é um teste. Essas telas ficam para quando houver cobrança.
+- **Aviso no alto do celular:** depende das notificações do sistema. Por enquanto os avisos aparecem no app e por e-mail.
+- **Retrato no perfil e "Ler em voz alta":** o app usa a inicial do nome, e o leitor de tela do celular já lê o ingresso.
+- **"Me avisar" na busca vazia e guardar na carteira do celular:** ainda não existem.
+
 ## Consequências
 
 - A migração `0023_montar_o_evento.sql` só acrescenta.
