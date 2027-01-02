@@ -12,6 +12,8 @@ export const NOME_RECURSO: Readonly<Record<RecursoEvento, string>> = {
   legenda: 'Legenda ao vivo',
   audiodescricao: 'Audiodescrição',
   acesso_sem_degraus: 'Acesso sem degraus',
+  banheiro_acessivel: 'Banheiro acessível',
+  lugar_calmo: 'Lugar calmo',
 };
 
 /** Resumo de uma linha para a prévia do link. */

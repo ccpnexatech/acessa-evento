@@ -3,25 +3,20 @@ import type { Cadastro } from './cadastro.ts';
 import { campoNome, preco } from './cadastro.ts';
 import { CATEGORIAS } from './categorias.ts';
 
+const INICIO_E_FIM = { inicio: { tipo: 'instante', rotulo: 'Início', obrigatorio: true }, fim: { tipo: 'instante', rotulo: 'Fim', obrigatorio: true } } as const;
+
 export const CADASTROS_DA_PROGRAMACAO = {
-  palestrantes: {
-    escopo: 'evento',
-    campos: {
-      nome: campoNome(120),
-      cargo: { tipo: 'texto', rotulo: 'Cargo', max: 160 },
-    },
-  },
   atividades: {
     escopo: 'evento',
     campos: {
       titulo: { tipo: 'texto', rotulo: 'Título', min: 3, max: 200, obrigatorio: true },
       resumo: { tipo: 'texto', rotulo: 'Resumo', max: 2000 },
-      inicio: { tipo: 'instante', rotulo: 'Início', obrigatorio: true },
-      fim: { tipo: 'instante', rotulo: 'Fim', obrigatorio: true },
+      ...INICIO_E_FIM,
       salaId: { tipo: 'uuid', rotulo: 'Sala' },
       zonaId: { tipo: 'uuid', rotulo: 'Zona' },
       tipo: { tipo: 'opcao', rotulo: 'Tipo', opcoes: ['sessao', 'festa', 'paralela'] },
       recursos: { tipo: 'opcoes', rotulo: 'Recursos de acessibilidade', opcoes: ['libras', 'legenda', 'audiodescricao'] },
+      quemFala: { tipo: 'textos', rotulo: 'Quem fala', max: 36, maxItens: 20 },
       publicada: { tipo: 'booleano', rotulo: 'Publicada' },
     },
   },
@@ -47,5 +42,4 @@ export const CADASTROS_DA_PROGRAMACAO = {
       publicarEm: { tipo: 'instante', rotulo: 'Publicar em' },
     },
   },
-  segmentos: { escopo: 'evento', campos: { nome: campoNome(60) } },
 } as const satisfies Record<string, Cadastro>;

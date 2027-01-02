@@ -31,6 +31,7 @@ export const TABELAS: Readonly<Record<NomeCadastro, Tabela>> = {
   'niveis-expositor': { tabela: 'nivel_expositor', ordem: 'investimento_minimo_centavos' },
   'servicos-feira': { tabela: 'servico_feira', ordem: 'nome' },
   patrocinadores: { tabela: 'patrocinador', ordem: 'nivel desc, nome' },
+  'itens-da-peca': { tabela: 'item_da_peca', ordem: 'criado_em' },
   percursos: { tabela: 'percurso', ordem: 'nome' },
   retiradas: { tabela: 'retirada_kit', ordem: 'lugar' },
   'parceiros-evento': { tabela: 'parceiro_evento', ordem: 'criado_em', extras: { situacao: 'situacao' } },

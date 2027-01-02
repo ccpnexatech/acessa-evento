@@ -7,7 +7,7 @@ export const MENSAGENS = {
 } as const;
 
 export const RESUMO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-DD') as inicio, to_char(e.fim, 'YYYY-MM-DD') as fim,
-  e.publicado, e.demonstracao, e.tipo, e.arte, e.situacao, e.conferencia_pedida_em is not null and e.conferido_em is null as "emConferencia",
+  e.publicado, e.sem_dia as "semDia", e.sem_lugar as "semLugar", to_char(e.abre, 'HH24:MI') as abre, to_char(e.fecha, 'HH24:MI') as fecha, e.local, e.demonstracao, e.tipo, e.arte, e.situacao, e.conferencia_pedida_em is not null and e.conferido_em is null as "emConferencia",
   (select count(*)::int from ingresso i where i.evento_id = e.id and i.cancelado_em is null) as confirmados,
   (select coalesce(sum(t.vagas), 0)::int from tipo_ingresso t where t.evento_id = e.id) as vagas, e.organizacao_id as "organizacaoId", meus_papeis(e.id) as papeis`;
 
@@ -18,6 +18,7 @@ export const COLUNAS_EVENTO: Readonly<Record<string, string>> = {
   tipo: 'tipo', termos: 'termos', capaUrl: 'capa_url', capaDescricao: 'capa_descricao',
   arte: 'arte', idadeMinima: 'idade_minima', menorComResponsavel: 'menor_com_responsavel', horasCertificado: 'horas_certificado',
   abre: 'abre', fecha: 'fecha', endereco: 'endereco', portao: 'portao',
+  semDia: 'sem_dia', semLugar: 'sem_lugar', transmissao: 'transmissao', pecas: 'pecas', ajustes: 'ajustes',
   detalheLibras: 'detalhe_libras', detalheLegenda: 'detalhe_legenda', detalheAudiodescricao: 'detalhe_audiodescricao', detalheDegraus: 'detalhe_degraus',
 };
 
