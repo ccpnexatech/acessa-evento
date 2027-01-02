@@ -11,7 +11,7 @@ export async function equipeDoEvento(dependencias: DependenciasOrganizacao, pess
   // Convites só aparecem para quem pode convidar; para os outros a lista vem vazia pela RLS.
   const convites = (await dependencias.repositorio.convites(pessoaId, evento.id)).map((convite) => ({
     id: convite.id, email: dependencias.protecao.decifrar(convite.emailCifrado, CONTEXTO_EMAIL),
-    papeis: convite.papeis, expiraEm: convite.expiraEm, situacao: convite.situacao,
+    nome: convite.nome, papeis: convite.papeis, expiraEm: convite.expiraEm, situacao: convite.situacao,
   }));
   return { membros, convites, papeis: PAPEIS_EVENTO.map((papel) => ({ papel, descricao: DESCRICAO_DOS_PAPEIS[papel] })) };
 }

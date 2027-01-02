@@ -177,7 +177,7 @@ describe('FluxoLeitor', () => {
         </ProvedorLeitor>
       </ProvedorKit>,
     );
-    await screen.findByText(/Precisamos de internet uma vez/);
+    await screen.findByText(/Precisa de internet só uma vez/);
     servidor.estado.online = true;
     await fireEvent.press(screen.getByRole('button', { name: 'Baixar a lista' }));
     await fireEvent.press(await screen.findByRole('radio', { name: 'Portão 2' }));

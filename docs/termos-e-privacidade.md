@@ -101,7 +101,7 @@ Render, Neon, Amazon e Sentry ficam nos Estados Unidos, e a Brevo na União Euro
 
 ### Por quanto tempo
 
-Os pedidos de acessibilidade e o motivo da meia-entrada são apagados 30 dias depois que o evento termina.
+Se você chamar a equipe no dia do evento, ela recebe o seu nome, o lugar e o que você marcou que ajuda. O que ajuda some quando o chamado termina; a conversa é apagada 30 dias depois do evento. Os pedidos de acessibilidade e o motivo da meia-entrada são apagados 30 dias depois que o evento termina.
 
 Os registros de compra ficam 5 anos, porque a lei fiscal exige. Se você excluir a conta, eles deixam de ter o seu nome.
 

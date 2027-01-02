@@ -37,7 +37,7 @@ export const CAMPOS_ALTERAR_EVENTO: Campos = {
   localId: { tipo: 'uuid', rotulo: 'Local' },
   descricao: { tipo: 'texto', rotulo: 'Descrição', max: 2000 },
   inscricoesAbertas: { tipo: 'booleano', rotulo: 'Inscrições abertas', obrigatorio: true },
-  recursosOferecidos: { tipo: 'opcoes', rotulo: 'Recursos de acessibilidade', opcoes: ['libras', 'legenda', 'audiodescricao', 'acesso_sem_degraus'], obrigatorio: true },
+  recursosOferecidos: { tipo: 'opcoes', rotulo: 'Recursos de acessibilidade', opcoes: ['libras', 'legenda', 'audiodescricao', 'acesso_sem_degraus', 'banheiro_acessivel', 'lugar_calmo'], obrigatorio: true },
   publicado: { tipo: 'booleano', rotulo: 'Publicado', obrigatorio: true },
   feiraM2PorCredencial: { tipo: 'inteiro', rotulo: 'Metros quadrados por credencial', min: 1, max: 100, obrigatorio: true },
   tipo: { tipo: 'opcao', rotulo: 'Categoria', opcoes: TIPOS_DE_EVENTO, obrigatorio: true },

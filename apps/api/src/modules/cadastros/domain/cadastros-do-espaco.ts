@@ -17,7 +17,7 @@ export const CADASTROS_DO_ESPACO = {
     escopo: 'evento',
     campos: {
       nome: campoNome(80, 1),
-      local: { tipo: 'texto', rotulo: 'Onde fica', max: 120, obrigatorio: true },
+      local: { tipo: 'texto', rotulo: 'Onde fica', max: 120 },
       acessibilidade: { tipo: 'texto', rotulo: 'Acessibilidade da sala', max: 1000 },
       zonaId: { tipo: 'uuid', rotulo: 'Zona' },
       capacidade: { tipo: 'inteiro', rotulo: 'Capacidade', min: 1, max: 100_000 },

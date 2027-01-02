@@ -19,6 +19,7 @@ export interface IngressoSalvo {
   readonly nome: string | null;
   readonly emitidoEm: string;
   /** Primeiro check-in (o que vale), para o app mostrar "Check-in feito". */
+  readonly valorCentavos?: number;
   readonly checkin: { readonly em: string; readonly portao: string } | null;
 }
 

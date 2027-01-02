@@ -5,6 +5,7 @@ import { Icone } from '../base/Icone.tsx';
 import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
+import { Anima } from '../movimento/Anima.tsx';
 
 export interface ItemDaNavegacao {
   readonly chave: string;
@@ -27,7 +28,7 @@ export function BotaoDaNavegacao({ item }: { readonly item: ItemDaNavegacao }) {
         <View style={[estilos.botao, item.ativo && { backgroundColor: forte ? cartela.marca : cartela.superficieSuave }]}>
           <Icone nome={item.icone} tamanho={25} cor={cor} cheio={item.ativo && item.icone === 'ingresso'} />
           {item.novidade ? <View style={[estilos.bolinha, { borderColor: cartela.superficie }]} /> : null}
-          {pressed ? <View style={[estilos.balao, { backgroundColor: cartela.marca }]}><Texto variante="legenda" peso="500" tom="sobreMarca" numberOfLines={1}>{item.rotulo}</Texto></View> : null}
+          {pressed ? <Anima jeito="balao" style={[estilos.balao, { backgroundColor: cartela.marca }]}><Texto variante="legenda" peso="500" tom="sobreMarca" numberOfLines={1}>{item.rotulo}</Texto></Anima> : null}
         </View>
       )}
     </Tocavel>

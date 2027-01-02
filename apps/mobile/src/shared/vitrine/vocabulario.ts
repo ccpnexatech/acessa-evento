@@ -6,6 +6,15 @@
 import type { NomeIcone } from '@acessa-evento/ui';
 
 export type RecursoEvento = 'libras' | 'legenda' | 'audiodescricao' | 'acesso_sem_degraus';
+/** Tudo o que um evento pode oferecer: os que dá para filtrar e os dois que só aparecem na página dele (ADR 0060). */
+export type RecursoOferecido = RecursoEvento | 'banheiro_acessivel' | 'lugar_calmo';
+/** O que a pessoa pode dizer que a ajuda. Fica só no aparelho dela. */
+export type Ajuda = RecursoEvento | 'acompanhante' | 'lugar_calmo';
+
+export const AJUDAS: readonly { valor: Ajuda; rotulo: string }[] = [
+  { valor: 'libras', rotulo: 'Libras' }, { valor: 'legenda', rotulo: 'Legenda' }, { valor: 'audiodescricao', rotulo: 'Audiodescrição' },
+  { valor: 'acesso_sem_degraus', rotulo: 'Sem degraus' }, { valor: 'acompanhante', rotulo: 'Levo acompanhante' }, { valor: 'lugar_calmo', rotulo: 'Lugar calmo' },
+];
 
 /** Categoria do evento. Chama-se tipo porque "categoria" já é a da pessoa (ADR 0026). */
 export type TipoEvento = 'congresso' | 'feira' | 'festival' | 'show' | 'curso' | 'esporte' | 'cultura' | 'encontro';

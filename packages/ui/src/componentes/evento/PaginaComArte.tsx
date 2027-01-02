@@ -10,11 +10,12 @@ import { arteDoEvento, ARTES } from '../../artes/artes.ts';
 import { useTema } from '../../tema/contexto.ts';
 import { LARGURA_LEITURA } from '../../tema/faixa.ts';
 import { BarraDoTopo } from '../estrutura/BarraDoTopo.tsx';
-import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 import { usePuxarDaRolagem } from '../estrutura/puxar.tsx';
-import { NomeNoTopo } from './NomeNoTopo.tsx';
+import { Anima } from '../movimento/Anima.tsx';
 import { FimDaPagina } from './FimDaPagina.tsx';
-import { ArteAmpliada } from './ArteAmpliada.tsx';
+import { NomeNoTopo } from './NomeNoTopo.tsx';
+import { CapaDaPagina } from './CapaDaPagina.tsx';
 
 interface Props {
   readonly nome: string;
@@ -43,10 +44,9 @@ export function PaginaComArte({ nome, arte, tipo, voltar, rotuloVoltar = 'Voltar
   const puxar = usePuxarDaRolagem(aoAtualizar, atualizando);
   return (
     <View style={{ flex: 1, backgroundColor: cartela.fundo }}>
-      <BarraDeStatus />
-      <View style={estilos.arte}><ArteAmpliada titulo nome={nome} arte={arte} tipo={tipo} largura={largura} altura={painel + 82} topo={topo} /></View>
+      <CapaDaPagina nome={nome} arte={arte} tipo={tipo} largura={largura} altura={painel + 82} topo={topo} />
       <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={({ nativeEvent }) => setPassou(nativeEvent.contentOffset.y > painel - topo - 40)} contentContainerStyle={{ flexGrow: 1, paddingTop: painel }} {...puxar}>
-        <View style={[estilos.painel, { backgroundColor: cartela.fundo, paddingBottom: margens.bottom + (rodape ? 116 : 48) }]}>{children}</View>
+        <Anima jeito="painel" style={[estilos.painel, { backgroundColor: cartela.fundo, paddingBottom: margens.bottom + (rodape ? 116 : 48) }]}>{children}</Anima>
       </ScrollView>
       <BarraDoTopo voltar={voltar} rotuloVoltar={rotuloVoltar} acao={acao} semFaixa={!passou} />
       {passou ? <NomeNoTopo nome={nome} /> : null}
@@ -56,6 +56,5 @@ export function PaginaComArte({ nome, arte, tipo, voltar, rotuloVoltar = 'Voltar
 }
 
 const estilos = StyleSheet.create({
-  arte: { position: 'absolute', left: 0, right: 0, top: 0 },
   painel: { flexGrow: 1, gap: 18, width: '100%', maxWidth: LARGURA_LEITURA, alignSelf: 'center', paddingTop: 26, paddingHorizontal: 20, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
 });

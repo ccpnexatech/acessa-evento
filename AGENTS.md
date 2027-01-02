@@ -54,11 +54,11 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/aparelho` | brilho da tela |
 | `shared/compartilhar` | link público do evento e o menu de compartilhar do celular (ADR 0047) |
 | `shared/vitrine` | categorias e recursos dos eventos (`vocabulario.ts`) e interesses guardados no aparelho (`useInteresses`) |
-| `shared/evento` | dias e horas como se fala (`datas.ts`), `quantoFalta`, `haQuantoTempo`, bilhete do evento, faixa de dias, mapa |
+| `shared/evento` | dias e horas como se fala (`datas.ts`), `quantoFalta`, `haQuantoTempo`, bilhete do evento, `NomePorExtenso` (repete fora da arte para letra grande), faixa de dias, mapa |
 | `shared/participacao` | salvar, desistir, opinar e avisos do participante, e para onde o dinheiro volta |
-| `shared/organizador` | a lista "Falta para abrir", igual ao criar e no rascunho |
+| `shared/chamados` | chamar a equipe e conversar com ela no dia do evento (ADR 0061): API, tipos e `emQueLugar` |
 | `shared/navegacao` | as abas do app, o rodapé flutuante ligado às rotas (ADR 0049) e `PilhaDoApp` (as rotas e quem pode abrir cada uma) |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
+| `shared/qr`, `shared/hooks` | desenho do QR, `useCarga`, `useAdiado`, `useDeTempoEmTempo` (repete enquanto a tela está aberta), `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
 
 ## Um papel por arquivo, e o nome diz o papel
 
@@ -93,6 +93,9 @@ O que a tela mostra segue o quadro aprovado ([ADR 0058](docs/adr/0058-telas-pelo
 - **Estilo com Tailwind** (NativeWind, [ADR 0049](docs/adr/0049-tailwind-com-nativewind-e-rodape-flutuante.md)): em código novo, `className` com as classes do preset do kit (`bg-superficie`, `text-texto-suave`, `rounded-cartao`, `shadow-flutuante`, `font-negrito`). Nada de `StyleSheet.create` nem de arquivo de estilo; as telas antigas com `style` passam para classes quando forem redesenhadas.
 - Cor só pela cartela: pelas classes do preset ou, onde a peça pede valor (ícone, ondulação), `const { cartela } = useTema()` e os papéis (`texto`, `marca`, `superficie`...). Nada de hex solto, nada de `cores.ink900` (nomes antigos).
 - Tipo só pelas variantes do `<Texto>`. Nada de `fontSize`, `fontWeight`, `fontFamily`, `lineHeight`.
+- **Movimento só pelas peças do kit** (`Anima`, `Transita`, `Dobra`, `DoisLados`), com os nomes de `movimento/movimentos.ts`, que repetem o protótipo (ADR 0060). Nada de `entering` nem de `withTiming` solto na tela. Quem pediu menos movimento vê parado, sem a tela precisar tratar.
+- **Texto em desenho de tamanho fixo** usa `teto` no `<Texto>`: o nome cresce até caber, e a tela repete por extenso para quem usa letra maior.
+- **Confira em 320 de largura e com letra muito grande** antes de dar uma tela por pronta.
 - Peça nova do kit: `packages/ui/src/componentes/<papel>/<Nome>.tsx` (`base`, `acoes`, `formulario`, `estrutura`, `feedback`, `pessoas`), exportada em `src/index.ts` e coberta em `kit.test.tsx`. Detalhes no [README do kit](packages/ui/README.md).
 
 ## Banco
@@ -117,5 +120,5 @@ Se um teste falhar, rode de novo só o que falhou enquanto corrige. Não desligu
 ## O que a IA não faz neste projeto
 
 - O assistente do app é um grafo de decisão revisado pela organização, **sem IA** ([ADR 0008](docs/adr/0008-assistente-guiado-por-grafo-de-decisao-sem-ia.md)). Não troque por chamada a modelo de linguagem.
-- As gravuras são arte generativa em código, sem IA geradora de imagem (`packages/xilos/README.md`).
+- As gravuras antigas saíram do app (ADR 0060). O pacote ficou guardado: elas são arte generativa em código, sem IA geradora de imagem (`packages/xilos/README.md`).
 - Não gere dado pessoal real em fixture ou semente.

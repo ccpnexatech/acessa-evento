@@ -20,6 +20,16 @@ export const CADASTROS_DAS_PECAS = {
       caminho: { tipo: 'opcao', rotulo: 'Caminho', opcoes: ['plano', 'com_subidas', 'terra'] },
     },
   },
+  'itens-da-peca': {
+    escopo: 'evento',
+    campos: {
+      peca: { tipo: 'opcao', rotulo: 'Peça', opcoes: ['expositores', 'trabalhos', 'lotes', 'cupom', 'perguntas', 'opiniao'], obrigatorio: true },
+      primeiro: { tipo: 'texto', rotulo: 'Nome', min: 2, max: 90, obrigatorio: true },
+      segundo: { tipo: 'texto', rotulo: 'Detalhe', max: 90 },
+      terceiro: { tipo: 'texto', rotulo: 'Detalhe', max: 90 },
+      escolha: { tipo: 'texto', rotulo: 'Escolha', min: 2, max: 40, obrigatorio: true },
+    },
+  },
   retiradas: {
     escopo: 'evento',
     campos: {

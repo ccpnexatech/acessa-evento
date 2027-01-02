@@ -1,9 +1,9 @@
 /** Tipos da inscrição (feature 02), iguais aos da API. Pedidos e motivos de meia em `vocabularioDaInscricao.ts`. */
 import type { SituacaoDoEvento } from '../../shared/evento/bilhete';
-import type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
+import type { RecursoOferecido, TipoEvento } from '../../shared/vitrine/vocabulario';
 
 export { FILTROS_RECURSO, NOME_TIPO_EVENTO, TIPOS_EVENTO, iconeDoTipo } from '../../shared/vitrine/vocabulario';
-export type { RecursoEvento, TipoEvento } from '../../shared/vitrine/vocabulario';
+export type { RecursoEvento, RecursoOferecido, TipoEvento } from '../../shared/vitrine/vocabulario';
 
 export interface ResumoEvento {
   readonly id: string;
@@ -12,7 +12,7 @@ export interface ResumoEvento {
   readonly inicio: string;
   readonly fim: string;
   readonly local: string;
-  readonly recursosOferecidos: readonly RecursoEvento[];
+  readonly recursosOferecidos: readonly RecursoOferecido[];
   readonly inscricoesAbertas: boolean;
   /** Ausentes numa API antiga: o cartão mostra só o resto. */
   readonly tipo?: TipoEvento;

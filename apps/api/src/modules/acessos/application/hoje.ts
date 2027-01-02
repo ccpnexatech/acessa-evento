@@ -7,11 +7,15 @@ import type { DependenciasAcessos } from './portas.ts';
 /** Ponto sem sincronizar há mais que isto aparece em "Chegou o dia" pedindo atenção. */
 export const LIMITE_SEM_SINCRONIZAR_MS = 30 * 60_000;
 
+const DIA = 24 * 60;
+/** Até 2 horas em minutos, até 2 dias em horas, depois em dias. */
+export const haQuanto = (minutos: number): string => (minutos < 120 ? `${minutos} min` : minutos < 2 * DIA ? `${Math.floor(minutos / 60)} horas` : `${Math.floor(minutos / DIA)} dias`);
+
 function comAtencao(ponto: PontoHoje, agora: number) {
   const semSincronizar = ponto.ultimaSincEm === null ? null : Math.floor((agora - Date.parse(ponto.ultimaSincEm)) / 60_000);
   const atencao = !ponto.ativo ? null
     : semSincronizar === null ? 'Ainda não sincronizou. Abra o leitor neste ponto com internet.'
-      : semSincronizar * 60_000 > LIMITE_SEM_SINCRONIZAR_MS ? `Sem atualizar há ${semSincronizar} min. Peça para abrir o leitor com internet.` : null;
+      : semSincronizar * 60_000 > LIMITE_SEM_SINCRONIZAR_MS ? `Sem atualizar há ${haQuanto(semSincronizar)}. Peça para abrir o leitor com internet.` : null;
   return { ...ponto, minutosSemSincronizar: semSincronizar, atencao };
 }
 

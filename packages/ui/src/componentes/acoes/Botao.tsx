@@ -30,6 +30,7 @@ export interface PropsBotao {
 export function Botao({ rotulo, onPress, variante = 'primario', carregando = false, rotuloCarregando, desabilitado = false, icone, dica, testID }: PropsBotao) {
   const { cartela, modo } = useTema();
   const inativo = desabilitado || carregando;
+  const soTexto = variante === 'texto' || variante === 'textoPerigo';
   const { corTexto, fundo, borda } = aparenciaDoBotao(variante, inativo, cartela, modo);
   const texto = carregando ? (rotuloCarregando ?? rotulo) : rotulo;
   return (
@@ -40,11 +41,11 @@ export function Botao({ rotulo, onPress, variante = 'primario', carregando = fal
       {...(dica ? { accessibilityHint: dica } : {})}
       {...(testID ? { testID } : {})}
       disabled={inativo}
-      vibracao={variante === 'texto' ? undefined : 'leve'}
+      vibracao={soTexto ? undefined : 'leve'}
       onPress={onPress}
       style={({ pressed }) => [
         estilosDoBotao.botao,
-        variante !== 'texto' && estilosDoBotao.cheio,
+        !soTexto && estilosDoBotao.cheio,
         { backgroundColor: fundo, opacity: pressed ? 0.88 : 1 },
         borda,
       ]}
@@ -52,7 +53,7 @@ export function Botao({ rotulo, onPress, variante = 'primario', carregando = fal
       {carregando ? <ActivityIndicator color={corTexto} accessibilityElementsHidden importantForAccessibility="no" /> : null}
       {!carregando && icone ? <Icone nome={icone} cor={corTexto} tamanho={20} /> : null}
       <View style={estilosDoBotao.rotulo}>
-        <Texto variante="subtitulo" {...(variante === 'texto' ? { peso: '500' as const } : {})} centro style={{ color: corTexto }}>{texto}</Texto>
+        <Texto variante="subtitulo" {...(soTexto ? { peso: '500' as const } : {})} centro style={{ color: corTexto }}>{texto}</Texto>
       </View>
     </Tocavel>
   );

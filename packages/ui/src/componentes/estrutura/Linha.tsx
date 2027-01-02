@@ -7,7 +7,7 @@ import type { NomeIcone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
 
-export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, direita, destacada = false, selecionada, testID }: {
+export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, direita, destacada = false, perigo = false, selecionada, testID }: {
   readonly titulo: string;
   /** Nome para o leitor de tela quando o título sozinho se repete na tela ("Abrir a portaria: Jornada"). */
   readonly rotulo?: string;
@@ -17,6 +17,8 @@ export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, dire
   readonly direita?: ReactNode;
   /** Ícone no círculo preto: a ação nova da lista (criar, colocar). */
   readonly destacada?: boolean;
+  /** Não tem volta: excluir. */
+  readonly perigo?: boolean;
   /** Linha que é uma escolha: diz ao leitor de tela se está marcada. */
   readonly selecionada?: boolean;
   readonly testID?: string;
@@ -24,6 +26,7 @@ export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, dire
   const { cartela } = useTema();
   return (
     <Tocavel
+      firme
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       {...(descricao ? { accessibilityHint: descricao } : {})}
@@ -32,9 +35,9 @@ export function Linha({ titulo, rotulo = titulo, descricao, icone, onPress, dire
       {...(testID ? { testID } : {})}
       style={({ pressed }) => [estilos.linha, { backgroundColor: pressed ? cartela.superficieSuave : 'transparent' }]}
     >
-      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: destacada ? cartela.marca : cartela.marcaSuave }]}><Icone nome={icone} tamanho={22} cor={destacada ? cartela.sobreMarca : cartela.sobreMarcaSuave} /></View> : null}
+      {icone ? <View style={[estilos.iconeLinha, { backgroundColor: perigo ? cartela.erroSuave : destacada ? cartela.marca : cartela.marcaSuave }]}><Icone nome={icone} tamanho={22} cor={perigo ? cartela.erro : destacada ? cartela.sobreMarca : cartela.sobreMarcaSuave} /></View> : null}
       <View style={[estilos.flex, icone ? null : estilos.semIcone]}>
-        <Texto variante="corpoForte">{titulo}</Texto>
+        <Texto variante="corpoForte" tom={perigo ? 'erro' : 'texto'}>{titulo}</Texto>
         {descricao ? <Texto variante="legenda" tom="suave">{descricao}</Texto> : null}
       </View>
       {direita ?? <Icone nome="seguir" tamanho={18} traco={2} cor={cartela.textoSuave} />}

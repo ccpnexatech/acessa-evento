@@ -104,7 +104,7 @@ Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impac
 
 ## Estado
 
-A versão 2.0.0 traz o nome Picote, as telas do quadro aprovado e a condução do evento por quem organiza. O servidor e o banco estão no ar. Só eventos de graça abrem: a cobrança ainda é simulada. Faltam a publicação nas lojas, a revisão manual com leitores de tela e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
+A versão 2.1.0 segue o quadro aprovado de ponta a ponta: montar o evento peça por peça, os movimentos do protótipo e a ajuda da equipe no dia ([ADR 0060](docs/adr/0060-montar-o-evento-peca-por-peca.md), [ADR 0061](docs/adr/0061-chamar-a-equipe-no-dia.md)). O servidor e o banco estão no ar. Só eventos de graça abrem: a cobrança ainda é simulada. Faltam a publicação nas lojas, a revisão manual com leitores de tela e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
 
 ## Como contribuir
 

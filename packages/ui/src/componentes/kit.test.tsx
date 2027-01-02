@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { act } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
+import { Keyboard, Platform, StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { Tema } from '@acessa-evento/tokens';
@@ -9,6 +9,7 @@ import { useTema } from '../tema/contexto.ts';
 import { ProvedorKit } from '../tema/ProvedorKit.tsx';
 import type { Adaptadores } from '../adaptadores.ts';
 import { Botao } from './acoes/Botao.tsx';
+import { FolhaQueSobe } from './estrutura/FolhaQueSobe.tsx';
 import { Tela } from './estrutura/Tela.tsx';
 import { PaginaComFolha } from './entrada/PaginaComFolha.tsx';
 import { Duas } from './estrutura/Duas.tsx';
@@ -213,7 +214,7 @@ describe('ConfirmacaoDestrutiva', () => {
     const onCancelar = jest.fn();
     await com(<ConfirmacaoDestrutiva visivel titulo="Sair?" mensagem="3 entradas ainda não foram enviadas." rotuloConfirmar="Sair e apagar" onConfirmar={onConfirmar} onCancelar={onCancelar} />);
     const botoes = screen.getAllByRole('button').map((botao) => botao.props.accessibilityLabel as string);
-    expect(botoes).toEqual(['Cancelar', 'Sair e apagar']);
+    expect(botoes).toEqual(['Fechar a folha', 'Cancelar', 'Sair e apagar']);
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onCancelar).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair e apagar' }));
@@ -297,6 +298,20 @@ describe('listas', () => {
 });
 
 describe('teclado aberto', () => {
+  it.each(['ios', 'android'] as const)('no %s a folha sobe e encolhe para caber acima do teclado', async (aparelho) => {
+    const avisos = new Map<string, (evento: unknown) => void>();
+    const ouvir = jest.spyOn(Keyboard, 'addListener').mockImplementation((nome, avisar) => { avisos.set(nome, avisar as (evento: unknown) => void); return { remove: jest.fn() } as never; });
+    const antes = Platform.OS;
+    Platform.OS = aparelho;
+    await com(<FolhaQueSobe titulo="Procurar pelo nome" onFechar={jest.fn()}><Texto>lista</Texto></FolhaQueSobe>);
+    const caixa = screen.getByTestId('folha-que-sobe');
+    await act(async () => { await caixa.props.onLayout({ persist: jest.fn(), nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 740 } } }); });
+    await act(async () => avisos.get(aparelho === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow')?.({ duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, screenY: 440, width: 360, height: 300 } }));
+    expect(StyleSheet.flatten(screen.getByTestId('folha-que-sobe').props.style).paddingBottom).toBe(300);
+    Platform.OS = antes;
+    ouvir.mockRestore();
+  });
+
   it('marcar uma caixa fecha o teclado', async () => {
     const fechar = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
     const onMudar = jest.fn();

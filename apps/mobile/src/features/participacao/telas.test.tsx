@@ -17,7 +17,7 @@ describe('participar do evento', () => {
     const aviso = { id: 'a1', titulo: 'Mudou de dia', corpo: 'Agora é 31/01.', urgente: true, publicadoEm: '2027-01-02T12:00:00Z', lido: false, evento: { slug: 'sarau', nome: 'Sarau' } };
     const api = participacaoFalsa({ avisos: jest.fn(async () => [aviso]) });
     const onAbrir = jest.fn();
-    await render(<ProvedorKit><TelaAvisos api={api} onAbrir={onAbrir} onVoltar={nada} /></ProvedorKit>);
+    await render(<ProvedorKit><TelaAvisos onEscolher={jest.fn()} api={api} onAbrir={onAbrir} onVoltar={nada} /></ProvedorKit>);
     await fireEvent.press(await screen.findByRole('button', { name: /^Novo\. Mudou de dia\. Agora é 31\/01\./ }));
     expect(onAbrir).toHaveBeenCalledWith('sarau');
     expect(api.marcarLidos).toHaveBeenCalledWith(['a1']);

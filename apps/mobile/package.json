@@ -5,7 +5,6 @@
   "dependencies": {
     "@acessa-evento/tokens": "0.1.0",
     "@acessa-evento/ui": "0.1.0",
-    "@acessa-evento/xilos": "0.1.0",
     "@expo-google-fonts/alfa-slab-one": "0.4.1",
     "@expo-google-fonts/bricolage-grotesque": "0.4.2",
     "@expo-google-fonts/fredoka": "0.4.1",

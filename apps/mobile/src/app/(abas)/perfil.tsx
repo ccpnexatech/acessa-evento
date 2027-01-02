@@ -17,7 +17,7 @@ import { nomesDasAjudas } from '../../shared/vitrine/interesses';
 import { useInteresses } from '../../shared/vitrine/useInteresses';
 
 const ROTAS: Readonly<Record<DestinoDoPerfil, Href>> = {
-  eventos: '/explorar', ingressos: '/ingresso', ajudas: '/o-que-ajuda', avisos: '/avisos', dados: '/seus-dados', organizar: '/meus-eventos', letra: '/letra-e-contraste', ajuda: '/ajuda', termos: '/termos',
+  eventos: '/explorar', ingressos: '/ja-foi', ajudas: '/o-que-ajuda', avisos: '/avisos', dados: '/seus-dados', pagamento: '/pagamento', organizar: '/meus-eventos', letra: '/letra-e-contraste', ajuda: '/ajuda', termos: '/termos',
 };
 
 export default function Perfil() {

@@ -1,5 +1,6 @@
 /** O que a pessoa faz com um evento além de se inscrever: salvar, esperar vaga, desistir, denunciar, opinar e ler avisos (feature 12). */
 import type { Requisitor } from '../api/cliente';
+import { depoisDeSalvar, salvarEmOrdem } from './salvando';
 
 export interface Relacao {
   readonly salvo: boolean;
@@ -41,9 +42,9 @@ export function apiParticipacao(requisitar: Requisitor): ApiParticipacao {
   const enviar = async (metodo: 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: unknown) => { await requisitar(metodo, caminho, corpo === undefined ? {} : { corpo }); };
   const comTexto = (texto: string) => (texto.trim() ? texto.trim() : undefined);
   return {
-    relacao: async (slug) => (await requisitar<Relacao>('GET', evento(slug, 'eu'))).dados ?? SEM_RELACAO,
-    salvos: async () => (await requisitar<{ salvos: string[] }>('GET', '/salvos')).dados?.salvos ?? [],
-    salvar: (slug, salvo) => enviar(salvo ? 'PUT' : 'DELETE', evento(slug, 'salvo')),
+    relacao: async (slug) => (await depoisDeSalvar(() => requisitar<Relacao>('GET', evento(slug, 'eu')))).dados ?? SEM_RELACAO,
+    salvos: async () => (await depoisDeSalvar(() => requisitar<{ salvos: string[] }>('GET', '/salvos'))).dados?.salvos ?? [],
+    salvar: (slug, salvo) => salvarEmOrdem(() => enviar(salvo ? 'PUT' : 'DELETE', evento(slug, 'salvo'))),
     esperar: (slug, entrar) => enviar(entrar ? 'PUT' : 'DELETE', evento(slug, 'espera')),
     desistir: async (id) => (await requisitar<{ devolvidoCentavos: number }>('POST', `/ingressos/${encodeURIComponent(id)}/desistir`)).dados?.devolvidoCentavos ?? 0,
     denunciar: (slug, motivo, detalhe) => enviar('POST', evento(slug, 'denuncias'), { motivo, detalhe: comTexto(detalhe) }),

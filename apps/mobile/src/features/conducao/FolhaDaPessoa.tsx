@@ -1,34 +1,38 @@
-/** O ingresso de uma pessoa: mandar de novo por e-mail ou devolver, com confirmação. */
+/** O ingresso de uma pessoa: mandar de novo ou devolver, com a confirmação na mesma folha. */
 import { useState } from 'react';
-import { Aviso, Botao, ConfirmacaoDestrutiva, MensagemErro, Paragrafo, Tela } from '@acessa-evento/ui';
+import { FolhaQueSobe } from '@acessa-evento/ui';
+import { diaEMes } from '../../shared/evento/datas';
+import { hojeEmFortaleza } from '../../shared/evento/bilhete';
 import { useEnvio } from '../../shared/hooks/useEnvio';
-import { quando } from '../../shared/formato';
 import type { ApiConducao } from './api';
-import { situacaoDaPessoa } from './LinhaDaPessoa';
+import { precoDa } from './modelo';
 import type { PessoaDoEvento } from './modelo';
 
 interface Props {
   readonly slug: string;
   readonly pessoa: PessoaDoEvento;
   readonly api: Pick<ApiConducao, 'reenviar' | 'devolver'>;
-  readonly onMudou: () => void;
-  readonly onVoltar: () => void;
+  readonly aoMudar: () => void;
+  readonly aoFechar: () => void;
 }
 
-export function FolhaDaPessoa({ slug, pessoa, api, onMudou, onVoltar }: Props) {
-  const reenvio = useEnvio();
-  const devolucao = useEnvio();
-  const [enviado, setEnviado] = useState(false);
-  const [confirmar, setConfirmar] = useState(false);
-  const devolver = () => { setConfirmar(false); void devolucao.enviar(async () => { await api.devolver(pessoa.id); onMudou(); onVoltar(); }); };
+export function FolhaDaPessoa({ slug, pessoa, api, aoMudar, aoFechar }: Props) {
+  const [mandou, setMandou] = useState(false);
+  const [devolvendo, setDevolvendo] = useState(false);
+  const { enviando, erro, enviar } = useEnvio();
+  const { id, nome, tipo, valorCentavos, compradoEm, devolvido, entrou } = pessoa;
+  const preco = precoDa(pessoa);
+  const rotulo = valorCentavos ? `Devolver ${preco}` : 'Devolver o ingresso';
+  const comum = { onFechar: aoFechar, carregando: enviando, erro };
+  if (devolvido) return <FolhaQueSobe {...comum} titulo={nome} texto={`${valorCentavos ? `${preco} devolvidos. ` : ''}O ingresso não vale mais.`} botao="Fechar" aoConfirmar={aoFechar} />;
+  if (devolvendo) {
+    return (
+      <FolhaQueSobe {...comum} titulo={`${rotulo}?`} texto={`${valorCentavos ? `${nome} recebe pelo mesmo jeito que pagou. ` : ''}O ingresso de ${nome} deixa de valer, e a vaga abre para outra pessoa.`} botao={rotulo}
+        aoConfirmar={() => void enviar(async () => { await api.devolver(id); aoMudar(); aoFechar(); })} outro="Voltar" aoOutro={() => setDevolvendo(false)} />
+    );
+  }
   return (
-    <Tela titulo={pessoa.nome} voltar={onVoltar}>
-      <Paragrafo>{`${situacaoDaPessoa(pessoa)}. Pegou o ingresso ${quando(pessoa.compradoEm, Date.now())}.`}</Paragrafo>
-      {enviado ? <Aviso tom="sucesso" titulo="E-mail enviado">Ele diz como abrir o ingresso no app.</Aviso> : null}
-      {pessoa.devolvido ? null : <Botao variante="secundario" icone="compartilhar" rotulo="Mandar o ingresso de novo" carregando={reenvio.enviando} onPress={() => void reenvio.enviar(async () => { await api.reenviar(slug, pessoa.id); setEnviado(true); })} />}
-      {pessoa.devolvido || pessoa.entrou ? null : <Botao variante="texto" rotulo="Devolver o ingresso" carregando={devolucao.enviando} onPress={() => setConfirmar(true)} />}
-      <MensagemErro texto={reenvio.erro ?? devolucao.erro} />
-      <ConfirmacaoDestrutiva visivel={confirmar} titulo={`Devolver o ingresso de ${pessoa.nome}?`} mensagem="O ingresso deixa de valer e a vaga vai para a próxima pessoa da lista de espera." rotuloConfirmar="Devolver" onCancelar={() => setConfirmar(false)} onConfirmar={devolver} />
-    </Tela>
+    <FolhaQueSobe {...comum} titulo={nome} texto={`${tipo}, ${preco}. ${valorCentavos ? 'Comprou' : 'Pegou o ingresso'} em ${diaEMes(compradoEm.slice(0, 10), hojeEmFortaleza())}.${entrou ? ' Já entrou no evento.' : ''}`}
+      botao={mandou ? 'Ingresso mandado de novo' : 'Mandar o ingresso de novo'} aoConfirmar={() => void enviar(async () => { await api.reenviar(slug, id); setMandou(true); })} {...(entrou ? {} : { tirar: rotulo, aoTirar: () => setDevolvendo(true) })} />
   );
 }

@@ -1,5 +1,5 @@
 /** Os eventos a que a pessoa já foi, guardados como lembrança: muitos rolam de lado, dois dividem a linha e um ocupa a largura toda. */
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { Bilhete, CartaoDeMemoria, Texto, Titulo, Tocavel } from '@acessa-evento/ui';
 import type { EventoDesenhavel } from '../../shared/evento/bilhete';
 import { mesCurto } from '../../shared/evento/datas';
@@ -10,6 +10,7 @@ const LARGURA = 142;
 
 export function JaFoi({ eventos, onVerTodos, onVerEventos }: { readonly eventos: readonly EventoGuardado[]; readonly onVerTodos: () => void; readonly onVerEventos: () => void }) {
   const [unico] = eventos;
+  const metade = Math.min(163, Math.floor((useWindowDimensions().width - 60) / 2));
   if (!unico) {
     return (
       <View className="gap-[14px]">
@@ -32,7 +33,7 @@ export function JaFoi({ eventos, onVerTodos, onVerEventos }: { readonly eventos:
           <View className="flex-row gap-3 px-6">
             {eventos.map((evento) => (
               <View key={evento.slug} accessible accessibilityRole="image" accessibilityLabel={`${evento.nome}, ${mesCurto(evento.inicio)} de ${evento.inicio.slice(0, 4)}`}>
-                <CartaoDeMemoria nome={evento.nome} arte={evento.arte} tipo={evento.tipo} largura={eventos.length === 2 ? 163 : LARGURA}>
+                <CartaoDeMemoria nome={evento.nome} arte={evento.arte} tipo={evento.tipo} largura={eventos.length === 2 ? metade : LARGURA}>
                   <View className="h-[51px] items-center justify-center"><Texto variante="legenda" peso="500">{`${mesCurto(evento.inicio)} ${evento.inicio.slice(0, 4)}`}</Texto></View>
                 </CartaoDeMemoria>
               </View>

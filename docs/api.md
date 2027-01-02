@@ -26,6 +26,10 @@ Todas as rotas, em ordem de fluxo. A API é Node 22 nativo (`node:http`), sem fr
 | `POST /ingressos/:id/desistir` | Devolve o ingresso e passa a vaga |
 | `POST /eventos/:slug/denuncias` | Denúncia com motivo de lista fechada; a organização não vê quem fez |
 | `PUT /eventos/:slug/opiniao` | Nota de 1 a 5 e texto, só de quem entrou |
+| `GET`, `PUT` e `DELETE /eventos/:slug/chamado` | O chamado da pessoa com a equipe: lugares do evento, quem vem e a conversa. `PUT` com `lugar` e `ajudas`; só com ingresso e nos dias do evento ([ADR 0061](adr/0061-chamar-a-equipe-no-dia.md)) |
+| `POST /eventos/:slug/chamado/mensagens` | Mensagem da pessoa para a equipe |
+| `GET /eventos/:slug/chamados`, `PATCH /chamados/:id` | Quem espera a equipe; `acao` é `vou`, `passar` ou `achei` |
+| `GET` e `POST /chamados/:id/mensagens` | A conversa, do lado da equipe |
 | `GET /avisos`, `POST /avisos/lidos` | Avisos de todos os eventos da pessoa |
 | `GET /c/:id` | Certificado em HTML, público, com endereço impossível de adivinhar |
 | `POST /organizador/eventos/:slug/abrir` | Abre as inscrições, ou pede a conferência do primeiro evento (`em_conferencia`) |

@@ -19,5 +19,5 @@ export function FluxoBoasVindas({ onEntrar }: { readonly onEntrar: () => void })
   const atual = PAGINAS[pagina];
   if (!atual) return <EtapaOi onComecar={() => setPagina(0)} onEntrar={onEntrar} />;
   const ultima = pagina === PAGINAS.length - 1;
-  return <PaginaDoGuia key={atual.titulo} {...atual} parte={pagina + 1} total={PAGINAS.length} onPular={onEntrar} onAvancar={() => (ultima ? onEntrar() : setPagina(pagina + 1))} />;
+  return <PaginaDoGuia {...atual} parte={pagina + 1} total={PAGINAS.length} onPular={onEntrar} onAvancar={() => (ultima ? onEntrar() : setPagina(pagina + 1))} />;
 }

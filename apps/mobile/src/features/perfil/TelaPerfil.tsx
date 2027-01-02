@@ -21,7 +21,7 @@ interface Props {
   readonly contarPendentes?: () => Promise<number>;
 }
 
-export type DestinoDoPerfil = 'eventos' | 'ingressos' | 'ajudas' | 'avisos' | 'dados' | 'organizar' | 'letra' | 'ajuda' | 'termos';
+export type DestinoDoPerfil = 'eventos' | 'ingressos' | 'ajudas' | 'avisos' | 'dados' | 'pagamento' | 'organizar' | 'letra' | 'ajuda' | 'termos';
 
 const novidades = (total: number): string => (total ? `${total} ${total === 1 ? 'novo' : 'novos'}` : 'Nada novo');
 
@@ -33,6 +33,7 @@ export function TelaPerfil({ nome, jaFoi, ajudas, avisosNovos, equipe, organiza,
       <Bloco>
         <Linha icone="ajudaVoce" titulo="O que ajuda você" descricao={ajudas || 'Nada marcado'} onPress={() => ir('ajudas')} />
         <Linha icone="avisos" titulo="Avisos" descricao={novidades(avisosNovos)} onPress={() => ir('avisos')} />
+        <Linha icone="cartao" titulo="Pagamento" descricao="Seus recibos" onPress={() => ir('pagamento')} />
         <Linha icone="credencial" titulo="Seus dados" onPress={() => ir('dados')} />
       </Bloco>
       <Bloco><Linha destacada icone={organiza ? 'ingresso' : 'mais'} titulo={organiza ? 'Meus eventos' : 'Criar um evento'} onPress={() => ir('organizar')} /></Bloco>

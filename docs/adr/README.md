@@ -32,7 +32,7 @@
 | 0028 | [Feira com estande reservado no banco, nível derivado e contrato que libera](0028-feira-nivel-derivado-e-contrato-que-libera.md) | Aceita |
 | 0029 | [API do organizador: cadastros declarativos e o banco como autoridade](0029-api-do-organizador-cadastros-declarativos.md) | Aceita |
 | 0030 | [QR da credencial sem ingresso: mesmo formato, campo `c`](0030-qr-da-credencial-sem-ingresso.md) | Aceita |
-| 0031 | [Xilos no app como máscara PNG colorida pelo tema](0031-xilos-no-app-como-mascara-png.md) | Aceita |
+| 0031 | [Xilos no app como máscara PNG colorida pelo tema](0031-xilos-no-app-como-mascara-png.md) | Substituída em parte pela 0060 |
 | 0032 | [Testes de ponta a ponta no app nativo com Detox](0032-e2e-nativo-com-detox.md) | Aceita |
 | 0033 | [Limite de requisições por IP, em memória](0033-limite-de-requisicoes-por-ip.md) | Aceita |
 | 0034 | [Estrutura do CI e cache do build nativo por impressão digital](0034-estrutura-do-ci-e-cache-do-nativo.md) | Aceita |
@@ -61,3 +61,5 @@
 | 0057 | [Banco de teste separado, cheio de exemplos](0057-banco-de-teste-separado-com-exemplos.md) | Aceita |
 | 0058 | [As telas seguem o quadro aprovado](0058-telas-pelo-quadro-aprovado.md) | Aceita |
 | 0059 | [Limite de requisições por pessoa, com teto por rede](0059-limite-por-pessoa-e-teto-por-rede.md) | Aceita |
+| 0060 | [Montar o evento peça por peça, com os movimentos do protótipo](0060-montar-o-evento-peca-por-peca.md) | Aceita |
+| 0061 | [Chamar a equipe no dia do evento](0061-chamar-a-equipe-no-dia.md) | Aceita |

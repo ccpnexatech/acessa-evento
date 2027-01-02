@@ -1,14 +1,16 @@
 /** Como a inscrição chama cada pedido de acessibilidade e cada motivo de meia-entrada. */
-import type { RecursoEvento } from '../../shared/vitrine/vocabulario';
+import type { RecursoEvento, RecursoOferecido } from '../../shared/vitrine/vocabulario';
 
 export type RecursoPedido = RecursoEvento | 'acompanhante';
 
-export const NOME_RECURSO_EVENTO: Readonly<Record<RecursoPedido, string>> = {
+export const NOME_RECURSO_EVENTO: Readonly<Record<RecursoPedido | RecursoOferecido, string>> = {
   libras: 'Libras',
   legenda: 'Legenda',
   audiodescricao: 'Audiodescrição',
   acesso_sem_degraus: 'Acesso sem degraus',
   acompanhante: 'Acompanhante',
+  banheiro_acessivel: 'Banheiro acessível',
+  lugar_calmo: 'Lugar calmo',
 };
 
 /** Como o pedido aparece na inscrição: o que a pessoa ganha, não o nome técnico. */

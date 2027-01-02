@@ -20,9 +20,12 @@ export function useRelacao(slug: string, api: ApiParticipacao | null, onPedirEnt
   const salvo = salvoAgora ?? carga.dados?.salvo ?? false;
   const salvar = () => {
     if (!api) return onPedirEntrada();
-    // Muda na hora; se o servidor recusar, volta ao que era.
-    setSalvoAgora(!salvo);
-    void envio.enviar(() => api.salvar(slug, !salvo), () => setSalvoAgora(salvo));
+    // Muda na hora; se o servidor recusar, volta ao que era. Quem toca antes de a página saber se já estava salvo espera essa resposta.
+    void envio.enviar(async () => {
+      const antes = salvoAgora ?? (carga.dados ?? await api.relacao(slug)).salvo;
+      setSalvoAgora(!antes);
+      await api.salvar(slug, !antes).catch((falha: unknown) => { setSalvoAgora(antes); throw falha; });
+    });
   };
   const esperar = (entrar: boolean) => {
     if (!api) return onPedirEntrada();

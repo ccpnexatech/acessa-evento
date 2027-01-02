@@ -26,6 +26,7 @@ describe('áreas da pessoa', () => {
   it('sabe quando a pessoa ainda não tem área nenhuma', () => {
     const vazio = { inicio: { eventos: [], convites: [] }, participacoes: [], credenciais: [] };
     expect(semAreas(vazio)).toBe(true);
+    expect(semAreas({ ...vazio, credenciais: CREDENCIAIS.slice(0, 1).map((credencial) => ({ ...credencial, categoria: 'congressista' })) })).toBe(true);
     expect(semAreas({ inicio: INICIO, participacoes: [PARTICIPACAO], credenciais: CREDENCIAIS })).toBe(false);
   });
 

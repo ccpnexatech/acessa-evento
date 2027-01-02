@@ -2,6 +2,7 @@
 import type { Banco } from '../../shared/db/banco.ts';
 import type { Logger } from '../../shared/logger.ts';
 import type { ConfigBanco } from '../config.ts';
+import { repositorioChamados } from '../../modules/chamados/adapters/postgres/repositorio.ts';
 import { dependenciasConta } from './conta.ts';
 import { assinadorQr, dependenciasInscricao } from './inscricao.ts';
 import { dependenciasAssistente, dependenciasCadastros, dependenciasFeira, dependenciasOrganizacao, dependenciasProgramacao } from './modulos.ts';
@@ -22,6 +23,7 @@ export function modulosDoBanco(banco: Banco, config: ConfigBanco, logger: Logger
     feira: dependenciasFeira(banco, conta, config, logger),
     acessos: dependenciasAcessos(banco, conta, assinador),
     participacao,
+    chamados: repositorioChamados(banco),
     conducao: dependenciasConducao(banco, participacao),
     organizacao: dependenciasOrganizacao(banco, conta, config, logger),
   };

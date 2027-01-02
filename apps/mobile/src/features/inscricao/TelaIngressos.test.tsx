@@ -30,7 +30,7 @@ describe('TelaIngressos', () => {
     const aumentar = jest.fn(() => restaurar);
     await montar(apiFalsa().api, cofreEmMemoria(), jest.fn(), aumentar);
     await fireEvent.press(await tela.findByRole('button', { name: BILHETE }));
-    expect(tela.getByRole('image', { name: /QR do ingresso de Caio Ponte/ })).toBeTruthy();
+    expect(await tela.findByRole('image', { name: /QR do ingresso de Caio Ponte/ })).toBeTruthy();
     expect(tela.getByText('Caio Ponte')).toBeTruthy();
     expect(tela.getByText('Funciona sem internet')).toBeTruthy();
     expect(aumentar).toHaveBeenCalledTimes(1);
@@ -59,9 +59,10 @@ describe('TelaIngressos', () => {
     expect(screen.getByRole('header', { name: 'Depois' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Já foi' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Sarau/ }));
-    expect(screen.getByRole('image', { name: /QR do ingresso de Sarau/ })).toBeTruthy();
+    expect(await screen.findByRole('image', { name: /QR do ingresso de Sarau/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar o ingresso' }));
-    expect(screen.getByRole('button', { name: BILHETE })).toBeTruthy();
+    // O ingresso vira de volta antes de a lista reaparecer.
+    expect(await screen.findByRole('button', { name: BILHETE }, { timeout: 2000 })).toBeTruthy();
   });
 
   it('evento cancelado diz isso em vez de mostrar o código', async () => {

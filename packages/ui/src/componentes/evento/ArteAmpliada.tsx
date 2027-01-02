@@ -33,7 +33,7 @@ export function ArteAmpliada({ nome, arte, tipo, largura, altura, topo = 0, titu
       </View>
       {desenho.toldo && topo ? <View className="absolute flex-row" style={faixa}>{Array.from({ length: 9 }, (_, lista) => <View key={lista} style={{ width: 28 * escala, height: topo + 1, backgroundColor: desenho.toldo?.[lista % 2] }} />)}</View> : null}
       {nome ? <View style={{ position: 'absolute', left: 20 * escala, top: topo + (18 + desenho.topo) * escala, width: (desenho.largura + 2) * escala }}>
-        <Texto {...(titulo ? { accessibilityRole: 'header' as const } : {})} variante="tituloGrande" peso="800" maxFontSizeMultiplier={LETRA_MAXIMA} style={letraDaArte(desenho, fontes, escala * escalaDoNome(nome))}>{nome}</Texto>
+        <Texto {...(titulo ? { accessibilityRole: 'header' as const } : {})} variante="tituloGrande" peso="800" teto={LETRA_MAXIMA} style={letraDaArte(desenho, fontes, escala * escalaDoNome(nome))}>{nome}</Texto>
       </View> : null}
     </View>
   );
