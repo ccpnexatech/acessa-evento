@@ -3,12 +3,12 @@
 **Um app para muitos eventos, em que acessibilidade é regra de engenharia, não etapa final.**
 Inscrição, agenda, ingresso que funciona sem internet, check-in por QR e um assistente de dúvidas, pensados primeiro para quem usa leitor de tela, Libras, cadeira de rodas ou fonte grande.
 
-[![verificar](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml)
-[![e2e-android](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml)
+[![verificar](https://github.com/ccpnexatech/Picote/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/Picote/actions/workflows/verificar.yml)
+[![e2e-android](https://github.com/ccpnexatech/Picote/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/Picote/actions/workflows/e2e-android.yml)
 
-O repositório ainda se chama `acessa-evento`, o nome antigo do projeto ([ADR 0056](docs/adr/0056-picote-marca-artes-e-ciclo-do-evento.md)).
+O projeto se chamava Acessa Evento. O nome antigo continua nos pacotes internos, no endereço do servidor e no identificador do app, para não quebrar o que já está instalado ([ADR 0056](docs/adr/0056-picote-marca-artes-e-ciclo-do-evento.md)).
 
-**Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/acessa-evento/releases).
+**Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/Picote/releases).
 
 <p align="center">
   <img src="docs/imagens/capa.png" width="760" alt="Quatro telas do Picote: a abertura com o sol laranja, a lista de eventos por dia, um ingresso com QR e o aviso verde Pode entrar.">
