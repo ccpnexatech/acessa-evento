@@ -19,7 +19,7 @@ export function BuscaPeloNome({ termo, aoDigitar, achados, aoEscolher }: Props) 
   const contagem = contagemDaBusca(termo, achados.length);
   return (
     <>
-      <CampoTexto rotulo="Nome da pessoa" rotuloNoTitulo placeholder="Nome de quem está na sua frente" value={termo} onChangeText={aoDigitar} autoCorrect={false} autoFocus />
+      <CampoTexto cinza rotulo="Nome da pessoa" rotuloNoTitulo placeholder="Nome de quem está na sua frente" value={termo} onChangeText={aoDigitar} autoCorrect={false} autoFocus />
       {contagem ? <Texto variante="legenda" tom="suave" className="px-1.5" accessibilityLiveRegion="polite">{contagem}</Texto> : null}
       {achados.length ? <Bloco>{achados.map(({ id, nome, detalhe }) => <Linha key={id} titulo={nome} rotulo={`${nome}, ${detalhe}`} descricao={detalhe} onPress={() => aoEscolher(id)} />)}</Bloco> : null}
     </>

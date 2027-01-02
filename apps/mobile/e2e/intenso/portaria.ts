@@ -3,7 +3,7 @@ import { rede } from '../apoio';
 import { abrir, acao, entrar, escrever, existe, naoVer, pausa, permitirCamera, marcar, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
-const NOMES = ['ana', 'silva', 'bruno', 'lima', 'carlos', 'costa', 'daniela', 'rocha', 'elisa', 'melo', 'felipe', 'maia', 'gabriela', 'dias', 'hugo', 'gomes', 'ivan', 'torres', 'jose', 'viana', 'karine', 'pinheiro', 'leandro', 'ramos', 'marcos', 'sousa', 'natalia', 'barros', 'paulo', 'freitas', 'renata', 'alencar', 'samuel', 'brito', 'tiago', 'cruz', 'vicente', 'leite', 'wesley', 'moura'];
+const NOMES = ['santos', 'oliveira', 'carvalho', 'almeida', 'pereira', 'alves', 'ribeiro', 'nunes', 'barbosa', 'macedo', 'maria', 'araujo', 'moreira', 'teixeira', 'fernandes', 'ana', 'silva', 'bruno', 'lima', 'carlos', 'costa', 'daniela', 'rocha', 'elisa', 'melo', 'felipe', 'maia', 'gabriela', 'dias', 'hugo', 'gomes', 'ivan', 'torres', 'jose', 'viana', 'karine', 'pinheiro', 'leandro', 'ramos', 'marcos', 'sousa', 'natalia', 'barros', 'paulo', 'freitas', 'renata', 'alencar', 'samuel', 'brito', 'tiago', 'cruz', 'vicente', 'leite', 'wesley', 'moura'];
 
 export async function comecar(): Promise<void> {
   if (!(await acao('entrar', () => entrar('portaria@exemplo.invalid')))) await acao('entrar de novo', () => entrar('portaria@exemplo.invalid'));
