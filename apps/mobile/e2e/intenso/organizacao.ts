@@ -33,11 +33,11 @@ export async function dia(volta: number): Promise<void> {
     await tocar('Ler o texto'); await ver('Achei 2 atividades'); await tocar('Colocar na programação'); await ver(/^Microfone aberto\..*/, 40_000);
   });
   await acao('mudar o dia e avisar', async () => {
-    await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar(/^Mudar o dia.*/);
+    await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar('Cancelar ou adiar');
     await marcar('Adiar'); await marcar(/^\d+ .*de [a-z]+.*/); await tocar('Adiar o evento'); await tocar('Adiar e avisar'); await ver(/^Agora é em .*/); await tocar('Meus eventos');
   });
   await acao('cancelar o evento criado', async () => {
-    await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar(/^Mudar o dia.*/);
+    await abrir('meus-eventos'); await aoTopo(); await tocar('Abertos'); await tocar(new RegExp(`^${nome}.*`), 60_000); await tocar('Cancelar ou adiar');
     await marcar('Cancelar'); await marcar('Motivo de saúde'); await tocar('Cancelar o evento'); await ver(/.*Não dá para reabrir este evento.*/);
     await confirmar('Cancelar o evento'); await ver('Evento cancelado'); await tocar('Meus eventos');
   });
