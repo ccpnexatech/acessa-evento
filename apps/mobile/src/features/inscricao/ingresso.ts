@@ -11,6 +11,8 @@ export interface Ingresso {
   /** Nome do crachá; null enquanto o primeiro acesso não foi concluído. */
   readonly nome: string | null;
   readonly emitidoEm: string;
+  /** Quanto custou; ausente numa API antiga. */
+  readonly valorCentavos?: number;
   /** Token assinado (ADR 0006): o QR vale sem internet. */
   readonly qr: string;
   /** Primeiro check-in, quando já entrou. */

@@ -213,7 +213,7 @@ describe('ConfirmacaoDestrutiva', () => {
     const onCancelar = jest.fn();
     await com(<ConfirmacaoDestrutiva visivel titulo="Sair?" mensagem="3 entradas ainda não foram enviadas." rotuloConfirmar="Sair e apagar" onConfirmar={onConfirmar} onCancelar={onCancelar} />);
     const botoes = screen.getAllByRole('button').map((botao) => botao.props.accessibilityLabel as string);
-    expect(botoes).toEqual(['Cancelar', 'Sair e apagar']);
+    expect(botoes).toEqual(['Fechar a folha', 'Cancelar', 'Sair e apagar']);
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onCancelar).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Sair e apagar' }));

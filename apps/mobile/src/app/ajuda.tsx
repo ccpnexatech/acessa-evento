@@ -4,7 +4,7 @@ import { TelaAjuda } from '../features/ajuda/TelaAjuda';
 import type { Situacao } from '../features/ajuda/situacoes';
 import { useVoltar } from '../shared/navegacao/useVoltar';
 
-const CAMINHO: Readonly<Record<Situacao, Href>> = { ingresso: '/ingresso', lugar: '/', perdi: '/assistente', desistir: '/ingresso' };
+const CAMINHO: Readonly<Record<Situacao, Href>> = { ingresso: '/ingresso', lugar: '/', perdi: '/assistente', desistir: '/desistir' };
 
 export default function Ajuda() {
   const router = useRouter();

@@ -4,7 +4,7 @@ import type { ImageSourcePropType } from 'react-native';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { Tocavel } from '../base/Tocavel.tsx';
-import { Surge } from '../estrutura/Surge.tsx';
+import { Transita } from '../movimento/Transita.tsx';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- imagem estática: o empacotador só resolve com require literal. */
 const AJUDAS = {
@@ -12,6 +12,8 @@ const AJUDAS = {
   legenda: { cor: '#c23a05', desenho: require('../../../entrada/ajuda-legenda.png') as ImageSourcePropType },
   audiodescricao: { cor: '#3b3f8f', desenho: require('../../../entrada/ajuda-audiodescricao.png') as ImageSourcePropType },
   acesso_sem_degraus: { cor: '#146b6b', desenho: require('../../../entrada/ajuda-degraus.png') as ImageSourcePropType },
+  acompanhante: { cor: '#7a1f3d', desenho: require('../../../entrada/ajuda-acompanhante.png') as ImageSourcePropType },
+  lugar_calmo: { cor: '#5b3a86', desenho: require('../../../entrada/ajuda-calmo.png') as ImageSourcePropType },
 } as const;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -27,8 +29,8 @@ export function CartaoDeAjuda({ ajuda, rotulo, ligado, onMudar }: Props) {
   return (
     <Tocavel accessibilityRole="checkbox" accessibilityLabel={rotulo} accessibilityState={{ checked: ligado }} vibracao="selecao" onPress={() => onMudar(!ligado)}>
       <View style={[estilos.cartao, { backgroundColor: cor }]}>
-        <Image source={desenho} accessible={false} style={estilos.desenho} />
-        {ligado ? <View style={estilos.marca}><Surge jeito="aparece"><Icone nome="certo" tamanho={20} cor="#111113" /></Surge></View> : null}
+        <Transita muda={['transform']} duracao={420} curva="senta" style={[estilos.desenho, { transform: [{ scale: ligado ? 1.18 : 1 }, { rotate: ligado ? '-6deg' : '0deg' }] }]}><Image source={desenho} accessible={false} style={estilos.imagem} /></Transita>
+        <Transita muda={['transform']} duracao={320} curva="bola" style={[estilos.marca, { transform: [{ scale: ligado ? 1 : 0 }] }]}><Icone nome="certo" tamanho={20} cor="#111113" /></Transita>
         <Texto variante="subtitulo" tom="branco">{rotulo}</Texto>
       </View>
     </Tocavel>
@@ -37,6 +39,7 @@ export function CartaoDeAjuda({ ajuda, rotulo, ligado, onMudar }: Props) {
 
 const estilos = StyleSheet.create({
   cartao: { minHeight: 120, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 26, paddingHorizontal: 16, paddingTop: 84, paddingBottom: 13 },
-  desenho: { position: 'absolute', right: 2, top: 0, width: 96, height: 96 },
+  desenho: { position: 'absolute', right: 2, top: 0 },
+  imagem: { width: 96, height: 96 },
   marca: { position: 'absolute', left: 13, top: 13, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },
 });

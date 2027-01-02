@@ -11,7 +11,7 @@ import type { PropsDasAcoes } from './AcoesDaFolha.tsx';
 import { useMargensSeguras } from './MargensSeguras.tsx';
 import { useVoltarDoAparelho } from './useVoltarDoAparelho.ts';
 
-interface Props extends PropsDasAcoes {
+export interface PropsDaFolha extends PropsDasAcoes {
   readonly titulo: string;
   readonly texto?: string;
   readonly onFechar: () => void;
@@ -20,7 +20,7 @@ interface Props extends PropsDasAcoes {
   readonly children?: ReactNode;
 }
 
-export function FolhaQueSobe({ titulo, texto, onFechar, comFechar = false, children, ...acoes }: Props) {
+export function FolhaQueSobe({ titulo, texto, onFechar, comFechar = false, children, ...acoes }: PropsDaFolha) {
   const { cartela } = useTema();
   const margens = useMargensSeguras();
   const { width, height } = useWindowDimensions();

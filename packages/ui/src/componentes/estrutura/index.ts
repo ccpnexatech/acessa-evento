@@ -6,6 +6,7 @@ export { Secao } from './Secao.tsx';
 export { Cartao } from './Cartao.tsx';
 export { Bloco } from './Bloco.tsx';
 export { Linha } from './Linha.tsx';
+export { FolhaEmJanela } from './FolhaEmJanela.tsx';
 export { ComFolha } from './ComFolha.tsx';
 export { LinhaComLetra } from './LinhaComLetra.tsx';
 export { LugarVazio } from './LugarVazio.tsx';

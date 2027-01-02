@@ -1,6 +1,7 @@
 /** Botão de sair com a confirmação; com entradas na fila, avisa quantas se perdem (relatório U4). */
 import { useState } from 'react';
-import { ConfirmacaoDestrutiva, Linha } from '@acessa-evento/ui';
+import { Linha } from '@acessa-evento/ui';
+import { FolhaDeConta } from './FolhaDeConta';
 import { avisoDeSaida } from './modelo';
 
 interface Props {
@@ -19,8 +20,8 @@ export function SaidaDaConta({ contarPendentes, onSair }: Props) {
   return (
     <>
       <Linha icone="sair" titulo="Sair da conta" onPress={() => void pedirSaida()} />
-      <ConfirmacaoDestrutiva visivel={pendentes !== null} titulo={aviso.titulo} mensagem={aviso.mensagem} rotuloConfirmar={aviso.confirmar}
-        rotuloCancelar={pendentes ? 'Ficar e enviar depois' : 'Cancelar'} onCancelar={() => setPendentes(null)} onConfirmar={sair} />
+      <FolhaDeConta aberta={pendentes !== null} titulo={aviso.titulo} texto={aviso.mensagem} outro={aviso.confirmar} sairPrimeiro={!pendentes}
+        seguro={pendentes ? 'Ficar e enviar depois' : 'Ficar'} aoFicar={() => setPendentes(null)} aoSeguir={sair} />
     </>
   );
 }

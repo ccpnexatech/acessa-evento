@@ -1,8 +1,8 @@
-/** O que ajuda a pessoa a participar. Fica só neste aparelho e já chega marcado quando ela pega um ingresso. */
-import { Bloco, Interruptor, Tela, Texto } from '@acessa-evento/ui';
+/** O que ajuda a pessoa a participar. Fica só neste aparelho e já chega marcado quando ela pega um ingresso (ADR 0060). */
+import { Tela, Texto } from '@acessa-evento/ui';
+import { GradeDeAjudas } from '../../shared/vitrine/GradeDeAjudas';
 import { SEM_INTERESSES } from '../../shared/vitrine/interesses';
 import type { Interesses } from '../../shared/vitrine/interesses';
-import { FILTROS_RECURSO } from '../../shared/vitrine/vocabulario';
 
 interface Props {
   readonly interesses: Interesses | undefined;
@@ -10,17 +10,9 @@ interface Props {
   readonly onVoltar: () => void;
 }
 
-export function TelaOQueAjuda({ interesses = SEM_INTERESSES, onMudar, onVoltar }: Props) {
-  const { recursos } = interesses;
-  return (
-    <Tela titulo="O que ajuda você" texto="Marque o que você usa. Os eventos mostram se têm." voltar={onVoltar}>
-      <Bloco>
-        {FILTROS_RECURSO.map(({ valor, curto }) => (
-          <Interruptor key={valor} rotulo={curto} ligado={recursos.includes(valor)}
-            onMudar={(ligado) => onMudar({ ...interesses, recursos: ligado ? [...recursos, valor] : recursos.filter((recurso) => recurso !== valor) })} />
-        ))}
-      </Bloco>
-      <Texto variante="legenda" tom="suave" className="px-1.5">A escolha fica só neste celular. Nenhuma organização vê.</Texto>
-    </Tela>
-  );
-}
+export const TelaOQueAjuda = ({ interesses = SEM_INTERESSES, onMudar, onVoltar }: Props) => (
+  <Tela titulo="O que ajuda você" texto="Vale para todos os eventos. Os eventos mostram se têm." voltar={onVoltar}>
+    <GradeDeAjudas interesses={interesses} aoMudar={onMudar} />
+    <Texto variante="legenda" tom="suave" className="px-1.5">A escolha fica só neste celular. Ela vai para um evento quando você pega o ingresso e confirma.</Texto>
+  </Tela>
+);

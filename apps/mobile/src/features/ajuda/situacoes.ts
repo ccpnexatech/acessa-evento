@@ -17,7 +17,7 @@ export const RESPOSTAS: Readonly<Record<Situacao, { titulo: string; texto: strin
   ingresso: { titulo: 'A portaria acha você pelo nome', texto: 'Aumente o brilho da tela e mostre o código de novo. Se ainda assim não ler, diga o seu nome: a equipe encontra o ingresso na lista.', acao: 'Abrir meu ingresso' },
   lugar: { titulo: 'O mapa leva até lá', texto: 'Em Hoje, toque em Como chegar. O portão sem degraus aparece logo embaixo do endereço.', acao: 'Ver como chegar' },
   perdi: { titulo: 'Conte para a organização', texto: 'Diga o que era e onde você estava. Quem cuida dos achados é a equipe do evento.', acao: 'Falar com a organização' },
-  desistir: { titulo: 'Dá para devolver pelo app', texto: 'Abra o ingresso e toque em Não posso ir. A vaga passa para outra pessoa na hora.', acao: 'Ver meus ingressos' },
+  desistir: { titulo: 'Dá para devolver pelo app', texto: 'Escolha o ingresso e confirme. A vaga passa para outra pessoa na hora.', acao: 'Escolher o ingresso' },
 };
 
 export const DUVIDAS: readonly { pergunta: string; resposta: string }[] = [

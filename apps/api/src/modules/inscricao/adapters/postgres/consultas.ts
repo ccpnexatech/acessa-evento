@@ -14,6 +14,7 @@ export const CAMPOS_EVENTO = `e.id, e.slug, e.nome, to_char(e.inicio, 'YYYY-MM-D
 export const CAMPOS_PEDIDO = `id, status, metodo, valor_centavos as "valorCentavos", tipo_ingresso_id as "tipoIngressoId", evento_id as "eventoId"`;
 
 export const SELECT_INGRESSO = `select i.id, i.evento_id as "eventoId", t.nome as tipo, p.nome_cracha as nome, i.emitido_em as "emitidoEm",
+  (select pe.valor_centavos from pedido pe where pe.id = i.pedido_id) as "valorCentavos",
   json_build_object('slug', e.slug, 'nome', e.nome, 'inicio', to_char(e.inicio, 'YYYY-MM-DD'),
                     'fim', to_char(e.fim, 'YYYY-MM-DD'), 'local', e.local, 'tipo', e.tipo,
                     'arte', e.arte, 'situacao', e.situacao, 'abre', hora_do_evento(e.id, 'abre'), 'fecha', hora_do_evento(e.id, 'fecha'),

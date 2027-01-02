@@ -24,12 +24,15 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="o-que-ajuda" />
         <Stack.Screen name="seus-dados" />
         <Stack.Screen name="salvos" />
+        <Stack.Screen name="escolher-avisos" />
+        <Stack.Screen name="ja-foi" />
+        <Stack.Screen name="pagamento" />
+        <Stack.Screen name="desistir/index" />
         <Stack.Screen name="desistir/[slug]" />
         <Stack.Screen name="denunciar/[slug]" />
         <Stack.Screen name="opiniao/[slug]" />
         <Stack.Screen name="meus-eventos" />
-        <Stack.Screen name="conduzir/[slug]/index" />
-        <Stack.Screen name="conduzir/[slug]/[tela]" />
+        <Stack.Screen name="conduzir/[slug]" />
       </Stack.Protected>
       <Stack.Protected guard={!logado} redirectTo="/">
         <Stack.Screen name="entrar" />

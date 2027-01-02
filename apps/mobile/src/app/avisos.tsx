@@ -5,5 +5,5 @@ import { useParticipacao } from '../shared/participacao/useParticipacao';
 
 export default function Avisos() {
   const router = useRouter();
-  return <TelaAvisos api={useParticipacao()} onAbrir={(slug) => router.push({ pathname: '/evento/[slug]', params: { slug } })} onVoltar={useVoltar('/perfil')} />;
+  return <TelaAvisos api={useParticipacao()} onAbrir={(slug) => router.push({ pathname: '/evento/[slug]', params: { slug } })} onEscolher={() => router.push('/escolher-avisos')} onVoltar={useVoltar('/perfil')} />;
 }
