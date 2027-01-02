@@ -1,6 +1,7 @@
 /** Contas da letra: aumentar tamanho e linha juntos e não deixar uma palavra comprida de título partir no meio. */
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import type { StyleProp, TextStyle } from 'react-native';
+import { tipos } from '../../tipos.ts';
 import type { Variante } from '../../tipos.ts';
 
 const DE_TITULO: readonly Variante[] = ['cartaz', 'manchete', 'display', 'tituloGrande'];
@@ -20,4 +21,12 @@ export function escalaQueCabe(texto: unknown, variante: Variante, estilos: Style
   const maior = Math.max(1, ...texto.split(/\s+/).map((palavra) => palavra.length));
   const ocupa = maior * LETRA * (StyleSheet.flatten(estilos)?.fontSize ?? 0) * escala * tela.fontScale;
   return escala * Math.min(1, (tela.width - MARGENS) / ocupa);
+}
+
+/** O Android corta o que passa da linha, e nos títulos de linha justa o rabinho do "ç" some. O respiro cabe a letra sem mudar o lugar de nada. */
+export function respiroDaLetra(variante: Variante, aparelho: string = Platform.OS) {
+  const { tamanho, linha } = tipos[variante];
+  if (aparelho !== 'android' || linha > tamanho * 1.2) return null;
+  const respiro = Math.ceil(tamanho * 0.14);
+  return { paddingBottom: respiro, marginBottom: -respiro };
 }

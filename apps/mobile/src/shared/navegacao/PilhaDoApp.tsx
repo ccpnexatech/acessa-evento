@@ -35,7 +35,8 @@ export function PilhaDoApp({ logado }: { readonly logado: boolean }) {
         <Stack.Screen name="denunciar/[slug]" />
         <Stack.Screen name="opiniao/[slug]" />
         <Stack.Screen name="meus-eventos" />
-        <Stack.Screen name="conduzir/[slug]" />
+        {/* Um painel por evento: abrir outro por um link não pode cair no que já estava aberto. */}
+        <Stack.Screen name="conduzir/[slug]" dangerouslySingular={(_rota, parametros) => String(parametros['slug'])} />
       </Stack.Protected>
       <Stack.Protected guard={!logado} redirectTo="/">
         <Stack.Screen name="entrar" />

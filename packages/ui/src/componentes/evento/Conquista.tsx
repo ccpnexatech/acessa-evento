@@ -5,7 +5,7 @@ import { arteDoEvento, ARTES } from '../../artes/artes.ts';
 import { contraste } from '../../cor/index.ts';
 import { BotaoRedondo } from '../acoes/BotaoRedondo.tsx';
 import { Texto } from '../base/Texto.tsx';
-import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 import { Anima } from '../movimento/Anima.tsx';
 import { CartaoQueChega } from './CartaoQueChega.tsx';
 import type { PropsDoCartao } from './CartaoQueChega.tsx';
@@ -25,6 +25,7 @@ export function Conquista({ titulo, texto, aoFechar, children, ...cartao }: Prop
   const [fundo, cor] = arte.chegada ?? [arte.canhoto, arte.sobreCanhoto];
   return (
     <View testID="conquista" className="flex-1" style={{ backgroundColor: fundo }}>
+      <BarraDeStatus sobre={fundo} />
       <Tunel claro={contraste(cor, '#ffffff') > 3} apagado={cartao.virado === true} />
       <PecasQueVoam />
       <ScrollView contentContainerStyle={[estilos.rolagem, { paddingTop: margens.top + 62 }]}>

@@ -10,12 +10,12 @@ import { arteDoEvento, ARTES } from '../../artes/artes.ts';
 import { useTema } from '../../tema/contexto.ts';
 import { LARGURA_LEITURA } from '../../tema/faixa.ts';
 import { BarraDoTopo } from '../estrutura/BarraDoTopo.tsx';
-import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 import { usePuxarDaRolagem } from '../estrutura/puxar.tsx';
 import { Anima } from '../movimento/Anima.tsx';
 import { FimDaPagina } from './FimDaPagina.tsx';
 import { NomeNoTopo } from './NomeNoTopo.tsx';
-import { ArteAmpliada } from './ArteAmpliada.tsx';
+import { CapaDaPagina } from './CapaDaPagina.tsx';
 
 interface Props {
   readonly nome: string;
@@ -44,8 +44,7 @@ export function PaginaComArte({ nome, arte, tipo, voltar, rotuloVoltar = 'Voltar
   const puxar = usePuxarDaRolagem(aoAtualizar, atualizando);
   return (
     <View style={{ flex: 1, backgroundColor: cartela.fundo }}>
-      <BarraDeStatus />
-      <Anima jeito="capa" className="absolute inset-x-0 top-0" style={{ transformOrigin: ['50%', '40%', 0] }}><ArteAmpliada titulo nome={nome} arte={arte} tipo={tipo} largura={largura} altura={painel + 82} topo={topo} /></Anima>
+      <CapaDaPagina nome={nome} arte={arte} tipo={tipo} largura={largura} altura={painel + 82} topo={topo} />
       <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={({ nativeEvent }) => setPassou(nativeEvent.contentOffset.y > painel - topo - 40)} contentContainerStyle={{ flexGrow: 1, paddingTop: painel }} {...puxar}>
         <Anima jeito="painel" style={[estilos.painel, { backgroundColor: cartela.fundo, paddingBottom: margens.bottom + (rodape ? 116 : 48) }]}>{children}</Anima>
       </ScrollView>

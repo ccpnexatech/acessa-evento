@@ -40,10 +40,10 @@ export function dias(atividades: readonly Atividade[], fuso: string): Dia[] {
   });
 }
 
-/** Dia que a agenda abre: hoje, se for dia de evento; senão, o primeiro dia. */
+/** Dia que a agenda abre: hoje ou, se hoje não tem nada, o próximo com programação; depois do fim, o primeiro dia. */
 export function diaInicial(lista: readonly Dia[], agora: Date, fuso: string): string | null {
   const hoje = diaLocal(agora.toISOString(), fuso);
-  return lista.find((dia) => dia.id === hoje)?.id ?? lista[0]?.id ?? null;
+  return lista.find((dia) => dia.id >= hoje)?.id ?? lista[0]?.id ?? null;
 }
 
 /** Duração escrita como no design: "45 min", "2 h", "1 h 30". */

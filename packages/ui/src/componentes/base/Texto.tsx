@@ -9,7 +9,7 @@ import { ESCALA_DA_LETRA } from '../../tema/resolucao.ts';
 import { estiloDeTipo } from '../../tipos.ts';
 import type { Peso, Variante } from '../../tipos.ts';
 import type { Cartela } from '../../cor/gerar.ts';
-import { aumentar, escalaQueCabe } from './tamanhoDaLetra.ts';
+import { aumentar, escalaQueCabe, respiroDaLetra } from './tamanhoDaLetra.ts';
 
 export type Tom = 'branco' | 'texto' | 'fundo' | 'suave' | 'marca' | 'forte' | 'sobreMarca' | 'sobreMarcaSuave' | 'sobreDestaque' | 'sucesso' | 'aviso' | 'erro' | 'vivo';
 
@@ -29,7 +29,7 @@ export interface PropsTexto extends TextProps {
 
 export function Texto({ variante = 'corpo', tom = 'texto', peso, centro = false, teto, style, ...props }: PropsTexto) {
   const { cartela, fontes, letra } = useTema();
-  const estilos = [estiloDeTipo(variante, fontes, peso), { color: tom === 'branco' ? '#ffffff' : cartela[PAPEL[tom]] as string }, centro && { textAlign: 'center' as const }, style];
+  const estilos = [estiloDeTipo(variante, fontes, peso), respiroDaLetra(variante), { color: tom === 'branco' ? '#ffffff' : cartela[PAPEL[tom]] as string }, centro && { textAlign: 'center' as const }, style];
   const tela = useWindowDimensions();
   const escala = escalaQueCabe(props.children, variante, estilos, Math.min(ESCALA_DA_LETRA[letra], teto ?? Infinity), tela);
   return <Text {...props} {...(teto ? { maxFontSizeMultiplier: Math.max(1, teto / escala) } : {})} style={escala === 1 ? estilos : [estilos, aumentar(estilos, escala)]} />;
