@@ -8,6 +8,7 @@ import type { AddressInfo } from 'node:net';
 import type pg from 'pg';
 import { criarBancoDeTeste } from './banco.ts';
 import type { BancoDeTeste } from './banco.ts';
+import { repositorioChamados } from '../../src/modules/chamados/adapters/postgres/repositorio.ts';
 import { Banco } from '../../src/shared/db/banco.ts';
 import { loggerSilencioso } from '../../src/shared/logger.ts';
 import { criarApp, dependenciasAcessos, dependenciasCadastros, dependenciasConducao, dependenciasConta, dependenciasCredenciamento, dependenciasFeira, dependenciasInscricao, dependenciasOrganizacao, dependenciasParticipacao } from '../../src/main/app.ts';
@@ -58,6 +59,7 @@ export async function subirApp(extras: (banco: Banco, base: Pick<Dependencias, '
     organizacao: { ...dependenciasOrganizacao(banco, conta, config, loggerSilencioso), enviarEmail },
     feira: { ...dependenciasFeira(banco, conta, config, loggerSilencioso), enviarEmail },
     participacao,
+    chamados: repositorioChamados(banco),
     conducao: dependenciasConducao(banco, participacao),
     ...extras(banco, { conta }),
   });

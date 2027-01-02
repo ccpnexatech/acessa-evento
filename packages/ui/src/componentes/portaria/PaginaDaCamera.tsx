@@ -20,15 +20,16 @@ interface Props {
   readonly onOnde: () => void;
   readonly onProcurar: () => void;
   readonly onFechar: () => void;
+  /** Embaixo da busca: a troca entre a câmera e os chamados. */
+  readonly navegacao?: ReactNode;
 }
 
-export function PaginaDaCamera({ camera, onde, detalhe, aviso, luz, onLuz, onOnde, onProcurar, onFechar }: Props) {
+export function PaginaDaCamera({ camera, onde, detalhe, aviso, luz, onLuz, onOnde, onProcurar, onFechar, navegacao }: Props) {
   const { cartela } = useTema();
   const margens = useMargensSeguras();
   return (
     <View style={estilos.pagina}>
-      <View style={StyleSheet.absoluteFill}>{camera}</View>
-      <Mira />
+      <View style={StyleSheet.absoluteFill}>{camera}</View><Mira />
       <View style={[estilos.topo, { top: margens.top + 4, left: margens.left + 20, right: margens.right + 20 }]}>
         <BotaoRedondo icone="fechar" rotulo="Fechar" onPress={onFechar} />
         <View style={estilos.meio}>
@@ -40,7 +41,7 @@ export function PaginaDaCamera({ camera, onde, detalhe, aviso, luz, onLuz, onOnd
         </View>
         <BotaoRedondo icone="raio" rotulo={luz ? 'Apagar a luz' : 'Acender a luz'} onPress={onLuz} />
       </View>
-      <View style={[estilos.fim, { bottom: margens.bottom + 32 }]}><BotaoDaBusca onPress={onProcurar} /></View>
+      <View style={[estilos.fim, { bottom: margens.bottom + (navegacao ? 12 : 32) }]}><BotaoDaBusca onPress={onProcurar} />{navegacao}</View>
     </View>
   );
 }
@@ -51,5 +52,5 @@ const estilos = StyleSheet.create({
   meio: { flex: 1, gap: 8 },
   onde: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 24 },
   aviso: { borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
-  fim: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
+  fim: { position: 'absolute', left: 20, right: 20, alignItems: 'center', gap: 22 },
 });

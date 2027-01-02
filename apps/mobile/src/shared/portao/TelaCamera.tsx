@@ -18,9 +18,10 @@ interface Props {
   readonly onVoltar: () => void;
   /** A busca pelo nome, que aparece na folha. */
   readonly busca: ReactNode;
+  readonly navegacao?: ReactNode;
 }
 
-export function TelaCamera({ Leitor, onde, entraram, fila, onLer, onOnde, onVoltar, busca }: Props) {
+export function TelaCamera({ Leitor, onde, entraram, fila, onLer, onOnde, onVoltar, busca, navegacao }: Props) {
   const [lido, setLido] = useState(false);
   const [luz, setLuz] = useState(false);
   const [buscando, setBuscando] = useState(false);
@@ -33,7 +34,7 @@ export function TelaCamera({ Leitor, onde, entraram, fila, onLer, onOnde, onVolt
   return (
     <View className="flex-1">
       <PaginaDaCamera camera={<Leitor onLer={lerUmaVez} luz={luz} />} onde={onde} detalhe={jaEntraram(entraram)} aviso={filaPendente(fila.naFila, fila.conexao) ? textoDaFila(fila.naFila, fila.conexao) : null}
-        luz={luz} onLuz={() => setLuz(!luz)} onOnde={onOnde} onProcurar={() => setBuscando(true)} onFechar={onVoltar} />
+        luz={luz} onLuz={() => setLuz(!luz)} onOnde={onOnde} onProcurar={() => setBuscando(true)} onFechar={onVoltar} navegacao={navegacao} />
       {buscando ? <FolhaQueSobe titulo="Procurar pelo nome" onFechar={() => setBuscando(false)}>{busca}</FolhaQueSobe> : null}
     </View>
   );

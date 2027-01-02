@@ -7,6 +7,12 @@ export function ingressoDaVez(ingressos: readonly Ingresso[], hoje: string): Ing
     .sort((um, outro) => um.evento.inicio.localeCompare(outro.evento.inicio))[0];
 }
 
+/** O evento que acontece hoje; com mais de um, aquele em que a pessoa já entrou. */
+export function ingressoDeHoje(ingressos: readonly Ingresso[], hoje: string): Ingresso | undefined {
+  const deHoje = ingressos.filter(({ evento }) => evento.inicio <= hoje && evento.fim >= hoje && evento.situacao !== 'cancelado');
+  return deHoje.find((ingresso) => ingresso.checkin) ?? ingressoDaVez(deHoje, hoje);
+}
+
 /** Primeiro o que está por vir, do mais próximo ao mais distante; depois o que passou ou foi cancelado, do mais recente ao mais antigo. */
 export function emOrdemDeUso(ingressos: readonly Ingresso[], hoje: string): readonly Ingresso[] {
   const vale = ({ evento }: Ingresso) => evento.fim >= hoje && evento.situacao !== 'cancelado';

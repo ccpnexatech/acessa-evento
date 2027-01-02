@@ -69,6 +69,9 @@ export * from './componentes/portaria/index.ts';
 // montagem/
 export * from './componentes/montagem/index.ts';
 
+// conversa/
+export * from './componentes/conversa/index.ts';
+
 // movimento/ e guia/
 export * from './componentes/movimento/index.ts';
 export * from './componentes/guia/index.ts';
