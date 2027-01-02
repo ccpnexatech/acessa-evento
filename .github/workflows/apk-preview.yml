@@ -114,14 +114,10 @@ jobs:
           if-no-files-found: error
 
   abrir:
-    name: abre no emulador (${{ matrix.caso }})
+    name: abre no emulador
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        caso: [novo, v2.0.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,13 +128,8 @@ jobs:
           name: apk-preview
           path: saida
 
-      - name: Escolhe o APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CASO: ${{ matrix.caso }}
-        run: |
-          if [ "$CASO" != novo ]; then rm -rf saida && mkdir saida && gh release download "$CASO" -p '*.apk' -D saida; fi
-          mv saida/*.apk app.apk
+      - name: O mesmo arquivo que vai para download
+        run: mv saida/*.apk app.apk
 
       - name: Liga o KVM (emulador acelerado)
         run: |

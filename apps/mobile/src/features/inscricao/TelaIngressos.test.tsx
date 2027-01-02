@@ -30,7 +30,7 @@ describe('TelaIngressos', () => {
     const aumentar = jest.fn(() => restaurar);
     await montar(apiFalsa().api, cofreEmMemoria(), jest.fn(), aumentar);
     await fireEvent.press(await tela.findByRole('button', { name: BILHETE }));
-    expect(tela.getByRole('image', { name: /QR do ingresso de Caio Ponte/ })).toBeTruthy();
+    expect(await tela.findByRole('image', { name: /QR do ingresso de Caio Ponte/ })).toBeTruthy();
     expect(tela.getByText('Caio Ponte')).toBeTruthy();
     expect(tela.getByText('Funciona sem internet')).toBeTruthy();
     expect(aumentar).toHaveBeenCalledTimes(1);

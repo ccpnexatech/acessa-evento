@@ -24,7 +24,7 @@ export function FluxoAjuda({ api, evento, interesses, ...ajuda }: Props) {
   const [conversando, setConversando] = useState(false);
   const [chamando, setChamando] = useState(false);
   const chamar = async (lugar: string) => { if (await chamado.chamar(lugar, interesses?.recursos ?? [])) { setChamando(false); setConversando(false); } };
-  if (chamado.chamado?.lugar) return <AlguemVem chamado={chamado.chamado} onEncerrar={() => void chamado.encerrar()} />;
+  if (chamado.chamado?.lugar) return <AlguemVem chamado={chamado.chamado} onVoltar={ajuda.onVoltar} onEncerrar={() => void chamado.encerrar()} />;
   return (
     <ComFolha folha={chamando ? <FolhaOndeEstou lugares={chamado.lugares} ajudas={nomesDasAjudas(interesses)} enviando={chamado.enviando} erro={chamado.erro} onChamar={(lugar) => void chamar(lugar)} onFechar={() => setChamando(false)} /> : null}>
       {conversando && evento

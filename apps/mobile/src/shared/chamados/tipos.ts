@@ -23,9 +23,14 @@ export interface ChamadoDaEquipe {
 export const SEM_CHAMADO: SituacaoDoChamado = { lugares: [], chamado: null, mensagens: [] };
 export const OUTRO_LUGAR = 'Outro lugar';
 
-/** "na Sala 2", "no Portão B", "em Térreo"; em outro lugar, "onde você está". */
-export function emQueLugar(lugar: string, outro = 'onde você está'): string {
-  if (lugar === OUTRO_LUGAR) return outro;
+const DE_NA = ['sala', 'entrada', 'portaria', 'área', 'tenda', 'quadra', 'praça', 'recepção', 'bilheteria', 'biblioteca', 'arena', 'saída'];
+const DE_NO = ['portão', 'auditório', 'salão', 'palco', 'hall', 'pátio', 'ginásio', 'laboratório', 'estande', 'espaço', 'balcão', 'teatro', 'jardim', 'banheiro'];
+
+/** "na" ou "no" antes do nome do lugar; nulo quando a pessoa escreveu do jeito dela ("perto da fonte"). */
+export function naOuNo(lugar: string): 'na' | 'no' | null {
   const [primeira = ''] = lugar.toLocaleLowerCase('pt-BR').split(' ');
-  return `${/a$/.test(primeira) ? 'na' : /(o|ão|ório|hall)$/.test(primeira) ? 'no' : 'em'} ${lugar}`;
+  return DE_NA.includes(primeira) ? 'na' : DE_NO.includes(primeira) ? 'no' : null;
 }
+
+/** "na Sala 2", "no Portão B"; em outro lugar, "onde você está". */
+export const emQueLugar = (lugar: string): string => (naOuNo(lugar) ? `${naOuNo(lugar)} ${lugar}` : 'onde você está');
