@@ -13,7 +13,7 @@ import { lerPessoas, lerProgramacao } from './leitura';
 import { LISTAS_VAZIAS } from './modelo';
 import type { Atividade, Listas, Palestrante, Sala, TipoDeIngresso } from './modelo';
 import { trocasEntre } from './mudancas';
-import { dinheiroDo, fraseDoNumero, ritmoDaSemana } from './numeros';
+import { depoisDoEvento, dinheiroDo, fraseDoNumero, ritmoDaSemana, semComentario } from './numeros';
 import { blocosDoDia, doDia, noRelogio, nomesEmLista } from './programa';
 import type { NoRelogio } from './programa';
 import { partesDaPrevia } from './previa';
@@ -118,6 +118,8 @@ it('os números viram frases, sem prometer lotação distante', () => {
   expect(ritmoDaSemana(semana, 312, 352, HOJE)).toBe('No ritmo desta semana, lota na quinta.');
   expect(ritmoDaSemana(semana, 312, 5000, HOJE)).toBe('Nesta semana chegaram 70 pessoas.');
   expect([ritmoDaSemana(semana, 10, 10, HOJE), ritmoDaSemana(semana, 0, 10, HOJE)]).toEqual(['Todos os lugares têm dono.', 'Mande o endereço para as primeiras pessoas.']);
+  expect([semComentario([{ nota: 4, texto: null }, { nota: 5, texto: null }, { nota: 5, texto: 'Ótimo' }]), semComentario([{ nota: 5, texto: 'Ótimo' }])]).toEqual(['Mais 2 pessoas deram nota sem comentar: 4,5 de 5, em média.', null]);
+  expect([1, 612].map(depoisDoEvento)).toEqual(['pessoa pegou ingresso', 'pessoas pegaram ingresso']);
   expect([fraseDoNumero(312, 400), fraseDoNumero(1, SEM_LIMITE), fraseDoNumero(0, 10)]).toEqual(['pessoas vão. Cabem mais 88', 'pessoa vai.', 'pessoas, por enquanto']);
   expect(dinheiroDo(tipos)).toEqual({ total: 'R$\u00a0660', detalhe: '10 inteira e 2 meia-entrada' });
   expect([contasDoEvento(tipos, false).paga, contasDoEvento(tipos, true).recebe]).toEqual(['R$\u00a066', 'R$\u00a054']);

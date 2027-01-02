@@ -22,7 +22,7 @@ export function PaginaColorida({ cor, voltar, rotuloVoltar = 'Voltar', topo, rod
   const margens = useMargensSeguras();
   return (
     <View style={[estilos.pagina, { backgroundColor: cartela.fundo }]}>
-      <BarraDeStatus />
+      <BarraDeStatus sobre={cor} />
       <View style={[estilos.cor, { backgroundColor: cor }]} />
       <ScrollView testID="tela-rolagem" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.rolagem}>
         <View style={{ backgroundColor: cor, paddingTop: margens.top + 62 }}>{topo}</View>

@@ -42,7 +42,7 @@ async function aVista(filtros: Detox.NativeMatcher[]): Promise<Achado | null> {
   return null;
 }
 
-async function rolar(direcao: 'down' | 'up', passo = 450): Promise<boolean> {
+export async function rolar(direcao: 'down' | 'up', passo = 450): Promise<boolean> {
   const tela = await aVista([by.id('tela-rolagem')]);
   if (!tela) return false;
   try {
@@ -102,7 +102,7 @@ export async function escrever(rotulo: string, texto: string): Promise<void> {
 /** Abre uma tela pelo endereço, como quem toca num link. */
 export async function abrir(caminho: string): Promise<void> { await device.openURL({ url: `acessaevento://${caminho}` }); }
 export async function irParaAba(nome: Parameters<typeof aba>[0]): Promise<void> {
-  for (let volta = 0; volta < 6 && !(await aVista([by.id(`aba-${nome}`)])); volta += 1) await device.pressBack();
+  for (let volta = 0; volta < 20 && !(await aVista([by.id(`aba-${nome}`)])); volta += 1) await device.pressBack();
   await aba(nome).tap();
 }
 export const permitirCamera = (): void => { adb('shell', 'pm', 'grant', PACOTE, 'android.permission.CAMERA'); };
@@ -175,7 +175,7 @@ export async function entrar(email: string, nomeNovo?: string): Promise<void> {
 export async function sair(): Promise<void> {
   await irParaAba('perfil');
   await tocar('Sair da conta');
-  await ver('Cancelar');
+  await ver('Ficar');
   await confirmar('Sair');
   await ver('Usar meu e-mail');
 }

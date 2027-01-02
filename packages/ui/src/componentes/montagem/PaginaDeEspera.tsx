@@ -5,7 +5,7 @@ import { Botao } from '../acoes/Botao.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { BarraDoTopo } from '../estrutura/BarraDoTopo.tsx';
 import { Bloco } from '../estrutura/Bloco.tsx';
-import { useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
 import { Anima } from '../movimento/Anima.tsx';
 import { PassoDaEspera } from './PassoDaEspera.tsx';
 import type { Passo } from './PassoDaEspera.tsx';
@@ -33,6 +33,7 @@ export function PaginaDeEspera({ arte, tipo, titulo, texto, passos, botao, aoSeg
   const { fundo, texto: cor, imagem } = ARTES[arteDoEvento(arte, tipo)];
   return (
     <View style={{ flex: 1, backgroundColor: fundo }}>
+      <BarraDeStatus sobre={fundo} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[estilos.rolagem, { paddingBottom: Math.max(margens.bottom, 12) + 8 }]}>
         {soTexto ? <View style={{ height: margens.top + 104 }} /> : <Image source={imagem} resizeMode="cover" accessible={false} style={{ width: largura * ARTE_INTEIRA, height: largura / 1.5, marginTop: margens.top }} />}
         <Anima jeito="entra" style={estilos.texto}>

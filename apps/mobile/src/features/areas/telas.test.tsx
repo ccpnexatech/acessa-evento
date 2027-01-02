@@ -69,7 +69,7 @@ describe('Minhas áreas', () => {
   it('quem não tem nada vê a explicação; falha de rede oferece tentar de novo', async () => {
     const vazia = apiFalsaAreas({ inicio: async () => ({ eventos: [], convites: [] }), participacoes: async () => [], credenciais: async () => [] });
     const tela = await montar(<TelaAreas api={vazia.api} {...acoes()} />);
-    await screen.findByText(/ainda não faz parte da equipe de nenhum evento/);
+    await screen.findByText(/Nenhuma equipe ainda/);
     await tela.unmount();
     let falhar = true;
     const instavel = apiFalsaAreas({ inicio: async () => { if (falhar) throw new ErroApi(0, 'sem_conexao', 'Não foi possível falar com o servidor.'); return INICIO; } });

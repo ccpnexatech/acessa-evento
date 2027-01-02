@@ -3,7 +3,7 @@ import { rede } from '../apoio';
 import { abrir, acao, entrar, escrever, existe, naoVer, pausa, permitirCamera, marcar, tocar, ver } from './apoio';
 
 const CORRIDA = 'corrida-da-serra-2027';
-const NOMES = ['ana', 'silva', 'bruno', 'lima', 'carlos', 'costa', 'daniela', 'rocha', 'elisa', 'melo', 'felipe', 'maia', 'gabriela', 'dias', 'hugo', 'gomes', 'ivan', 'torres', 'jose', 'viana', 'karine', 'pinheiro', 'leandro', 'ramos', 'marcos', 'sousa', 'natalia', 'barros', 'paulo', 'freitas', 'renata', 'alencar', 'samuel', 'brito', 'tiago', 'cruz', 'vicente', 'leite', 'wesley', 'moura'];
+const NOMES = ['santos', 'oliveira', 'carvalho', 'almeida', 'pereira', 'alves', 'ribeiro', 'nunes', 'barbosa', 'macedo', 'maria', 'araujo', 'moreira', 'teixeira', 'fernandes', 'ana', 'silva', 'bruno', 'lima', 'carlos', 'costa', 'daniela', 'rocha', 'elisa', 'melo', 'felipe', 'maia', 'gabriela', 'dias', 'hugo', 'gomes', 'ivan', 'torres', 'jose', 'viana', 'karine', 'pinheiro', 'leandro', 'ramos', 'marcos', 'sousa', 'natalia', 'barros', 'paulo', 'freitas', 'renata', 'alencar', 'samuel', 'brito', 'tiago', 'cruz', 'vicente', 'leite', 'wesley', 'moura'];
 
 export async function comecar(): Promise<void> {
   if (!(await acao('entrar', () => entrar('portaria@exemplo.invalid')))) await acao('entrar de novo', () => entrar('portaria@exemplo.invalid'));
@@ -51,6 +51,11 @@ export async function dia(volta: number): Promise<void> {
     await abrir(`leitor/${CORRIDA}`); if (await existe('Próximo')) await tocar('Próximo'); if (await existe('Em que ponto este celular está?')) { await marcar(/^Entrada lateral.*/); await tocar('Abrir a câmera'); } await tocar('Procurar pelo nome'); await escrever('Nome da pessoa', NOMES[(volta * 5) % NOMES.length] ?? 'lima');
     await marcar(/^[^,]+, (Participante|Congressista|Entrada).*/); await marcar('Conferi um documento com foto'); await tocar('Liberar à mão'); await tocar('Próximo');
   });
-  await acao('painel do organizador fechado', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); await naoVer('Avisar quem vai'); });
-  await acao('trocar a capa é negado', async () => { await abrir(`capa/${CORRIDA}`); await ver('Só a administração do evento troca a foto.'); if (await existe('Salvar a foto')) throw new Error('portaria pôde trocar a foto'); });
+  await acao('responder quem chamou', async () => {
+    await abrir('leitor/ceramica-para-todas-as-maos'); if (await existe('Em que ponto este celular está?')) { await marcar(/^Entrada principal.*/); await tocar('Abrir a câmera'); }
+    await tocar(/^Chamados.*/); await ver(/^(Responder|Eu vou|Ninguém esperando)$/); if (await existe('Responder')) { await tocar('Responder'); await escrever('Mensagem', 'No balcão da entrada.'); await tocar('Mandar'); await tocar('Voltar'); }
+    await ver('Chamados');
+  });
+  await acao('painel do organizador fechado', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); await naoVer('Ver os números'); });
+  await acao('trocar a capa é negado', async () => { await abrir(`capa/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); await naoVer('Usar esta foto'); });
 }

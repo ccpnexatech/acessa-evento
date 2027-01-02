@@ -3,10 +3,11 @@ import { semAcento } from '../../shared/texto';
 import type { Pacote, Participante } from './modelo';
 
 /** Busca por nome, sem acento, a partir de 2 letras; no máximo 30 resultados. */
-export function buscarPorNome(pacote: Pacote, termo: string): Participante[] {
+export function buscarPorNome(pacote: Pacote, termo: string, jaEntrou: (ingressoId: string) => boolean = () => false): Participante[] {
   const procurado = semAcento(termo.trim());
   if (procurado.length < 2) return [];
-  return pacote.participantes.filter((participante) => semAcento(participante.nome).includes(procurado)).slice(0, 30);
+  const achados = pacote.participantes.filter((participante) => semAcento(participante.nome).includes(procurado));
+  return [...achados.filter(({ ingressoId }) => !jaEntrou(ingressoId)), ...achados.filter(({ ingressoId }) => jaEntrou(ingressoId))].slice(0, 30);
 }
 
 export interface EntradaRecente {

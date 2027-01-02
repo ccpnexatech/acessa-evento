@@ -7,7 +7,7 @@ import { LinhaDeInformacao } from '../../shared/evento/LinhaDeInformacao';
 import type { ApiConducao } from './api';
 import { FolhaDeMudar } from './FolhaDeMudar';
 import type { EventoCuidado } from './modelo';
-import { ACOES, consequencias, MOTIVOS, periodosSugeridos, pessoasEscritas } from './mudanca';
+import { ACOES, consequencias, MOTIVOS, depoisDeMudar, periodosSugeridos } from './mudanca';
 import type { Acao } from './mudanca';
 
 interface Props {
@@ -30,7 +30,7 @@ export function TelaMudar({ evento, api, onMudou, onMeusEventos, onVoltar, hoje 
   const total = evento.confirmados ?? 0;
   const adiando = acao === 'adiar';
   if (feito) {
-    return <PaginaDeEspera soTexto arte={evento.arte} tipo={evento.tipo} titulo={adiando ? `Agora é em ${periodo?.nome}` : 'Evento cancelado'} texto={`${pessoasEscritas(total)} ${total === 1 ? 'foi avisada' : 'foram avisadas'}. ${adiando ? 'Os ingressos já valem para o novo dia.' : 'Os ingressos não valem mais.'}`} passos={[]} botao="Meus eventos" aoSeguir={onMeusEventos} />;
+    return <PaginaDeEspera soTexto arte={evento.arte} tipo={evento.tipo} titulo={adiando ? `Agora é em ${periodo?.nome}` : 'Evento cancelado'} texto={depoisDeMudar(acao, total)} passos={[]} botao="Meus eventos" aoSeguir={onMeusEventos} />;
   }
   const fechar = (mudou: boolean) => { setConfirmando(false); if (mudou) { setFeito(true); onMudou(); } };
   return (

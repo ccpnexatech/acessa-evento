@@ -5,14 +5,16 @@ import { arteDoEvento, ARTES, Botao, Carregando, DiasNaCor, EstadoTela, NumeroGi
 import { diaDaSemana } from '../../shared/evento/datas';
 import { useCarga } from '../../shared/hooks/useCarga';
 import { DetalhesDosNumeros } from './DetalhesDosNumeros';
-import { comLimite, fraseDoNumero, pessoasAte, ritmoDaSemana } from './numeros';
+import { comLimite, depoisDoEvento, fraseDoNumero, pessoasAte, ritmoDaSemana } from './numeros';
 import { useMontagem } from './ProvedorDaMontagem';
 
 const LARGURA_MAXIMA = 560;
 
 export function TelaNumeros({ onChamar, onVoltar }: { readonly onChamar: () => void; readonly onVoltar: () => void }) {
-  const { evento: { slug, arte, tipo, confirmados = 0, vagas = 0 }, api, hoje } = useMontagem();
+  const { evento: { slug, arte, tipo, confirmados = 0, vagas = 0, fim, semDia }, api, hoje } = useMontagem();
   const { dados: semana, erro, recarregar } = useCarga(() => api.semana(slug), [api, slug]);
+  // Depois do último dia não há ritmo nem convite: fica quanta gente pegou ingresso, o dinheiro e as opiniões.
+  const jaFoi = !semDia && fim < hoje;
   const largura = Math.min(useWindowDimensions().width, LARGURA_MAXIMA);
   const [escolhido, setEscolhido] = useState<string | null>(null);
   const cores = ARTES[arteDoEvento(arte, tipo)];
@@ -25,15 +27,15 @@ export function TelaNumeros({ onChamar, onVoltar }: { readonly onChamar: () => v
   });
   const topo = (
     <View>
-      <NumeroGigante numero={total} frase={fraseDoNumero(total, vagas, passado)} cor={cores.texto} />
+      <NumeroGigante numero={total} frase={jaFoi ? depoisDoEvento(total) : fraseDoNumero(total, vagas, passado)} cor={cores.texto} />
       <View className="mt-6"><Plateia confirmados={total} vagas={comLimite(vagas)} largura={largura} arte={arte} tipo={tipo} /></View>
-      <DiasNaCor dias={dias} escolhido={escolhido ?? ultimo} arte={arte} tipo={tipo} aoEscolher={setEscolhido} />
+      {jaFoi ? null : <DiasNaCor dias={dias} escolhido={escolhido ?? ultimo} arte={arte} tipo={tipo} aoEscolher={setEscolhido} />}
     </View>
   );
   return (
     <PaginaColorida cor={cores.fundo} voltar={onVoltar} topo={topo}>
-      {semana ? <View className="px-1"><Texto variante="chamada">{ritmoDaSemana(semana, confirmados, vagas, hoje)}</Texto></View> : null}
-      <Botao rotulo={comLimite(vagas) && confirmados >= vagas ? 'Mandar o endereço' : 'Chamar mais gente'} onPress={onChamar} />
+      {semana && !jaFoi ? <View className="px-1"><Texto variante="chamada">{ritmoDaSemana(semana, confirmados, vagas, hoje)}</Texto></View> : null}
+      {jaFoi ? null : <Botao rotulo={comLimite(vagas) && confirmados >= vagas ? 'Mandar o endereço' : 'Chamar mais gente'} onPress={onChamar} />}
       {!semana && !erro ? <Carregando rotulo="Carregando a semana" /> : null}
       {erro ? <EstadoTela tipo="erro" titulo="Não deu para carregar" texto={erro} rotuloAcao="Tentar de novo" onAcao={recarregar} /> : null}
       {semana && confirmados ? <DetalhesDosNumeros semana={semana} /> : null}

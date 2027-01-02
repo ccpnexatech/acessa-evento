@@ -33,7 +33,7 @@ export function PaginaComFolha({ cena, fundo, folha, titulo, texto, voltar, rotu
   const { rolagem, topo } = useTopoDaFolha(folha);
   return (
     <AcimaDoTeclado fundo={FUNDOS[fundo]}>
-      <BarraDeStatus />
+      <BarraDeStatus sobre={FUNDOS[fundo]} />
       <View style={estilos.cena}>{cena}</View>
       <ScrollView ref={rolagem} testID="tela-rolagem" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: topo }}>
         <Anima jeito="levanta" style={[estilos.folha, { backgroundColor: cartela.fundo, paddingBottom: Math.max(margens.bottom, 16) + 10 }]}>

@@ -33,6 +33,8 @@ describe('dias e horários no fuso do evento', () => {
     const calculadas = dias(lista, FUSO);
     expect(diaInicial(calculadas, new Date('2026-07-03T15:00:00Z'), FUSO)).toBe('2026-07-03');
     expect(diaInicial(calculadas, new Date('2026-06-20T15:00:00Z'), FUSO)).toBe('2026-07-01');
+    expect(diaInicial(calculadas.filter((dia) => dia.id !== '2026-07-02'), new Date('2026-07-02T15:00:00Z'), FUSO)).toBe('2026-07-03');
+    expect(diaInicial(calculadas, new Date('2026-08-20T15:00:00Z'), FUSO)).toBe('2026-07-01');
     expect(diaInicial([], new Date(), FUSO)).toBeNull();
   });
 });

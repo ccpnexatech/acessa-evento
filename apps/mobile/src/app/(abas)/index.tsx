@@ -11,9 +11,9 @@ import { hojeEmFortaleza } from '../../shared/evento/bilhete';
 /** Hoje: o evento da vez em três momentos (ADR 0058). "Agora" vem da agenda; a rota junta as duas features. */
 export default function Hoje() {
   const router = useRouter();
-  const { ingressos, offline } = useIngressos();
+  const { ingressos, carregando, offline } = useIngressos();
   const ingresso = ingressoDaVez(ingressos, hojeEmFortaleza());
   const acao = <>{offline ? <SemInternet onPress={() => router.push('/ajuda')} /> : null}<BotaoRedondo icone="ajuda" rotulo="Ajuda" onPress={() => router.push('/ajuda')} /></>;
-  if (!ingresso) return <TelaHojeVazia acao={acao} onVerEventos={() => router.navigate('/explorar')} />;
+  if (!ingresso) return <TelaHojeVazia carregando={carregando} acao={acao} onVerEventos={() => router.navigate('/explorar')} />;
   return <TelaDoDia key={ingresso.id} ingresso={ingresso} acao={acao} agora={<PainelAgora onVerMais={() => router.push('/programacao')} />} />;
 }

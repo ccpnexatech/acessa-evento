@@ -14,7 +14,8 @@ As telas de quem organiza tinham sido adaptadas das antigas. Expositores, lotes,
 2. **Cada peça do quadro existe no servidor.** O evento guarda quais peças usa (`pecas`) e só os ajustes que mudaram em relação ao que já vem pronto (`ajustes`, como `cupom.1=sim`). Patrocinadores, percursos e kit continuam nas tabelas próprias, a equipe usa convites reais, e o resto fica em `item_da_peca`.
 3. **Uma feature nova, `montagem`.** Um provedor busca o evento uma vez e serve todas as telas de dentro; a tela muda na hora e volta atrás se a API recusar. `organizar` e a `conducao` antiga foram apagadas; `conducao` agora é só o que se cuida depois de aberto.
 4. **Os movimentos são os do protótipo.** `packages/ui/src/componentes/movimento` tem cada movimento com a mesma duração e a mesma curva. Mudar um movimento começa no quadro. Com "reduzir movimento" ligado, tudo aparece parado e no lugar.
-5. **Mudança com gente inscrita avisa.** O app mostra como era e como fica, e só muda depois de a pessoa confirmar o aviso. Um aviso pode ir para todos, só para quem entrou ou só para quem ainda não chegou.
+5. **Nada do desenho antigo fica no app.** As gravuras do [ADR 0031](0031-xilos-no-app-como-mascara-png.md) saíram das telas que ainda as usavam; no lugar, o mesmo estado vazio do resto do app.
+6. **Mudança com gente inscrita avisa.** O app mostra como era e como fica, e só muda depois de a pessoa confirmar o aviso. Um aviso pode ir para todos, só para quem entrou ou só para quem ainda não chegou.
 
 ## O que guarda a escolha, mas ainda não age
 

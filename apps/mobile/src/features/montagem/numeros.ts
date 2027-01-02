@@ -26,6 +26,16 @@ export function fraseDoNumero(total: number, vagas: number, escolhido?: { readon
   return `${total === 1 ? 'pessoa vai.' : 'pessoas vão.'}${cabem}`;
 }
 
+/** Quem deu nota sem escrever: quantas pessoas e a nota do meio. */
+export function semComentario(opinioes: Semana['opinioes']): string | null {
+  const caladas = opinioes.filter(({ texto }) => !texto);
+  if (!caladas.length) return null;
+  const media = caladas.reduce((soma, { nota }) => soma + nota, 0) / caladas.length;
+  return `${caladas.length === 1 ? 'Mais 1 pessoa deu nota' : `Mais ${caladas.length} pessoas deram nota`} sem comentar: ${media.toFixed(1).replace('.', ',')} de 5${caladas.length === 1 ? '' : ', em média'}.`;
+}
+
+export const depoisDoEvento = (total: number): string => (total === 1 ? 'pessoa pegou ingresso' : 'pessoas pegaram ingresso');
+
 /** O que a semana diz: se lota e quando, ou só quantas pessoas chegaram. */
 export function ritmoDaSemana({ dias }: Semana, total: number, vagas: number, hoje: string): string {
   const novos = dias.reduce((soma, dia) => soma + dia.novos, 0);

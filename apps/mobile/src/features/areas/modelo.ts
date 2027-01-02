@@ -51,15 +51,18 @@ export const tituloDoConvite = (convite: Convite): string =>
 export interface Areas { readonly inicio: Inicio; readonly participacoes: readonly Participacao[]; readonly credenciais: readonly MinhaCredencial[] }
 
 /** Ninguém convidou, nenhuma equipe, nenhum espaço e nenhuma credencial. */
+/** O QR de quem só vai ao evento também é uma credencial, mas não faz da pessoa alguém da equipe. */
+export const credenciaisDeTrabalho = (credenciais: readonly MinhaCredencial[]): MinhaCredencial[] => credenciais.filter(({ categoria }) => categoria !== 'congressista');
+
 export const semAreas = (areas: Areas): boolean =>
-  areas.inicio.eventos.length === 0 && areas.inicio.convites.length === 0 && areas.participacoes.length === 0 && areas.credenciais.length === 0;
+  areas.inicio.eventos.length === 0 && areas.inicio.convites.length === 0 && areas.participacoes.length === 0 && credenciaisDeTrabalho(areas.credenciais).length === 0;
 
 export const contagemDeCredenciais = (total: number): string => (total === 1 ? 'Você tem 1 credencial.' : `Você tem ${total} credenciais.`);
 
 /** Quem só cuida da portaria de um evento vai direto para ela, sem passar pela lista. */
 export function portariaDireta({ inicio, participacoes, credenciais }: Areas): string | null {
   const [evento, ...outros] = inicio.eventos;
-  const sobra = outros.length + inicio.convites.length + participacoes.length + credenciais.length;
+  const sobra = outros.length + inicio.convites.length + participacoes.length + credenciaisDeTrabalho(credenciais).length;
   return evento && !sobra && evento.papeis.every((papel) => papel === 'credenciamento') ? evento.slug : null;
 }
 

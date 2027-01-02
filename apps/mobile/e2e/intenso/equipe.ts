@@ -43,8 +43,8 @@ export async function dia(volta: number): Promise<void> {
     for (const caminho of ['/ingressos', '/conta/exportacao', '/avisos', `${evento}/pessoas`, `/credenciamento/${CORRIDA}/pacote`]) await esperarRecusa('GET', caminho);
     await esperarRecusa('GET', '/ingressos', 'sessao-inventada');
   });
-  await acao('painel do organizador fechado', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); await naoVer('Avisar quem vai'); });
-  await acao('trocar a capa é negado', async () => { await abrir(`capa/${CORRIDA}`); await ver('Só a administração do evento troca a foto.'); });
+  await acao('painel do organizador fechado', async () => { await abrir(`conduzir/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); await naoVer('Ver os números'); });
+  await acao('trocar a capa é negado', async () => { await abrir(`capa/${CORRIDA}`); await ver('Só a administração do evento abre esta parte'); });
   await acao('leitor da portaria fechado', async () => { await abrir(`leitor/${CORRIDA}`); await ver('Baixar a lista'); await naoVer('Procurar pelo nome'); });
   await acao('meus eventos vazio', async () => { await abrir('meus-eventos'); await ver('Você ainda não criou eventos'); await tocar('Voltar'); });
   await acao('folhear a vitrine', async () => { await irParaAba('eventos'); await aoTopo(); await tocar('Cultura'); await ver(/^Sarau.*/); await aoTopo(); await tocar('Todos'); });

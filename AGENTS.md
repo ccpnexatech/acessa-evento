@@ -58,7 +58,7 @@ O que já está em `shared` (procure aqui antes de escrever):
 | `shared/participacao` | salvar, desistir, opinar e avisos do participante, e para onde o dinheiro volta |
 | `shared/chamados` | chamar a equipe e conversar com ela no dia do evento (ADR 0061): API, tipos e `emQueLugar` |
 | `shared/navegacao` | as abas do app, o rodapé flutuante ligado às rotas (ADR 0049) e `PilhaDoApp` (as rotas e quem pode abrir cada uma) |
-| `shared/qr`, `shared/xilo`, `shared/hooks` | desenho do QR, gravuras, `useCarga`, `useAdiado`, `useDeTempoEmTempo` (repete enquanto a tela está aberta), `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
+| `shared/qr`, `shared/hooks` | desenho do QR, `useCarga`, `useAdiado`, `useDeTempoEmTempo` (repete enquanto a tela está aberta), `usePuxar` (puxar para atualizar), `useEnvio` (enviando e erro de um envio), `useEscolhaGuardada` (escolha guardada no cofre), `useTentarDeNovo` (de novo ao voltar ao app e a cada 30 s sem rede), `useDestinoGuardado`, `useAnunciarAoMudar` |
 
 ## Um papel por arquivo, e o nome diz o papel
 
@@ -120,5 +120,5 @@ Se um teste falhar, rode de novo só o que falhou enquanto corrige. Não desligu
 ## O que a IA não faz neste projeto
 
 - O assistente do app é um grafo de decisão revisado pela organização, **sem IA** ([ADR 0008](docs/adr/0008-assistente-guiado-por-grafo-de-decisao-sem-ia.md)). Não troque por chamada a modelo de linguagem.
-- As gravuras são arte generativa em código, sem IA geradora de imagem (`packages/xilos/README.md`).
+- As gravuras antigas saíram do app (ADR 0060). O pacote ficou guardado: elas são arte generativa em código, sem IA geradora de imagem (`packages/xilos/README.md`).
 - Não gere dado pessoal real em fixture ou semente.

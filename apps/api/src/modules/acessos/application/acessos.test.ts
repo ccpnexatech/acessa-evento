@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AcessosServico } from './acessos.ts';
+import { haQuanto } from './hoje.ts';
 import type { RepositorioAcessos } from './acessos.ts';
 import type { Leitura } from '../domain/acessos.ts';
 import { assinadorEd25519, novaChavePrivada, verificadorEd25519 } from '../../../shared/qr/ed25519.ts';
@@ -139,6 +140,10 @@ test('avisos do evento para quem pergunta; evento que a pessoa não vê não exi
   const { s } = montar();
   assert.equal((await s.avisos('caio', 'cocal-2026')).avisos[0]?.titulo, 'Bem-vindos');
   await assert.rejects(s.avisos('caio', 'outro'), codigo('nao_encontrado'));
+});
+
+test('tempo sem sincronizar sai como se fala', () => {
+  assert.deepEqual([45, 119, 120, 1951, 2880, 8000].map(haQuanto), ['45 min', '119 min', '2 horas', '32 horas', '2 dias', '5 dias']);
 });
 
 test('minhas credenciais: QR com ingresso para o congressista, com credencial para os outros, nenhum para a cancelada', async () => {

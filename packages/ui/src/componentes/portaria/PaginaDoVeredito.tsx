@@ -33,7 +33,7 @@ export function PaginaDoVeredito({ tom, titulo, frases, linhas, acao, onAcao, ch
   const { fundo, texto: cor, icone } = VEREDITOS[tom];
   return (
     <View style={{ flex: 1, backgroundColor: fundo }}>
-      <BarraDeStatus />
+      <BarraDeStatus sobre={fundo} />
       <ScrollView contentContainerStyle={[estilos.conteudo, { paddingTop: margens.top + 64 }]}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[estilos.disco, { backgroundColor: cor }]}><Anima jeito="bate"><Icone nome={icone} tamanho={84} traco={2.6} cor={fundo} /></Anima></View>
         <Texto variante="cartaz" accessibilityRole="header" centro style={{ color: cor, marginTop: 14, fontSize: 50, lineHeight: 54 }}>{titulo}</Texto>
