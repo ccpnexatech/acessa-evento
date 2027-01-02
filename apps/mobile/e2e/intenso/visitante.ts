@@ -74,5 +74,6 @@ export async function dia(volta: number): Promise<void> {
       await escrever('Número do cartão', '4242 4242 4242 4242'); await tocar(/^Pagar.*/); await ver(/.*você vai!$/, 40_000);
     });
   }
-  if (volta % 8 === 3) await acao('sair e entrar de novo', async () => { await sair(); await entrar(email); });
+  // Uma vez só: o servidor limita os pedidos de código da mesma conta.
+  if (volta === 3) await acao('sair e entrar de novo', async () => { await sair(); await entrar(email); });
 }
