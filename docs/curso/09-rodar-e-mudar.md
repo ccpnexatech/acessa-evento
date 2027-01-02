@@ -5,8 +5,8 @@
 Você precisa do Node 22.18 ou mais novo, e do Docker ou do PostgreSQL.
 
 ```bash
-git clone https://github.com/ccpnexatech/acessa-evento.git
-cd acessa-evento
+git clone https://github.com/ccpnexatech/Picote.git
+cd Picote
 npm install
 npm run dev
 ```

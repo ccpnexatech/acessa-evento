@@ -6,7 +6,7 @@ Respostas para o formulário **Segurança dos dados** do Play Console, tiradas d
 
 | Campo | Valor |
 | --- | --- |
-| Política de privacidade | `https://github.com/ccpnexatech/acessa-evento/blob/master/docs/termos-e-privacidade.md` |
+| Política de privacidade | `https://github.com/ccpnexatech/Picote/blob/master/docs/termos-e-privacidade.md` |
 | Exclusão de conta (link web) | O mesmo endereço: a seção "Como excluir a sua conta" explica o caminho no app e o pedido por e-mail, sem o app |
 | Exclusão no app | Ajuda → Seus dados → Excluir minha conta (`DELETE /conta`) |
 
