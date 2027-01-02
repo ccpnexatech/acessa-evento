@@ -35,7 +35,7 @@ const pegarIngresso = async (): Promise<void> => {
   await abrir(`evento/${CORRIDA}`); await tocar(/^Quero ir.*/);
   await ver('Qual ingresso?'); await tocar('Continuar');
   await ver('O que ajuda você?'); await marcar('Intérprete de Libras'); await tocar('Garantir meu ingresso');
-  await ver(/.*você vai!$/, 40_000); await tocar('Ver meu ingresso'); await ver('Funciona sem internet');
+  await ver(/.*você vai!$/, 40_000); await tocar('Ver meu ingresso'); await ver('É só mostrar'); await tocar('Ir para os ingressos'); await ver('Funciona sem internet');
 };
 
 export async function dia(volta: number): Promise<void> {

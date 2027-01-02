@@ -51,6 +51,8 @@ describe('Participante', () => {
     await verTexto('Ana, você vai!', 30_000);
     await tocar('Ver meu ingresso');
     await verRotulo(/^QR do ingresso de Ana Participante\..*/);
+    // O ingresso vira ali mesmo; o botão agora leva à aba, com ele aberto (ADR 0060).
+    await tocar('Ir para os ingressos');
     await verTexto('Funciona sem internet');
   });
 
