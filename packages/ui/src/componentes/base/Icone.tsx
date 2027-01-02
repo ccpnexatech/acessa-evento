@@ -7,9 +7,10 @@ import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTema } from '../../tema/contexto.ts';
 import { iconesDaInterface } from './iconesDaInterface.ts';
+import { iconesDasPecas } from './iconesDasPecas.ts';
 import { iconesDoEvento } from './iconesDoEvento.ts';
 
-export const icones = { ...iconesDaInterface, ...iconesDoEvento } as const;
+export const icones = { ...iconesDaInterface, ...iconesDoEvento, ...iconesDasPecas } as const;
 export type NomeIcone = keyof typeof icones;
 
 /** Estes dois dizem "ligado": são o mesmo desenho, cheio. */

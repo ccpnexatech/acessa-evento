@@ -9,9 +9,11 @@ interface Props {
   readonly opcoes: readonly { readonly valor: string; readonly rotulo: string }[];
   readonly escolhida: string | null;
   readonly aoEscolher: (valor: string) => void;
+  /** Dentro de uma folha branca, a pílula é cinza. */
+  readonly cinza?: boolean;
 }
 
-export function GradeDeOpcoes({ rotulo, opcoes, escolhida, aoEscolher }: Props) {
+export function GradeDeOpcoes({ rotulo, opcoes, escolhida, aoEscolher, cinza = false }: Props) {
   const { cartela, modo } = useTema();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={estilos.grade}>
@@ -20,7 +22,7 @@ export function GradeDeOpcoes({ rotulo, opcoes, escolhida, aoEscolher }: Props) 
         return (
           <View key={valor} style={estilos.metade}>
             <Tocavel accessibilityRole="radio" accessibilityLabel={nome} accessibilityState={{ checked: ligada }} vibracao="selecao" onPress={() => aoEscolher(valor)}
-              style={[estilos.opcao, { backgroundColor: ligada ? cartela.marca : cartela.superficie }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}>
+              style={[estilos.opcao, { backgroundColor: ligada ? cartela.marca : cinza ? cartela.marcaSuave : cartela.superficie }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}>
               <Texto variante="rotulo" centro tom={ligada ? 'sobreMarca' : 'texto'}>{nome}</Texto>
             </Tocavel>
           </View>

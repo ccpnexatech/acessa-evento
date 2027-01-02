@@ -25,6 +25,11 @@ As imagens são do app, com eventos e pessoas inventados.
 | :---: | :---: | :---: |
 | <img src="../imagens/13-portaria.png" width="210" alt="Leitor com os pontos Entrada lateral e Entrada principal, e a lista baixada."> | <img src="../imagens/14-pode-entrar.png" width="210" alt="Tela verde com um visto, Pode entrar e o nome da pessoa."> | <img src="../imagens/15-ja-entrou.png" width="210" alt="Tela amarela com um relógio, Já entrou hoje e a hora da primeira entrada."> |
 
+| Chamar a equipe | Chamados |
+| :---: | :---: |
+| <img src="../imagens/21-chamar.png" width="210" alt="Onde você está: entradas, auditório, espaço de oficinas ou outro lugar."> | <img src="../imagens/22-chamados.png" width="210" alt="Chamados na portaria, com quem espera, onde e o que ajuda."> |
+| A pessoa diz onde está. | Quem está na portaria toca em "Eu vou". |
+
 Cor, desenho, frase, vibração e voz dizem a mesma coisa. Quem não enxerga a cor lê o resultado de outro jeito.
 
 ## Quem organiza
@@ -32,6 +37,11 @@ Cor, desenho, frase, vibração e voz dizem a mesma coisa. Quem não enxerga a c
 | Começar pelo nome | Ver o que falta | Acompanhar |
 | :---: | :---: | :---: |
 | <img src="../imagens/16-criar.png" width="210" alt="Qual é o nome do evento, com seis tipos para escolher."> | <img src="../imagens/17-falta-para-abrir.png" width="210" alt="Falta para abrir: dia e hora, lugar e ingressos."> | <img src="../imagens/19-numeros.png" width="210" alt="Números: 205 pessoas vão, cabem mais 1.195, com a plateia desenhada."> |
+
+| O painel | As peças | A programação |
+| :---: | :---: | :---: |
+| <img src="../imagens/26-painel.png" width="210" alt="Painel do evento com o que já está pronto e Mudar ao lado."> | <img src="../imagens/24-pecas.png" width="210" alt="Peças para somar ao evento."> | <img src="../imagens/23-programacao-de-quem-organiza.png" width="210" alt="Programação por hora, com a sala em cor."> |
+| O evento nasce só com o nome. | Cada peça entra quando faz falta. | Uma hora por vez, uma cor por sala. |
 
 O número vira gente: cada figura da plateia representa uma parte do público.
 

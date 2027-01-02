@@ -1,4 +1,4 @@
-/** A API da condução já ligada à sessão da pessoa. */
+/** A API de cuidar do evento já ligada à sessão da pessoa. */
 import { useMemo } from 'react';
 import { useSessao } from '../../shared/sessao/ProvedorSessao';
 import { apiConducao } from './api';

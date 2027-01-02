@@ -23,12 +23,16 @@ export function validarPapeis(papeis: unknown, permitidos: readonly string[]): s
 
 export interface DadosConvite {
   readonly email: string;
+  /** Como quem convida chama a pessoa; aparece na equipe até ela aceitar. */
+  readonly nome: string | null;
   readonly papeis: string[];
 }
 
 export function validarConvite(corpo: unknown, permitidos: readonly string[]): DadosConvite {
   const campos = (corpo ?? {}) as Record<string, unknown>;
-  return { email: validarEmailDeConvite(campos['email']), papeis: validarPapeis(campos['papeis'], permitidos) };
+  const nome = typeof campos['nome'] === 'string' ? campos['nome'].trim() : '';
+  if (nome.length === 1 || nome.length > 80) throw new ErroDominio('dados_invalidos', 'Nome: use de 2 a 80 letras.');
+  return { email: validarEmailDeConvite(campos['email']), nome: nome || null, papeis: validarPapeis(campos['papeis'], permitidos) };
 }
 
 export interface DadosMembro {

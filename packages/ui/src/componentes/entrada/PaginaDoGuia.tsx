@@ -5,6 +5,8 @@ import { useTema } from '../../tema/contexto.ts';
 import { Botao } from '../acoes/Botao.tsx';
 import { Texto } from '../base/Texto.tsx';
 import { BarraDeStatus, useMargensSeguras } from '../estrutura/MargensSeguras.tsx';
+import { Anima } from '../movimento/Anima.tsx';
+import { TextoSobreACena } from './TextoSobreACena.tsx';
 import { BarraDePartes } from './BarraDePartes.tsx';
 
 interface Props {
@@ -23,11 +25,15 @@ export function PaginaDoGuia({ cena, titulo, texto, parte, total, onPular, onAva
   return (
     <View style={{ flex: 1, backgroundColor: cartela.fundo }}>
       <BarraDeStatus />
-      <View style={estilos.cena}>{cena}</View>
+      <Anima key={titulo} jeito="surge" style={estilos.cena}>{cena}</Anima>
       <View style={{ paddingTop: margens.top + 8, paddingHorizontal: 20 }}><BarraDePartes parte={parte} total={total} /></View>
       <ScrollView contentContainerStyle={estilos.texto}>
-        <Texto accessibilityRole="header" variante="tituloGrande">{titulo}</Texto>
-        <Texto variante="corpoGrande" tom="suave">{texto}</Texto>
+        <TextoSobreACena>
+          <Anima key={titulo} jeito="vem" style={estilos.frases}>
+            <Texto accessibilityRole="header" variante="tituloGrande">{titulo}</Texto>
+            <Texto variante="corpoGrande" tom="suave">{texto}</Texto>
+          </Anima>
+        </TextoSobreACena>
       </ScrollView>
       <View style={[estilos.acoes, { paddingBottom: Math.max(margens.bottom, 16) + 12 }]}>
         <Botao variante="texto" rotulo="Pular" onPress={onPular} />
@@ -39,7 +45,8 @@ export function PaginaDoGuia({ cena, titulo, texto, parte, total, onPular, onAva
 
 const estilos = StyleSheet.create({
   cena: { position: 'absolute', left: 0, right: 0, top: 0 },
-  texto: { flexGrow: 1, justifyContent: 'flex-end', gap: 10, paddingHorizontal: 28, paddingBottom: 38 },
+  texto: { flexGrow: 1, justifyContent: 'flex-end' },
+  frases: { gap: 10, paddingHorizontal: 28, paddingBottom: 38 },
   acoes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20 },
   avancar: { minWidth: 134 },
 });

@@ -27,7 +27,7 @@ export function CartaoDeMemoria({ nome, arte, tipo, largura, atras, children }: 
     <View style={[estilos.cartao, { width: largura, borderRadius: Math.max(20, 30 * escala), backgroundColor: cartela.superficie }, modo === 'alto-contraste' && { borderWidth: 2, borderColor: cartela.texto }]}>
       <View style={{ height: altura, backgroundColor: ARTES[chave].fundo }}>
         <Image source={ALTAS[chave]} accessible={false} style={{ position: 'absolute', width: largura, height: altura }} />
-        <Texto variante="titulo" peso="800" maxFontSizeMultiplier={LETRA_MAXIMA} style={[letraDaArte(ARTES[chave], fontes, 1.35 * escala * escalaDoNome(nome)), { marginTop: (ARTES[chave].topo ? 74 : 22) * escala, marginHorizontal: 22 * escala }]}>{nome}</Texto>
+        <Texto variante="titulo" peso="800" teto={LETRA_MAXIMA} style={[letraDaArte(ARTES[chave], fontes, 1.35 * escala * escalaDoNome(nome)), { marginTop: (ARTES[chave].topo ? 74 : 22) * escala, marginHorizontal: 22 * escala }]}>{nome}</Texto>
       </View>
       {children}
       <View style={[corte, { left: -lado }]} /><View style={[corte, { right: -lado }]} />

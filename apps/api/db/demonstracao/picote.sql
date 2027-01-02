@@ -154,6 +154,13 @@ begin
         from quem_vai q cross join lateral (select least(now() - interval '5 minutes', (ev.inicio + (floor(random() * least(ev.fim - ev.inicio + 1, 3))::int) + case when ev.tipo = 'esporte' then time '04:50' when ev.tipo in ('show', 'festival') then time '16:00' else time '07:50' end) at time zone 'America/Fortaleza' + (random() + random()) * interval '70 minutes') as em) x
         where not q.devolvido and (q.pessoa = md5('demo-pessoa-2')::uuid or random() < 0.74 + (length(ev.slug) % 20) * 0.01);
     end if;
+    -- Acontecendo agora: duas pessoas esperam a equipe, uma num lugar e outra por mensagem.
+    if current_date between ev.inicio and ev.fim and ev.situacao <> 'cancelado' then
+      insert into chamado (evento_id, pessoa_id, lugar, ajudas, criado_em)
+        select alvo, q.pessoa, case q.ordem when 1 then 'Auditório' end, case q.ordem when 1 then array['libras'] else '{}' end, now() - interval '2 minutes'
+        from (select pessoa, row_number() over (order by posicao desc) as ordem from quem_vai where not devolvido and pessoa not in (md5('demo-pessoa-2')::uuid, md5('demo-pessoa-3')::uuid)) q where q.ordem <= 2;
+      insert into chamado_mensagem (chamado_id, da_equipe, texto, criada_em) select c.id, false, 'Onde tem água?', now() - interval '6 minutes' from chamado c where c.evento_id = alvo and c.lugar is null;
+    end if;
     if ev.fim < current_date and ev.situacao <> 'cancelado' then
       insert into opiniao (pessoa_id, evento_id, nota, texto, criada_em)
         select o.pessoa_id, alvo, o.nota, case when random() < 0.45 then null when o.nota >= 4 then boas[1 + floor(random() * 10)] when o.nota = 3 then medias[1 + floor(random() * 4)] else ruins[1 + floor(random() * 3)] end, least(now(), ev.fim + interval '1 day' + random() * interval '6 days')

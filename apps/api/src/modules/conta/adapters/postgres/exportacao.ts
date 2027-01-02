@@ -36,5 +36,9 @@ export const dadosDaPessoa = async (executor: Executor, id: string): Promise<Rec
   listaDeEspera: await executor.consultar('select e.nome as evento, l.criada_em as "entrouEm", l.chamada_ate as "chamadaAte" from lista_espera l join evento e on e.id = l.evento_id where l.pessoa_id = $1', [id]),
   opinioes: await executor.consultar('select e.nome as evento, o.nota, o.texto, o.criada_em as "criadaEm" from opiniao o join evento e on e.id = o.evento_id where o.pessoa_id = $1', [id]),
   denuncias: await executor.consultar('select evento, motivo, detalhe, criada_em as "criadaEm" from minhas_denuncias()'),
+  // Chamar a equipe (ADR 0061).
+  chamados: await executor.consultar(
+    `select e.nome as evento, c.lugar, c.ajudas, c.criado_em as "criadoEm", (select json_agg(m.texto order by m.criada_em) from chamado_mensagem m where m.chamado_id = c.id and not m.da_equipe) as mensagens
+     from chamado c join evento e on e.id = c.evento_id where c.pessoa_id = $1`, [id]),
   avisosLidos: await executor.consultar('select a.titulo, l.lido_em as "lidoEm" from aviso_lido l join aviso a on a.id = l.aviso_id where l.pessoa_id = $1', [id]),
 });

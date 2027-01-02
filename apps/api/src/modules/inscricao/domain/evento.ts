@@ -49,6 +49,7 @@ export interface DetalheEvento extends ResumoEvento {
   readonly idadeMinima?: number | null;
   readonly menorComResponsavel?: boolean;
   readonly patrocinadores?: readonly { readonly nome: string; readonly nivel: 'principal' | 'apoio'; readonly site: string | null }[];
+  readonly expositores?: readonly { readonly nome: string; readonly estande: string | null }[];
   readonly percursos?: readonly { readonly nome: string; readonly largada: string; readonly chegada: string | null; readonly caminho: string }[];
   readonly retiradas?: readonly { readonly lugar: string; readonly quando: string; readonly semDegraus: boolean }[];
   readonly tipos: readonly TipoIngresso[];

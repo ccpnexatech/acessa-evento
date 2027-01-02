@@ -31,6 +31,7 @@ export const tipos = {
   titulo: { tamanho: 20, linha: 26, peso: '600', espacamento: -0.4 },
   tituloCurto: { tamanho: 19, linha: 23, peso: '600' },
   subtitulo: { tamanho: 17, linha: 23, peso: '600' },
+  campo: { tamanho: 19, linha: 25, peso: '400' },
   corpoGrande: { tamanho: 17, linha: 24, peso: '400' },
   corpo: { tamanho: 16, linha: 23, peso: '400' },
   corpoForte: { tamanho: 17, linha: 22, peso: '500' },

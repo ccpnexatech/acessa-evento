@@ -4,7 +4,7 @@
  * qual tela aparece; cada tela mora no seu arquivo.
  */
 import { useState } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useLeitor } from './ProvedorLeitor';
 import { BuscaDoLeitor } from './BuscaDoLeitor';
 import { TelaManual } from './TelaManual';
@@ -21,6 +21,8 @@ interface Props {
   readonly vibrar: (sinal: SinalDeLeitura) => void;
   readonly onSair: () => void;
   readonly agora?: () => number;
+  /** A troca entre a câmera e os chamados. */
+  readonly navegacao?: ReactNode;
 }
 
 type Modo = { readonly tela: 'pontos' | 'camera' }
@@ -29,7 +31,7 @@ type Modo = { readonly tela: 'pontos' | 'camera' }
 
 const VIBRACAO: Readonly<Record<ResultadoLeitura['tipo'], SinalDeLeitura>> = { liberado: 'valido', repetido: 'repetido', negado: 'invalido', invalido: 'invalido' };
 
-export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props) {
+export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now, navegacao }: Props) {
   const leitor = useLeitor();
   const [modo, setModo] = useState<Modo>({ tela: 'camera' });
   const ir = (tela: 'pontos' | 'camera') => () => setModo({ tela });
@@ -45,6 +47,6 @@ export function FluxoLeitor({ Leitor, vibrar, onSair, agora = Date.now }: Props)
   if (modo.tela === 'pontos' || !leitor.ponto) return <TelaPontos onEscolher={ir('pontos')} onLer={ir('camera')} onSair={onSair} />;
   return (
     <TelaCamera Leitor={Leitor} onde={leitor.ponto.nome} entraram={leitor.entraram} fila={leitor} onLer={async (texto) => mostrar(await leitor.ler(texto))}
-      onOnde={ir('pontos')} onVoltar={onSair} busca={<BuscaDoLeitor onEscolher={(credencial) => setModo({ tela: 'manual', credencial })} />} />
+      onOnde={ir('pontos')} onVoltar={onSair} navegacao={navegacao} busca={<BuscaDoLeitor onEscolher={(credencial) => setModo({ tela: 'manual', credencial })} />} />
   );
 }

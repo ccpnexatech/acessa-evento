@@ -1,6 +1,6 @@
 /** O que começa na mesma hora: o horário, quantas ao mesmo tempo e os cartões lado a lado. */
 import { ScrollView, View } from 'react-native';
-import { Texto } from '@acessa-evento/ui';
+import { Anima, Texto } from '@acessa-evento/ui';
 import { CartaoDaAtividade } from './CartaoDaAtividade';
 import type { Horario } from './daVez';
 
@@ -16,7 +16,7 @@ export function FileiraDoHorario({ horario, acoes }: { readonly horario: Horario
   const { titulo, correndo, atividades } = horario;
   const juntas = atividades.length > 1 ? `${atividades.length} ao mesmo tempo` : null;
   return (
-    <View className="mt-2 gap-[14px]">
+    <Anima jeito="chegaNaPagina" className="mt-2 gap-[14px]">
       <View accessible accessibilityRole="header" accessibilityLabel={[titulo, juntas].filter(Boolean).join(', ')} className="flex-row items-baseline justify-between px-1">
         <Texto variante="titulo">{titulo}</Texto>
         {juntas ? <Texto variante="legenda" tom="suave">{juntas}</Texto> : null}
@@ -29,6 +29,6 @@ export function FileiraDoHorario({ horario, acoes }: { readonly horario: Horario
           ))}
         </View>
       </ScrollView>
-    </View>
+    </Anima>
   );
 }

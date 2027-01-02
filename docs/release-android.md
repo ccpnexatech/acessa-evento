@@ -87,7 +87,7 @@ Sem `PLAY_JSON_KEY`, a pipeline termina no AAB assinado, anexado à GitHub Relea
 ## Conferir um AAB baixado
 
 ```bash
-gh attestation verify feira-viva.aab --repo ccpnexatech/acessa-evento
+gh attestation verify feira-viva.aab --repo ccpnexatech/Picote
 sha256sum -c SHA256SUMS
 ```
 

@@ -12,7 +12,7 @@ const repositorioDeAvisos = (ler: Ler): Pick<RepositorioParticipacao, 'avisos' |
     `select a.id, a.titulo, a.corpo, a.urgente, a.publicar_em as "publicadoEm", l.aviso_id is not null as lido,
             json_build_object('slug', e.slug, 'nome', e.nome, 'arte', e.arte, 'tipo', e.tipo) as evento
      from aviso a join evento e on e.id = a.evento_id left join aviso_lido l on l.aviso_id = a.id and l.pessoa_id = $1
-     where a.publicar_em <= now() and exists (
+     where a.publicar_em <= now() and aviso_e_para_mim(a.evento_id, a.para) and exists (
        select 1 from credencial c where c.evento_id = a.evento_id and c.pessoa_id = $1 and c.revogada_em is null
          and (a.categorias is null or c.categoria = any (a.categorias)))
      order by a.publicar_em desc limit 100`, [pessoaId]),

@@ -64,7 +64,9 @@ test('aparência: cores só da paleta, diferentes entre si, e logo só com descr
 
 test('convite: e-mail normalizado e papéis da lista, sem repetição', () => {
   assert.deepEqual(validarConvite({ email: ' Bia@Exemplo.com.br ', papeis: ['credenciamento', 'credenciamento', 'acessibilidade'] }, PAPEIS_EVENTO),
-    { email: 'bia@exemplo.com.br', papeis: ['credenciamento', 'acessibilidade'] });
+    { email: 'bia@exemplo.com.br', nome: null, papeis: ['credenciamento', 'acessibilidade'] });
+  assert.equal(validarConvite({ email: 'bia@exemplo.com.br', nome: ' Bia ', papeis: ['admin'] }, PAPEIS_EVENTO).nome, 'Bia');
+  invalido(() => validarConvite({ email: 'bia@exemplo.com.br', nome: 'B', papeis: ['admin'] }, PAPEIS_EVENTO), /Nome: use/);
   invalido(() => validarConvite({ email: 'bia', papeis: ['admin'] }, PAPEIS_EVENTO), /E-mail: confira/);
   invalido(() => validarConvite({ email: 5, papeis: ['admin'] }, PAPEIS_EVENTO), /E-mail: confira/);
   invalido(() => validarConvite({ email: 'bia@exemplo.com.br', papeis: [] }, PAPEIS_EVENTO), /Papéis: escolha/);

@@ -1,0 +1,21 @@
+/** Os ícones das peças que o evento pode ter, do quadro aprovado (ADR 0060). Traço de 24 por 24. */
+export const iconesDasPecas = {
+  pecaProgramacao: 'M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4',
+  pecaSalas: 'M12 20s6.5-5.7 6.5-10.5a6.5 6.5 0 0 0-13 0C5.5 14.3 12 20 12 20zM12 11.5v-4',
+  pecaPercursos: 'M6 19c8 0 1-8 7-9s5-5 5-5M6 19v-5M18 5v4',
+  pecaPalestrantes: 'M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c1-3.6 3.8-5.2 7-5.2s6 1.6 7 5.2',
+  pecaExpositores: 'M4.5 10l1.5-5h12l1.5 5M6 10v9h12v-9M10 19v-5h4v5M4.5 10h15',
+  pecaPatrocinadores: 'M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z',
+  pecaTrabalhos: 'M7 4h7l4 4v12H7zM14 4v4h4M10 12h5M10 15.5h5',
+  pecaLotes: 'M4.5 8h15v3a1.5 1.5 0 0 0 0 3v3h-15v-3a1.5 1.5 0 0 0 0-3z',
+  pecaCupom: 'M6 18L18 6M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  pecaEspera: 'M12 7v5.2l3.5 2M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z',
+  pecaPerguntas: 'M9.2 9.2a2.8 2.8 0 1 1 4 2.6c-.9.4-1.2 1-1.2 1.9M12 17v.1M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z',
+  pecaIdade: 'M4.5 6h15v12h-15zM8.5 12.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM13 10h3.5M13 13.5h3.5',
+  pecaKit: 'M5 8.5h14v11H5zM5 8.5L7 5h10l2 3.5M12 8.5v11',
+  pecaEquipe: 'M9 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5M15.5 11.5a2.5 2.5 0 1 0 0-5M17 14.5c1.9.5 3 2 3.5 4.5',
+  pecaCertificado: 'M12 14a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM9 13.5L7.5 20l4.5-2 4.5 2L15 13.5',
+  pecaOpiniao: 'M5 5.5h14v10h-7l-4 3.5v-3.5H5z',
+  lapis: 'M5 19l1-4L16.5 4.5l3 3L9 18z',
+  texto: 'M7 4h7l4 4v12H7zM14 4v4h4M10 12.5h5M10 16h5',
+} as const;

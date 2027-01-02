@@ -3,12 +3,12 @@
 **Um app para muitos eventos, em que acessibilidade é regra de engenharia, não etapa final.**
 Inscrição, agenda, ingresso que funciona sem internet, check-in por QR e um assistente de dúvidas, pensados primeiro para quem usa leitor de tela, Libras, cadeira de rodas ou fonte grande.
 
-[![verificar](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/verificar.yml)
-[![e2e-android](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/acessa-evento/actions/workflows/e2e-android.yml)
+[![verificar](https://github.com/ccpnexatech/Picote/actions/workflows/verificar.yml/badge.svg)](https://github.com/ccpnexatech/Picote/actions/workflows/verificar.yml)
+[![e2e-android](https://github.com/ccpnexatech/Picote/actions/workflows/e2e-android.yml/badge.svg)](https://github.com/ccpnexatech/Picote/actions/workflows/e2e-android.yml)
 
-O repositório ainda se chama `acessa-evento`, o nome antigo do projeto ([ADR 0056](docs/adr/0056-picote-marca-artes-e-ciclo-do-evento.md)).
+O projeto se chamava Acessa Evento. O nome antigo continua nos pacotes internos, no endereço do servidor e no identificador do app, para não quebrar o que já está instalado ([ADR 0056](docs/adr/0056-picote-marca-artes-e-ciclo-do-evento.md)).
 
-**Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/acessa-evento/releases).
+**Baixe o APK de preview** (Android, instalação direta) na página de [Releases](https://github.com/ccpnexatech/Picote/releases).
 
 <p align="center">
   <img src="docs/imagens/capa.png" width="760" alt="Quatro telas do Picote: a abertura com o sol laranja, a lista de eventos por dia, um ingresso com QR e o aviso verde Pode entrar.">
@@ -104,7 +104,7 @@ Como cada número foi medido, e o que ainda falta medir, em [impacto](docs/impac
 
 ## Estado
 
-A versão 2.0.0 traz o nome Picote, as telas do quadro aprovado e a condução do evento por quem organiza. O servidor e o banco estão no ar. Só eventos de graça abrem: a cobrança ainda é simulada. Faltam a publicação nas lojas, a revisão manual com leitores de tela e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
+A versão 2.1.0 segue o quadro aprovado de ponta a ponta: montar o evento peça por peça, os movimentos do protótipo e a ajuda da equipe no dia ([ADR 0060](docs/adr/0060-montar-o-evento-peca-por-peca.md), [ADR 0061](docs/adr/0061-chamar-a-equipe-no-dia.md)). O servidor e o banco estão no ar. Só eventos de graça abrem: a cobrança ainda é simulada. Faltam a publicação nas lojas, a revisão manual com leitores de tela e, principalmente, **o teste com pessoas com deficiência** ([pendências](docs/impacto.md#pendências)).
 
 ## Como contribuir
 
