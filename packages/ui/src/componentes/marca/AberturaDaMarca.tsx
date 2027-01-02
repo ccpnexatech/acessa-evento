@@ -17,6 +17,8 @@ import { SimboloQueCresce } from './SimboloQueCresce.tsx';
 /* eslint-disable-next-line @typescript-eslint/no-require-imports -- imagem estática: o empacotador só resolve com require literal. */
 const NOME = require('../../../marca/nome.png') as ImageSourcePropType;
 const DURACAO = 1700;
+/** O que os dois botões ocupam embaixo, em qualquer tela. */
+const RODAPE = 140;
 
 export function AberturaDaMarca({ children }: { readonly children: ReactNode }) {
   const { reduzirMovimento } = useTema();
@@ -28,7 +30,9 @@ export function AberturaDaMarca({ children }: { readonly children: ReactNode }) 
     return () => clearTimeout(relogio);
   }, []);
   // Medidas do quadro (390 por 844); em tela baixa ou larga, encolhe para o rodapé caber.
-  const escala = Math.min(largura / 390, altura / 844);
+  // O papel precisa tocar as duas bordas, a não ser em tela tão baixa que os furinhos iriam para trás dos botões.
+  const pelaAltura = (altura - RODAPE) / (844 - RODAPE);
+  const escala = Math.min(largura / 390, altura < 620 ? pelaAltura : Math.max(pelaAltura, largura / 436));
   const medidas = { largura, altura, centro: 282 * escala, escala };
   return (
     <View testID="abertura-da-marca" style={{ flex: 1, backgroundColor: POENTE.vinho }}>

@@ -1,5 +1,5 @@
 /** Um recurso de acessibilidade para marcar: o desenho grande, o nome e um certo quando escolhido. */
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import { Icone } from '../base/Icone.tsx';
 import { Texto } from '../base/Texto.tsx';
@@ -25,20 +25,21 @@ interface Props {
 }
 
 export function CartaoDeAjuda({ ajuda, rotulo, ligado, onMudar }: Props) {
+  const estreita = useWindowDimensions().width < 380;
   const { cor, desenho } = AJUDAS[ajuda];
   return (
     <Tocavel accessibilityRole="checkbox" accessibilityLabel={rotulo} accessibilityState={{ checked: ligado }} vibracao="selecao" onPress={() => onMudar(!ligado)}>
       <View style={[estilos.cartao, { backgroundColor: cor }]}>
         <Transita muda={['transform']} duracao={420} curva="senta" style={[estilos.desenho, { transform: [{ scale: ligado ? 1.18 : 1 }, { rotate: ligado ? '-6deg' : '0deg' }] }]}><Image source={desenho} accessible={false} style={estilos.imagem} /></Transita>
         <Transita muda={['transform']} duracao={320} curva="bola" style={[estilos.marca, { transform: [{ scale: ligado ? 1 : 0 }] }]}><Icone nome="certo" tamanho={20} cor="#111113" /></Transita>
-        <Texto variante="subtitulo" tom="branco">{rotulo}</Texto>
+        <Texto variante="subtitulo" tom="branco" teto={estreita && rotulo.length > 12 ? 1 : 1.2} style={estreita && rotulo.length > 12 ? { fontSize: 15, letterSpacing: -0.4 } : undefined}>{rotulo}</Texto>
       </View>
     </Tocavel>
   );
 }
 
 const estilos = StyleSheet.create({
-  cartao: { minHeight: 120, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 26, paddingHorizontal: 16, paddingTop: 84, paddingBottom: 13 },
+  cartao: { minHeight: 120, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 26, paddingLeft: 16, paddingRight: 8, paddingTop: 84, paddingBottom: 13 },
   desenho: { position: 'absolute', right: 2, top: 0 },
   imagem: { width: 96, height: 96 },
   marca: { position: 'absolute', left: 13, top: 13, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },

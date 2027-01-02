@@ -59,7 +59,7 @@ describe('TelaIngressos', () => {
     expect(screen.getByRole('header', { name: 'Depois' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Já foi' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Sarau/ }));
-    expect(screen.getByRole('image', { name: /QR do ingresso de Sarau/ })).toBeTruthy();
+    expect(await screen.findByRole('image', { name: /QR do ingresso de Sarau/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Fechar o ingresso' }));
     // O ingresso vira de volta antes de a lista reaparecer.
     expect(await screen.findByRole('button', { name: BILHETE }, { timeout: 2000 })).toBeTruthy();

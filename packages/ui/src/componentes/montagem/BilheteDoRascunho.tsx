@@ -37,8 +37,8 @@ export function BilheteDoRascunho({ nome, arte, foto, lugar = '', hora = '', dia
       <View accessible accessibilityRole="image" accessibilityLabel={descricao} style={[estilos.bilhete, { backgroundColor: desenho.fundo }]}>
         <Image source={foto ? { uri: foto } : desenho.imagem} resizeMode="cover" style={estilos.imagem} accessible={false} />
         {foto ? <View style={estilos.veu} /> : null}
-        <Texto variante="titulo" peso="700" maxFontSizeMultiplier={1.2} style={[estilos.nome, { fontSize: tamanho, lineHeight: tamanho * 1.06 + 1, color: nome ? '#ffffff' : '#cdd3dd', ...(fontes ? {} : { fontWeight: '700' }) }]}>{nome || 'Nome do evento'}</Texto>
-        {lugar ? <Anima key={lugar} jeito="entra" style={estilos.lugar}><Texto variante="legenda" peso="500" tom="branco" maxFontSizeMultiplier={1.2} style={estilos.letraDoLugar}>{lugar}</Texto></Anima> : null}
+        <Texto variante="titulo" peso="700" teto={1} style={[estilos.nome, { fontSize: tamanho, lineHeight: tamanho * 1.06 + 1, color: nome ? '#ffffff' : '#cdd3dd', ...(fontes ? {} : { fontWeight: '700' }) }]}>{nome || 'Nome do evento'}</Texto>
+        {lugar ? <Anima key={lugar} jeito="entra" style={estilos.lugar}><Texto variante="legenda" peso="500" tom="branco" teto={1} style={estilos.letraDoLugar}>{lugar}</Texto></Anima> : null}
         <CanhotoDoRascunho cores={desenho} hora={hora} dia={dia} />
       </View>
       {criado ? <FurosDoIngresso confete={novo} /> : null}

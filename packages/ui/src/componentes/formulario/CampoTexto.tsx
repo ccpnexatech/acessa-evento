@@ -5,9 +5,9 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { useTema } from '../../tema/contexto.ts';
-import { estiloDeTipo } from '../../tipos.ts';
 import { Texto } from '../base/Texto.tsx';
 import { MensagemErro } from './MensagemErro.tsx';
+import { useEstiloDoCampo } from './useEstiloDoCampo.ts';
 
 export interface PropsCampo extends Omit<TextInputProps, 'style'> {
   readonly rotulo: string;
@@ -21,7 +21,8 @@ export interface PropsCampo extends Omit<TextInputProps, 'style'> {
 }
 
 export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo = false, cinza = false, ...resto }: PropsCampo) {
-  const { cartela, fontes, modo } = useTema();
+  const { cartela } = useTema();
+  const estilo = useEstiloDoCampo({ erro: Boolean(erro), grande, cinza, longo: resto.multiline === true });
   const descricao = [dica, erro].filter(Boolean).join('. ');
   return (
     <View style={estilos.campo}>
@@ -32,17 +33,7 @@ export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo 
         accessibilityHint={descricao || undefined}
         placeholderTextColor={cartela.textoSuave}
         selectionColor={cartela.marca}
-        style={[
-          estiloDeTipo(grande ? 'tituloGrande' : 'campo', fontes),
-          estilos.entrada,
-          grande && estilos.entradaGrande,
-          resto.multiline && estilos.longa,
-          {
-            color: cartela.texto,
-            backgroundColor: cinza ? cartela.marcaSuave : cartela.superficie,
-            borderColor: erro ? cartela.erro : modo === 'alto-contraste' ? cartela.texto : 'transparent',
-          },
-        ]}
+        style={estilo}
         {...resto}
       />
       <MensagemErro texto={erro ?? null} />
@@ -53,7 +44,4 @@ export function CampoTexto({ rotulo, dica, erro, grande = false, rotuloNoTitulo 
 const estilos = StyleSheet.create({
   campo: { gap: 8 },
   rotulo: { paddingHorizontal: 6 },
-  entrada: { borderWidth: 2, minHeight: 60, paddingHorizontal: 20, borderRadius: 22 },
-  longa: { minHeight: 200, paddingVertical: 18, textAlignVertical: 'top', fontSize: 17, lineHeight: 25 },
-  entradaGrande: { letterSpacing: 8, textAlign: 'center' },
 });
