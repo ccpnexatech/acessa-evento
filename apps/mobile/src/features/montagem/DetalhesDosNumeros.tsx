@@ -4,13 +4,9 @@ import { Bloco, Secao, Texto } from '@acessa-evento/ui';
 import type { TipoDeIngresso } from './modelo';
 import { dinheiroDo, quemPrecisa } from './numeros';
 import type { Semana } from './numeros';
+import { LinhaDeNumero as Linha } from './LinhaDeNumero';
+import { OQueAcharam } from './OQueAcharam';
 import { useMontagem } from './ProvedorDaMontagem';
-
-const NOTA = ['', 'Muito ruim', 'Ruim', 'Mais ou menos', 'Bom', 'Muito bom'] as const;
-
-const Linha = ({ nome, valor }: { readonly nome: string; readonly valor: string }) => (
-  <View accessible className="min-h-[60px] flex-row items-center justify-between gap-3 px-5 py-2"><View className="flex-1"><Texto variante="corpoGrande">{nome}</Texto></View><Texto variante="subtitulo">{valor}</Texto></View>
-);
 
 export function DetalhesDosNumeros({ semana }: { readonly semana: Semana }) {
   const { listas } = useMontagem();
@@ -25,7 +21,7 @@ export function DetalhesDosNumeros({ semana }: { readonly semana: Semana }) {
           <View className="px-1.5"><Texto variante="legenda" tom="suave">Só totais, sem nomes. Grupo pequeno aparece como “menos de 5”, para ninguém ser reconhecido.</Texto></View>
         </Secao>
       ) : null}
-      {semana.opinioes.length ? <Secao forte titulo="O que acharam"><Bloco>{semana.opinioes.map(({ nota, texto }, posicao) => <Linha key={posicao} nome={texto ?? 'Sem comentário'} valor={NOTA[nota] ?? ''} />)}</Bloco></Secao> : null}
+      <OQueAcharam opinioes={semana.opinioes} />
     </>
   );
 }
